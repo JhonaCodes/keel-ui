@@ -6138,7 +6138,7 @@ abstract class AppLocalizations {
   /// automodeLinearProject
   ///
   /// In en, this message translates to:
-  /// **'Linear project (none = all)'**
+  /// **'Linear team (none = all)'**
   String get automodeLinearProject;
 
   /// automodeGithubRepo
@@ -6150,13 +6150,13 @@ abstract class AppLocalizations {
   /// automodeLabels
   ///
   /// In en, this message translates to:
-  /// **'Tags or labels (none = all)'**
+  /// **'Team or repo labels (none = all)'**
   String get automodeLabels;
 
   /// automodeAutoStart
   ///
   /// In en, this message translates to:
-  /// **'Automatic: start every ticket without waiting for your approval'**
+  /// **'Automatic: take tickets without waiting for your approval, within the maximum at a time'**
   String get automodeAutoStart;
 
   /// automodeAuto
@@ -6222,7 +6222,7 @@ abstract class AppLocalizations {
   /// automodeStarted
   ///
   /// In en, this message translates to:
-  /// **'Started'**
+  /// **'Done'**
   String get automodeStarted;
 
   /// automodePolling
@@ -6260,6 +6260,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search and pick…'**
   String get automodeSearchPick;
+
+  /// automodeWorking
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get automodeWorking;
+
+  /// automodeQueued
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get automodeQueued;
+
+  /// automodeUnqueue
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from queue'**
+  String get automodeUnqueue;
+
+  /// automodeParallel
+  ///
+  /// In en, this message translates to:
+  /// **'Working {working} of {max} at a time'**
+  String automodeParallel(int working, int max);
+
+  /// automodeParallelLess
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer tickets at a time'**
+  String get automodeParallelLess;
+
+  /// automodeParallelMore
+  ///
+  /// In en, this message translates to:
+  /// **'More tickets at a time'**
+  String get automodeParallelMore;
+
+  /// automodeStates
+  ///
+  /// In en, this message translates to:
+  /// **'Linear states (pick the team first)'**
+  String get automodeStates;
+
+  /// automodeAllOpenStates
+  ///
+  /// In en, this message translates to:
+  /// **'All open'**
+  String get automodeAllOpenStates;
 }
 
 class _AppLocalizationsDelegate

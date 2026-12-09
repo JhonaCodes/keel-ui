@@ -3508,17 +3508,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get automodeProject => 'Keel project to work them in';
 
   @override
-  String get automodeLinearProject => 'Linear project (none = all)';
+  String get automodeLinearProject => 'Linear team (none = all)';
 
   @override
   String get automodeGithubRepo => 'GitHub repo';
 
   @override
-  String get automodeLabels => 'Tags or labels (none = all)';
+  String get automodeLabels => 'Team or repo labels (none = all)';
 
   @override
   String get automodeAutoStart =>
-      'Automatic: start every ticket without waiting for your approval';
+      'Automatic: take tickets without waiting for your approval, within the maximum at a time';
 
   @override
   String get automodeAuto => 'Auto';
@@ -3551,7 +3551,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get automodeNoneWaiting => 'Nothing waiting.';
 
   @override
-  String get automodeStarted => 'Started';
+  String get automodeStarted => 'Done';
 
   @override
   String get automodePolling => 'Checking…';
@@ -3572,4 +3572,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automodeSearchPick => 'Search and pick…';
+
+  @override
+  String get automodeWorking => 'Working';
+
+  @override
+  String get automodeQueued => 'Queued';
+
+  @override
+  String get automodeUnqueue => 'Remove from queue';
+
+  @override
+  String automodeParallel(int working, int max) {
+    return 'Working $working of $max at a time';
+  }
+
+  @override
+  String get automodeParallelLess => 'Fewer tickets at a time';
+
+  @override
+  String get automodeParallelMore => 'More tickets at a time';
+
+  @override
+  String get automodeStates => 'Linear states (pick the team first)';
+
+  @override
+  String get automodeAllOpenStates => 'All open';
 }

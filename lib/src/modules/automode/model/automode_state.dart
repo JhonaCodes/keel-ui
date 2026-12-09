@@ -16,6 +16,8 @@ class AutomodeState {
     this.labelOptions = const [],
     this.loadingOptions = false,
     this.optionsError = '',
+    this.stateOptions = const [],
+    this.maxParallel = 1,
   });
 
   final List<AutomodeWatcher> watchers;
@@ -33,6 +35,12 @@ class AutomodeState {
   final bool loadingOptions;
   final String optionsError;
 
+  /// Los estados del equipo de Linear elegido, para filtrar la escucha.
+  final List<String> stateOptions;
+
+  /// Cuántos tickets se trabajan a la vez; lo que excede espera en la cola.
+  final int maxParallel;
+
   AutomodeState copyWith({
     List<AutomodeWatcher>? watchers,
     List<AutomodeTicket>? tickets,
@@ -43,6 +51,8 @@ class AutomodeState {
     List<String>? labelOptions,
     bool? loadingOptions,
     String? optionsError,
+    List<String>? stateOptions,
+    int? maxParallel,
   }) => AutomodeState(
     watchers: watchers ?? this.watchers,
     tickets: tickets ?? this.tickets,
@@ -53,6 +63,8 @@ class AutomodeState {
     labelOptions: labelOptions ?? this.labelOptions,
     loadingOptions: loadingOptions ?? this.loadingOptions,
     optionsError: optionsError ?? this.optionsError,
+    stateOptions: stateOptions ?? this.stateOptions,
+    maxParallel: maxParallel ?? this.maxParallel,
   );
 
   @override
@@ -70,7 +82,9 @@ class AutomodeState {
           CollectionEquality.list(sourceOptions, other.sourceOptions) &&
           CollectionEquality.list(labelOptions, other.labelOptions) &&
           loadingOptions == other.loadingOptions &&
-          optionsError == other.optionsError;
+          optionsError == other.optionsError &&
+          CollectionEquality.list(stateOptions, other.stateOptions) &&
+          maxParallel == other.maxParallel;
 
   @override
   int get hashCode => Object.hash(
@@ -85,6 +99,8 @@ class AutomodeState {
     Object.hashAll(labelOptions),
     loadingOptions,
     optionsError,
+    Object.hashAll(stateOptions),
+    maxParallel,
   );
 }
 
@@ -97,6 +113,8 @@ class AutomodeWatcherView {
     required this.filterLabel,
     required this.error,
     required this.waiting,
+    required this.queued,
+    required this.working,
     required this.started,
   });
 
@@ -108,6 +126,12 @@ class AutomodeWatcherView {
   final String error;
   final List<AutomodeTicket> waiting;
 
-  /// Los últimos arrancados, para volver a su conversación.
+  /// En cola, en el orden en que van a arrancar.
+  final List<AutomodeTicket> queued;
+
+  /// Los que se están trabajando ahora.
+  final List<AutomodeTicket> working;
+
+  /// Los últimos terminados, para volver a su conversación.
   final List<AutomodeTicket> started;
 }

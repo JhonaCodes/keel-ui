@@ -54,6 +54,10 @@ class _AutomodeDockViewState extends State<AutomodeDockView> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                 children: [
+                  _ParallelBar(
+                    working: viewmodel.workingCount,
+                    maxParallel: state.maxParallel,
+                  ),
                   if (_adding)
                     _WatcherForm(onDone: () => setState(() => _adding = false)),
                   if (watchers.isEmpty && !_adding)
@@ -199,13 +203,26 @@ class _WatcherSection extends StatelessWidget {
               style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
             ),
           ...view.waiting.map((ticket) => _TicketCard(ticket: ticket)),
+          if (view.working.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _ListLabel(text: t.automodeWorking),
+            ...view.working.map(
+              (ticket) => _StartedRow(ticket: ticket, working: true),
+            ),
+          ],
+          if (view.queued.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _ListLabel(text: t.automodeQueued),
+            ...view.queued.indexed.map(
+              (entry) => _QueuedRow(position: entry.$1 + 1, ticket: entry.$2),
+            ),
+          ],
           if (view.started.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(
-              t.automodeStarted,
-              style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+            _ListLabel(text: t.automodeStarted),
+            ...view.started.map(
+              (ticket) => _StartedRow(ticket: ticket, working: false),
             ),
-            ...view.started.map((ticket) => _StartedRow(ticket: ticket)),
           ],
         ],
       ),
@@ -359,9 +376,12 @@ class _LabelChip extends StatelessWidget {
 
 /// Un ticket ya arrancado: un clic vuelve a su conversación de Keel AI.
 class _StartedRow extends StatelessWidget {
-  const _StartedRow({required this.ticket});
+  const _StartedRow({required this.ticket, required this.working});
 
   final AutomodeTicket ticket;
+
+  /// En curso (círculo girando) o terminado (✓).
+  final bool working;
 
   @override
   Widget build(BuildContext context) {
@@ -373,7 +393,17 @@ class _StartedRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
         child: Row(
           children: [
-            const Icon(Icons.check, size: 13, color: AppColors.added),
+            if (working)
+              const SizedBox(
+                width: 12,
+                height: 12,
+                child: CircularProgressIndicator(
+                  strokeWidth: 1.6,
+                  color: AppColors.brass,
+                ),
+              )
+            else
+              const Icon(Icons.check, size: 13, color: AppColors.added),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -385,6 +415,119 @@ class _StartedRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Un ticket en la cola: su turno y la opción de sacarlo.
+class _QueuedRow extends StatelessWidget {
+  const _QueuedRow({required this.position, required this.ticket});
+
+  final int position;
+  final AutomodeTicket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 18,
+            child: Text(
+              '$position',
+              style: const TextStyle(fontSize: 11.5, color: AppColors.brass),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              '${ticket.key} · ${ticket.title}',
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: const TextStyle(fontSize: 12, color: AppColors.ink),
+            ),
+          ),
+          IconButton(
+            tooltip: t.automodeUnqueue,
+            icon: const Icon(Icons.close, size: 14),
+            color: AppColors.inkSoft,
+            visualDensity: .compact,
+            onPressed: () => AutomodeService.instance.notifier.unqueue(ticket),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ListLabel extends StatelessWidget {
+  const _ListLabel({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 2),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+    ),
+  );
+}
+
+/// «Trabajando 1 de 2 a la vez», con − y + para cambiar el máximo.
+class _ParallelBar extends StatelessWidget {
+  const _ParallelBar({required this.working, required this.maxParallel});
+
+  final int working;
+  final int maxParallel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final viewmodel = AutomodeService.instance.notifier;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.rule),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              t.automodeParallel(working, maxParallel),
+              style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
+            ),
+          ),
+          IconButton(
+            tooltip: t.automodeParallelLess,
+            icon: const Icon(Icons.remove, size: 16),
+            color: AppColors.inkSoft,
+            onPressed: maxParallel > 1
+                ? () => viewmodel.setMaxParallel(maxParallel - 1)
+                : null,
+          ),
+          Text(
+            '$maxParallel',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: .w600,
+              color: AppColors.brass,
+            ),
+          ),
+          IconButton(
+            tooltip: t.automodeParallelMore,
+            icon: const Icon(Icons.add, size: 16),
+            color: AppColors.inkSoft,
+            onPressed: maxParallel < 10
+                ? () => viewmodel.setMaxParallel(maxParallel + 1)
+                : null,
+          ),
+        ],
       ),
     );
   }
@@ -405,6 +548,7 @@ class _WatcherFormState extends State<_WatcherForm> {
   String _projectId = '';
   String _sourceName = '';
   List<String> _labels = const [];
+  List<String> _states = const [];
   bool _autoStart = false;
   String _problem = '';
 
@@ -419,25 +563,28 @@ class _WatcherFormState extends State<_WatcherForm> {
       _source = source;
       _sourceName = '';
       _labels = const [];
+      _states = const [];
     });
     AutomodeService.instance.notifier.loadSourceOptions(source);
   }
 
   void _pickSourceName(String name) {
-    setState(() => _sourceName = name);
-    if (_source == TicketSource.github) {
-      setState(() => _labels = const []);
-      AutomodeService.instance.notifier.loadRepoLabels(name);
-    }
+    setState(() {
+      _sourceName = name;
+      _labels = const [];
+      _states = const [];
+    });
+    AutomodeService.instance.notifier.loadLabels(_source, name);
   }
 
   Future<void> _save() async {
     final problem = await AutomodeService.instance.notifier.addWatcher(
       source: _source,
       keelProjectId: _projectId,
-      linearProject: _source == TicketSource.linear ? _sourceName : '',
+      linearTeam: _source == TicketSource.linear ? _sourceName : '',
       githubRepo: _source == TicketSource.github ? _sourceName : '',
       labels: _labels,
+      states: _states,
       autoStart: _autoStart,
     );
     if (!mounted) return;
@@ -504,50 +651,90 @@ class _WatcherFormState extends State<_WatcherForm> {
               style: const TextStyle(fontSize: 12, color: AppColors.errInk),
             )
           else ...[
-            _FieldLabel(
-              text: switch (_source) {
-                TicketSource.linear => t.automodeLinearProject,
-                TicketSource.github => t.automodeGithubRepo,
-              },
-            ),
-            MultiSelectField<String>(
-              key: ValueKey(
-                'source-${_source.name}-${options.sourceOptions.length}',
+            Container(
+              decoration: _selectorBox,
+              padding: _selectorPadding,
+              child: MultiSelectField<String>(
+                key: ValueKey(
+                  'source-${_source.name}-${options.sourceOptions.length}',
+                ),
+                data: () => viewmodel.sourceChoices,
+                singleSelection: true,
+                useTextFilter: true,
+                closeOnSelect: true,
+                title: (isEmpty) => Text(
+                  switch (_source) {
+                    TicketSource.linear => t.automodeLinearProject,
+                    TicketSource.github => t.automodeGithubRepo,
+                  },
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.inkSoft,
+                  ),
+                ),
+                onSelect: (selected, isFromDefault) {
+                  if (isFromDefault) return;
+                  _pickSourceName(selected.firstOrNull?.metadata ?? '');
+                },
               ),
-              data: () => viewmodel.sourceChoices,
-              singleSelection: true,
-              useTextFilter: true,
-              closeOnSelect: true,
-              title: (isEmpty) => Text(
-                isEmpty ? t.automodeSearchPick : _sourceName,
-                style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
-              ),
-              onSelect: (selected, isFromDefault) {
-                if (isFromDefault) return;
-                _pickSourceName(selected.firstOrNull?.metadata ?? '');
-              },
             ),
             const SizedBox(height: 10),
-            _FieldLabel(text: t.automodeLabels),
-            MultiSelectField<String>(
-              key: ValueKey(
-                'labels-${_source.name}-$_sourceName-${options.labelOptions.length}',
+            if (_source == TicketSource.linear) ...[
+              Container(
+                decoration: _selectorBox,
+                padding: _selectorPadding,
+                child: MultiSelectField<String>(
+                  key: ValueKey(
+                    'states-$_sourceName-${options.stateOptions.length}',
+                  ),
+                  data: () => viewmodel.stateChoices,
+                  useTextFilter: true,
+                  title: (isEmpty) => Text(
+                    t.automodeStates,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.inkSoft,
+                    ),
+                  ),
+                  onSelect: (selected, isFromDefault) {
+                    if (isFromDefault) return;
+                    setState(
+                      () => _states = selected
+                          .map((choice) => choice.metadata)
+                          .nonNulls
+                          .toList(),
+                    );
+                  },
+                ),
               ),
-              data: () => viewmodel.labelChoices,
-              useTextFilter: true,
-              title: (isEmpty) => Text(
-                isEmpty ? t.automodeSearchPick : _labels.join(', '),
-                style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
+              const SizedBox(height: 10),
+            ],
+            Container(
+              decoration: _selectorBox,
+              padding: _selectorPadding,
+              child: MultiSelectField<String>(
+                key: ValueKey(
+                  'labels-${_source.name}-$_sourceName-${options.labelOptions.length}',
+                ),
+                data: () => viewmodel.labelChoices,
+                useTextFilter: true,
+                title: (isEmpty) => Text(
+                  t.automodeLabels,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.inkSoft,
+                  ),
+                ),
+                onSelect: (selected, isFromDefault) {
+                  if (isFromDefault) return;
+                  setState(
+                    () => _labels = selected
+                        .map((choice) => choice.metadata)
+                        .nonNulls
+                        .toList(),
+                  );
+                },
               ),
-              onSelect: (selected, isFromDefault) {
-                if (isFromDefault) return;
-                setState(
-                  () => _labels = selected
-                      .map((choice) => choice.metadata)
-                      .nonNulls
-                      .toList(),
-                );
-              },
             ),
           ],
           const SizedBox(height: 4),
@@ -585,20 +772,15 @@ class _WatcherFormState extends State<_WatcherForm> {
   }
 }
 
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel({required this.text});
+/// El recuadro de cada selector del alta: sin él, el campo se confundía con
+/// el texto de alrededor.
+const _selectorBox = BoxDecoration(
+  color: AppColors.panel,
+  border: Border.fromBorderSide(BorderSide(color: AppColors.userBubbleBorder)),
+  borderRadius: BorderRadius.all(Radius.circular(8)),
+);
 
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
-    ),
-  );
-}
+const _selectorPadding = EdgeInsets.fromLTRB(10, 6, 6, 6);
 
 /// «Revisa cada 5 min · última 01:42», o «Revisando…» mientras lee.
 class _PollFooter extends StatelessWidget {

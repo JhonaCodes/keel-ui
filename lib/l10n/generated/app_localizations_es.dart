@@ -3526,17 +3526,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get automodeProject => 'Proyecto de Keel donde se trabajan';
 
   @override
-  String get automodeLinearProject => 'Proyecto de Linear (sin elegir = todos)';
+  String get automodeLinearProject => 'Equipo de Linear (sin elegir = todos)';
 
   @override
   String get automodeGithubRepo => 'Repo de GitHub';
 
   @override
-  String get automodeLabels => 'Tags o labels (sin elegir = todos)';
+  String get automodeLabels => 'Labels del equipo o repo (sin elegir = todos)';
 
   @override
   String get automodeAutoStart =>
-      'Automático: arranca cada ticket sin esperar tu autorización';
+      'Automático: toma los tickets sin esperar tu autorización, respetando el máximo a la vez';
 
   @override
   String get automodeAuto => 'Auto';
@@ -3569,7 +3569,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get automodeNoneWaiting => 'Nada esperando.';
 
   @override
-  String get automodeStarted => 'Arrancados';
+  String get automodeStarted => 'Terminados';
 
   @override
   String get automodePolling => 'Revisando…';
@@ -3591,6 +3591,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get automodeSearchPick => 'Buscar y elegir…';
+
+  @override
+  String get automodeWorking => 'Trabajando';
+
+  @override
+  String get automodeQueued => 'En cola';
+
+  @override
+  String get automodeUnqueue => 'Sacar de la cola';
+
+  @override
+  String automodeParallel(int working, int max) {
+    return 'Trabajando $working de $max a la vez';
+  }
+
+  @override
+  String get automodeParallelLess => 'Menos tickets a la vez';
+
+  @override
+  String get automodeParallelMore => 'Más tickets a la vez';
+
+  @override
+  String get automodeStates => 'Estados de Linear (elige el equipo primero)';
+
+  @override
+  String get automodeAllOpenStates => 'Todos los abiertos';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -7115,17 +7141,17 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   String get automodeProject => 'Proyecto de Keel donde se trabajan';
 
   @override
-  String get automodeLinearProject => 'Proyecto de Linear (sin elegir = todos)';
+  String get automodeLinearProject => 'Equipo de Linear (sin elegir = todos)';
 
   @override
   String get automodeGithubRepo => 'Repo de GitHub';
 
   @override
-  String get automodeLabels => 'Tags o labels (sin elegir = todos)';
+  String get automodeLabels => 'Labels del equipo o repo (sin elegir = todos)';
 
   @override
   String get automodeAutoStart =>
-      'Automático: arranca cada ticket sin esperar tu autorización';
+      'Automático: toma los tickets sin esperar tu autorización, respetando el máximo a la vez';
 
   @override
   String get automodeAuto => 'Auto';
@@ -7158,7 +7184,7 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   String get automodeNoneWaiting => 'Nada esperando.';
 
   @override
-  String get automodeStarted => 'Arrancados';
+  String get automodeStarted => 'Terminados';
 
   @override
   String get automodePolling => 'Revisando…';
@@ -7180,4 +7206,30 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get automodeSearchPick => 'Buscar y elegir…';
+
+  @override
+  String get automodeWorking => 'Trabajando';
+
+  @override
+  String get automodeQueued => 'En cola';
+
+  @override
+  String get automodeUnqueue => 'Sacar de la cola';
+
+  @override
+  String automodeParallel(int working, int max) {
+    return 'Trabajando $working de $max a la vez';
+  }
+
+  @override
+  String get automodeParallelLess => 'Menos tickets a la vez';
+
+  @override
+  String get automodeParallelMore => 'Más tickets a la vez';
+
+  @override
+  String get automodeStates => 'Estados de Linear (elige el equipo primero)';
+
+  @override
+  String get automodeAllOpenStates => 'Todos los abiertos';
 }

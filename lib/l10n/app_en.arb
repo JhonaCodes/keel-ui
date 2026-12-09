@@ -2402,7 +2402,7 @@
   "@automodeProject": {
     "description": "automodeProject"
   },
-  "automodeLinearProject": "Linear project (none = all)",
+  "automodeLinearProject": "Linear team (none = all)",
   "@automodeLinearProject": {
     "description": "automodeLinearProject"
   },
@@ -2410,11 +2410,11 @@
   "@automodeGithubRepo": {
     "description": "automodeGithubRepo"
   },
-  "automodeLabels": "Tags or labels (none = all)",
+  "automodeLabels": "Team or repo labels (none = all)",
   "@automodeLabels": {
     "description": "automodeLabels"
   },
-  "automodeAutoStart": "Automatic: start every ticket without waiting for your approval",
+  "automodeAutoStart": "Automatic: take tickets without waiting for your approval, within the maximum at a time",
   "@automodeAutoStart": {
     "description": "automodeAutoStart"
   },
@@ -2458,7 +2458,7 @@
   "@automodeNoneWaiting": {
     "description": "automodeNoneWaiting"
   },
-  "automodeStarted": "Started",
+  "automodeStarted": "Done",
   "@automodeStarted": {
     "description": "automodeStarted"
   },
@@ -2490,5 +2490,45 @@
   "automodeSearchPick": "Search and pick…",
   "@automodeSearchPick": {
     "description": "automodeSearchPick"
+  },
+  "automodeWorking": "Working",
+  "@automodeWorking": {
+    "description": "automodeWorking"
+  },
+  "automodeQueued": "Queued",
+  "@automodeQueued": {
+    "description": "automodeQueued"
+  },
+  "automodeUnqueue": "Remove from queue",
+  "@automodeUnqueue": {
+    "description": "automodeUnqueue"
+  },
+  "automodeParallel": "Working {working} of {max} at a time",
+  "@automodeParallel": {
+    "description": "automodeParallel",
+    "placeholders": {
+      "working": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "automodeParallelLess": "Fewer tickets at a time",
+  "@automodeParallelLess": {
+    "description": "automodeParallelLess"
+  },
+  "automodeParallelMore": "More tickets at a time",
+  "@automodeParallelMore": {
+    "description": "automodeParallelMore"
+  },
+  "automodeStates": "Linear states (pick the team first)",
+  "@automodeStates": {
+    "description": "automodeStates"
+  },
+  "automodeAllOpenStates": "All open",
+  "@automodeAllOpenStates": {
+    "description": "automodeAllOpenStates"
   }
 }

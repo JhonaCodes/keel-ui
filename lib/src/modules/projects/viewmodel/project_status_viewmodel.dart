@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:reactive_notifier/reactive_notifier.dart';
 
@@ -70,8 +71,8 @@ class ProjectStatusViewModel extends ViewModel<ProjectStatusState> {
       updateSilently(ProjectStatusState(path: path));
     }
     _timer?.cancel();
-    _timer = Timer.periodic(floor, (_) => refresh());
-    refresh();
+    _timer = Timer.periodic(floor, (_) => unawaited(refresh()));
+    unawaited(refresh());
   }
 
   void unwatch() {
@@ -79,17 +80,19 @@ class ProjectStatusViewModel extends ViewModel<ProjectStatusState> {
     _timer = null;
   }
 
-  /// Vuelve a leer la carpeta TASKS/ del proyecto que se está mirando.
-  void refresh() {
+  /// Vuelve a leer la carpeta TASKS/ del proyecto que se está mirando, en un
+  /// isolate: leer y parsear cada tarea no tiene por qué frenar la UI.
+  Future<void> refresh() async {
     final path = data.path;
     if (path.isEmpty) return;
-    final check = checkRoadmapFormat(path);
+    final (check, roadmap) = await Isolate.run(() {
+      final check = checkRoadmapFormat(path);
+      return (check, check.ok ? readRoadmap(path) : const <RoadmapTask>[]);
+    });
+    // Mientras leía, se pudo haber abierto otro proyecto.
+    if (path != data.path) return;
     updateState(
-      data.copyWith(
-        check: check,
-        roadmap: check.ok ? readRoadmap(path) : const [],
-        readAt: DateTime.now(),
-      ),
+      data.copyWith(check: check, roadmap: roadmap, readAt: DateTime.now()),
     );
   }
 

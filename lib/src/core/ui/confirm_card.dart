@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
@@ -260,23 +261,30 @@ class _ConfirmCardState extends State<_ConfirmCard> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              const TextSpan(text: 'Escribí '),
-                              TextSpan(
-                                text: expected,
-                                style: const TextStyle(
-                                  fontFamily: AppFonts.mono,
-                                  fontWeight: FontWeight.w600,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    const TextSpan(text: 'Escribí '),
+                                    TextSpan(
+                                      text: expected,
+                                      style: const TextStyle(
+                                        fontFamily: AppFonts.mono,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const TextSpan(text: ' para confirmar'),
+                                  ],
+                                ),
+                                style: text.bodySmall?.copyWith(
+                                  color: scheme.outline,
                                 ),
                               ),
-                              const TextSpan(text: ' para confirmar'),
-                            ],
-                          ),
-                          style: text.bodySmall?.copyWith(
-                            color: scheme.outline,
-                          ),
+                            ),
+                            _CopyNameButton(name: expected),
+                          ],
                         ),
                         const SizedBox(height: 6),
                         TextField(
@@ -333,4 +341,35 @@ class _ConfirmCardState extends State<_ConfirmCard> {
       ),
     );
   }
+}
+
+/// Copia el nombre a escribir: pegarlo sigue pidiendo el gesto de
+/// confirmar, pero sin tipear a mano un nombre largo.
+class _CopyNameButton extends StatefulWidget {
+  const _CopyNameButton({required this.name});
+
+  final String name;
+
+  @override
+  State<_CopyNameButton> createState() => _CopyNameButtonState();
+}
+
+class _CopyNameButtonState extends State<_CopyNameButton> {
+  bool _copied = false;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.name));
+    if (!mounted) return;
+    setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: _copied ? 'Copiado: pegalo abajo' : 'Copiar el nombre',
+    visualDensity: VisualDensity.compact,
+    iconSize: 16,
+    color: _copied ? AppColors.added : AppColors.inkSoft,
+    icon: Icon(_copied ? Icons.check : Icons.copy_rounded),
+    onPressed: _copy,
+  );
 }

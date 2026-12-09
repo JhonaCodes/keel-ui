@@ -1,20 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:info_label/info_label.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_core/modules/agents/model/file_edit.dart';
 import 'package:keel_ui/src/modules/agents/service/chat_actions.dart';
-import 'package:keel_ui/src/modules/agents/ui/widget/bubble_width.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_error_line.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_actions.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_body.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_notice_bubble.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_tool_result_chip.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/reasoning_panel.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
+import 'package:keel_ui/src/modules/agents/viewmodel/chat_thread_viewmodel.dart';
 import 'package:keel_ui/src/modules/settings/model/app_settings.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
-import 'package:keel_ui/src/shared/num_extension.dart';
 
+/// Un mensaje del chat 1:1 (y de Keel AI), en el lenguaje del hilo:
+///
+/// - la respuesta del modelo va SIN caja: texto limpio, con «Thought for
+///   N s» arriba si hubo razonamiento y las acciones discretas abajo;
+/// - lo tuyo va en burbuja, a la derecha;
+/// - lo que dejó hecho una herramienta va como ficha «✓ texto»;
+/// - un turno que falló va como línea de error con «Retry».
 class ChatMessageBubble extends StatelessWidget {
   const ChatMessageBubble({
     super.key,
@@ -23,13 +32,14 @@ class ChatMessageBubble extends StatelessWidget {
     required this.agentColor,
     this.actions = const LocalChatActions(),
     this.fontScaleOverride,
+    this.compact = false,
+    this.onResend,
   });
 
   final ChatMessage message;
   final String agentId;
 
-  /// The agent's own colour, so a system trace line ("Creé la skill …") is
-  /// visibly ITS trace and not an anonymous app notice.
+  /// The agent's own colour, kept for callers that tint per agent.
   final Color agentColor;
 
   final ChatActions actions;
@@ -40,199 +50,209 @@ class ChatMessageBubble extends StatelessWidget {
   /// snapshot (see `AssistantWindowState.chatFontScale`).
   final double? fontScaleOverride;
 
+  /// Columna angosta (Keel AI acoplado): texto de 13 y burbuja más ancha.
+  final bool compact;
+
+  /// Vuelve a mandar el último pedido. Llega solo cuando tiene sentido: en
+  /// la última respuesta («Regenerate») o en un error final («Retry»), y
+  /// nunca con un turno corriendo.
+  final VoidCallback? onResend;
+
   @override
   Widget build(BuildContext context) {
     final override = fontScaleOverride;
     if (override != null) {
-      return _ChatMessageBubbleContent(
-        message: message,
-        agentId: agentId,
-        agentColor: agentColor,
-        actions: actions,
-        fontScale: override,
-      );
+      return _ChatMessageContent(bubble: this, fontScale: override);
     }
 
     return ReactiveViewModelBuilder<SettingsViewModel, AppSettings>(
       viewmodel: SettingsService.instance.notifier,
-      build: (settings, viewmodel, keep) => _ChatMessageBubbleContent(
-        message: message,
-        agentId: agentId,
-        agentColor: agentColor,
-        actions: actions,
-        fontScale: settings.chatFontScale,
+      build: (settings, viewmodel, keep) =>
+          _ChatMessageContent(bubble: this, fontScale: settings.chatFontScale),
+    );
+  }
+}
+
+class _ChatMessageContent extends StatelessWidget {
+  const _ChatMessageContent({required this.bubble, required this.fontScale});
+
+  final ChatMessageBubble bubble;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = bubble.message;
+    final t = AppLocalizations.of(context);
+
+    return switch (message.role) {
+      ChatRole.error => ChatErrorLine(
+        text: message.text,
+        fontScale: fontScale,
+        actions: [
+          if (bubble.onResend case final onResend?)
+            ChatErrorLineButton(label: t.chatRetry, onPressed: onResend),
+        ],
+      ),
+      // Un cierre bloqueado es un resultado esperado, no una falla: conserva
+      // su nota propia para no leerse como un crash.
+      ChatRole.blocked => ChatNoticeBubble(
+        role: message.role,
+        text: message.text,
+        fontSize: 13 * fontScale,
+      ),
+      ChatRole.system => ChatToolResultChip(
+        text: message.text,
+        fontScale: fontScale,
+        background: bubble.compact ? AppColors.bg : AppColors.panel,
+      ),
+      ChatRole.user => _HoverDeleteOverlay(
+        onDelete: () =>
+            bubble.actions.deleteMessage(bubble.agentId, message.timestamp),
+        child: _UserBubble(bubble: bubble, fontScale: fontScale),
+      ),
+      ChatRole.assistant => _HoverDeleteOverlay(
+        onDelete: () =>
+            bubble.actions.deleteMessage(bubble.agentId, message.timestamp),
+        child: _AssistantAnswer(bubble: bubble, fontScale: fontScale),
+      ),
+    };
+  }
+}
+
+/// Lo que escribiste: burbuja a la derecha, esquina inferior derecha casi
+/// recta, como la cola de un globo de diálogo.
+class _UserBubble extends StatelessWidget {
+  const _UserBubble({required this.bubble, required this.fontScale});
+
+  final ChatMessageBubble bubble;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: FractionallySizedBox(
+        widthFactor: bubble.compact ? 0.88 : 0.78,
+        alignment: Alignment.centerRight,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: const BoxDecoration(
+              color: AppColors.userBubble,
+              border: Border.fromBorderSide(
+                BorderSide(color: AppColors.userBubbleBorder),
+              ),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
+                bottomRight: Radius.circular(6),
+                bottomLeft: Radius.circular(18),
+              ),
+            ),
+            child: _MessageBody(bubble: bubble, fontScale: fontScale),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _ChatMessageBubbleContent extends StatelessWidget {
-  const _ChatMessageBubbleContent({
-    required this.message,
-    required this.agentId,
-    required this.agentColor,
-    required this.actions,
-    required this.fontScale,
-  });
+/// La respuesta del modelo: sin caja. Arriba el razonamiento plegado, abajo
+/// copiar y —si es la última— regenerar.
+class _AssistantAnswer extends StatelessWidget {
+  const _AssistantAnswer({required this.bubble, required this.fontScale});
 
-  final ChatMessage message;
-  final String agentId;
-  final Color agentColor;
-  final ChatActions actions;
+  final ChatMessageBubble bubble;
   final double fontScale;
 
   @override
   Widget build(BuildContext context) {
-    if (message.role == ChatRole.error || message.role == ChatRole.blocked) {
-      return ChatNoticeBubble(
-        role: message.role,
-        text: message.text,
-        fontSize: 13 * fontScale,
-      );
-    }
-
-    // Left, with the thread — centred it read as a divider between
-    // messages rather than as one more thing the agent did.
-    if (message.role == ChatRole.system) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: InfoLabel(
-            text: message.text,
-            typeInfoLabel: TypeInfoLabel.neutral,
-            // Estas notas van de una línea (una mención que no llegó) a doce
-            // (el plan de la sesión). Con el icono centrado, un bloque largo lo
-            // deja flotando en el medio, lejos del renglón que encabeza.
-            crossAxisAlignment: CrossAxisAlignment.start,
-            leftIcon: Icon(
-              Icons.smart_toy_outlined,
-              size: 14,
-              color: agentColor,
-            ),
-            fontSize: 12 * fontScale,
-          ),
-        ),
-      );
-    }
-
-    final scheme = Theme.of(context).colorScheme;
-
-    final alignment = switch (message.role) {
-      ChatRole.user => Alignment.centerRight,
-      ChatRole.assistant => Alignment.centerLeft,
-      ChatRole.error || ChatRole.blocked => Alignment.centerLeft,
-      ChatRole.system => Alignment.center,
-    };
-
-    // Your own messages sit on the cool blue the palette reserves for them,
-    // not on the brass container: brass on brass-deep measures 3.6:1, under
-    // the 4.5:1 floor for body text, and the letters sink into their own
-    // bubble. Ink on this blue is 10.3:1. Same two tokens the project thread
-    // already uses, so "you" reads identically in a 1:1 chat and a channel.
-    final background = switch (message.role) {
-      ChatRole.user => AppColors.userBubble,
-      ChatRole.assistant => scheme.surfaceContainerHighest,
-      ChatRole.error || ChatRole.blocked => scheme.errorContainer,
-      // Unreachable — ChatRole.system returns early above.
-      ChatRole.system => scheme.surfaceContainerHighest,
-    };
-
-    final foreground = switch (message.role) {
-      ChatRole.user => scheme.onSurface,
-      ChatRole.assistant => scheme.onSurface,
-      ChatRole.error || ChatRole.blocked => scheme.onErrorContainer,
-      ChatRole.system => scheme.onSurface,
-    };
-
-    final borderSide = switch (message.role) {
-      ChatRole.user => const BorderSide(color: AppColors.userBubbleBorder),
-      ChatRole.assistant => BorderSide.none,
-      ChatRole.error || ChatRole.blocked => BorderSide.none,
-      ChatRole.system => BorderSide.none,
-    };
-
-    final tier = bubbleWidthTierFor(message.text);
-
-    final bubble = Align(
-      alignment: alignment,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return _HoverDeleteOverlay(
-            onDelete: () => actions.deleteMessage(agentId, message.timestamp),
-            child: Container(
-              margin: const EdgeInsets.symmetric(vertical: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              constraints: BoxConstraints(
-                maxWidth: bubbleMaxWidthFor(tier, constraints.maxWidth),
-              ),
-              decoration: ShapeDecoration(
-                color: background,
-                shape: 16.smoothBorder(side: borderSide),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ChatMessageBody(
-                    message: message,
-                    foreground: foreground,
-                    fontScale: fontScale,
-                    workingDirectory: AgentsService
-                        .instance
-                        .notifier
-                        .looseAgentWorkingDirectory,
-                    windowAgentId: agentId,
-                    onAskAboutLine:
-                        ({
-                          required filePath,
-                          required lineNumber,
-                          required lineContent,
-                          required question,
-                        }) => actions.askAboutLine(
-                          agentId,
-                          filePath: filePath,
-                          lineNumber: lineNumber,
-                          lineContent: lineContent,
-                          question: question,
-                        ),
-                    onManualEditSaved:
-                        ({
-                          required filePath,
-                          required beforeContent,
-                          required afterContent,
-                        }) async => actions.recordManualEdit(
-                          agentId,
-                          FileEdit(
-                            path: filePath,
-                            beforeContent: beforeContent,
-                            afterContent: afterContent,
-                          ),
-                        ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-
-    final reasoning = message.reasoning;
-    if (reasoning == null || reasoning.isEmpty) return bubble;
+    final t = AppLocalizations.of(context);
+    final message = bubble.message;
+    final view = ChatThreadService.instance.notifier.messageViewOf(message);
+    final hover = bubble.compact ? AppColors.raise : AppColors.panel;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: bubble.compact ? 14 : 6,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 2),
-          child: ReasoningPanel(text: reasoning),
+        if (view.reasoning case final reasoning?)
+          ReasoningPanel(
+            text: reasoning,
+            fontScale: fontScale,
+            seconds: view.thoughtSeconds,
+          ),
+        _MessageBody(bubble: bubble, fontScale: fontScale),
+        ChatMessageActions(
+          children: [
+            ChatCopyButton(text: message.text, hoverColor: hover),
+            if (bubble.onResend case final onResend?)
+              ChatActionButton(
+                icon: Icons.refresh,
+                tooltip: t.chatRegenerate,
+                hoverColor: hover,
+                onPressed: onResend,
+              ),
+          ],
         ),
-        bubble,
       ],
     );
   }
 }
 
+/// El contenido del mensaje, con las ediciones de archivo en su lugar.
+class _MessageBody extends StatelessWidget {
+  const _MessageBody({required this.bubble, required this.fontScale});
+
+  final ChatMessageBubble bubble;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = bubble.actions;
+    final agentId = bubble.agentId;
+
+    return ChatMessageBody(
+      message: bubble.message,
+      foreground: AppColors.ink,
+      fontScale: fontScale,
+      fontSize: bubble.compact ? 13 : 14,
+      workingDirectory:
+          AgentsService.instance.notifier.looseAgentWorkingDirectory,
+      windowAgentId: agentId,
+      onAskAboutLine:
+          ({
+            required filePath,
+            required lineNumber,
+            required lineContent,
+            required question,
+          }) => actions.askAboutLine(
+            agentId,
+            filePath: filePath,
+            lineNumber: lineNumber,
+            lineContent: lineContent,
+            question: question,
+          ),
+      onManualEditSaved:
+          ({
+            required filePath,
+            required beforeContent,
+            required afterContent,
+          }) async => actions.recordManualEdit(
+            agentId,
+            FileEdit(
+              path: filePath,
+              beforeContent: beforeContent,
+              afterContent: afterContent,
+            ),
+          ),
+    );
+  }
+}
+
+/// Borrar un mensaje sigue a mano: aparece al pasar el puntero, en la
+/// esquina, sin ocupar lugar en el hilo.
 class _HoverDeleteOverlay extends StatefulWidget {
   const _HoverDeleteOverlay({required this.onDelete, required this.child});
 
@@ -266,7 +286,7 @@ class _HoverDeleteOverlayState extends State<_HoverDeleteOverlay> {
                 shape: const CircleBorder(),
                 elevation: 2,
                 child: IconButton(
-                  tooltip: 'Eliminar mensaje',
+                  tooltip: AppLocalizations.of(context).chatDeleteMessage,
                   icon: Icon(
                     Icons.close,
                     size: 14,

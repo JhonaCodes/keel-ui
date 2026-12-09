@@ -9,6 +9,7 @@ import 'package:keel_ui/src/modules/agents/model/highlighted_line.dart';
 import 'package:keel_core/modules/agents/model/line_diff.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/code_editing_controller.dart';
 import 'package:keel_ui/src/core/ui/confirm_card.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 typedef AskAboutLineCallback =
     Future<void> Function({
@@ -386,7 +387,7 @@ class _EditTab extends StatelessWidget {
               controller: controller,
               maxLines: null,
               expands: true,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+              style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 13),
               decoration: const InputDecoration(border: InputBorder.none),
             ),
           ),
@@ -508,7 +509,7 @@ class _DiffLineRow extends StatelessWidget {
                 (numbered.afterLineNo ?? numbered.beforeLineNo ?? '')
                     .toString(),
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 12,
                   color: scheme.outline,
                 ),
@@ -519,7 +520,7 @@ class _DiffLineRow extends StatelessWidget {
               child: Text(
                 marker,
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: textColor,
@@ -530,7 +531,7 @@ class _DiffLineRow extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 12,
                     color: scheme.onSurface,
                   ),

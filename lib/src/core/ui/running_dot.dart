@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// «Acá hay algo trabajando», con cuántos si son varios.
 ///
@@ -57,7 +58,7 @@ class _RunningDotState extends State<RunningDot>
           Text(
             '${widget.count}',
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 10,
               color: scheme.primary,
             ),

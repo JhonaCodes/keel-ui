@@ -1,40 +1,27 @@
-import 'package:keel_ui/l10n/generated/app_localizations.dart';
-import 'package:keel_ui/src/core/ui/app_localizations_validation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/agents/model/effort_level.dart';
-import 'package:keel_ui/src/modules/knowledge/ui/screen/knowledge_base_form_screen.dart';
-import 'package:keel_ui/src/modules/knowledge/viewmodel/knowledge_viewmodel.dart';
-import 'package:keel_ui/src/modules/projects/model/member_color.dart';
-import 'package:keel_core/modules/projects/model/migration_coverage.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
-import 'package:keel_core/modules/projects/model/resolution_case.dart';
-import 'package:keel_core/modules/projects/model/resolution_finding.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/modules/projects/model/work_node.dart';
+import 'package:keel_core/modules/workflows/model/workflow.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/app_localizations_validation.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/knowledge/ui/screen/knowledge_base_form_screen.dart';
+import 'package:keel_ui/src/modules/projects/model/flow_progress.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/member_engine_panel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/rules/ui/screen/rule_form_screen.dart';
-import 'package:keel_ui/src/modules/rules/viewmodel/rules_viewmodel.dart';
 import 'package:keel_ui/src/modules/secrets/ui/widget/provider_credential_card.dart';
-import 'package:keel_core/modules/projects/service/resolution_engine.dart';
-import 'package:keel_core/modules/workflows/model/workflow.dart';
-import 'package:keel_ui/src/modules/workflows/viewmodel/workflows_viewmodel.dart';
 
-enum _CapabilityState {
-  done,
-  current,
-  pending,
-  blocked,
-  available,
-  notRequired,
-}
-
-/// The 272 px workflow rail from the product mockup, backed by adaptive
-/// capabilities and persisted graph nodes rather than positional steps.
+/// El estado del flujo de una sesión, como lo muestra la vista «Flow» de la
+/// columna derecha: resumen, pasos y requisitos. Todo lo que dibuja lo
+/// calcula [ProjectsViewModel.flowProgressOf]; acá solo se compone y se
+/// delegan las acciones.
 class WorkflowProgressPanel extends StatelessWidget {
   const WorkflowProgressPanel({
     super.key,
@@ -46,518 +33,414 @@ class WorkflowProgressPanel extends StatelessWidget {
 
   final Project project;
   final Session? session;
-  final Workflow? workflow;
+  final Workflow workflow;
   final List<AgentProfile> members;
-
-  List<WorkflowCapability> _capabilitiesOf(AppLocalizations t) {
-    final flow = workflow;
-    if (flow == null) return const [];
-    // The default titles localize only when l10n is handed in; the panel has a
-    // context, so it hands it in instead of falling back to English.
-    return flow.capabilities.isEmpty
-        ? defaultWorkflowCapabilities(
-            flow.kind,
-            flow.policy.resolutionRole,
-            l10n: AppLocalizationsValidation(t),
-          )
-        : flow.capabilities;
-  }
-
-  WorkNode? _nodeOf(String capabilityId) {
-    final nodes = session?.resolutionCase?.nodes ?? const <WorkNode>[];
-    final direct = nodes.where((node) => node.id == capabilityId).firstOrNull;
-    if (direct != null) return direct;
-    // Una sesión guardada ANTES del renombre tiene el nodo con el id viejo.
-    // Sin este puente su nodo en curso no aparece en ningún lado y la
-    // capacidad nueva se dibuja como pendiente, con el trabajo corriendo.
-    final legacy = kLegacyCapabilityIds[capabilityId];
-    if (legacy == null) return null;
-    return nodes.where((node) => node.id == legacy).firstOrNull;
-  }
-
-  AgentProfile? _ownerOf(WorkflowCapability capability) {
-    final node = _nodeOf(capability.id);
-    final profileId = node?.ownerProfileId.isNotEmpty == true
-        ? node!.ownerProfileId
-        : workflow == null
-        ? null
-        : project.assignedProfileId(workflow!.id, capability.id);
-    if (profileId != null) {
-      final exact = members
-          .where((member) => member.id == profileId)
-          .firstOrNull;
-      if (exact != null) return exact;
-    }
-    return memberForRole(members, node?.ownerRole ?? capability.role);
-  }
-
-  AgentProfile? _engineOf(WorkflowCapability capability) {
-    final owner = _ownerOf(capability);
-    return owner == null ? null : project.tuned(owner);
-  }
-
-  WorkflowCapability _displayCapability(
-    AppLocalizations t,
-    WorkflowCapability capability,
-  ) {
-    final node = _nodeOf(capability.id);
-    if (node == null || node.title.isNotEmpty) return capability;
-    final title = switch (node.kind) {
-      WorkNodeKind.triage => t.nodeKindTriage,
-      WorkNodeKind.impact => t.nodeKindImpact,
-      WorkNodeKind.implementation => t.nodeKindImplementation,
-      WorkNodeKind.verification => t.nodeKindVerification,
-      WorkNodeKind.custom => capability.title,
-    };
-    return capability.copyWith(title: title);
-  }
-
-  _CapabilityState _stateOf(WorkflowCapability capability) {
-    final node = _nodeOf(capability.id);
-    if (node == null) {
-      if (capability.activation == WorkflowCapabilityActivation.optional) {
-        return session?.resolutionCase?.status == ResolutionCaseStatus.completed
-            ? _CapabilityState.notRequired
-            : _CapabilityState.available;
-      }
-      return _CapabilityState.pending;
-    }
-    return switch (node.status) {
-      WorkNodeStatus.done => _CapabilityState.done,
-      WorkNodeStatus.running => _CapabilityState.current,
-      WorkNodeStatus.pending => _CapabilityState.pending,
-      WorkNodeStatus.paused ||
-      WorkNodeStatus.blocked => _CapabilityState.blocked,
-    };
-  }
-
-  bool _canAssign(WorkflowCapability capability) {
-    final status = _nodeOf(capability.id)?.status;
-    return status != WorkNodeStatus.running && status != WorkNodeStatus.done;
-  }
-
-  Future<void> _assignProjectAgent(
-    BuildContext context,
-    WorkflowCapability capability,
-  ) async {
-    final flow = workflow;
-    if (flow == null || !_canAssign(capability)) return;
-    final picked = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(
-          AppLocalizations.of(context).panelAgentForNode(capability.title),
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
-            child: Text(
-              AppLocalizations.of(context).panelOverrideScope(project.name),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop(''),
-            child: Text('Usar default (${capability.role})'),
-          ),
-          for (final member in members)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(member.id),
-              child: Text('@${member.name} · ${member.role}'),
-            ),
-        ],
-      ),
-    );
-    if (picked == null) return;
-    ProjectsService.instance.notifier.setWorkflowNodeAssignment(
-      project.id,
-      flow.id,
-      capability.id,
-      picked.isEmpty ? null : picked,
-    );
-  }
-
-  Future<void> _assignSharedRole(
-    BuildContext context,
-    WorkflowCapability capability,
-  ) async {
-    final flow = workflow;
-    if (flow == null || !_canAssign(capability)) return;
-    final capabilities = _capabilitiesOf(AppLocalizations.of(context));
-    final roles = {
-      for (final member in members)
-        if (member.role.trim().isNotEmpty) member.role.trim(),
-    }.toList()..sort();
-    final picked = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(AppLocalizations.of(context).panelChangeSharedDefault),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
-            child: Text(
-              AppLocalizations.of(context).panelSharedChangeScope(flow.name),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          for (final role in roles)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(role),
-              child: Text(role),
-            ),
-        ],
-      ),
-    );
-    if (picked == null) return;
-    WorkflowsService.instance.notifier.updateWorkflow(
-      flow.id,
-      name: flow.name,
-      whenToApply: flow.whenToApply,
-      capabilities: [
-        for (final entry in capabilities)
-          entry.id == capability.id ? entry.copyWith(role: picked) : entry,
-      ],
-    );
-  }
-
-  Future<void> _tuneEngine(
-    BuildContext context,
-    WorkflowCapability capability,
-  ) async {
-    final owner = _ownerOf(capability);
-    if (owner == null || !_canAssign(capability)) return;
-    await openMemberEnginePanel(context, project: project, member: owner);
-  }
-
-  String? _consultedIn(AppLocalizations t, String nodeId) {
-    final names = <String>{};
-    for (final message in session?.messages ?? const []) {
-      if (message.workNodeId != nodeId ||
-          message.consultOfProfileId == null ||
-          message.authorProfileId == null) {
-        continue;
-      }
-      final member = members
-          .where((entry) => entry.id == message.authorProfileId)
-          .firstOrNull;
-      if (member != null) names.add(member.name);
-    }
-    return names.isEmpty ? null : t.panelConsultedTo(names.join(', '));
-  }
-
-  List<ResolutionFinding> _findingsOf(String nodeId) =>
-      session?.resolutionCase?.findings
-          .where((finding) => finding.affectedNodeId == nodeId)
-          .toList() ??
-      const [];
-
-  List<String> _gatesOf(String capabilityId) {
-    final gates = workflow?.policy.qualityGates ?? const [];
-    return [
-      for (final gate in gates)
-        if ((gate == WorkflowQualityGate.analysis &&
-                (capabilityId == 'planner' || capabilityId == 'triage')) ||
-            (gate != WorkflowQualityGate.analysis &&
-                capabilityId == 'verification'))
-          gate.name,
-    ];
-  }
-
-  String? _coverageOf(AppLocalizations t, String capabilityId) {
-    if (capabilityId != 'impact') return null;
-    final coverage = session?.resolutionCase?.coverage ?? const [];
-    if (coverage.isEmpty) return null;
-    final resolved = coverage
-        .where((entry) => entry.status != MigrationCoverageStatus.pending)
-        .length;
-    return t.panelCoverageMatrix(resolved, coverage.length);
-  }
-
-  Future<void> _activateCapability(
-    BuildContext context,
-    WorkflowCapability capability,
-  ) async {
-    final open = session;
-    if (open == null) return;
-    final error = await ProjectsService.instance.notifier
-        .activateWorkflowCapability(project.id, open.id, capability.id);
-    if (error != null && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
-    }
-  }
-
-  Future<void> _approveCapability(
-    BuildContext context,
-    WorkflowCapability capability,
-  ) async {
-    final open = session;
-    if (open == null) return;
-    final error = await ProjectsService.instance.notifier
-        .approveWorkflowCapability(project.id, open.id, capability.id);
-    if (error != null && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
-    }
-  }
-
-  Future<void> _addRule(BuildContext context) async {
-    final rules = RulesService.instance.notifier.data.rules
-        .where((rule) => !project.ruleNames.contains(rule.name))
-        .toList();
-    if (rules.isEmpty) return openRuleFormScreen(context);
-    final picked = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(AppLocalizations.of(context).panelAddRule),
-        children: [
-          for (final rule in rules)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(rule.name),
-              child: Text(rule.name),
-            ),
-        ],
-      ),
-    );
-    if (picked != null) {
-      ProjectsService.instance.notifier.addRule(project.id, picked);
-    }
-  }
-
-  Future<void> _addKnowledge(BuildContext context) async {
-    final bases = KnowledgeService.instance.notifier.data.bases
-        .where((base) => !project.knowledgeBaseNames.contains(base.name))
-        .toList();
-    if (bases.isEmpty) return openKnowledgeBaseFormScreen(context);
-    final picked = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(AppLocalizations.of(context).panelAddKnowledge),
-        children: [
-          for (final base in bases)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(base.name),
-              child: Text(base.name),
-            ),
-        ],
-      ),
-    );
-    if (picked != null) {
-      ProjectsService.instance.notifier.addKnowledgeBase(project.id, picked);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    final flow = workflow;
-    final capabilities = _capabilitiesOf(AppLocalizations.of(context));
-    final resolution = session?.resolutionCase;
-    final done =
-        resolution?.nodes
-            .where((node) => node.status == WorkNodeStatus.done)
-            .length ??
-        0;
-    final active =
-        resolution?.nodes.length ??
-        capabilities
-            .where(
-              (entry) =>
-                  entry.activation == WorkflowCapabilityActivation.required,
-            )
-            .length;
-    final engines = {
-      for (final capability in capabilities)
-        if (_ownerOf(capability) case final owner?)
-          project.tuned(owner).provider,
-    };
-    final requiredSkills = {
-      ...?flow?.skillNames,
-      ...?flow?.policy.requiredSkillNames,
-    };
-    final rules = {...?flow?.policy.requiredRuleNames, ...project.ruleNames};
-    final knowledge = {
-      ...?flow?.policy.requiredKnowledgeBaseNames,
-      ...project.knowledgeBaseNames,
-    };
-    final preflight = resolution?.preflight;
-    final credentialProviders = {
-      ...engines.where((entry) => entry.requiresApiKey),
-      for (final secret in preflight?.missingSecrets ?? const <String>[])
-        ...AgentProvider.values.where((entry) => entry.secretName == secret),
-    };
-
+    final t = AppLocalizations.of(context);
+    final progress = ProjectsService.instance.notifier.flowProgressOf(
+      project,
+      session,
+      workflow,
+      members,
+      l10n: AppLocalizationsValidation(t),
+    );
+    final actions = _FlowActions(
+      project: project,
+      session: session,
+      workflow: workflow,
+      members: members,
+      progress: progress,
+    );
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       children: [
-        _GroupHead(label: AppLocalizations.of(context).panelTitleInProgress),
-        if (flow == null)
-          _PanelNote(AppLocalizations.of(context).panelNoWorkflowSelected)
-        else ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 12, 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    flow.name,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                Text(
-                  AppLocalizations.of(context).panelProgressOf(done, active),
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 10,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 12, 8),
-            child: Text(
-              AppLocalizations.of(context).panelReviewCycles(
-                resolution?.reviewCycleCount ?? 0,
-                flow.policy.maxReviewCycles,
-              ),
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 9.5,
-                color: Theme.of(context).colorScheme.outline,
-              ),
-            ),
-          ),
-          if (preflight != null && preflight.performed && !preflight.ready)
-            _PanelNote('Preflight bloqueado: ${preflight.errorSummary}'),
-          for (var index = 0; index < capabilities.length; index++)
-            _CapabilityRow(
-              capability: _displayCapability(
-                AppLocalizations.of(context),
-                capabilities[index],
-              ),
-              isLast: index == capabilities.length - 1,
-              state: _stateOf(capabilities[index]),
-              owner: _ownerOf(capabilities[index]),
-              engine: _engineOf(capabilities[index]),
-              isTuned: project.memberTuning.containsKey(
-                _ownerOf(capabilities[index])?.id,
-              ),
-              ownerIndex: members.indexWhere(
-                (member) => member.id == _ownerOf(capabilities[index])?.id,
-              ),
-              consulted: _consultedIn(
-                AppLocalizations.of(context),
-                capabilities[index].id,
-              ),
-              findings: _findingsOf(capabilities[index].id),
-              gates: _gatesOf(capabilities[index].id),
-              coverage: _coverageOf(
-                AppLocalizations.of(context),
-                capabilities[index].id,
-              ),
-              canEdit: _canAssign(capabilities[index]),
-              onAssign: () => _assignProjectAgent(context, capabilities[index]),
-              onSharedRole: () =>
-                  _assignSharedRole(context, capabilities[index]),
-              onTuneEngine: () => _tuneEngine(context, capabilities[index]),
-              onActivate: () =>
-                  _activateCapability(context, capabilities[index]),
-              onApprove:
-                  capabilities[index].executor ==
-                          WorkflowExecutor.manualApproval &&
-                      _nodeOf(capabilities[index].id)?.status ==
-                          WorkNodeStatus.paused
-                  ? () => _approveCapability(context, capabilities[index])
-                  : null,
-            ),
-        ],
-        if (requiredSkills.isNotEmpty) ...[
-          _GroupHead(label: AppLocalizations.of(context).panelSectionSkills),
-          for (final skill in requiredSkills)
-            _BulletRow(
-              label: skill,
-              filled: false,
-              required: true,
-              missing: preflight?.missingSkills.contains(skill) ?? false,
-            ),
-        ],
-        _GroupHead(
-          label: AppLocalizations.of(context).panelSectionRules,
-          onAdd: () => _addRule(context),
+        _FlowSummary(progress: progress),
+        const SizedBox(height: 12),
+        if (progress.preflightError.isNotEmpty)
+          _PanelNote(t.dockFlowPreflightBlocked(progress.preflightError)),
+        ...progress.steps.map(
+          (step) => _CapabilityRow(step: step, actions: actions),
         ),
-        for (final rule in rules)
-          _BulletRow(
-            label: rule,
-            filled: true,
-            required: flow?.policy.requiredRuleNames.contains(rule) ?? false,
-            missing: preflight?.missingRules.contains(rule) ?? false,
-            onRemove: project.ruleNames.contains(rule)
-                ? () => ProjectsService.instance.notifier.removeRule(
-                    project.id,
-                    rule,
-                  )
-                : null,
+        if (progress.skills.isNotEmpty) ...[
+          _FoldHead(label: t.dockFlowSkills),
+          ...progress.skills.map(
+            (requirement) => _BulletRow(requirement: requirement),
           ),
-        _GroupHead(
-          label: AppLocalizations.of(context).panelSectionKnowledge,
-          onAdd: () => _addKnowledge(context),
+        ],
+        _FoldHead(
+          label: t.dockFlowKnowledge,
+          onAdd: () => actions.addKnowledge(context),
         ),
-        for (final base in knowledge)
-          _BulletRow(
-            label: base,
-            filled: false,
-            required:
-                flow?.policy.requiredKnowledgeBaseNames.contains(base) ?? false,
-            missing: preflight?.missingKnowledge.contains(base) ?? false,
-            onRemove: project.knowledgeBaseNames.contains(base)
-                ? () => ProjectsService.instance.notifier.removeKnowledgeBase(
-                    project.id,
-                    base,
-                  )
-                : null,
+        ...progress.knowledge.map(
+          (requirement) => _BulletRow(
+            requirement: requirement,
+            onRemove: () => ProjectsService.instance.notifier
+                .removeKnowledgeBase(project.id, requirement.name),
           ),
-        for (final provider in credentialProviders)
-          ProviderCredentialCard(provider: provider, compact: true),
+        ),
+        _FoldHead(
+          label: t.dockFlowRules,
+          onAdd: () => actions.addRule(context),
+        ),
+        ...progress.rules.map(
+          (requirement) => _BulletRow(
+            requirement: requirement,
+            onRemove: () => ProjectsService.instance.notifier.removeRule(
+              project.id,
+              requirement.name,
+            ),
+          ),
+        ),
+        ...progress.credentialProviders.map(
+          (provider) =>
+              ProviderCredentialCard(provider: provider, compact: true),
+        ),
       ],
     );
   }
 }
 
-class _GroupHead extends StatelessWidget {
-  const _GroupHead({required this.label, this.onAdd});
+/// Las acciones de los pasos: abren un diálogo o un panel y, con lo que se
+/// eligió, llaman al ViewModel. No deciden nada por su cuenta.
+class _FlowActions {
+  const _FlowActions({
+    required this.project,
+    required this.session,
+    required this.workflow,
+    required this.members,
+    required this.progress,
+  });
+
+  final Project project;
+  final Session? session;
+  final Workflow workflow;
+  final List<AgentProfile> members;
+  final FlowProgress progress;
+
+  ProjectsViewModel get _projects => ProjectsService.instance.notifier;
+
+  Future<void> assignAgent(BuildContext context, FlowStep step) async {
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (context) => _PickDialog(
+        title: AppLocalizations.of(
+          context,
+        ).panelAgentForNode(step.capability.title),
+        note: AppLocalizations.of(context).panelOverrideScope(project.name),
+        options: [
+          _PickOption(
+            value: '',
+            label: AppLocalizations.of(
+              context,
+            ).dockFlowUseDefaultRole(step.capability.role),
+          ),
+          ...members.map(
+            (member) => _PickOption(
+              value: member.id,
+              label: '@${member.name} · ${member.role}',
+            ),
+          ),
+        ],
+      ),
+    );
+    if (picked == null) return;
+    _projects.setWorkflowNodeAssignment(
+      project.id,
+      workflow.id,
+      step.capability.id,
+      picked.isEmpty ? null : picked,
+    );
+  }
+
+  Future<void> changeSharedRole(BuildContext context, FlowStep step) async {
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (context) => _PickDialog(
+        title: AppLocalizations.of(context).panelChangeSharedDefault,
+        note: AppLocalizations.of(
+          context,
+        ).panelSharedChangeScope(workflow.name),
+        options: _projects
+            .sharedRolesOf(members)
+            .map((role) => _PickOption(value: role, label: role))
+            .toList(),
+      ),
+    );
+    if (picked == null) return;
+    _projects.setCapabilityRole(workflow, progress, step.capability.id, picked);
+  }
+
+  Future<void> tuneEngine(BuildContext context, FlowStep step) async {
+    final owner = step.owner;
+    if (owner == null) return;
+    await openMemberEnginePanel(context, project: project, member: owner);
+  }
+
+  Future<void> activate(BuildContext context, FlowStep step) async {
+    final open = session;
+    if (open == null) return;
+    final error = await _projects.activateWorkflowCapability(
+      project.id,
+      open.id,
+      step.capability.id,
+    );
+    if (error != null && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
+  Future<void> approve(BuildContext context, FlowStep step) async {
+    final open = session;
+    if (open == null) return;
+    final error = await _projects.approveWorkflowCapability(
+      project.id,
+      open.id,
+      step.capability.id,
+    );
+    if (error != null && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
+  Future<void> addRule(BuildContext context) async {
+    final rules = _projects.rulesMissingFrom(project);
+    if (rules.isEmpty) return openRuleFormScreen(context);
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (context) => _PickDialog(
+        title: AppLocalizations.of(context).panelAddRule,
+        options: rules
+            .map((name) => _PickOption(value: name, label: name))
+            .toList(),
+      ),
+    );
+    if (picked != null) _projects.addRule(project.id, picked);
+  }
+
+  Future<void> addKnowledge(BuildContext context) async {
+    final bases = _projects.knowledgeMissingFrom(project);
+    if (bases.isEmpty) return openKnowledgeBaseFormScreen(context);
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (context) => _PickDialog(
+        title: AppLocalizations.of(context).panelAddKnowledge,
+        options: bases
+            .map((name) => _PickOption(value: name, label: name))
+            .toList(),
+      ),
+    );
+    if (picked != null) _projects.addKnowledgeBase(project.id, picked);
+  }
+}
+
+class _PickOption {
+  const _PickOption({required this.value, required this.label});
+
+  final String value;
+  final String label;
+}
+
+/// Un diálogo de elegir una opción de una lista, con una nota opcional.
+class _PickDialog extends StatelessWidget {
+  const _PickDialog({required this.title, required this.options, this.note});
+
+  final String title;
+  final List<_PickOption> options;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    return SimpleDialog(
+      title: Text(title),
+      children: [
+        if (note case final String text)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
+            child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+          ),
+        ...options.map(
+          (option) => SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(option.value),
+            child: Text(option.label),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Textos y colores de cada estado: presentación, no lógica.
+extension on FlowStepState {
+  String toLabel(AppLocalizations t) => switch (this) {
+    FlowStepState.done => t.panelStateDone,
+    FlowStepState.current => t.panelStateCurrent,
+    FlowStepState.pending => t.panelStatePending,
+    FlowStepState.blocked => t.panelStateBlocked,
+    FlowStepState.available => t.panelStateAvailable,
+    FlowStepState.notRequired => t.panelStateNotRequired,
+  };
+
+  Color get segmentColor => switch (this) {
+    FlowStepState.done => AppColors.added,
+    FlowStepState.current => AppColors.brass,
+    FlowStepState.blocked => AppColors.removed,
+    FlowStepState.pending ||
+    FlowStepState.available ||
+    FlowStepState.notRequired => AppColors.rule,
+  };
+}
+
+extension on FlowPhase {
+  String toLabel(AppLocalizations t) => switch (this) {
+    FlowPhase.running => t.dockFlowRunning,
+    FlowPhase.waiting => t.dockFlowWaiting,
+    FlowPhase.idle => t.dockFlowIdle,
+    FlowPhase.finished => t.dockFlowFinished,
+  };
+}
+
+extension on FlowStep {
+  /// El título del paso; los nodos sin título propio se titulan por su tipo.
+  String toTitle(AppLocalizations t) => switch (nodeKind) {
+    WorkNodeKind.triage => t.nodeKindTriage,
+    WorkNodeKind.impact => t.nodeKindImpact,
+    WorkNodeKind.implementation => t.nodeKindImplementation,
+    WorkNodeKind.verification => t.nodeKindVerification,
+    WorkNodeKind.custom || null => capability.title,
+  };
+
+  String toWhoLine(AppLocalizations t) => [
+    owner?.name ?? t.panelNoAgentForRole(capability.role),
+    recovering ? t.dockFlowRecovering : state.toLabel(t),
+  ].join(' · ');
+}
+
+extension on AgentProfile {
+  String toEngineLabel() {
+    final level = provider == AgentProvider.codex
+        ? ''
+        : ' · ${effortLabel(effort)}';
+    return '${modelLabelFor(provider, model)}$level · ${provider.label}';
+  }
+}
+
+extension on double {
+  String toUsd() => 'US\$ ${toStringAsFixed(2)}';
+}
+
+/// «5 de 7 pasos · corriendo», la barra con un segmento por paso y los
+/// datos del caso.
+class _FlowSummary extends StatelessWidget {
+  const _FlowSummary({required this.progress});
+
+  final FlowProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        Row(
+          crossAxisAlignment: .baseline,
+          textBaseline: .alphabetic,
+          children: [
+            Text(
+              t.dockFlowStepsOf(progress.doneCount, progress.totalCount),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: .w600,
+                color: AppColors.ink,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              progress.phase.toLabel(t),
+              style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            ...progress.countedStates.indexed.map(
+              (entry) => Expanded(
+                child: Container(
+                  height: 4,
+                  margin: EdgeInsets.only(left: entry.$1 == 0 ? 0 : 3),
+                  decoration: BoxDecoration(
+                    color: entry.$2.segmentColor,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 14,
+          children: [
+            _Fact(text: t.dockFlowSpent(progress.costUsd.toUsd())),
+            _Fact(text: t.dockFlowAudits(progress.audits)),
+            _Fact(text: t.dockFlowRecoveries(progress.recoveries)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
+  );
+}
+
+/// El encabezado de una sección al pie (skills, conocimiento, reglas), con
+/// su «+» cuando se puede agregar.
+class _FoldHead extends StatelessWidget {
+  const _FoldHead({required this.label, this.onAdd});
 
   final String label;
   final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 12, onAdd == null ? 16 : 6, 5),
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 8),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.rule)),
+      ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 10,
-                letterSpacing: 1.1,
-                color: Theme.of(context).colorScheme.outline,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
             ),
           ),
-          if (onAdd != null)
+          if (onAdd case final VoidCallback add)
             IconButton(
               tooltip: AppLocalizations.of(context).panelAddToProject,
-              onPressed: onAdd,
+              onPressed: add,
               icon: const Icon(Icons.add, size: 15),
+              color: AppColors.inkSoft,
               constraints: const BoxConstraints.tightFor(width: 26, height: 26),
-              padding: EdgeInsets.zero,
+              padding: .zero,
             ),
         ],
       ),
@@ -566,375 +449,371 @@ class _GroupHead extends StatelessWidget {
 }
 
 class _CapabilityRow extends StatelessWidget {
-  const _CapabilityRow({
-    required this.capability,
-    required this.isLast,
-    required this.state,
-    required this.owner,
-    required this.engine,
-    required this.isTuned,
-    required this.ownerIndex,
-    required this.consulted,
-    required this.findings,
-    required this.gates,
-    required this.coverage,
-    required this.canEdit,
-    required this.onAssign,
-    required this.onSharedRole,
-    required this.onTuneEngine,
-    required this.onActivate,
-    this.onApprove,
-  });
+  const _CapabilityRow({required this.step, required this.actions});
 
-  final WorkflowCapability capability;
-  final bool isLast;
-  final _CapabilityState state;
-  final AgentProfile? owner;
-  final AgentProfile? engine;
-  final bool isTuned;
-  final int ownerIndex;
-  final String? consulted;
-  final List<ResolutionFinding> findings;
-  final List<String> gates;
-  final String? coverage;
-  final bool canEdit;
-  final VoidCallback onAssign;
-  final VoidCallback onSharedRole;
-  final VoidCallback onTuneEngine;
-  final VoidCallback onActivate;
-  final VoidCallback? onApprove;
+  final FlowStep step;
+  final _FlowActions actions;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final accent = switch (state) {
-      _CapabilityState.done => scheme.tertiary,
-      _CapabilityState.current => scheme.primary,
-      _CapabilityState.blocked => scheme.error,
-      _CapabilityState.available => scheme.secondary,
-      _CapabilityState.pending ||
-      _CapabilityState.notRequired => scheme.outline,
-    };
-    final filled = state == _CapabilityState.done;
-    final faded = state == _CapabilityState.notRequired;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
+    final t = AppLocalizations.of(context);
+    final skipped = step.state == FlowStepState.notRequired;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: .start,
+        children: [
+          SizedBox(
+            width: 22,
+            child: Column(
               children: [
-                Container(
-                  width: 11,
-                  height: 11,
-                  margin: const EdgeInsets.only(top: 3),
-                  decoration: BoxDecoration(
-                    color: filled ? accent : Colors.transparent,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: accent,
-                      width: state == _CapabilityState.current ? 2.5 : 1.5,
-                    ),
-                  ),
-                ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(
-                      width: 1.5,
-                      margin: const EdgeInsets.symmetric(vertical: 3),
-                      color: filled ? accent : scheme.outlineVariant,
-                    ),
+                const SizedBox(height: 7),
+                _StateGlyph(state: step.state, recovering: step.recovering),
+                if (!step.isLast)
+                  const Expanded(
+                    child: VerticalDivider(width: 1, color: AppColors.rule),
                   ),
               ],
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 13),
-                child: Opacity(
-                  opacity: faded ? 0.48 : 1,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              capability.title,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: state == _CapabilityState.current
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                          ),
-                          InkWell(
-                            onTap: state == _CapabilityState.available
-                                ? onActivate
-                                : null,
-                            child: Tooltip(
-                              message: state == _CapabilityState.available
-                                  ? AppLocalizations.of(
-                                      context,
-                                    ).panelActivateOptional
-                                  : _stateLabel(
-                                      AppLocalizations.of(context),
-                                      state,
-                                    ),
-                              child: Text(
-                                _stateLabel(
-                                  AppLocalizations.of(context),
-                                  state,
-                                ),
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 9.5,
-                                  color: accent,
-                                  decoration:
-                                      state == _CapabilityState.available
-                                      ? TextDecoration.underline
-                                      : null,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.smart_toy_outlined,
-                            size: 15,
-                            color: owner == null
-                                ? scheme.error
-                                : memberColorFor(ownerIndex),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: InkWell(
-                              onTap: canEdit ? onAssign : null,
-                              child: Text(
-                                owner?.name ??
-                                    AppLocalizations.of(
-                                      context,
-                                    ).panelNoAgentForRole(capability.role),
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11,
-                                  color: owner == null
-                                      ? scheme.error
-                                      : scheme.outline,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (canEdit)
-                            InkWell(
-                              onTap: onSharedRole,
-                              child: Tooltip(
-                                message: AppLocalizations.of(
-                                  context,
-                                ).panelChangeDefaultRole,
-                                child: Icon(
-                                  Icons.more_horiz,
-                                  size: 15,
-                                  color: scheme.outline,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      if (engine != null)
-                        _EngineLine(
-                          engine: engine!,
-                          isTuned: isTuned,
-                          onTap: canEdit ? onTuneEngine : null,
-                        ),
-                      Text(
-                        _executorLabel(
-                          AppLocalizations.of(context),
-                          capability.executor,
-                        ),
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 9.5,
-                          color: scheme.outline,
-                        ),
-                      ),
-                      if (onApprove != null)
-                        TextButton.icon(
-                          onPressed: onApprove,
-                          icon: const Icon(Icons.verified_outlined, size: 15),
-                          label: Text(
-                            AppLocalizations.of(
-                              context,
-                            ).panelApproveAndContinue,
-                          ),
-                        ),
-                      if (consulted != null)
-                        Text(
-                          consulted!,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontStyle: FontStyle.italic,
-                            color: scheme.outline,
-                          ),
-                        ),
-                      if (gates.isNotEmpty)
-                        Text(
-                          'gates · ${gates.join(', ')}',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            color: scheme.outline,
-                          ),
-                        ),
-                      if (coverage != null)
-                        Text(
-                          coverage!,
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            color: scheme.outline,
-                          ),
-                        ),
-                      for (final finding in findings)
-                        Text(
-                          '⚠ ${finding.evidence.summary}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 10, color: scheme.error),
-                        ),
-                    ],
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    step.toTitle(t),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: step.state == FlowStepState.current
+                          ? .w600
+                          : .w400,
+                      color: skipped ? AppColors.inkSoft : AppColors.ink,
+                      decoration: skipped ? TextDecoration.lineThrough : null,
+                      decorationColor: AppColors.inkFaint,
+                    ),
                   ),
-                ),
+                  InkWell(
+                    onTap: step.canEdit
+                        ? () => actions.assignAgent(context, step)
+                        : null,
+                    child: Text(
+                      step.toWhoLine(t),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: step.owner == null
+                            ? AppColors.removed
+                            : AppColors.inkSoft,
+                      ),
+                    ),
+                  ),
+                  if (step.engine case final AgentProfile engine)
+                    InkWell(
+                      onTap: step.canEdit
+                          ? () => actions.tuneEngine(context, step)
+                          : null,
+                      child: Text(
+                        engine.toEngineLabel(),
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: step.isTuned
+                              ? AppColors.brass
+                              : AppColors.inkSoft,
+                        ),
+                      ),
+                    ),
+                  if (step.capability.executor ==
+                      WorkflowExecutor.manualApproval)
+                    _SmallNote(text: t.panelExecutorManualApproval),
+                  if (step.canApprove)
+                    TextButton.icon(
+                      onPressed: () => actions.approve(context, step),
+                      icon: const Icon(Icons.verified_outlined, size: 15),
+                      label: Text(t.panelApproveAndContinue),
+                    ),
+                  if (step.consultedNames.isNotEmpty)
+                    _SmallNote(
+                      text: t.panelConsultedTo(step.consultedNames.join(', ')),
+                    ),
+                  if (step.gates.isNotEmpty)
+                    _SmallNote(text: 'gates · ${step.gates.join(', ')}'),
+                  if (step.hasCoverage)
+                    _SmallNote(
+                      text: t.panelCoverageMatrix(
+                        step.coverageResolved,
+                        step.coverageTotal,
+                      ),
+                    ),
+                  ...step.findings.map(
+                    (finding) => _FindingNote(text: finding.evidence.summary),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Column(
+              crossAxisAlignment: .end,
+              children: [
+                if (step.state == FlowStepState.available)
+                  _ActivatePill(
+                    label: t.dockFlowActivate,
+                    onTap: () => actions.activate(context, step),
+                  ),
+                if (step.canEdit)
+                  _StepMenu(
+                    onAssign: () => actions.assignAgent(context, step),
+                    onSharedRole: () => actions.changeSharedRole(context, step),
+                    onTuneEngine: () => actions.tuneEngine(context, step),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-String _stateLabel(AppLocalizations t, _CapabilityState state) =>
-    switch (state) {
-      _CapabilityState.done => t.panelStateDone,
-      _CapabilityState.current => t.panelStateCurrent,
-      _CapabilityState.pending => t.panelStatePending,
-      _CapabilityState.blocked => t.panelStateBlocked,
-      _CapabilityState.available => t.panelStateAvailable,
-      _CapabilityState.notRequired => t.panelStateNotRequired,
-    };
+/// El círculo de estado de un paso: hecho, en curso, recuperándose,
+/// pendiente, bloqueado, opcional o no requerido, cada uno con forma propia.
+class _StateGlyph extends StatelessWidget {
+  const _StateGlyph({required this.state, required this.recovering});
 
-String _executorLabel(AppLocalizations t, WorkflowExecutor executor) =>
-    switch (executor) {
-      WorkflowExecutor.newSession => t.panelExecutorNewSession,
-      WorkflowExecutor.resumeParent => t.panelExecutorResumeParent,
-      WorkflowExecutor.providerSubagent => t.panelExecutorSubagent,
-      WorkflowExecutor.manualApproval => t.panelExecutorManualApproval,
-    };
-
-class _EngineLine extends StatelessWidget {
-  const _EngineLine({
-    required this.engine,
-    required this.isTuned,
-    required this.onTap,
-  });
-
-  final AgentProfile engine;
-  final bool isTuned;
-  final VoidCallback? onTap;
+  final FlowStepState state;
+  final bool recovering;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final effort = engine.provider == AgentProvider.codex
-        ? ''
-        : ' · ${effortLabel(engine.effort)}';
-    return Padding(
-      padding: const EdgeInsets.only(top: 3, left: 21),
-      child: InkWell(
-        onTap: onTap,
+    return switch (state) {
+      FlowStepState.current => SizedBox.square(
+        dimension: 18,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: recovering ? AppColors.removed : AppColors.brass,
+        ),
+      ),
+      FlowStepState.done => const _Glyph(
+        tint: AppColors.added,
+        child: Icon(Icons.check, size: 12, color: AppColors.added),
+      ),
+      FlowStepState.blocked => const _Glyph(
+        fill: AppColors.removed,
         child: Text(
-          '${modelLabelFor(engine.provider, engine.model)}$effort · '
-          '${engine.provider.label}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          '!',
           style: TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 10,
-            color: isTuned ? scheme.primary : scheme.outlineVariant,
+            fontSize: 11,
+            fontWeight: .w700,
+            color: AppColors.ink,
           ),
+        ),
+      ),
+      FlowStepState.pending => const _Glyph(border: AppColors.inkSoft),
+      FlowStepState.available => const _Glyph(border: AppColors.brass),
+      FlowStepState.notRequired => const _Glyph(border: AppColors.inkFaint),
+    };
+  }
+}
+
+/// Un círculo de 20: relleno, tinte translúcido o borde.
+class _Glyph extends StatelessWidget {
+  const _Glyph({this.fill, this.tint, this.border, this.child});
+
+  final Color? fill;
+
+  /// Color que se mezcla al 24 % sobre el fondo del panel.
+  final Color? tint;
+  final Color? border;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final outline = border;
+    final wash = tint;
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: .center,
+      decoration: BoxDecoration(
+        shape: .circle,
+        color:
+            fill ??
+            (wash == null
+                ? AppColors.panel
+                : Color.alphaBlend(
+                    wash.withValues(alpha: 0.24),
+                    AppColors.panel,
+                  )),
+        border: outline == null ? null : Border.all(color: outline, width: 1.5),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _ActivatePill extends StatelessWidget {
+  const _ActivatePill({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.brass),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 11.5, color: AppColors.brass),
         ),
       ),
     );
   }
 }
 
-class _BulletRow extends StatelessWidget {
-  const _BulletRow({
-    required this.label,
-    required this.filled,
-    required this.required,
-    this.missing = false,
-    this.onRemove,
+/// El menú ⋯ de un paso: cambiar el agente, el rol por defecto o el modelo.
+class _StepMenu extends StatelessWidget {
+  const _StepMenu({
+    required this.onAssign,
+    required this.onSharedRole,
+    required this.onTuneEngine,
   });
 
-  final String label;
-  final bool filled;
-  final bool required;
-  final bool missing;
+  final VoidCallback onAssign;
+  final VoidCallback onSharedRole;
+  final VoidCallback onTuneEngine;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return PopupMenuButton<VoidCallback>(
+      tooltip: t.dockFlowStepOptions,
+      icon: const Icon(Icons.more_horiz, size: 16),
+      iconColor: AppColors.inkFaint,
+      padding: .zero,
+      onSelected: (action) => action(),
+      itemBuilder: (context) => [
+        PopupMenuItem(value: onAssign, child: Text(t.dockFlowChangeAgent)),
+        PopupMenuItem(
+          value: onSharedRole,
+          child: Text(t.panelChangeDefaultRole),
+        ),
+        PopupMenuItem(value: onTuneEngine, child: Text(t.dockFlowTuneModel)),
+      ],
+    );
+  }
+}
+
+class _SmallNote extends StatelessWidget {
+  const _SmallNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+    ),
+  );
+}
+
+/// Una falla del paso: la que la autorrecuperación está atendiendo.
+class _FindingNote extends StatelessWidget {
+  const _FindingNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: Row(
+      crossAxisAlignment: .start,
+      children: [
+        const Text(
+          '↻ ',
+          style: TextStyle(fontSize: 12, color: AppColors.removed),
+        ),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: .ellipsis,
+            style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _BulletRow extends StatelessWidget {
+  const _BulletRow({required this.requirement, this.onRemove});
+
+  final FlowRequirement requirement;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = AppLocalizations.of(context);
+    final tone = requirement.missing ? AppColors.removed : AppColors.inkSoft;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 3, 6, 3),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
           Container(
-            width: 8,
-            height: 8,
+            width: 6,
+            height: 6,
             decoration: BoxDecoration(
-              color: filled && !missing ? scheme.primary : Colors.transparent,
-              border: Border.all(
-                color: missing ? scheme.error : scheme.primary,
-                width: 1.2,
-              ),
+              color: tone,
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                color: missing ? scheme.error : null,
-              ),
+              requirement.name,
+              overflow: .ellipsis,
+              style: TextStyle(fontSize: 12.5, color: tone),
             ),
           ),
-          if (required)
+          if (requirement.required)
             Tooltip(
-              message: AppLocalizations.of(context).panelRequiredByWorkflow,
-              child: Icon(Icons.lock_outline, size: 12, color: scheme.outline),
+              message: t.panelRequiredByWorkflow,
+              child: const Icon(
+                Icons.lock_outline,
+                size: 12,
+                color: AppColors.inkFaint,
+              ),
             ),
-          if (missing)
+          if (requirement.missing)
             Tooltip(
-              message: AppLocalizations.of(context).panelMissingBlocksPreflight,
-              child: Icon(Icons.error_outline, size: 13, color: scheme.error),
+              message: t.panelMissingBlocksPreflight,
+              child: const Icon(
+                Icons.error_outline,
+                size: 13,
+                color: AppColors.removed,
+              ),
             ),
-          if (onRemove != null)
+          if (requirement.removable)
             IconButton(
-              tooltip: AppLocalizations.of(context).panelRemoveFromProject,
+              tooltip: t.panelRemoveFromProject,
               onPressed: onRemove,
               icon: const Icon(Icons.close, size: 13),
+              color: AppColors.inkFaint,
               constraints: const BoxConstraints.tightFor(width: 26, height: 26),
-              padding: EdgeInsets.zero,
+              padding: .zero,
             ),
         ],
       ),
@@ -949,7 +828,10 @@ class _PanelNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-    child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
+    ),
   );
 }

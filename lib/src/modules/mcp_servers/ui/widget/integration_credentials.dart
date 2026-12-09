@@ -5,6 +5,7 @@ import 'package:keel_core/integrations/mcp_catalog/mcp_catalog.dart';
 import 'package:keel_core/modules/secrets/model/secret.dart';
 import 'package:keel_ui/src/modules/secrets/ui/screen/secret_form_screen.dart';
 import 'package:keel_ui/src/modules/secrets/viewmodel/secrets_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Las credenciales que una ficha del catálogo declara, con su estado.
 ///
@@ -32,7 +33,7 @@ class IntegrationCredentials extends StatelessWidget {
             Text(
               'CREDENCIALES QUE PIDE',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 10,
                 letterSpacing: 1.2,
                 color: scheme.outline,
@@ -94,7 +95,7 @@ class _CredentialRow extends StatelessWidget {
                       TextSpan(
                         text: credential.name,
                         style: const TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppFonts.mono,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

@@ -18,6 +18,7 @@ import 'package:keel_ui/src/modules/machine/ui/widget/machine_tabs.dart';
 import 'package:keel_ui/src/modules/machine/ui/widget/usage_bars.dart';
 import 'package:keel_ui/src/modules/machine/viewmodel/plan_accounts_viewmodel.dart';
 import 'package:keel_ui/src/modules/machine/viewmodel/machine_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Qué tenés instalado, cuánto gastó Keel y cómo está el fierro.
 class MachineScreen extends StatefulWidget {
@@ -285,12 +286,12 @@ class _EngineTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final head = TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: AppFonts.mono,
       fontSize: 9.5,
       letterSpacing: 0.9,
       color: scheme.outline,
     );
-    const cell = TextStyle(fontFamily: 'monospace', fontSize: 11.5);
+    const cell = TextStyle(fontFamily: AppFonts.mono, fontSize: 11.5);
 
     return Table(
       columnWidths: const {
@@ -433,7 +434,7 @@ class _Hardware extends StatelessWidget {
                     child: Text(
                       '${process.pid}',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 11,
                         color: scheme.outline,
                       ),
@@ -444,7 +445,7 @@ class _Hardware extends StatelessWidget {
                     child: Text(
                       process.command.split('/').last,
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 11.5,
                       ),
                     ),
@@ -454,7 +455,7 @@ class _Hardware extends StatelessWidget {
                     child: Text(
                       '${process.cpuPercent.toStringAsFixed(1)} %',
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 11.5,
                       ),
                     ),
@@ -464,7 +465,7 @@ class _Hardware extends StatelessWidget {
                     child: Text(
                       '${(process.residentBytes / 1048576).round()} MB',
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 11.5,
                       ),
                     ),
@@ -524,7 +525,7 @@ class _ServiceRow extends StatelessWidget {
             child: Text(
               service.binary,
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 12,
                 color: service.installed ? scheme.onSurface : scheme.outline,
               ),
@@ -537,7 +538,7 @@ class _ServiceRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 11,
                 color: scheme.onSurfaceVariant,
               ),
@@ -551,7 +552,7 @@ class _ServiceRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 10.5,
                 color: scheme.outline,
               ),
@@ -632,7 +633,7 @@ class _Head extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final style = TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: AppFonts.mono,
       fontSize: 10,
       letterSpacing: 1.2,
       color: scheme.outline,

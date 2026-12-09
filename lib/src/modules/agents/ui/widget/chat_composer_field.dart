@@ -22,6 +22,9 @@ class ChatComposerField extends StatefulWidget {
     this.enabled = true,
     this.onChanged,
     this.onKeyEvent,
+    this.focusNode,
+    this.dense = false,
+    this.fontSize,
   });
 
   final TextEditingController controller;
@@ -35,16 +38,31 @@ class ChatComposerField extends StatefulWidget {
   /// composer behavior.
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
+  /// El foco, cuando quien lo envuelve necesita saber si está escribiendo
+  /// (la píldora se pinta de dorado) o dárselo desde afuera (una ficha que
+  /// inserta `@`). Sin él, el campo usa uno propio.
+  final FocusNode? focusNode;
+
+  /// Sin relleno propio: el campo vive adentro de una píldora que ya pone
+  /// los márgenes.
+  final bool dense;
+
+  /// Tamaño del texto y del placeholder; por defecto, el del tema.
+  final double? fontSize;
+
   @override
   State<ChatComposerField> createState() => _ChatComposerFieldState();
 }
 
 class _ChatComposerFieldState extends State<ChatComposerField> {
-  final _focusNode = FocusNode();
+  FocusNode? _ownFocusNode;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_ownFocusNode ??= FocusNode());
 
   @override
   void dispose() {
-    _focusNode.dispose();
+    _ownFocusNode?.dispose();
     super.dispose();
   }
 
@@ -79,13 +97,23 @@ class _ChatComposerFieldState extends State<ChatComposerField> {
         keyboardType: TextInputType.multiline,
         textInputAction: TextInputAction.newline,
         onChanged: widget.onChanged,
+        style: widget.fontSize == null
+            ? null
+            : TextStyle(fontSize: widget.fontSize, height: 1.45),
         decoration: InputDecoration(
           hintText: widget.hintText,
+          hintStyle: widget.fontSize == null
+              ? null
+              : TextStyle(
+                  fontSize: widget.fontSize,
+                  height: 1.45,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 12,
-          ),
+          isDense: widget.dense,
+          contentPadding: widget.dense
+              ? const EdgeInsets.symmetric(vertical: 2)
+              : const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         ),
       ),
     );

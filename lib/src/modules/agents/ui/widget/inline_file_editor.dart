@@ -8,6 +8,7 @@ import 'package:keel_core/modules/agents/model/line_diff.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/file_editor_content.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// The chat-bubble entry point for a [FileEdit]: a compact collapsed header
 /// (name + change counts) that expands, in place, into the full
@@ -123,7 +124,7 @@ class _InlineFileEditorState extends State<InlineFileEditor> {
                     Text(
                       '+${counts.added} -${counts.removed}',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 11,
                         color: scheme.outline,
                       ),

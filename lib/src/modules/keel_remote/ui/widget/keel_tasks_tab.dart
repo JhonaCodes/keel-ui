@@ -10,6 +10,7 @@ import 'package:keel_ui/src/modules/keel_remote/ui/widget/keel_remote_parts.dart
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_nodes_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/remote_tasks_viewmodel.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// «Tareas»: the queue, a status filter, «Nueva tarea», and a click to
 /// follow one in the central area.
@@ -130,7 +131,7 @@ class _TaskTile extends StatelessWidget {
       ),
       title: Text(
         task.type,
-        style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+        style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 13),
       ),
       subtitle: Text(task.detailLine(t, now)),
       trailing: task.canCancel

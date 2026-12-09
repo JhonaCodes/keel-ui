@@ -51,8 +51,6 @@ void main() {
         WorkflowQualityGate.analysis,
         WorkflowQualityGate.regression,
       ],
-      maxReplans: 1,
-      maxSubagents: 1,
     ),
     capabilities: const [
       WorkflowCapability(
@@ -92,8 +90,7 @@ void main() {
     expect(text, contains('Skills obligatorias: domain-skill'));
     expect(text, contains('Reglas obligatorias: safe-change'));
     expect(text, contains('Conocimiento obligatorio: product-docs'));
-    expect(text, contains('Reformulaciones máximas: 1'));
-    expect(text, contains('Subagentes máximos: 1'));
+    expect(text, isNot(contains('máxim')));
     expect(text, contains('Construye roadmap: sí'));
     expect(text, contains('independiente: sí'));
     expect(text, contains('Challenge the evidence with clean context.'));

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// El cuadro punteado del mapa: un encabezado corto de color y dos o tres
 /// líneas de texto.
@@ -66,7 +67,7 @@ class MapCalloutBox extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 9,
                       height: 1.1,
                       letterSpacing: 1,
@@ -109,7 +110,7 @@ class MapCalloutBox extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 10,
                         height: 1.3,
                         color: scheme.outline,

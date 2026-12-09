@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/projects/model/session_subagent.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_subagent_activity.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Un subagente, en el hilo: qué se le pidió, en qué anda o qué devolvió.
 ///
@@ -72,7 +73,7 @@ class _SessionSubagentCardState extends State<SessionSubagentCard> {
                     Text(
                       'SUBAGENTE · ${subagent.agentType} · @${widget.parentHandle}',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 10,
                         letterSpacing: 1.0,
                         color: scheme.outline,

@@ -12,8 +12,6 @@ void main() {
       bool fullFileSystemAccess = false,
       String? sessionId,
       bool planMode = false,
-      int maxTurns = 0,
-      double maxBudgetUsd = 0,
     }) => buildClaudeArguments(
       model: 'sonnet',
       effort: 'high',
@@ -24,8 +22,6 @@ void main() {
       fullFileSystemAccess: fullFileSystemAccess,
       sessionId: sessionId,
       planMode: planMode,
-      maxTurns: maxTurns,
-      maxBudgetUsd: maxBudgetUsd,
     );
 
     test('turno mínimo: sin mcp, sin hooks, sin resume', () {
@@ -90,12 +86,9 @@ void main() {
       expect(minimal().contains('--resume'), isFalse);
     });
 
-    test('limita los turnos agentic cuando el workflow lo pide', () {
-      expect(minimal(maxTurns: 4), containsAllInOrder(['--max-turns', '4']));
-    });
-
-    test('cero conserva el límite por defecto del CLI', () {
-      expect(minimal().contains('--max-turns'), isFalse);
+    test('nunca limita turnos ni costo', () {
+      expect(minimal(), isNot(contains('--max-turns')));
+      expect(minimal(), isNot(contains('--max-budget-usd')));
     });
 
     group('modo plan', () {
@@ -131,14 +124,6 @@ void main() {
         expect(args, containsAllInOrder(['--permission-mode', 'plan']));
         expect(args, containsAllInOrder(['--add-dir', '/']));
       });
-    });
-
-    test('con techo de costo agrega --max-budget-usd; sin techo, nada', () {
-      expect(
-        minimal(maxBudgetUsd: 12.5),
-        containsAllInOrder(['--max-budget-usd', '12.5']),
-      );
-      expect(minimal(), isNot(contains('--max-budget-usd')));
     });
 
     test('el prompt entra por stdin: argv lo deja abierto para mensajes a '

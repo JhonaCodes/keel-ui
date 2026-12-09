@@ -7,6 +7,7 @@ import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart
 import 'package:keel_ui/src/modules/keel_remote/ui/widget/keel_remote_parts.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/live_sessions_viewmodel.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// «Sesiones»: what every node reports it is running, grouped the way
 /// keel-bot groups it — what waits on you, the active sessions, other work,
@@ -102,7 +103,7 @@ class _LiveSessionTile extends StatelessWidget {
       trailing: Text(
         session.status,
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: 11,
           color: scheme.outline,
         ),

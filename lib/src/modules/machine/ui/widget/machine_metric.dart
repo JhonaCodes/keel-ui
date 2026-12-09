@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Una cifra con su etiqueta, un detalle al lado y, si hay [ratio], una
 /// barra fina debajo.
@@ -36,7 +37,7 @@ class MachineMetric extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 9.5,
               letterSpacing: 0.9,
               color: scheme.outline,
@@ -59,7 +60,7 @@ class MachineMetric extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 17,
               letterSpacing: -0.3,
             ),

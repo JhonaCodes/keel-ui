@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:keel_core/integrations/plan_usage/plan_usage.dart';
 import 'package:keel_ui/src/modules/machine/model/plan_usage_labels.dart';
 import 'package:keel_ui/src/modules/machine/ui/widget/machine_metric.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Una cuenta: quién es, si es la que usan los turnos, cuánto lleva de cada
 /// límite, y las acciones sobre su sesión.
@@ -95,7 +96,7 @@ class PlanAccountUsage extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 12,
                     color: scheme.onSurface,
                   ),

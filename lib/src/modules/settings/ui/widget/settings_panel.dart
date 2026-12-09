@@ -32,7 +32,32 @@ class SettingsPanel extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             children: [
               Text(
-                t.settingTextSize,
+                t.settingAppTextSize,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              SegmentedButton<AppTextSize>(
+                segments: [
+                  ...AppTextSize.values.map(
+                    (size) => ButtonSegment<AppTextSize>(
+                      value: size,
+                      label: Text(size.toLabel(t)),
+                    ),
+                  ),
+                ],
+                selected: {settings.textSize},
+                showSelectedIcon: false,
+                onSelectionChanged: (picked) =>
+                    viewmodel.setTextSize(picked.first),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                t.settingAppTextSizeHint,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                t.settingChatTextSize,
                 style: Theme.of(context).textTheme.labelLarge,
               ),
               Row(
@@ -337,4 +362,12 @@ class _AboutLink extends StatelessWidget {
       label: Text(label),
     );
   }
+}
+
+extension on AppTextSize {
+  String toLabel(AppLocalizations t) => switch (this) {
+    AppTextSize.normal => t.textSizeNormal,
+    AppTextSize.large => t.textSizeLarge,
+    AppTextSize.larger => t.textSizeLarger,
+  };
 }

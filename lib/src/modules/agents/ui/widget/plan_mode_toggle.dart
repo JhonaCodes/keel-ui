@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_composer_box.dart';
 
 /// El botón que decide si el próximo turno planifica o trabaja.
 ///
@@ -37,12 +39,11 @@ class PlanModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    // Una ficha más de la píldora: encendida, en dorado.
+    return ChatComposerChip(
       tooltip: tooltipFor(provider, enabled: enabled),
-      icon: Icon(
-        enabled ? Icons.architecture : Icons.architecture_outlined,
-        color: enabled ? Theme.of(context).colorScheme.primary : null,
-      ),
+      icon: enabled ? Icons.architecture : Icons.architecture_outlined,
+      foreground: enabled ? AppColors.brass : null,
       onPressed: () => onChanged(!enabled),
     );
   }

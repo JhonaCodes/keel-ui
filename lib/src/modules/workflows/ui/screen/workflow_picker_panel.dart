@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
 import 'package:keel_core/modules/workflows/model/workflow_evaluation.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Elegir con qué workflow adaptativo corre algo. Devuelve el id, o null si
 /// te fuiste.
@@ -143,7 +144,7 @@ class _AutoOption extends StatelessWidget {
                       Text(
                         'automático',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppFonts.mono,
                           fontSize: 12.5,
                           color: current ? scheme.primary : scheme.onSurface,
                         ),
@@ -215,7 +216,7 @@ class _Option extends StatelessWidget {
                       Text(
                         workflow.name,
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppFonts.mono,
                           fontSize: 12.5,
                           color: current ? scheme.primary : scheme.onSurface,
                         ),
@@ -239,12 +240,11 @@ class _Option extends StatelessWidget {
                           workflow.policy.resolutionRole.isEmpty
                               ? 'responsable dinámico'
                               : workflow.policy.resolutionRole,
-                          '${workflow.policy.maxReplans} reformulaciones',
                         ].join('  ·  '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppFonts.mono,
                           fontSize: 10,
                           color: scheme.outline,
                         ),

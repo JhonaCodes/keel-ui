@@ -14,6 +14,8 @@ import 'package:window_manager/window_manager.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
+import 'package:keel_ui/src/core/ui/app_text_scale.dart';
+import 'package:keel_ui/src/modules/dock/ui/dock_shell.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/host/keel_host_impl.dart';
 import 'package:keel_ui/src/core/services/agent_bridge_channel.dart';
@@ -262,7 +264,14 @@ class KeelUiApp extends StatelessWidget {
           supportedLocales: AppLocalizations.supportedLocales,
           // Arriba de todo, incluidos los paneles laterales: son rutas de
           // este mismo Navigator, y el `builder` los envuelve.
-          builder: (context, child) => AppBusyOverlay(child: child!),
+          // La columna de Keel AI / Flow va acá, fuera del Navigator: los
+          // paneles del rail se abren a su izquierda y navegar no la toca.
+          // El tamaño general de la letra (Ajustes, ⌘+ / ⌘−) escala toda la
+          // ventana, columna de Keel AI incluida.
+          builder: (context, child) => AppTextScale(
+            size: settings.textSize,
+            child: AppBusyOverlay(child: DockShell(child: child!)),
+          ),
           home: const VaultBootGate(child: AgentsScreen()),
         );
       },

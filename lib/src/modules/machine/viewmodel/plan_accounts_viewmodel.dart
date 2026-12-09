@@ -56,9 +56,26 @@ class PlanAccountsViewModel extends ViewModel<PlanAccountsState> {
         readAllPlanUsage(resolveSecret: resolveLlmSecret),
         readActivePlanAccounts(),
       ).wait;
-      updateState(data.copyWith(usage: usage, active: active, loaded: true));
+      final now = DateTime.now();
+      final good = [
+        for (final u in usage)
+          if (u.ok) u,
+      ];
+      updateState(
+        data.copyWith(
+          usage: usage,
+          active: active,
+          loaded: true,
+          lastGood: {...data.lastGood, for (final u in good) u.account: u},
+          readAt: {...data.readAt, for (final u in good) u.account: now},
+          readFailed: false,
+        ),
+      );
     } catch (error) {
       Log.w('No pude leer el consumo de las cuentas: $error');
+      // Lo que se ve queda como estaba, pero marcado como viejo: un número
+      // que ya no se actualiza no puede verse igual que uno de recién.
+      updateState(data.copyWith(readFailed: true));
     } finally {
       _reading = false;
     }

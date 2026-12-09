@@ -169,7 +169,7 @@ class _NoticeHeader extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 10,
                 height: 1.2,
                 letterSpacing: 1.1,

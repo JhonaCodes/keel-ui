@@ -16,6 +16,7 @@ import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/workflows/viewmodel/workflows_viewmodel.dart';
 import 'package:keel_ui/src/modules/workflows/ui/widget/workflow_multi_select.dart';
 import 'package:keel_ui/src/integrations/workspace_roots/workspace_roots.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openProjectFormScreen(BuildContext context, {Project? initial}) {
   return showFormPanel<void>(
@@ -433,7 +434,7 @@ class _SectionDivider extends StatelessWidget {
             child: Text(
               label.toUpperCase(),
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 11,
                 letterSpacing: 2,
                 fontWeight: FontWeight.w600,

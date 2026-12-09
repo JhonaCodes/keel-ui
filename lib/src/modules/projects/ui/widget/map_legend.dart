@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/projects/model/session_map.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/map_edges_painter.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Qué significa cada línea.
 ///
@@ -56,7 +57,7 @@ class MapLegend extends StatelessWidget {
               Text(
                 'LEYENDA',
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 9,
                   letterSpacing: 1.3,
                   color: scheme.outline,

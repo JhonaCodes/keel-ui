@@ -136,7 +136,7 @@ class _DraftCover extends StatelessWidget {
             Text(
               manifest.kind.label,
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 11,
                 color: scheme.outline,
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_core/integrations/mcp_catalog/mcp_catalog.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Dos letras sobre un color de la paleta, en vez del logo del servicio.
 ///
@@ -62,7 +63,7 @@ class IntegrationGlyph extends StatelessWidget {
       child: Text(
         glyph,
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: size * 0.38,
           fontWeight: FontWeight.w700,
           color: color,

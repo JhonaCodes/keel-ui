@@ -87,7 +87,6 @@ void main() {
         resolution,
         evidence: _mute('contrato', 'claude terminó con código 1'),
         affectedNodeId: 'contrato',
-        maxReplans: 2,
       );
       resolution = first.resolution;
       expect(first.accepted, isTrue);
@@ -99,7 +98,6 @@ void main() {
         resolution,
         evidence: _mute('implementar', 'No se encontró la sesión padre.'),
         affectedNodeId: 'implementar',
-        maxReplans: 2,
       );
 
       expect(second.accepted, isTrue);
@@ -112,25 +110,23 @@ void main() {
       );
     });
 
-    test('el segundo fallo DEL MISMO nodo sí agota sus replans', () {
+    test('fallos distintos del mismo nodo nunca agotan nada', () {
       var resolution = caseWith(['implementar']);
 
-      resolution = ResolutionEngine.reportFinding(
-        resolution,
-        evidence: _mute('implementar', 'claude terminó con código 1'),
-        affectedNodeId: 'implementar',
-        maxReplans: 2,
-      ).resolution;
+      for (final cause in [
+        'claude terminó con código 1',
+        'No conversation found',
+        'timeout de red',
+      ]) {
+        resolution = ResolutionEngine.reportFinding(
+          resolution,
+          evidence: _mute('implementar', cause),
+          affectedNodeId: 'implementar',
+        ).resolution;
+      }
 
-      final second = ResolutionEngine.reportFinding(
-        resolution,
-        evidence: _mute('implementar', 'No conversation found'),
-        affectedNodeId: 'implementar',
-        maxReplans: 2,
-      );
-
-      expect(second.resolution.status, ResolutionCaseStatus.blocked);
-      expect(second.resolution.nodes.single.status, WorkNodeStatus.blocked);
+      expect(resolution.status, isNot(ResolutionCaseStatus.blocked));
+      expect(resolution.nodes.single.status, WorkNodeStatus.paused);
     });
   });
 }

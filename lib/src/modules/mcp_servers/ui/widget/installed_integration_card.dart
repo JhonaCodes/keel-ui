@@ -14,6 +14,7 @@ import 'package:keel_ui/src/modules/mcp_servers/ui/widget/probe_status.dart';
 import 'package:keel_ui/src/modules/mcp_servers/viewmodel/mcp_servers_viewmodel.dart';
 import 'package:keel_ui/src/modules/secrets/ui/widget/pending_secrets_badge.dart';
 import 'package:keel_ui/src/core/ui/confirm_card.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Una integración registrada, con lo que hace falta para saber si sirve:
 /// cómo se conecta, si levanta, si le falta una clave y quién la usa.
@@ -107,7 +108,7 @@ class InstalledIntegrationCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 10.5,
                     color: scheme.outline,
                   ),
@@ -175,7 +176,7 @@ class _Chip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: 10,
           color: scheme.onSurfaceVariant,
         ),

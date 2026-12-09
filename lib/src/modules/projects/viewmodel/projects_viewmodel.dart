@@ -8,6 +8,17 @@ import 'package:keel_core/modules/projects/model/session_tab.dart';
 import 'package:keel_core/modules/projects/service/projects_store.dart';
 import 'package:keel_core/modules/requirements/model/internal_requirement.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
+import 'package:keel_core/modules/projects/model/migration_coverage.dart';
+import 'package:keel_core/modules/projects/model/resolution_case.dart';
+import 'package:keel_core/modules/projects/model/resolution_finding.dart';
+import 'package:keel_core/modules/projects/model/work_node.dart';
+import 'package:keel_core/modules/projects/service/resolution_engine.dart'
+    show kLegacyCapabilityIds;
+import 'package:keel_core/shared/validation_l10n.dart';
+import 'package:keel_ui/src/modules/projects/model/flow_progress.dart';
+import 'package:keel_ui/src/modules/knowledge/viewmodel/knowledge_viewmodel.dart';
+import 'package:keel_ui/src/modules/rules/viewmodel/rules_viewmodel.dart';
+import 'package:keel_ui/src/modules/workflows/viewmodel/workflows_viewmodel.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:keel_ui/src/core/services/store_mirror_view_model.dart';
 
@@ -511,6 +522,263 @@ class ProjectsViewModel extends StoreMirrorViewModel<ProjectsState> {
 
   Workflow? workflowOf(Session session) =>
       ProjectsStore.instance.workflowOf(session);
+
+  /// Todo lo que el panel del flujo muestra para [session], ya resuelto
+  /// contra el grafo del caso: estado de cada paso, dueño, modelo con el que
+  /// corre, fallas, requisitos y el resumen de arriba. La vista solo dibuja.
+  ///
+  /// [l10n] titula las capacidades por defecto de un workflow sin
+  /// capacidades propias.
+  FlowProgress flowProgressOf(
+    Project project,
+    Session? session,
+    Workflow workflow,
+    List<AgentProfile> members, {
+    required ValidationL10n l10n,
+  }) {
+    final resolution = session?.resolutionCase;
+    final nodes = resolution?.nodes ?? const <WorkNode>[];
+    final capabilities = workflow.capabilities.isEmpty
+        ? defaultWorkflowCapabilities(
+            workflow.kind,
+            workflow.policy.resolutionRole,
+            l10n: l10n,
+          )
+        : workflow.capabilities;
+
+    WorkNode? nodeOf(String capabilityId) =>
+        nodes.where((node) => node.id == capabilityId).firstOrNull ??
+        switch (kLegacyCapabilityIds[capabilityId]) {
+          final String legacy =>
+            nodes.where((node) => node.id == legacy).firstOrNull,
+          null => null,
+        };
+
+    AgentProfile? ownerOf(WorkflowCapability capability) {
+      final node = nodeOf(capability.id);
+      final assigned = node?.ownerProfileId ?? '';
+      final profileId = assigned.isNotEmpty
+          ? assigned
+          : project.assignedProfileId(workflow.id, capability.id);
+      final exact = members
+          .where((member) => member.id == profileId)
+          .firstOrNull;
+      return exact ??
+          memberForRole(members, node?.ownerRole ?? capability.role);
+    }
+
+    FlowStepState stateOf(WorkflowCapability capability) {
+      final node = nodeOf(capability.id);
+      if (node == null) {
+        if (capability.activation != WorkflowCapabilityActivation.optional) {
+          return FlowStepState.pending;
+        }
+        return resolution?.status == ResolutionCaseStatus.completed
+            ? FlowStepState.notRequired
+            : FlowStepState.available;
+      }
+      return switch (node.status) {
+        WorkNodeStatus.done => FlowStepState.done,
+        WorkNodeStatus.running => FlowStepState.current,
+        WorkNodeStatus.pending => FlowStepState.pending,
+        WorkNodeStatus.paused ||
+        WorkNodeStatus.blocked => FlowStepState.blocked,
+      };
+    }
+
+    List<String> consultedIn(String nodeId) => {
+      for (final message in session?.messages ?? const [])
+        if (message.workNodeId == nodeId && message.consultOfProfileId != null)
+          ?members
+              .where((member) => member.id == message.authorProfileId)
+              .firstOrNull
+              ?.name,
+    }.toList();
+
+    List<String> gatesOf(String capabilityId) => [
+      for (final gate in workflow.policy.qualityGates)
+        if ((gate == WorkflowQualityGate.analysis &&
+                (capabilityId == 'planner' || capabilityId == 'triage')) ||
+            (gate != WorkflowQualityGate.analysis &&
+                capabilityId == 'verification'))
+          gate.name,
+    ];
+
+    final coverage = resolution?.coverage ?? const [];
+    final steps = [
+      for (final (index, capability) in capabilities.indexed)
+        _flowStep(
+          project: project,
+          capability: capability,
+          node: nodeOf(capability.id),
+          state: stateOf(capability),
+          owner: ownerOf(capability),
+          consultedNames: consultedIn(capability.id),
+          findings: [
+            ...?resolution?.findings.where(
+              (finding) => finding.affectedNodeId == capability.id,
+            ),
+          ],
+          gates: gatesOf(capability.id),
+          coverageResolved: capability.id == 'impact'
+              ? coverage
+                    .where(
+                      (entry) =>
+                          entry.status != MigrationCoverageStatus.pending,
+                    )
+                    .length
+              : 0,
+          coverageTotal: capability.id == 'impact' ? coverage.length : 0,
+          isLast: index == capabilities.length - 1,
+        ),
+    ];
+
+    final preflight = resolution?.preflight;
+    final engines = {for (final step in steps) ?step.engine?.provider};
+    return FlowProgress(
+      steps: steps,
+      phase: _flowPhaseOf(session),
+      costUsd: session?.usage.reportedCostUsd ?? 0,
+      audits: resolution?.reviewCycleCount ?? 0,
+      recoveries: resolution?.findings.length ?? 0,
+      skills: [
+        for (final skill in {
+          ...workflow.skillNames,
+          ...workflow.policy.requiredSkillNames,
+        })
+          FlowRequirement(
+            name: skill,
+            required: true,
+            missing: preflight?.missingSkills.contains(skill) ?? false,
+            removable: false,
+          ),
+      ],
+      knowledge: [
+        for (final base in {
+          ...workflow.policy.requiredKnowledgeBaseNames,
+          ...project.knowledgeBaseNames,
+        })
+          FlowRequirement(
+            name: base,
+            required: workflow.policy.requiredKnowledgeBaseNames.contains(base),
+            missing: preflight?.missingKnowledge.contains(base) ?? false,
+            removable: project.knowledgeBaseNames.contains(base),
+          ),
+      ],
+      rules: [
+        for (final rule in {
+          ...workflow.policy.requiredRuleNames,
+          ...project.ruleNames,
+        })
+          FlowRequirement(
+            name: rule,
+            required: workflow.policy.requiredRuleNames.contains(rule),
+            missing: preflight?.missingRules.contains(rule) ?? false,
+            removable: project.ruleNames.contains(rule),
+          ),
+      ],
+      credentialProviders: {
+        ...engines.where((provider) => provider.requiresApiKey),
+        for (final secret in preflight?.missingSecrets ?? const <String>[])
+          ...AgentProvider.values.where(
+            (provider) => provider.secretName == secret,
+          ),
+      }.toList(),
+      preflightError:
+          preflight != null && preflight.performed && !preflight.ready
+          ? preflight.errorSummary
+          : '',
+    );
+  }
+
+  /// Los roles de los miembros, sin repetir y ordenados: las opciones para
+  /// cambiar el rol por defecto de un paso.
+  List<String> sharedRolesOf(List<AgentProfile> members) => {
+    for (final member in members)
+      if (member.role.trim().isNotEmpty) member.role.trim(),
+  }.toList()..sort();
+
+  /// Las reglas del catálogo que [project] todavía no tiene.
+  List<String> rulesMissingFrom(Project project) => [
+    for (final rule in RulesService.instance.notifier.data.rules)
+      if (!project.ruleNames.contains(rule.name)) rule.name,
+  ];
+
+  /// Las bases de conocimiento que [project] todavía no tiene.
+  List<String> knowledgeMissingFrom(Project project) => [
+    for (final base in KnowledgeService.instance.notifier.data.bases)
+      if (!project.knowledgeBaseNames.contains(base.name)) base.name,
+  ];
+
+  /// Cambia el rol por defecto de un paso en el workflow compartido.
+  void setCapabilityRole(
+    Workflow workflow,
+    FlowProgress progress,
+    String capabilityId,
+    String role,
+  ) {
+    WorkflowsService.instance.notifier.updateWorkflow(
+      workflow.id,
+      name: workflow.name,
+      whenToApply: workflow.whenToApply,
+      capabilities: [
+        for (final step in progress.steps)
+          step.capability.id == capabilityId
+              ? step.capability.copyWith(role: role)
+              : step.capability,
+      ],
+    );
+  }
+
+  FlowStep _flowStep({
+    required Project project,
+    required WorkflowCapability capability,
+    required WorkNode? node,
+    required FlowStepState state,
+    required AgentProfile? owner,
+    required List<String> consultedNames,
+    required List<ResolutionFinding> findings,
+    required List<String> gates,
+    required int coverageResolved,
+    required int coverageTotal,
+    required bool isLast,
+  }) {
+    final status = node?.status;
+    final canEdit =
+        status != WorkNodeStatus.running && status != WorkNodeStatus.done;
+    return FlowStep(
+      capability: capability,
+      nodeKind: node == null || node.title.isNotEmpty ? null : node.kind,
+      state: state,
+      owner: owner,
+      engine: owner == null ? null : project.tuned(owner),
+      isTuned: project.memberTuning.containsKey(owner?.id),
+      consultedNames: consultedNames,
+      findings: findings,
+      gates: gates,
+      coverageResolved: coverageResolved,
+      coverageTotal: coverageTotal,
+      canEdit: canEdit,
+      canApprove:
+          capability.executor == WorkflowExecutor.manualApproval &&
+          status == WorkNodeStatus.paused,
+      recovering: state == FlowStepState.current && findings.isNotEmpty,
+      isLast: isLast,
+    );
+  }
+
+  FlowPhase _flowPhaseOf(Session? session) {
+    if (session == null) return FlowPhase.idle;
+    if (session.resolutionCase?.status == ResolutionCaseStatus.completed) {
+      return FlowPhase.finished;
+    }
+    if (session.pendingPermission != null ||
+        session.pendingDecisions.isNotEmpty ||
+        session.planAwaitingDecision) {
+      return FlowPhase.waiting;
+    }
+    return session.isRunning ? FlowPhase.running : FlowPhase.idle;
+  }
 
   String? workingDirectoryOf(String projectId) =>
       ProjectsStore.instance.workingDirectoryOf(projectId);

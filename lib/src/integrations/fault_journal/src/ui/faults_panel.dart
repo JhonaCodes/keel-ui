@@ -195,7 +195,7 @@ class _FaultRowState extends State<_FaultRow> {
               child: SelectableText(
                 fault.detail,
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 10.5,
                   height: 1.45,
                   color: scheme.onSurfaceVariant,
@@ -231,7 +231,7 @@ class _Meta extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 10,
               color: scheme.outline,
             ),
@@ -249,7 +249,7 @@ class _Meta extends StatelessWidget {
             child: Text(
               '×${fault.count}',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 9.5,
                 color: scheme.error,
               ),

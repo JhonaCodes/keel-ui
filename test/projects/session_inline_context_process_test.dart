@@ -77,7 +77,6 @@ void main() {
         whenToApply: 'Implementar un cambio.',
         policy: const WorkflowPolicy(
           resolutionRole: 'implementer',
-          maxSessionCostUsd: 20,
         ),
         capabilities: const [
           WorkflowCapability(

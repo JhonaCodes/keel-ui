@@ -11,6 +11,7 @@ import 'package:keel_ui/src/modules/keel_remote/model/remote_tasks_state.dart';
 import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart';
 import 'package:keel_ui/src/modules/keel_remote/ui/widget/keel_remote_parts.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/remote_task_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// The central area following one task of the Keel API: its status, its
 /// result and what the node reported, read again every few seconds while it
@@ -93,7 +94,7 @@ class _RemoteTaskHeader extends StatelessWidget {
                 Text(
                   task?.type ?? state.taskId ?? '',
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                   ),
                 ),
                 if (task != null)
@@ -208,7 +209,7 @@ class _RemoteTaskEventEntry extends StatelessWidget {
           Text(
             event.headerLine(t, now),
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 10.5,
               color: scheme.outline,
             ),

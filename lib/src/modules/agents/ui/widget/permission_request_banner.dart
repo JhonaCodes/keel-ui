@@ -4,6 +4,7 @@ import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/modules/agents/model/permission_request.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Lo que un agente te pide para poder seguir.
 ///
@@ -206,7 +207,7 @@ class _ToolGateBanner extends StatelessWidget {
                 request.message,
                 style: text.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                 ),
               ),
               const SizedBox(height: 12),
@@ -472,7 +473,7 @@ class HookDenialDetailPanel extends StatelessWidget {
           SelectableText(
             request.message,
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 12,
               color: scheme.onSurfaceVariant,
             ),

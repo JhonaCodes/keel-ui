@@ -8,6 +8,7 @@ import 'package:keel_core/modules/hooks/model/hook_event.dart';
 import 'package:keel_ui/src/modules/hooks/viewmodel/hooks_viewmodel.dart';
 import 'package:keel_ui/src/modules/rules/ui/widget/rule_multi_select.dart';
 import 'package:keel_ui/src/modules/tools/viewmodel/tools_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openHookFormScreen(BuildContext context, {Hook? initial}) {
   return showFormPanel<void>(
@@ -390,7 +391,7 @@ class _BodyPicker extends StatelessWidget {
             controller: commandController,
             minLines: 3,
             maxLines: 12,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 13),
             decoration: InputDecoration(
               labelText: 'Comando',
               helperText: AppLocalizations.of(

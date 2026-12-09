@@ -7,6 +7,13 @@ import 'package:flutter/material.dart';
 ///
 /// Material's seeded schemes cannot reproduce this — seeding from any hue
 /// drags every role toward that hue — so every role is pinned explicitly here.
+/// La letra de toda la app: JetBrains Mono, empaquetada en
+/// `assets/fonts/jetbrains_mono`. Una sola familia para todo, también donde
+/// antes se pedía la monoespaciada del sistema.
+abstract final class AppFonts {
+  static const mono = 'JetBrainsMono';
+}
+
 abstract final class AppColors {
   static const void_ = Color(0xFF0F0F0F);
   static const bg = Color(0xFF181818);
@@ -25,6 +32,9 @@ abstract final class AppColors {
   static const onBrass = Color(0xFF17120A);
   static const added = Color(0xFF4E9E6A);
   static const removed = Color(0xFFB85C5C);
+
+  /// Texto de error sobre fondo oscuro: el mismo que `onErrorContainer`.
+  static const errInk = Color(0xFFE9B4B4);
 
   /// Your own messages: a lighter step off the chat ground that reads as
   /// "you" without competing with the brass the workflow chrome uses.
@@ -50,7 +60,7 @@ ThemeData buildAppTheme() {
     error: AppColors.removed,
     onError: AppColors.ink,
     errorContainer: Color(0xFF3A1F1F),
-    onErrorContainer: Color(0xFFE9B4B4),
+    onErrorContainer: AppColors.errInk,
     surface: AppColors.bg,
     onSurface: AppColors.ink,
     onSurfaceVariant: AppColors.inkSoft,
@@ -70,6 +80,7 @@ ThemeData buildAppTheme() {
 
   return ThemeData(
     useMaterial3: true,
+    fontFamily: AppFonts.mono,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.bg,
     dividerColor: AppColors.rule,

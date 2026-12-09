@@ -120,6 +120,11 @@ class AgentsScreen extends StatelessWidget {
                           context,
                           child: const AgentProfilesScreen(),
                         ),
+                        onOpenMachine: () => showFormPanel(
+                          context,
+                          width: 820,
+                          child: const MachineScreen(),
+                        ),
                       ),
                       const VerticalDivider(width: 1),
                       Expanded(

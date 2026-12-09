@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 
 import 'package:keel_core/core/services/external_link_service.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/agents/model/renderable_markdown.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/collapsible_code_block.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/mermaid_diagram.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/svg_diagram.dart';
@@ -62,8 +64,13 @@ class MarkdownText extends StatelessWidget {
         linkHoverColor: scheme.primary,
       ),
       child: GptMarkdown(
-        linkifyBareUrls(text),
-        style: TextStyle(color: color, fontSize: fontSize),
+        linkifyBareUrls(text.toRenderableMarkdown()),
+        style: TextStyle(color: color, fontSize: fontSize, height: 1.6),
+        // Código en línea: un recuadro discreto, sin borde. El de fábrica
+        // dibujaba cajas con borde que se partían entre líneas y volvían el
+        // párrafo ilegible.
+        highlightBuilder: (context, code, style) =>
+            InlineCodeChip(code: code, fontSize: fontSize),
         onLinkTap: (url, _) => openExternalUrl(url),
         codeBuilder: (context, name, code, closed) {
           if (closed) {
@@ -87,5 +94,32 @@ class MarkdownText extends StatelessWidget {
     fontSize: size,
     fontWeight: FontWeight.w700,
     height: 1.35,
+  );
+}
+
+/// Una corrida de `código` dentro de un párrafo.
+class InlineCodeChip extends StatelessWidget {
+  const InlineCodeChip({super.key, required this.code, required this.fontSize});
+
+  final String code;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.symmetric(horizontal: 1),
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+    decoration: BoxDecoration(
+      color: AppColors.raise,
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Text(
+      code,
+      style: TextStyle(
+        fontFamily: AppFonts.mono,
+        fontSize: fontSize * 0.9,
+        height: 1.3,
+        color: AppColors.brass,
+      ),
+    ),
   );
 }

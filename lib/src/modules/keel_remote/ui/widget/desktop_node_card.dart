@@ -7,6 +7,7 @@ import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart
 import 'package:keel_ui/src/modules/keel_remote/ui/screen/node_pairing_panel.dart';
 import 'package:keel_ui/src/modules/keel_remote/ui/widget/keel_remote_parts.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/desktop_node_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// «Esta PC como nodo»: connecting this PC to the Keel API as a node — with
 /// the person's session, or with a code from the Keel app — how its link is
@@ -171,7 +172,7 @@ class _NodeLogRow extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: 11,
           color: line.isError ? scheme.error : scheme.onSurfaceVariant,
         ),

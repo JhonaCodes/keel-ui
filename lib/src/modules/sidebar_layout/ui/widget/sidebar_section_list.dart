@@ -3,14 +3,14 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_drop_zone.dart';
-import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_group_band.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_group_row.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/viewmodel/sidebar_layout_viewmodel.dart';
 
-/// Una de las tres listas acomodables del sidebar, con sus grupos.
+/// Una de las listas acomodables del sidebar, con sus grupos:
+/// requerimientos y agentes sueltos. Los proyectos usan `SidebarBandList`,
+/// que tiene la forma del mockup pero la misma mecánica.
 ///
-/// Existe para que proyectos, requerimientos y agentes sueltos se acomoden
-/// EXACTAMENTE igual. Cada sección sigue dibujando su propia fila —un
+/// Existe para que las secciones se acomoden EXACTAMENTE igual. Cada sección sigue dibujando su propia fila —un
 /// proyecto no se ve como un agente— pero el arrastre, los grupos, el
 /// pliegue y el orden son de acá, una sola vez.
 class SidebarSectionList<T> extends StatelessWidget {
@@ -21,10 +21,8 @@ class SidebarSectionList<T> extends StatelessWidget {
     required this.idOf,
     required this.labelOf,
     required this.rowBuilder,
-    this.belowBuilder,
     this.selectedId,
     this.runningIds = const {},
-    this.bands = false,
   });
 
   final SidebarSectionKind kind;
@@ -35,11 +33,6 @@ class SidebarSectionList<T> extends StatelessWidget {
   final String Function(T item) labelOf;
 
   final Widget Function(T item) rowBuilder;
-
-  /// Lo que cuelga de un ítem y NO se arrastra con él: las secciones del
-  /// proyecto abierto. Va afuera de la zona de soltado, porque soltar sobre
-  /// «Sesiones» no significa nada.
-  final Widget Function(T item)? belowBuilder;
 
   /// Qué ítem está abierto ahora mismo, si es que alguno.
   ///
@@ -52,137 +45,144 @@ class SidebarSectionList<T> extends StatelessWidget {
   /// los suyos: plegado, es lo único que queda para decirlo.
   final Set<String> runningIds;
 
-  /// Los grupos se dibujan como bandas —etiquetas de lado a lado, que viven
-  /// aunque estén vacías— en vez de como filas. Es lo de Proyectos.
-  final bool bands;
-
   @override
   Widget build(BuildContext context) {
     return ReactiveViewModelBuilder<SidebarLayoutViewModel, SidebarLayoutState>(
       viewmodel: SidebarLayoutService.instance.notifier,
       build: (state, layout, keep) {
         final byId = {for (final item in items) idOf(item): item};
-        final present = byId.keys.toList();
-
-        void dropped(String draggedId, String targetId, SidebarDropSpot spot) {
-          layout.drop(
-            kind,
-            draggedId: draggedId,
-            targetId: targetId,
-            spot: spot,
-            presentIds: present,
-          );
-        }
-
-        Widget itemRow(String id, {required bool indented}) {
-          final item = byId[id];
-          if (item == null) return const SizedBox.shrink();
-          final row = SidebarDropZone(
-            id: id,
-            kind: kind,
-            label: labelOf(item),
-            onDropped: (draggedId, spot) => dropped(draggedId, id, spot),
-            child: indented
-                ? Padding(
-                    padding: const EdgeInsets.only(left: 12),
-                    child: rowBuilder(item),
-                  )
-                : rowBuilder(item),
-          );
-          final below = belowBuilder?.call(item);
-          if (below == null) return row;
-          return Column(mainAxisSize: MainAxisSize.min, children: [row, below]);
-        }
-
+        final presentIds = byId.keys.toList();
         return Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
-            for (final slot in layout.slotsFor(kind, present))
-              switch (slot) {
-                SidebarItemSlot(:final itemId) => itemRow(
-                  itemId,
-                  indented: false,
-                ),
-                SidebarGroupSlot() => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SidebarDropZone(
-                      id: slot.id,
-                      kind: kind,
-                      label: slot.name,
-                      onDropped: (draggedId, spot) =>
-                          dropped(draggedId, slot.id, spot),
-                      child: bands
-                          ? SidebarGroupBand(
-                              group: slot,
-                              renameNow: layout.consumeJustCreated(slot.id),
-                              onToggle: () => layout.toggleGroup(
-                                kind,
-                                slot.id,
-                                presentIds: present,
-                              ),
-                              onRename: (name) => layout.renameGroup(
-                                kind,
-                                slot.id,
-                                name,
-                                presentIds: present,
-                              ),
-                              onRemove: () => layout.ungroup(
-                                kind,
-                                slot.id,
-                                presentIds: present,
-                              ),
-                              containsSelection: slot.memberIds.contains(
-                                selectedId,
-                              ),
-                              runningCount: slot.memberIds
-                                  .where(runningIds.contains)
-                                  .length,
-                            )
-                          : SidebarGroupRow(
-                              group: slot,
-                              onToggle: () => layout.toggleGroup(
-                                kind,
-                                slot.id,
-                                presentIds: present,
-                              ),
-                              onRename: (name) => layout.renameGroup(
-                                kind,
-                                slot.id,
-                                name,
-                                presentIds: present,
-                              ),
-                              onUngroup: () => layout.ungroup(
-                                kind,
-                                slot.id,
-                                presentIds: present,
-                              ),
-                              containsSelection: slot.memberIds.contains(
-                                selectedId,
-                              ),
-                              runningCount: slot.memberIds
-                                  .where(runningIds.contains)
-                                  .length,
-                            ),
+            ...layout
+                .slotsFor(kind, presentIds)
+                .map(
+                  (slot) => switch (slot) {
+                    SidebarItemSlot(:final itemId) => _SectionItem<T>(
+                      list: this,
+                      item: byId[itemId],
+                      presentIds: presentIds,
+                      indented: false,
                     ),
-                    // Plegado, se sigue mostrando lo que está abierto —y solo
-                    // eso—, como hace Slack: plegar es dejar de mirar el
-                    // resto, no perder de vista dónde estás.
-                    if (slot.collapsed)
-                      for (final memberId in slot.memberIds)
-                        if (memberId == selectedId)
-                          itemRow(memberId, indented: !bands),
-                    if (!slot.collapsed && slot.memberIds.isEmpty && bands)
-                      const SidebarGroupBandEmpty(),
-                    if (!slot.collapsed)
-                      for (final memberId in slot.memberIds)
-                        itemRow(memberId, indented: !bands),
-                  ],
+                    SidebarGroupSlot() => _SectionGroup<T>(
+                      list: this,
+                      group: slot,
+                      byId: byId,
+                      presentIds: presentIds,
+                    ),
+                  },
                 ),
-              },
           ],
         );
       },
+    );
+  }
+}
+
+/// Un grupo de la sección: su fila y, abierto, sus miembros.
+class _SectionGroup<T> extends StatelessWidget {
+  const _SectionGroup({
+    required this.list,
+    required this.group,
+    required this.byId,
+    required this.presentIds,
+  });
+
+  final SidebarSectionList<T> list;
+  final SidebarGroupSlot group;
+  final Map<String, T> byId;
+  final List<String> presentIds;
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = SidebarLayoutService.instance.notifier;
+    final kind = list.kind;
+    return Column(
+      mainAxisSize: .min,
+      children: [
+        SidebarDropZone(
+          id: group.id,
+          kind: kind,
+          label: group.name,
+          onDropped: (draggedId, spot) => layout.drop(
+            kind,
+            draggedId: draggedId,
+            targetId: group.id,
+            spot: spot,
+            presentIds: presentIds,
+          ),
+          child: SidebarGroupRow(
+            group: group,
+            onToggle: () =>
+                layout.toggleGroup(kind, group.id, presentIds: presentIds),
+            onRename: (name) => layout.renameGroup(
+              kind,
+              group.id,
+              name,
+              presentIds: presentIds,
+            ),
+            onUngroup: () =>
+                layout.ungroup(kind, group.id, presentIds: presentIds),
+            containsSelection: layout.groupContains(group, list.selectedId),
+            runningCount: layout.runningInGroup(group, list.runningIds),
+          ),
+        ),
+        // Plegado, se sigue mostrando lo que está abierto —y solo eso—, como
+        // hace Slack: plegar es dejar de mirar el resto, no perder de vista
+        // dónde estás.
+        ...layout
+            .groupMembersShown(group, selectedId: list.selectedId)
+            .map(
+              (memberId) => _SectionItem<T>(
+                list: list,
+                item: byId[memberId],
+                presentIds: presentIds,
+                indented: true,
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// Un ítem de la sección, que se arrastra y recibe.
+class _SectionItem<T> extends StatelessWidget {
+  const _SectionItem({
+    required this.list,
+    required this.item,
+    required this.presentIds,
+    required this.indented,
+  });
+
+  final SidebarSectionList<T> list;
+
+  /// Null cuando lo guardado apunta a algo que ya no existe.
+  final T? item;
+  final List<String> presentIds;
+  final bool indented;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = item;
+    if (current == null) return const SizedBox.shrink();
+    final id = list.idOf(current);
+    final layout = SidebarLayoutService.instance.notifier;
+    return SidebarDropZone(
+      id: id,
+      kind: list.kind,
+      label: list.labelOf(current),
+      onDropped: (draggedId, spot) => layout.drop(
+        list.kind,
+        draggedId: draggedId,
+        targetId: id,
+        spot: spot,
+        presentIds: presentIds,
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(left: indented ? 12 : 0),
+        child: list.rowBuilder(current),
+      ),
     );
   }
 }

@@ -1,50 +1,56 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-
-import 'package:keel_ui/l10n/generated/app_localizations.dart';
-import 'package:keel_ui/src/core/ui/confirm_card.dart';
-import 'package:keel_ui/src/core/ui/form_panel.dart';
-import 'package:keel_ui/src/core/ui/inline_rename_field.dart';
-import 'package:keel_ui/src/core/ui/sidebar_section_row.dart';
-import 'package:keel_ui/src/modules/requirements/ui/screen/requirement_form_screen.dart';
-import 'package:keel_ui/src/modules/requirements/ui/screen/requirements_screen.dart';
-import 'package:keel_ui/src/modules/requirements/ui/widget/requirements_group.dart';
-import 'package:keel_ui/src/modules/requirements/viewmodel/requirements_viewmodel.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_core/modules/agents/model/agent.dart';
 import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
-import 'package:keel_ui/src/modules/catalog_locks/viewmodel/catalog_locks_viewmodel.dart';
+import 'package:keel_core/modules/projects/model/project.dart';
+import 'package:keel_core/modules/workflows/model/workflow.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/confirm_card.dart';
+import 'package:keel_ui/src/core/ui/form_panel.dart';
+import 'package:keel_ui/src/core/ui/inline_rename_field.dart';
 import 'package:keel_ui/src/modules/agents/model/agent_icon_colors.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/agent_status_icon.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/use_agent_panel.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
-import 'package:keel_ui/src/modules/boards/ui/widget/boards_group.dart';
-import 'package:keel_core/modules/projects/model/project.dart';
-import 'package:keel_core/modules/projects/model/session.dart';
+import 'package:keel_ui/src/modules/boards/viewmodel/boards_viewmodel.dart';
+import 'package:keel_ui/src/modules/catalog_locks/viewmodel/catalog_locks_viewmodel.dart';
+import 'package:keel_ui/src/modules/machine/ui/widget/plan_usage_block.dart';
 import 'package:keel_ui/src/modules/projects/ui/screen/project_form_screen.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/project_delete_dialog.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_plan_list.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
-import 'package:keel_ui/src/core/ui/running_dot.dart';
-import 'package:keel_ui/src/modules/workspace/model/running_work.dart';
+import 'package:keel_ui/src/modules/requirements/ui/screen/requirement_form_screen.dart';
+import 'package:keel_ui/src/modules/requirements/ui/screen/requirements_screen.dart';
+import 'package:keel_ui/src/modules/requirements/ui/widget/requirements_group.dart';
+import 'package:keel_ui/src/modules/requirements/viewmodel/requirements_viewmodel.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/model/projects_sidebar_state.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_session_item.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/sidebar_presentation.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_band_list.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_heading.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_project_tabs.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_pulse.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_running_now.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_search_field.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_section_list.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_session_row.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/viewmodel/projects_sidebar_viewmodel.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/viewmodel/sidebar_layout_viewmodel.dart';
-import 'package:keel_core/modules/workflows/model/workflow.dart';
 import 'package:keel_ui/src/modules/workflows/viewmodel/workflows_viewmodel.dart';
 import 'package:keel_ui/src/modules/workspace/model/workspace_lens.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 
-/// La lista de canales: proyectos y, bajo el seleccionado, sus tres
-/// secciones —Estado, Tableros y Sesiones— al mismo nivel y escritas igual.
+/// La columna de Proyectos: encabezado, búsqueda ⌘K, «En curso», los
+/// grupos con sus proyectos y, bajo el abierto, sus pestañas y sesiones; al
+/// pie, el uso de los planes.
 ///
 /// No decide nada de navegación: cada fila le pide a [WorkspaceViewModel] que
-/// abra algo, y el área central dibuja lo que ese lente diga. Antes la fila
-/// movía la selección por su cuenta y la pantalla tenía su propio `_focus`,
-/// así que tocar una sesión con un tablero abierto no llevaba a ninguna
-/// parte.
+/// abra algo, y el área central dibuja lo que ese lente diga. Lo que se ve
+/// con la búsqueda puesta lo decide [ProjectsSidebarViewModel].
 class ProjectsSidebar extends StatelessWidget {
   const ProjectsSidebar({
     super.key,
@@ -53,6 +59,7 @@ class ProjectsSidebar extends StatelessWidget {
     required this.onNewProject,
     required this.onManageProjects,
     required this.onManageAgents,
+    required this.onOpenMachine,
   });
 
   final ProjectsState state;
@@ -61,334 +68,101 @@ class ProjectsSidebar extends StatelessWidget {
   final VoidCallback onManageProjects;
   final VoidCallback onManageAgents;
 
+  /// Abre Máquina: lo dispara el bloque de uso de planes.
+  final VoidCallback onOpenMachine;
+
   @override
   Widget build(BuildContext context) {
-    // Subscribed, not read off the singleton: the workflow catalogue loads
-    // asynchronously, and the session counters need to appear when it lands.
+    // Suscripto y no leído del singleton: el catálogo de workflows carga
+    // asincrónico, y el avance del Estado depende de él.
     return ReactiveViewModelBuilder<WorkflowsViewModel, WorkflowsState>(
       viewmodel: WorkflowsService.instance.notifier,
-      build: (workflowsState, viewmodel, keep) => _SidebarList(
-        state: state,
-        workspace: workspace,
-        onNewProject: onNewProject,
-        onManageProjects: onManageProjects,
-        onManageAgents: onManageAgents,
-      ),
-    );
-  }
-}
-
-class _SidebarList extends StatefulWidget {
-  const _SidebarList({
-    required this.state,
-    required this.workspace,
-    required this.onNewProject,
-    required this.onManageProjects,
-    required this.onManageAgents,
-  });
-
-  final ProjectsState state;
-  final WorkspaceState workspace;
-  final VoidCallback onNewProject;
-  final VoidCallback onManageProjects;
-  final VoidCallback onManageAgents;
-
-  @override
-  State<_SidebarList> createState() => _SidebarListState();
-}
-
-class _SidebarListState extends State<_SidebarList> {
-  SidebarLayoutViewModel get layout => SidebarLayoutService.instance.notifier;
-
-  ProjectsState get state => widget.state;
-  WorkspaceState get workspace => widget.workspace;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final navigator = WorkspaceService.instance.notifier;
-
-    return Container(
-      width: 210,
-      color: scheme.surfaceContainerLow,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        children: [
-          SidebarSectionDropHead(
-            kind: SidebarSectionKind.project,
-            presentIds: [for (final project in state.projects) project.id],
-            child: _GroupHead(
-              label: AppLocalizations.of(context).sidebarSectionProjects,
-              onAdd: widget.onNewProject,
-              onManage: widget.onManageProjects,
-              onNewGroup: () => layout.createGroup(
-                SidebarSectionKind.project,
-                presentIds: [for (final project in state.projects) project.id],
-              ),
-            ),
-          ),
-          if (state.projects.isEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
-              child: Text(
-                t.emptyProjectsHint,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-          SidebarSectionList<Project>(
-            kind: SidebarSectionKind.project,
-            items: state.projects,
-            idOf: (project) => project.id,
-            labelOf: (project) => '#${project.name}',
-            selectedId: workspace.isProjectScoped
-                ? state.selectedProjectId
-                : null,
-            runningIds: runningProjectIds(state.projects),
-            bands: true,
-            rowBuilder: (project) {
-              final selected =
-                  workspace.isProjectScoped &&
-                  state.selectedProjectId == project.id;
-              return _ProjectRow(
-                project: project,
-                selected: selected,
-                presentIds: [for (final p in state.projects) p.id],
-                // Tocar el abierto lo cierra, como un canal en Slack: la
-                // barra lo pliega y deja de crecer.
-                onTap: () => selected
-                    ? navigator.closeProject()
-                    : navigator.openProject(project.id),
-              );
-            },
-            // Las secciones del proyecto abierto cuelgan de su fila pero no
-            // se arrastran con ella: no son ítems de la lista, son las
-            // partes del proyecto.
-            belowBuilder: (project) =>
-                !workspace.isProjectScoped ||
-                    state.selectedProjectId != project.id
-                ? const SizedBox.shrink()
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _StateRow(
-                        project: project,
-                        selected: workspace.lens == WorkspaceLens.projectState,
-                        onTap: () => navigator.openProjectState(project.id),
-                      ),
-                      // Plegadas salvo que las hayas abierto vos, y cada
-                      // proyecto recuerda las suyas: entrar a un proyecto no
-                      // es pedir que se despliegue todo lo que tiene.
-                      BoardsSection(
-                        projectId: project.id,
-                        workspace: workspace,
-                        expanded: layout.isSectionOpen('boards:${project.id}'),
-                        onToggle: () => unawaited(
-                          layout.toggleSection('boards:${project.id}'),
-                        ),
-                      ),
-                      _SessionsSection(
-                        project: project,
-                        workspace: workspace,
-                        expanded: layout.isSectionOpen(
-                          'sessions:${project.id}',
-                        ),
-                        onToggle: () => unawaited(
-                          layout.toggleSection('sessions:${project.id}'),
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-          RequirementsGroup(
-            selectedProjectId: state.selectedProjectId,
-            selectedRequirementId: workspace.lens == WorkspaceLens.requirement
-                ? RequirementsService.instance.notifier.data.selectedId
-                : null,
-            onSelect: navigator.openRequirement,
-            onManage: () =>
-                showFormPanel(context, child: const RequirementsScreen()),
-            onAdd: () => openRequirementFormPanel(context),
-          ),
-          ReactiveViewModelBuilder<AgentsViewModel, AgentsState>(
-            viewmodel: AgentsService.instance.notifier,
-            build: (agentsState, viewmodel, keep) {
-              // Sin las sesiones de Keel AI: el asistente vive en su ventana
-              // flotante, no acá entre los agentes que registró el usuario.
-              final agents = viewmodel.listableAgents;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
+      build: (workflowsState, workflows, keepWorkflows) =>
+          ReactiveViewModelBuilder<
+            ProjectsSidebarViewModel,
+            ProjectsSidebarState
+          >(
+            viewmodel: ProjectsSidebarService.instance.notifier,
+            build: (sidebarState, sidebar, keepSidebar) => Container(
+              width: SidebarMetrics.width,
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              child: Column(
+                crossAxisAlignment: .stretch,
                 children: [
                   SidebarSectionDropHead(
-                    kind: SidebarSectionKind.agent,
-                    presentIds: [for (final agent in agents) agent.id],
-                    child: _LooseAgentsHead(
-                      onAdd: () => openUseAgentPanel(context),
-                      onManage: widget.onManageAgents,
+                    kind: .project,
+                    presentIds: sidebar.projectIdsOf(state.projects),
+                    child: _ProjectsHeader(
+                      projects: state.projects,
+                      onAdd: onNewProject,
+                      onManage: onManageProjects,
                     ),
                   ),
-                  if (agents.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
-                      child: Text(
-                        t.emptyAgentsHint,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    )
-                  else
-                    SidebarSectionList<Agent>(
-                      kind: SidebarSectionKind.agent,
-                      items: agents,
-                      idOf: (agent) => agent.id,
-                      labelOf: (agent) => agent.name,
-                      selectedId: workspace.lens == WorkspaceLens.agent
-                          ? agentsState.selectedAgentId
-                          : null,
-                      runningIds: runningAgentIds(agents),
-                      rowBuilder: (agent) => _LooseAgentRow(
-                        agent: agent,
-                        selected:
-                            workspace.lens == WorkspaceLens.agent &&
-                            agentsState.selectedAgentId == agent.id,
-                        onTap: () => navigator.openAgent(agent.id),
-                      ),
+                  const SidebarSearchField(),
+                  Expanded(
+                    child: _ProjectsList(
+                      state: state,
+                      workspace: workspace,
+                      onManageAgents: onManageAgents,
                     ),
+                  ),
+                  PlanUsageBlock(onOpenMachine: onOpenMachine),
                 ],
-              );
-            },
+              ),
+            ),
           ),
-        ],
-      ),
     );
   }
 }
 
-/// La sección Sesiones: la tercera hermana. Antes las sesiones colgaban del
-/// proyecto sin encabezado, así que se leían como si fueran otra cosa que
-/// Estado y Tableros cuando son exactamente lo mismo —una parte del
-/// proyecto.
-class _SessionsSection extends StatelessWidget {
-  const _SessionsSection({
-    required this.project,
-    required this.workspace,
-    required this.expanded,
-    required this.onToggle,
+/// «Projects» y sus tres acciones: nuevo grupo, gestionar y nuevo proyecto.
+class _ProjectsHeader extends StatelessWidget {
+  const _ProjectsHeader({
+    required this.projects,
+    required this.onAdd,
+    required this.onManage,
   });
 
-  final Project project;
-  final WorkspaceState workspace;
-  final bool expanded;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final navigator = WorkspaceService.instance.notifier;
-    final onSessions = workspace.lens == WorkspaceLens.session;
-    final active = project.activeSessionId;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SidebarSectionRow(
-          label: AppLocalizations.of(context).sidebarSectionSessions,
-          selected: onSessions,
-          expanded: expanded,
-          onToggle: onToggle,
-          // Sin ninguna abierta despliega la lista, que es donde está
-          // «Nueva sesión». Antes creaba una vacía en el acto: un click para
-          // mirar llenaba la barra de sesiones que nadie pidió.
-          onTap: () => active == null
-              ? onToggle()
-              : navigator.openSession(project.id, active),
-          // Plegada, la cabecera es lo único que queda de las sesiones: si
-          // alguna trabaja, tiene que decirlo acá.
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (runningSessionsOf(project) case final running
-                  when running > 0) ...[
-                RunningDot(count: running),
-                const SizedBox(width: 6),
-              ],
-              SidebarCount(project.sessions.length, highlight: onSessions),
-            ],
-          ),
-        ),
-        if (expanded) ...[
-          for (final session in project.sessions) ...[
-            _SessionRow(
-              session: session,
-              projectId: project.id,
-              // El `3/7` es de la SESIÓN: dos sesiones del mismo proyecto
-              // pueden correr flujos de largos distintos, y contar las de
-              // una sobre la escala de la otra sería mentir con precisión.
-              totalSteps: ProjectsService.instance.notifier.nodeCountOf(
-                session,
-              ),
-              selected: onSessions && active == session.id,
-              onTap: () => navigator.openSession(project.id, session.id),
-            ),
-            // El plan solo se despliega en la sesión abierta: con cuatro
-            // sesiones en el proyecto, cuatro planes a la vez convierten
-            // el sidebar en una pared.
-            if (active == session.id)
-              SessionPlanList(
-                projectId: project.id,
-                sessionId: session.id,
-                plan: session.plan,
-              ),
-          ],
-          SidebarAddRow(
-            label: AppLocalizations.of(context).buttonNewSession,
-            onTap: () => navigator.openNewSession(project.id),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// El encabezado de los agentes sueltos, con las mismas dos aberturas que el
-/// de proyectos: `+` abre uno registrado como chat 1:1, y el otro lleva al
-/// registro para crearlos o editarlos.
-///
-/// Los agentes se manejan desde acá y solo desde acá: la lista vivía también
-/// en el rail de la izquierda, y eran dos columnas pegadas mostrando lo mismo.
-class _LooseAgentsHead extends StatelessWidget {
-  const _LooseAgentsHead({required this.onAdd, required this.onManage});
-
+  final List<Project> projects;
   final VoidCallback onAdd;
   final VoidCallback onManage;
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 22, 6, 4),
+      padding: const EdgeInsets.fromLTRB(16, 12, 10, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              AppLocalizations.of(context).sidebarSectionLooseAgents,
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 10,
-                letterSpacing: 1.2,
-                color: Theme.of(context).colorScheme.outline,
+              t.sidebarSectionProjects,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontSize: SidebarMetrics.titleSize,
+                fontWeight: .w600,
+                color: theme.colorScheme.onSurface,
               ),
             ),
           ),
-          IconButton(
-            tooltip: AppLocalizations.of(context).sidebarTooltipManageAgents,
-            icon: const Icon(Icons.tune, size: 15),
-            constraints: const BoxConstraints.tightFor(width: 26, height: 26),
-            padding: EdgeInsets.zero,
+          _HeaderAction(
+            tooltip: t.sidebarTooltipNewGroup,
+            icon: Icons.folder_outlined,
+            onPressed: () => SidebarLayoutService.instance.notifier.createGroup(
+              .project,
+              presentIds: ProjectsSidebarService.instance.notifier.projectIdsOf(
+                projects,
+              ),
+            ),
+          ),
+          _HeaderAction(
+            tooltip: t.sidebarTooltipManageProjects,
+            icon: Icons.tune,
             onPressed: onManage,
           ),
-          IconButton(
-            tooltip: AppLocalizations.of(context).sidebarTooltipUseAgent,
-            icon: const Icon(Icons.add, size: 15),
-            constraints: const BoxConstraints.tightFor(width: 26, height: 26),
-            padding: EdgeInsets.zero,
+          _HeaderAction(
+            tooltip: t.sidebarTooltipNewProject,
+            icon: Icons.add,
             onPressed: onAdd,
           ),
         ],
@@ -397,7 +171,573 @@ class _LooseAgentsHead extends StatelessWidget {
   }
 }
 
-/// A 1:1 chat with a registered agent, outside any project.
+/// Un botón de ícono de 28 puntos, apagado hasta que se le pasa el mouse.
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton(
+      tooltip: tooltip,
+      icon: Icon(icon, size: SidebarMetrics.iconSize),
+      color: scheme.onSurfaceVariant,
+      hoverColor: scheme.surfaceContainerHigh,
+      constraints: const BoxConstraints.tightFor(
+        width: SidebarMetrics.iconButton,
+        height: SidebarMetrics.iconButton,
+      ),
+      padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SidebarMetrics.rowRadius),
+        ),
+      ),
+      onPressed: onPressed,
+    );
+  }
+}
+
+/// Lo que scrollea entre la búsqueda y el uso de planes.
+class _ProjectsList extends StatelessWidget {
+  const _ProjectsList({
+    required this.state,
+    required this.workspace,
+    required this.onManageAgents,
+  });
+
+  final ProjectsState state;
+  final WorkspaceState workspace;
+  final VoidCallback onManageAgents;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final sidebar = ProjectsSidebarService.instance.notifier;
+    final navigator = WorkspaceService.instance.notifier;
+    final projects = state.projects;
+    final openProjectId = sidebar.openProjectIdOf(workspace, state);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 8),
+      children: [
+        SidebarRunningNow(
+          sessions: sidebar.runningSessions(projects),
+          onOpen: navigator.openSession,
+        ),
+        const _GroupsHeading(),
+        if (projects.isEmpty) _ListHint(label: t.emptyProjectsHint),
+        if (sidebar.hasNoMatches(projects))
+          _ListHint(label: t.sidebarSearchNoMatches),
+        SidebarBandList<Project>(
+          kind: .project,
+          items: projects,
+          idOf: (project) => project.id,
+          labelOf: (project) => project.name,
+          visibleIds: sidebar.visibleProjectIds(projects),
+          runningSessions: sidebar.runningSessionsById(projects),
+          searching: sidebar.isSearching,
+          selectedId: openProjectId,
+          rowBuilder: (project) => _ProjectRow(
+            project: project,
+            isOpen: project.id == openProjectId,
+            presentIds: sidebar.projectIdsOf(projects),
+          ),
+          belowBuilder: (project) => project.id == openProjectId
+              ? _OpenProjectParts(project: project, workspace: workspace)
+              : const SizedBox.shrink(),
+        ),
+        RequirementsGroup(
+          selectedProjectId: state.selectedProjectId,
+          selectedRequirementId: workspace.lens == .requirement
+              ? RequirementsService.instance.notifier.data.selectedId
+              : null,
+          onSelect: navigator.openRequirement,
+          onManage: () =>
+              showFormPanel(context, child: const RequirementsScreen()),
+          onAdd: () => openRequirementFormPanel(context),
+        ),
+        _LooseAgents(workspace: workspace, onManage: onManageAgents),
+      ],
+    );
+  }
+}
+
+/// «Groups», solo cuando hay alguno: sin grupos, el título no ordena nada.
+class _GroupsHeading extends StatelessWidget {
+  const _GroupsHeading();
+
+  @override
+  Widget build(BuildContext context) {
+    return ReactiveViewModelBuilder<SidebarLayoutViewModel, SidebarLayoutState>(
+      viewmodel: SidebarLayoutService.instance.notifier,
+      build: (state, layout, keep) => layout.hasGroups(.project)
+          ? SidebarHeading(label: AppLocalizations.of(context).sidebarGroups)
+          : const SizedBox.shrink(),
+    );
+  }
+}
+
+/// Una línea de ayuda apagada dentro de la lista.
+class _ListHint extends StatelessWidget {
+  const _ListHint({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      child: Text(
+        label,
+        style: theme.textTheme.bodySmall?.copyWith(
+          fontSize: SidebarMetrics.sectionSize,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// Lo que cuelga del proyecto abierto: Estado / Tableros / Sesiones como
+/// pestañas, sus sesiones y «+ Nueva sesión».
+///
+/// No se arrastra con el proyecto: son sus partes, no ítems de la lista.
+class _OpenProjectParts extends StatelessWidget {
+  const _OpenProjectParts({required this.project, required this.workspace});
+
+  final Project project;
+  final WorkspaceState workspace;
+
+  @override
+  Widget build(BuildContext context) {
+    final sidebar = ProjectsSidebarService.instance.notifier;
+    final navigator = WorkspaceService.instance.notifier;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        // Suscripto a los tableros: su conteo aparece cuando cargan.
+        ReactiveViewModelBuilder<BoardsViewModel, BoardsState>(
+          viewmodel: BoardsService.instance.notifier,
+          build: (boardsState, boards, keep) => SidebarProjectTabs(
+            view: sidebar.tabsOf(project, workspace.lens),
+            onStatus: () => navigator.openProjectState(project.id),
+            onBoards: () => navigator.openBoards(project.id),
+            onSessions: () => sidebar.openSessionsTab(project),
+          ),
+        ),
+        ...sidebar
+            .sessionItemsOf(project, workspace.lens)
+            .map((item) => _SessionEntry(project: project, item: item)),
+        _NewSessionRow(onTap: () => navigator.openNewSession(project.id)),
+      ],
+    );
+  }
+}
+
+/// Una sesión con su plan desplegado debajo cuando es la activa.
+class _SessionEntry extends StatelessWidget {
+  const _SessionEntry({required this.project, required this.item});
+
+  final Project project;
+  final SidebarSessionItem item;
+
+  Future<void> _confirmAndClose(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final confirmed = await confirmWithCard(
+      context,
+      title: t.labelCloseSession,
+      body: t.messageCloseSessionBody(item.session.title),
+      confirmLabel: t.labelCloseSession,
+      destructive: true,
+    );
+    if (confirmed) {
+      ProjectsService.instance.notifier.closeSession(
+        project.id,
+        item.session.id,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sidebar = ProjectsSidebarService.instance.notifier;
+    final sessionId = item.session.id;
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        SidebarSessionRow(
+          item: item,
+          openEmptyWhen: kDefaultSessionTitle,
+          onTap: () => WorkspaceService.instance.notifier.openSession(
+            project.id,
+            sessionId,
+          ),
+          onRename: (name) =>
+              sidebar.renameSession(project.id, sessionId, name),
+          onClose: () => _confirmAndClose(context),
+        ),
+        if (item.showsPlan)
+          SessionPlanList(
+            projectId: project.id,
+            sessionId: sessionId,
+            plan: item.session.plan,
+          ),
+      ],
+    );
+  }
+}
+
+/// «+ New session», en dorado, a la altura de las sesiones.
+class _NewSessionRow extends StatelessWidget {
+  const _NewSessionRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return InkWell(
+      onTap: onTap,
+      hoverColor: scheme.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(SidebarMetrics.rowRadius),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          SidebarMetrics.sessionIndent,
+          5,
+          8,
+          5,
+        ),
+        child: Text(
+          AppLocalizations.of(context).sidebarAddSession,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontSize: SidebarMetrics.rowSize,
+            color: scheme.primary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// La fila de un proyecto: «# nombre» y, si algo corre adentro, el punto
+/// que late con cuántas sesiones.
+///
+/// Un clic lo abre o lo cierra, el doble clic lo renombra ahí mismo y el
+/// botón derecho abre su menú: abrir o cerrar, renombrar, editar, mover entre
+/// grupos y eliminar.
+class _ProjectRow extends StatefulWidget {
+  const _ProjectRow({
+    required this.project,
+    required this.isOpen,
+    required this.presentIds,
+  });
+
+  final Project project;
+  final bool isOpen;
+
+  /// Los proyectos que existen: la disposición los necesita para mover.
+  final List<String> presentIds;
+
+  @override
+  State<_ProjectRow> createState() => _ProjectRowState();
+}
+
+class _ProjectRowState extends State<_ProjectRow> {
+  final _rename = InlineRenameHandle();
+  bool _hovering = false;
+
+  Project get project => widget.project;
+
+  @override
+  void dispose() {
+    _rename.dispose();
+    super.dispose();
+  }
+
+  void _toggle() => ProjectsSidebarService.instance.notifier.toggleProject(
+    project.id,
+    isOpen: widget.isOpen,
+  );
+
+  /// El menú del clic derecho. Sale donde apuntaste.
+  Future<void> _openMenu(Offset position) async {
+    final overlay = Overlay.of(context).context.findRenderObject();
+    if (overlay is! RenderBox) return;
+    final t = AppLocalizations.of(context);
+    final layout = SidebarLayoutService.instance.notifier;
+    const kind = SidebarSectionKind.project;
+    final current = layout.groupOf(kind, project.id);
+    final locked = CatalogLocksService.instance.notifier.isLocked(
+      CatalogLockKind.project,
+      project.name,
+    );
+
+    final choice = await showMenu<_ProjectAction>(
+      context: context,
+      position: RelativeRect.fromRect(
+        position & Size.zero,
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        PopupMenuItem(
+          value: const _ProjectAction(.toggle),
+          child: Text(widget.isOpen ? t.sidebarMenuClose : t.sidebarMenuOpen),
+        ),
+        PopupMenuItem(
+          value: const _ProjectAction(.rename),
+          child: Text(t.sidebarMenuRename),
+        ),
+        PopupMenuItem(
+          value: const _ProjectAction(.edit),
+          enabled: !locked,
+          child: Text(t.sidebarMenuEdit),
+        ),
+        const PopupMenuDivider(),
+        ...layout
+            .groupsOf(kind)
+            .where((group) => group.id != current?.id)
+            .map(
+              (group) => PopupMenuItem(
+                value: _ProjectAction(.moveTo, group.id),
+                child: Text(t.sidebarMenuMoveTo(group.name)),
+              ),
+            ),
+        PopupMenuItem(
+          value: const _ProjectAction(.newGroup),
+          child: Text(t.sidebarMenuNewGroupWith),
+        ),
+        if (current case final group?)
+          PopupMenuItem(
+            value: const _ProjectAction(.ungroup),
+            child: Text(t.sidebarMenuUngroupFrom(group.name)),
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: const _ProjectAction(.delete),
+          enabled: !locked,
+          child: Text(
+            locked ? t.sidebarMenuDeleteLocked : t.sidebarMenuDelete,
+            style: TextStyle(
+              color: locked ? null : Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (!mounted || choice == null) return;
+
+    switch (choice.verb) {
+      case .toggle:
+        _toggle();
+      case .rename:
+        _rename.start();
+      case .edit:
+        await openProjectFormScreen(context, initial: project);
+      case .moveTo:
+        if (choice.groupId case final groupId?) {
+          await layout.moveToGroup(
+            kind,
+            project.id,
+            groupId,
+            presentIds: widget.presentIds,
+          );
+        }
+      case .newGroup:
+        await layout.createGroup(
+          kind,
+          presentIds: widget.presentIds,
+          itemId: project.id,
+        );
+      case .ungroup:
+        await layout.moveToRoot(
+          kind,
+          project.id,
+          presentIds: widget.presentIds,
+        );
+      case .delete:
+        if (mounted) await confirmAndDeleteProject(context, project);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final sidebar = ProjectsSidebarService.instance.notifier;
+    final isLit = widget.isOpen || _hovering;
+
+    return Material(
+      color: widget.isOpen ? scheme.surfaceContainerHigh : Colors.transparent,
+      borderRadius: BorderRadius.circular(SidebarMetrics.rowRadius),
+      child: InkWell(
+        onTap: _toggle,
+        onDoubleTap: _rename.start,
+        onSecondaryTapDown: (details) => _openMenu(details.globalPosition),
+        onHover: (hovering) => setState(() => _hovering = hovering),
+        hoverColor: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(SidebarMetrics.rowRadius),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          child: Row(
+            children: [
+              Text(
+                SidebarGlyphs.channel,
+                style: TextStyle(
+                  fontSize: SidebarMetrics.projectSize,
+                  color: widget.isOpen ? scheme.primary : scheme.outline,
+                ),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: InlineRenameField(
+                  value: project.name,
+                  handle: _rename,
+                  hintText: t.sidebarHintProjectName,
+                  validate: validateProjectName,
+                  onRename: (name) => ProjectsService.instance.notifier
+                      .renameProject(project.id, name),
+                  style: TextStyle(
+                    fontSize: SidebarMetrics.projectSize,
+                    color: isLit ? scheme.onSurface : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              // La marca de que este proyecto no es tuyo para decidir: va en
+              // la lista porque cambia lo que podés pedirle antes de abrirlo.
+              if (!project.maintained) ...[
+                const SizedBox(width: 4),
+                Tooltip(
+                  message: t.sidebarTooltipReadOnlyProject,
+                  child: Icon(
+                    Icons.lock_outline,
+                    size: 12,
+                    color: scheme.outline,
+                  ),
+                ),
+              ],
+              if (sidebar.isProjectRunning(project)) ...[
+                const SizedBox(width: 6),
+                Tooltip(
+                  message: t.sidebarTooltipSessionsWorking(
+                    sidebar.runningSessionsIn(project),
+                  ),
+                  child: SidebarRunningCount(
+                    label: t.sidebarCount(sidebar.runningSessionsIn(project)),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Los agentes sueltos: su título con las dos aberturas —usar uno
+/// registrado como chat 1:1, o ir al registro— y la lista.
+class _LooseAgents extends StatelessWidget {
+  const _LooseAgents({required this.workspace, required this.onManage});
+
+  final WorkspaceState workspace;
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final navigator = WorkspaceService.instance.notifier;
+    return ReactiveViewModelBuilder<AgentsViewModel, AgentsState>(
+      viewmodel: AgentsService.instance.notifier,
+      build: (agentsState, viewmodel, keep) {
+        // Sin las sesiones de Keel AI: el asistente vive en su columna, no
+        // acá entre los agentes que registró el usuario.
+        final agents = viewmodel.listableAgents;
+        final sidebar = ProjectsSidebarService.instance.notifier;
+        final selectedAgentId = sidebar.openAgentIdOf(
+          workspace,
+          agentsState.selectedAgentId,
+        );
+        return Column(
+          crossAxisAlignment: .stretch,
+          mainAxisSize: .min,
+          children: [
+            SidebarSectionDropHead(
+              kind: .agent,
+              presentIds: sidebar.agentIdsOf(agents),
+              child: _LooseAgentsHead(
+                onAdd: () => openUseAgentPanel(context),
+                onManage: onManage,
+              ),
+            ),
+            if (agents.isEmpty)
+              _ListHint(label: t.emptyAgentsHint)
+            else
+              SidebarSectionList<Agent>(
+                kind: .agent,
+                items: agents,
+                idOf: (agent) => agent.id,
+                labelOf: (agent) => agent.name,
+                selectedId: selectedAgentId,
+                runningIds: sidebar.runningAgentIdsOf(agents),
+                rowBuilder: (agent) => _LooseAgentRow(
+                  agent: agent,
+                  selected: agent.id == selectedAgentId,
+                  onTap: () => navigator.openAgent(agent.id),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// «Loose agents» con sus dos acciones, escrito como los demás títulos.
+class _LooseAgentsHead extends StatelessWidget {
+  const _LooseAgentsHead({required this.onAdd, required this.onManage});
+
+  final VoidCallback onAdd;
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Row(
+        children: [
+          Expanded(child: SidebarHeading(label: t.sidebarLooseAgents)),
+          _HeaderAction(
+            tooltip: t.sidebarTooltipManageAgents,
+            icon: Icons.tune,
+            onPressed: onManage,
+          ),
+          _HeaderAction(
+            tooltip: t.sidebarTooltipUseAgent,
+            icon: Icons.add,
+            onPressed: onAdd,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Un chat 1:1 con un agente registrado, fuera de todo proyecto.
 class _LooseAgentRow extends StatelessWidget {
   const _LooseAgentRow({
     required this.agent,
@@ -412,490 +752,40 @@ class _LooseAgentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: selected ? scheme.surfaceContainerHighest : null,
-          border: Border(
-            left: BorderSide(
-              width: 2,
-              color: selected ? agent.iconColor : Colors.transparent,
-            ),
-          ),
-        ),
-        padding: const EdgeInsets.fromLTRB(12, 5, 14, 5),
-        child: Row(
-          children: [
-            AgentStatusIcon(
-              color: agent.iconColor,
-              selected: selected,
-              isWorking: agent.isStreaming,
-              contextRatio: agent.contextUsageRatio,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                agent.name,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                ),
+    return Material(
+      color: selected ? scheme.surfaceContainerHigh : Colors.transparent,
+      borderRadius: BorderRadius.circular(SidebarMetrics.rowRadius),
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(SidebarMetrics.rowRadius),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          child: Row(
+            children: [
+              AgentStatusIcon(
+                color: agent.iconColor,
+                selected: selected,
+                isWorking: agent.isStreaming,
+                contextRatio: agent.contextUsageRatio,
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _GroupHead extends StatelessWidget {
-  const _GroupHead({
-    required this.label,
-    required this.onAdd,
-    required this.onManage,
-    required this.onNewGroup,
-  });
-
-  final String label;
-  final VoidCallback onAdd;
-  final VoidCallback onManage;
-
-  /// Crea una banda: una etiqueta para separar proyectos (trabajo,
-  /// personal…).
-  final VoidCallback onNewGroup;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 6, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label.toUpperCase(),
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 10,
-                letterSpacing: 1.2,
-                color: scheme.outline,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Nuevo grupo de proyectos',
-            icon: const Icon(Icons.create_new_folder_outlined, size: 15),
-            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-            padding: EdgeInsets.zero,
-            onPressed: onNewGroup,
-          ),
-          IconButton(
-            tooltip: AppLocalizations.of(context).sidebarTooltipManageProjects,
-            icon: const Icon(Icons.tune, size: 15),
-            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-            padding: EdgeInsets.zero,
-            onPressed: onManage,
-          ),
-          IconButton(
-            tooltip: AppLocalizations.of(context).sidebarTooltipNewProject,
-            icon: const Icon(Icons.add, size: 17),
-            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-            padding: EdgeInsets.zero,
-            onPressed: onAdd,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProjectRow extends StatefulWidget {
-  const _ProjectRow({
-    required this.project,
-    required this.selected,
-    required this.presentIds,
-    required this.onTap,
-  });
-
-  final Project project;
-  final bool selected;
-
-  /// Los proyectos que existen: la disposición los necesita para mover.
-  final List<String> presentIds;
-  final VoidCallback onTap;
-
-  /// Cuántas de sus sesiones están corriendo un turno.
-  int get running => runningSessionsOf(project);
-
-  @override
-  State<_ProjectRow> createState() => _ProjectRowState();
-}
-
-class _ProjectRowState extends State<_ProjectRow> {
-  final _rename = InlineRenameHandle();
-
-  Project get project => widget.project;
-  bool get selected => widget.selected;
-
-  @override
-  void dispose() {
-    _rename.dispose();
-    super.dispose();
-  }
-
-  /// El menú del click derecho: abrir o cerrar, renombrar, editar, mover
-  /// entre grupos y eliminar. Sale donde apuntaste.
-  Future<void> _openMenu(Offset position) async {
-    final overlay = Overlay.of(context).context.findRenderObject();
-    if (overlay is! RenderBox) return;
-    final layout = SidebarLayoutService.instance.notifier;
-    const kind = SidebarSectionKind.project;
-    final current = layout.groupOf(kind, project.id);
-    final groups = layout.groupsOf(kind);
-    final locked = CatalogLocksService.instance.notifier.isLocked(
-      CatalogLockKind.project,
-      project.name,
-    );
-
-    final choice = await showMenu<_ProjectAction>(
-      context: context,
-      position: RelativeRect.fromRect(
-        position & Size.zero,
-        Offset.zero & overlay.size,
-      ),
-      items: [
-        PopupMenuItem(
-          value: const _ProjectAction(_ProjectVerb.toggle),
-          child: Text(selected ? 'Cerrar' : 'Abrir'),
-        ),
-        const PopupMenuItem(
-          value: _ProjectAction(_ProjectVerb.rename),
-          child: Text('Renombrar'),
-        ),
-        PopupMenuItem(
-          value: const _ProjectAction(_ProjectVerb.edit),
-          enabled: !locked,
-          child: const Text('Editar…'),
-        ),
-        const PopupMenuDivider(),
-        for (final group in groups)
-          if (group.id != current?.id)
-            PopupMenuItem(
-              value: _ProjectAction(_ProjectVerb.moveTo, group.id),
-              child: Text('Mover a «${group.name}»'),
-            ),
-        const PopupMenuItem(
-          value: _ProjectAction(_ProjectVerb.newGroup),
-          child: Text('Nuevo grupo con este proyecto'),
-        ),
-        if (current != null)
-          PopupMenuItem(
-            value: const _ProjectAction(_ProjectVerb.ungroup),
-            child: Text('Sacar de «${current.name}»'),
-          ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          value: const _ProjectAction(_ProjectVerb.delete),
-          enabled: !locked,
-          child: Text(
-            locked ? 'Eliminar (bloqueado en el catálogo)' : 'Eliminar…',
-            style: TextStyle(
-              color: locked ? null : Theme.of(context).colorScheme.error,
-            ),
-          ),
-        ),
-      ],
-    );
-    if (!mounted || choice == null) return;
-
-    switch (choice.verb) {
-      case _ProjectVerb.toggle:
-        widget.onTap();
-      case _ProjectVerb.rename:
-        _rename.start();
-      case _ProjectVerb.edit:
-        await openProjectFormScreen(context, initial: project);
-      case _ProjectVerb.moveTo:
-        await layout.moveToGroup(
-          kind,
-          project.id,
-          choice.groupId!,
-          presentIds: widget.presentIds,
-        );
-      case _ProjectVerb.newGroup:
-        await layout.createGroup(
-          kind,
-          presentIds: widget.presentIds,
-          itemId: project.id,
-        );
-      case _ProjectVerb.ungroup:
-        await layout.moveToRoot(
-          kind,
-          project.id,
-          presentIds: widget.presentIds,
-        );
-      case _ProjectVerb.delete:
-        if (mounted) await confirmAndDeleteProject(context, project);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: widget.onTap,
-      onDoubleTap: _rename.start,
-      onSecondaryTapDown: (details) => _openMenu(details.globalPosition),
-      child: Container(
-        decoration: BoxDecoration(
-          color: selected ? scheme.surfaceContainerHighest : null,
-          border: Border(
-            left: BorderSide(
-              width: 2,
-              color: selected ? scheme.primary : Colors.transparent,
-            ),
-          ),
-        ),
-        padding: const EdgeInsets.fromLTRB(12, 5, 14, 5),
-        child: Row(
-          children: [
-            Text(
-              '#',
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 13,
-                color: selected ? scheme.primary : scheme.outline,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: InlineRenameField(
-                value: project.name,
-                handle: _rename,
-                hintText: AppLocalizations.of(context).sidebarHintProjectName,
-                validate: validateProjectName,
-                onRename: (name) => ProjectsService.instance.notifier
-                    .renameProject(project.id, name),
-                style: TextStyle(
-                  fontSize: 13,
-                  color: scheme.onSurface,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                ),
-              ),
-            ),
-            // La marca de que este proyecto no es tuyo para decidir. Va acá,
-            // en la lista, y no escondida en su ficha: es lo que cambia lo
-            // que podés pedirle antes de abrirlo.
-            if (!project.maintained) ...[
-              const SizedBox(width: 4),
-              Tooltip(
-                message: AppLocalizations.of(
-                  context,
-                ).sidebarTooltipReadOnlyProject,
-                child: Icon(
-                  Icons.lock_outline,
-                  size: 12,
-                  color: scheme.outline,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  agent.name,
+                  overflow: .ellipsis,
+                  style: TextStyle(
+                    fontSize: SidebarMetrics.projectSize,
+                    color: selected
+                        ? scheme.onSurface
+                        : scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
-            // Con las secciones plegadas —que ahora es el default— esta fila
-            // es lo único que puede decir que adentro hay un agente
-            // trabajando.
-            if (widget.running > 0) ...[
-              const SizedBox(width: 6),
-              Tooltip(
-                message: widget.running == 1
-                    ? AppLocalizations.of(
-                        context,
-                      ).sidebarTooltipOneSessionWorking
-                    : AppLocalizations.of(
-                        context,
-                      ).sidebarTooltipSessionsWorking(widget.running),
-                child: RunningDot(count: widget.running),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
-    );
-  }
-}
-
-class _SessionRow extends StatefulWidget {
-  const _SessionRow({
-    required this.session,
-    required this.projectId,
-    required this.totalSteps,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final Session session;
-  final String projectId;
-  final int totalSteps;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  State<_SessionRow> createState() => _SessionRowState();
-}
-
-/// La fila de una sesión. Doble click sobre el nombre lo edita ahí mismo: es
-/// un rename, no un formulario, y mandarlo a un panel por un campo de texto
-/// sería más ceremonia que la que el gesto merece.
-class _SessionRowState extends State<_SessionRow> {
-  final _rename = InlineRenameHandle();
-
-  Session get session => widget.session;
-  String get projectId => widget.projectId;
-  int get totalSteps => widget.totalSteps;
-  bool get selected => widget.selected;
-
-  @override
-  void dispose() {
-    _rename.dispose();
-    super.dispose();
-  }
-
-  Future<void> _confirmAndClose(BuildContext context) async {
-    final t = AppLocalizations.of(context);
-    final confirmed = await confirmWithCard(
-      context,
-      title: t.labelCloseSession,
-      body: t.messageCloseSessionBody(session.title),
-      confirmLabel: t.labelCloseSession,
-      destructive: true,
-    );
-
-    if (confirmed) {
-      ProjectsService.instance.notifier.closeSession(projectId, session.id);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-
-    final trailing = switch (session.status) {
-      SessionStatus.finished => Icon(
-        Icons.check,
-        size: 13,
-        color: scheme.tertiary,
-      ),
-      SessionStatus.failed => Icon(
-        Icons.remove_circle_outline,
-        size: 13,
-        color: scheme.error,
-      ),
-      // Ojo con el nombre: `SessionStatus.running` significa ABIERTA, no
-      // «ejecutando». Toda sesión abierta caía acá y mostraba lo mismo,
-      // corriera o no — así que la única fila que hablaba de ejecución
-      // decía siempre lo mismo. Quien ejecuta es `isRunning`.
-      SessionStatus.running when session.isRunning => Tooltip(
-        message: t.tooltipWorkingNow,
-        child: const RunningDot(),
-      ),
-      SessionStatus.running => Text(
-        session.resolutionCase?.status.name ?? '···',
-        style: TextStyle(
-          fontFamily: 'monospace',
-          fontSize: 10,
-          color: scheme.outline,
-        ),
-      ),
-    };
-
-    return InkWell(
-      onTap: widget.onTap,
-      onDoubleTap: _rename.start,
-      child: Container(
-        color: selected ? scheme.primary.withValues(alpha: 0.07) : null,
-        padding: const EdgeInsets.fromLTRB(42, 3, 6, 3),
-        child: Row(
-          children: [
-            Icon(
-              Icons.circle,
-              size: 6,
-              color: selected ? scheme.primary : scheme.outlineVariant,
-            ),
-            const SizedBox(width: 7),
-            Expanded(
-              child: InlineRenameField(
-                value: session.title,
-                handle: _rename,
-                hintText: t.hintSessionName,
-                openEmptyWhen: kDefaultSessionTitle,
-                onRename: (name) {
-                  ProjectsService.instance.notifier.renameSession(
-                    projectId,
-                    session.id,
-                    name,
-                  );
-                  return null;
-                },
-                style: TextStyle(
-                  fontSize: 12,
-                  color: selected ? scheme.onSurface : scheme.outline,
-                ),
-              ),
-            ),
-            const SizedBox(width: 4),
-            trailing,
-            IconButton(
-              tooltip: t.labelCloseSession,
-              icon: const Icon(Icons.close, size: 13),
-              constraints: const BoxConstraints.tightFor(width: 24, height: 24),
-              padding: EdgeInsets.zero,
-              style: const ButtonStyle(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              onPressed: () => _confirmAndClose(context),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Cómo va el proyecto. La primera de las tres secciones y la única sin
-/// lista debajo: no hay estados, hay uno.
-class _StateRow extends StatelessWidget {
-  const _StateRow({
-    required this.project,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final Project project;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final badge = ProjectsService.instance.notifier.radarBadgeFor(project);
-
-    return SidebarSectionRow(
-      label: AppLocalizations.of(context).sidebarSectionStatus,
-      selected: selected,
-      onTap: onTap,
-      trailing: badge.ok
-          ? Text(
-              '${badge.percent}%',
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 10,
-                color: selected ? scheme.primary : scheme.outline,
-              ),
-            )
-          : Icon(Icons.warning_amber_rounded, size: 13, color: scheme.error),
     );
   }
 }

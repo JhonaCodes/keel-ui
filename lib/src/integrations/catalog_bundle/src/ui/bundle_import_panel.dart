@@ -207,7 +207,7 @@ class _Cover extends StatelessWidget {
               child: Text(
                 manifest.kind.label,
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 10,
                   color: scheme.outline,
                 ),
@@ -235,7 +235,7 @@ class _Cover extends StatelessWidget {
                 source.sourceLabel,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 11,
                   color: scheme.outline,
                 ),
@@ -343,7 +343,7 @@ class _Chip extends StatelessWidget {
             Text(
               '$count',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 11,
                 color: scheme.primary,
               ),
@@ -431,7 +431,7 @@ class _SectionHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final style = TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: AppFonts.mono,
       fontSize: 10,
       letterSpacing: 1.2,
       color: scheme.outline,

@@ -9,6 +9,7 @@ import 'package:keel_ui/src/modules/agent_profiles/ui/screen/agent_profile_form_
 import 'package:keel_core/modules/agents/model/effort_level.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openUseAgentPanel(BuildContext context) {
   return showFormPanel<void>(context, child: const UseAgentPanel());
@@ -121,7 +122,7 @@ class _ProfileRow extends StatelessWidget {
       onTap: onUse,
       title: Text(
         profile.name,
-        style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+        style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 13),
       ),
       subtitle: Text(
         [

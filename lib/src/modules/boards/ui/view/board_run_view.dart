@@ -9,6 +9,7 @@ import 'package:keel_ui/src/modules/boards/ui/widget/board_field_input.dart';
 import 'package:keel_ui/src/modules/boards/ui/widget/board_response_pane.dart';
 import 'package:keel_ui/src/modules/boards/viewmodel/boards_viewmodel.dart';
 import 'package:keel_ui/src/core/ui/confirm_card.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// El tablero, andando.
 ///
@@ -290,7 +291,7 @@ class _SectionHead extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 10,
               letterSpacing: 1.2,
               color: scheme.outline,

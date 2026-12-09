@@ -356,9 +356,6 @@ AssistantActionResult executeWorkflowAction(
     qualityGates: action.qualityGates.isEmpty
         ? _defaultWorkflowGates(action.kind)
         : action.qualityGates,
-    maxReplans: action.maxReplans ?? kDefaultMaxReplans,
-    maxSubagents: action.maxSubagents ?? kDefaultMaxSubagents,
-    maxReviewCycles: action.maxReviewCycles ?? kDefaultMaxReviewCycles,
   );
   final error = existing == null
       ? viewmodel.createWorkflow(

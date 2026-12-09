@@ -3,6 +3,7 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_core/modules/app_status/model/app_status.dart';
 import 'package:keel_ui/src/modules/app_status/viewmodel/app_status_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// La franja de 2px arriba de todo mientras la app trabaja, y la pantalla
 /// atenuada solo cuando lo que corre te pisaría.
@@ -65,7 +66,7 @@ class AppBusyOverlay extends StatelessWidget {
                   child: Center(
                     child: DefaultTextStyle(
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 11,
                         letterSpacing: 0.6,
                         color: scheme.onSurfaceVariant,

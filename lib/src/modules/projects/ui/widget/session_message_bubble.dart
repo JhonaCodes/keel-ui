@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,21 +8,23 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
-import 'package:keel_ui/src/modules/agents/ui/widget/bubble_width.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_actions.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_body.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_notice_bubble.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/reasoning_panel.dart';
+import 'package:keel_ui/src/modules/agents/viewmodel/chat_thread_viewmodel.dart';
 import 'package:keel_ui/src/modules/settings/model/app_settings.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
 import 'package:keel_core/modules/projects/model/session_message_reference.dart';
-import 'package:keel_ui/src/modules/projects/ui/widget/member_avatar.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/turn_author_avatar.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
-import 'package:keel_ui/src/shared/num_extension.dart';
 
-/// A message in a workstation channel. Unlike the 1:1 bubble, several authors
-/// share this thread, so every agent message carries an avatar outside the
-/// bubble (who wrote it) and which workflow step it belongs to.
+/// Un mensaje del hilo de una sesión, en el lenguaje del chat: cada turno de
+/// un agente es «avatar · nombre · paso · hora» y debajo el texto limpio,
+/// sin caja, con «Thought for N s» si hubo razonamiento, la píldora de
+/// cierre del paso y las acciones discretas. Lo tuyo va en burbuja a la
+/// derecha.
 class SessionMessageBubble extends StatelessWidget {
   const SessionMessageBubble({
     super.key,
@@ -42,10 +46,18 @@ class SessionMessageBubble extends StatelessWidget {
   /// histórico solo es único adentro de su sesión.
   final String sessionId;
   final AgentProfile? author;
+
+  /// El título del paso del workflow al que pertenece el turno («Auditar»).
   final String? nodeTitle;
   final AgentProfile? askedBy;
   final int memberIndex;
   final int askedByIndex;
+
+  SessionMessageReference get _reference => SessionMessageReference(
+    projectId: projectId,
+    sessionId: sessionId,
+    messageId: message.id,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -67,148 +79,285 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final message = bubble.message;
 
-    if (message.role == ChatRole.error || message.role == ChatRole.blocked) {
-      return ChatNoticeBubble(
+    return switch (message.role) {
+      // La distinción entre una falla y un cierre bloqueado es el motivo
+      // por el que la nota existe: no se toca.
+      ChatRole.error || ChatRole.blocked => ChatNoticeBubble(
         role: message.role,
         text: message.text,
         fontSize: 13 * fontScale,
-        reference: SessionMessageReference(
-          projectId: bubble.projectId,
-          sessionId: bubble.sessionId,
-          messageId: message.id,
-        ),
-      );
-    }
-
-    final scheme = Theme.of(context).colorScheme;
-    final isUser = message.role == ChatRole.user;
-    final isConsult = bubble.askedBy != null;
-    final accent = memberColorFor(bubble.memberIndex);
-
-    // Your own messages sit on a cool blue, not on the amber accent: in the
-    // mockup the accent belongs to the workflow chrome, and a brass bubble
-    // would compete with it. A consult reply sits on the panel colour with a
-    // dashed rule — same neutral border as any bubble, not accent-tinted.
-    final background = switch ((isUser, isConsult)) {
-      (true, _) => AppColors.userBubble,
-      (false, true) => scheme.surfaceContainerLow,
-      (false, false) => scheme.surfaceContainerHighest,
+        reference: bubble._reference,
+      ),
+      ChatRole.user => _MineBubble(bubble: bubble, fontScale: fontScale),
+      // Sin autor no es el turno de un miembro: es una nota que escribió la
+      // app (el plan de la sesión, un aviso del motor).
+      ChatRole.assistant || ChatRole.system when bubble.author == null =>
+        _AppNote(bubble: bubble, fontScale: fontScale),
+      ChatRole.assistant ||
+      ChatRole.system => _AgentTurn(bubble: bubble, fontScale: fontScale),
     };
-    final askedByColor = memberColorFor(bubble.askedByIndex);
-    final borderColor = switch ((isUser, isConsult)) {
-      (true, _) => AppColors.userBubbleBorder,
-      (false, true) => askedByColor,
-      (false, false) => scheme.outlineVariant,
-    };
-    final foreground = scheme.onSurface;
-    final tier = bubbleWidthTierFor(message.text);
+  }
+}
 
-    final bubbleContent = LayoutBuilder(
-      builder: (context, constraints) {
-        final decoration = BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(12),
-          border: isConsult ? null : Border.all(color: borderColor),
-        );
+/// Lo tuyo: burbuja a la derecha, con la marca de Keel AI si lo escribió en
+/// tu nombre.
+class _MineBubble extends StatelessWidget {
+  const _MineBubble({required this.bubble, required this.fontScale});
 
-        final content = Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          constraints: BoxConstraints(
-            maxWidth: bubbleMaxWidthFor(tier, constraints.maxWidth),
-          ),
-          decoration: decoration,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!isUser)
-                _AuthorLine(bubble: bubble, accent: accent)
-              else if (message.viaKeelAi)
-                _OnBehalfLine(at: message.timestamp),
-              ChatMessageBody(
-                message: message,
-                foreground: foreground,
-                fontScale: fontScale,
-                workingDirectory: ProjectsService.instance.notifier
-                    .workingDirectoryOf(bubble.projectId),
-                onAskAboutLine:
-                    ({
-                      required filePath,
-                      required lineNumber,
-                      required lineContent,
-                      required question,
-                    }) => ProjectsService.instance.notifier.askAboutLine(
-                      bubble.projectId,
-                      profileId: bubble.author?.id ?? '',
-                      filePath: filePath,
-                      lineNumber: lineNumber,
-                      lineContent: lineContent,
-                      question: question,
-                    ),
-                onManualEditSaved:
-                    ({
-                      required filePath,
-                      required beforeContent,
-                      required afterContent,
-                    }) => ProjectsService.instance.notifier.recordManualEdit(
-                      bubble.projectId,
-                      profileId: bubble.author?.id ?? '',
-                      filePath: filePath,
-                    ),
+  final SessionMessageBubble bubble;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = bubble.message;
+
+    return Align(
+      alignment: Alignment.centerRight,
+      child: FractionallySizedBox(
+        widthFactor: 0.78,
+        alignment: Alignment.centerRight,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: const BoxDecoration(
+              color: AppColors.userBubble,
+              border: Border.fromBorderSide(
+                BorderSide(color: AppColors.userBubbleBorder),
               ),
-            ],
-          ),
-        );
-
-        return isConsult
-            ? _DashedRoundedBorder(
-                color: borderColor,
-                radius: 12,
-                child: content,
-              )
-            : content;
-      },
-    );
-
-    final row = isUser
-        ? bubbleContent
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              MemberAvatar(
-                color: accent,
-                size: isConsult ? 22 : 28,
-                isKeelAi: bubble.author?.name == kKeelAiHandle,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
+                bottomRight: Radius.circular(6),
+                bottomLeft: Radius.circular(18),
               ),
-              const SizedBox(width: 10),
-              if (isConsult) ...[
-                Container(width: 3, height: 34, color: askedByColor),
-                const SizedBox(width: 8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (message.viaKeelAi) _OnBehalfLine(at: message.timestamp),
+                _Body(
+                  bubble: bubble,
+                  fontScale: fontScale,
+                  foreground: AppColors.ink,
+                ),
               ],
-              Flexible(child: bubbleContent),
-            ],
-          );
-
-    final bubbleBody = Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Padding(
-        padding: EdgeInsets.only(top: 6, bottom: 6, left: isConsult ? 34 : 0),
-        child: row,
+            ),
+          ),
+        ),
       ),
     );
+  }
+}
 
-    final reasoning = message.reasoning;
-    if (reasoning == null || reasoning.isEmpty) return bubbleBody;
+/// Una nota de la app en el hilo: baja, en tinta suave, sobre el panel.
+class _AppNote extends StatelessWidget {
+  const _AppNote({required this.bubble, required this.fontScale});
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(left: isConsult ? 34 : 4, bottom: 2),
-          child: ReasoningPanel(text: reasoning),
+  final SessionMessageBubble bubble;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.panel,
+          borderRadius: BorderRadius.circular(10),
         ),
-        bubbleBody,
+        child: _Body(
+          bubble: bubble,
+          fontScale: fontScale,
+          foreground: AppColors.inkSoft,
+          fontSize: 12.5,
+        ),
+      ),
+    );
+  }
+}
+
+/// El turno de un miembro: encabezado, razonamiento plegado, texto limpio y
+/// acciones. La respuesta a una consulta (`@handle`) va sangrada, colgada de
+/// una línea en el color de quien preguntó.
+class _AgentTurn extends StatelessWidget {
+  const _AgentTurn({required this.bubble, required this.fontScale});
+
+  final SessionMessageBubble bubble;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = bubble.message;
+    final view = ChatThreadService.instance.notifier.messageViewOf(message);
+    final isConsult = bubble.askedBy != null;
+
+    return Padding(
+      padding: EdgeInsets.only(left: isConsult ? 28 : 0),
+      child: Container(
+        padding: EdgeInsets.only(left: isConsult ? 12 : 0),
+        decoration: BoxDecoration(
+          border: isConsult
+              ? Border(
+                  left: BorderSide(
+                    color: memberColorFor(bubble.askedByIndex),
+                    width: 2,
+                  ),
+                )
+              : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            _ByLine(bubble: bubble),
+            if (view.reasoning case final reasoning?)
+              ReasoningPanel(
+                text: reasoning,
+                fontScale: fontScale,
+                seconds: view.thoughtSeconds,
+              ),
+            _Body(
+              bubble: bubble,
+              fontScale: fontScale,
+              foreground: AppColors.ink,
+            ),
+            ChatMessageActions(
+              children: [
+                ChatCopyButton(text: message.text),
+                _CopyLinkAction(reference: bubble._reference),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «avatar · nombre · paso · hora»: quién habla, en qué paso del flujo y
+/// cuándo.
+class _ByLine extends StatelessWidget {
+  const _ByLine({required this.bubble});
+
+  final SessionMessageBubble bubble;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final author = bubble.author;
+    final askedBy = bubble.askedBy;
+    final nodeTitle = bubble.nodeTitle;
+    if (author == null) return const SizedBox.shrink();
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        TurnAuthorAvatar(
+          color: memberColorFor(bubble.memberIndex),
+          name: author.name,
+          isKeelAi: author.name == kKeelAiHandle,
+        ),
+        Text(
+          author.name,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.ink,
+          ),
+        ),
+        if (askedBy != null)
+          _StepChip(
+            label: t.threadConsultOf(askedBy.name),
+            color: memberColorFor(bubble.askedByIndex),
+          )
+        else if (nodeTitle != null)
+          _StepChip(label: nodeTitle),
+        Text(
+          _clockOf(bubble.message.timestamp),
+          style: const TextStyle(
+            fontSize: 11,
+            color: AppColors.inkSoft,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// El paso del flujo (o la consulta) como ficha redonda sobre el panel.
+class _StepChip extends StatelessWidget {
+  const _StepChip({required this.label, this.color = AppColors.inkSoft});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+      decoration: BoxDecoration(
+        color: AppColors.panel,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(label, style: TextStyle(fontSize: 11.5, color: color)),
+    );
+  }
+}
+
+/// El cuerpo del mensaje, con las ediciones de archivo en su lugar.
+class _Body extends StatelessWidget {
+  const _Body({
+    required this.bubble,
+    required this.fontScale,
+    required this.foreground,
+    this.fontSize = 14,
+  });
+
+  final SessionMessageBubble bubble;
+  final double fontScale;
+  final Color foreground;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final projects = ProjectsService.instance.notifier;
+
+    return ChatMessageBody(
+      message: bubble.message,
+      foreground: foreground,
+      fontScale: fontScale,
+      fontSize: fontSize,
+      workingDirectory: projects.workingDirectoryOf(bubble.projectId),
+      onAskAboutLine:
+          ({
+            required filePath,
+            required lineNumber,
+            required lineContent,
+            required question,
+          }) => projects.askAboutLine(
+            bubble.projectId,
+            profileId: bubble.author?.id ?? '',
+            filePath: filePath,
+            lineNumber: lineNumber,
+            lineContent: lineContent,
+            question: question,
+          ),
+      onManualEditSaved:
+          ({
+            required filePath,
+            required beforeContent,
+            required afterContent,
+          }) => projects.recordManualEdit(
+            bubble.projectId,
+            profileId: bubble.author?.id ?? '',
+            filePath: filePath,
+          ),
     );
   }
 }
@@ -216,103 +365,6 @@ class _Content extends StatelessWidget {
 String _clockOf(DateTime at) {
   return '${at.hour.toString().padLeft(2, '0')}:'
       '${at.minute.toString().padLeft(2, '0')}';
-}
-
-/// The member's presence outside the bubble — a rounded-square glyph in
-/// their colour, smaller for a nested consult reply.
-class _AuthorLine extends StatelessWidget {
-  const _AuthorLine({required this.bubble, required this.accent});
-
-  final SessionMessageBubble bubble;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final author = bubble.author;
-    // Sin autor no es el mensaje de un miembro: es una nota que escribió la
-    // app. Esas burbujas nunca tuvieron encabezado, y tampoco les toca el
-    // botón de copiar referencia.
-    if (author == null) return const SizedBox.shrink();
-
-    final isConsultReply = bubble.askedBy != null;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            author.name,
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: accent,
-            ),
-          ),
-          if (bubble.nodeTitle != null && !isConsultReply)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              decoration: ShapeDecoration(
-                color: scheme.secondaryContainer,
-                shape: 4.smoothBorder(),
-              ),
-              child: Text(
-                bubble.nodeTitle!,
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 10,
-                  color: scheme.onSecondaryContainer,
-                ),
-              ),
-            ),
-          if (isConsultReply)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              decoration: BoxDecoration(
-                color: memberColorFor(
-                  bubble.askedByIndex,
-                ).withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                  color: memberColorFor(bubble.askedByIndex),
-                  width: 1,
-                ),
-              ),
-              child: Text(
-                AppLocalizations.of(
-                  context,
-                ).threadConsultOf(bubble.askedBy!.name),
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: memberColorFor(bubble.askedByIndex),
-                ),
-              ),
-            ),
-          Text(
-            _clockOf(bubble.message.timestamp),
-            style: TextStyle(
-              fontSize: 11,
-              color: scheme.outline,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          CopyMessageReferenceButton(
-            reference: SessionMessageReference(
-              projectId: bubble.projectId,
-              sessionId: bubble.sessionId,
-              messageId: bubble.message.id,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Se lo puso Keel AI: el usuario decidió la respuesta en el chat del
@@ -325,31 +377,31 @@ class _OnBehalfLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        spacing: 6,
         children: [
-          Icon(Icons.smart_toy_outlined, size: 12, color: scheme.outline),
-          const SizedBox(width: 5),
+          const Icon(
+            Icons.auto_awesome_outlined,
+            size: 12,
+            color: AppColors.brass,
+          ),
           Text(
-            'Keel AI · en tu nombre',
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: scheme.outline,
+            AppLocalizations.of(context).chatOnBehalf,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.brass,
             ),
           ),
-          const SizedBox(width: 8),
           Text(
             _clockOf(at),
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 11,
-              color: scheme.outline,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              color: AppColors.inkSoft,
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -358,9 +410,56 @@ class _OnBehalfLine extends StatelessWidget {
   }
 }
 
+/// «Copy link» en la fila de acciones: copia el token que apunta a ESTE
+/// mensaje, para pegarlo en Keel AI y preguntarle a qué se refiere.
+class _CopyLinkAction extends StatefulWidget {
+  const _CopyLinkAction({required this.reference});
+
+  final SessionMessageReference reference;
+
+  @override
+  State<_CopyLinkAction> createState() => _CopyLinkActionState();
+}
+
+class _CopyLinkActionState extends State<_CopyLinkAction> {
+  bool _copied = false;
+  Timer? _reset;
+
+  @override
+  void dispose() {
+    _reset?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.reference.token));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    _reset?.cancel();
+    _reset = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+
+    return ChatActionButton(
+      icon: _copied ? Icons.check : Icons.link,
+      tooltip: _copied ? t.chatLinkCopied : t.chatCopyLink,
+      color: _copied ? AppColors.added : null,
+      onPressed: () => unawaited(_copy()),
+    );
+  }
+}
+
 /// Copia el token que apunta a ESTE mensaje, para pegarlo en el chat de Keel
 /// AI y preguntarle a qué se refiere. Confirma con un tilde durante dos
 /// segundos, igual que el visor de código.
+///
+/// La versión chica, para encabezados de notas; en el hilo va la de la fila
+/// de acciones.
 class CopyMessageReferenceButton extends StatefulWidget {
   const CopyMessageReferenceButton({super.key, required this.reference});
 
@@ -386,9 +485,10 @@ class _CopyMessageReferenceButtonState
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final t = AppLocalizations.of(context);
 
     return Tooltip(
-      message: _copied ? 'Referencia copiada' : 'Copiar referencia',
+      message: _copied ? t.chatLinkCopied : t.chatCopyLink,
       child: InkWell(
         onTap: _copy,
         borderRadius: BorderRadius.circular(4),
@@ -403,61 +503,4 @@ class _CopyMessageReferenceButtonState
       ),
     );
   }
-}
-
-/// A dashed rounded-rectangle rule around [child] — the mockup marks a
-/// consult (the bubble and its `asktag`) with a dashed border where every
-/// other border in the app is solid, and `smoothBorder` has no dashed mode.
-class _DashedRoundedBorder extends StatelessWidget {
-  const _DashedRoundedBorder({
-    required this.color,
-    required this.radius,
-    required this.child,
-  });
-
-  final Color color;
-  final double radius;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      foregroundPainter: _DashedRRectPainter(color: color, radius: radius),
-      child: child,
-    );
-  }
-}
-
-class _DashedRRectPainter extends CustomPainter {
-  _DashedRRectPainter({required this.color, required this.radius});
-
-  final Color color;
-  final double radius;
-
-  static const _dashWidth = 4.0;
-  static const _dashGap = 3.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rrect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1),
-      Radius.circular(radius),
-    );
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-
-    final metric = (Path()..addRRect(rrect)).computeMetrics().first;
-    var distance = 0.0;
-    while (distance < metric.length) {
-      final next = (distance + _dashWidth).clamp(0.0, metric.length);
-      canvas.drawPath(metric.extractPath(distance, next), paint);
-      distance = next + _dashGap;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedRRectPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
 }

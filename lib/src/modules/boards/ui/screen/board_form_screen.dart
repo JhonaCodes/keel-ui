@@ -7,6 +7,7 @@ import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/integrations/genui/genui.dart';
 import 'package:keel_core/modules/boards/model/board.dart';
 import 'package:keel_ui/src/modules/boards/viewmodel/boards_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openBoardFormScreen(
   BuildContext context, {
@@ -203,7 +204,7 @@ class _BoardFormScreenState extends State<BoardFormScreen> {
             autofocus: true,
             minLines: 18,
             maxLines: 40,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 12),
             decoration: InputDecoration(
               labelText: t.labelSpecification,
               alignLabelWithHint: true,

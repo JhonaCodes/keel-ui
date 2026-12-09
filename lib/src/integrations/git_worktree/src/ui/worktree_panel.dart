@@ -241,7 +241,7 @@ class _Report extends StatelessWidget {
                         SelectableText(
                           step.detail,
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppFonts.mono,
                             fontSize: 11,
                             height: 1.4,
                             color: scheme.onSurfaceVariant,
@@ -330,7 +330,7 @@ class _Place extends StatelessWidget {
                     Text(
                       label,
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 9.5,
                         letterSpacing: 1.1,
                         color: scheme.outline,
@@ -343,7 +343,7 @@ class _Place extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppFonts.mono,
                           fontSize: 11.5,
                           color: accent ? scheme.primary : scheme.onSurface,
                         ),
@@ -379,7 +379,7 @@ class _Head extends StatelessWidget {
     return Text(
       label.toUpperCase(),
       style: TextStyle(
-        fontFamily: 'monospace',
+        fontFamily: AppFonts.mono,
         fontSize: 10,
         letterSpacing: 1.2,
         color: scheme.outline,
@@ -450,7 +450,7 @@ class _Marked extends StatelessWidget {
               // Los impares son lo que estaba adentro de los backticks.
               style: index.isOdd
                   ? TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: style.fontSize! - 0.5,
                       color: scheme.onSurface,
                     )

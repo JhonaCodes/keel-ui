@@ -7,6 +7,7 @@ import 'package:keel_core/modules/requirements/model/internal_requirement.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_section_list.dart';
 import 'package:keel_ui/src/modules/requirements/viewmodel/requirements_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// El grupo del sidebar, entre los proyectos y los agentes sueltos.
 ///
@@ -55,7 +56,7 @@ class RequirementsGroup extends StatelessWidget {
                       child: Text(
                         AppLocalizations.of(context).sidebarSectionRequirements,
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppFonts.mono,
                           fontSize: 10,
                           letterSpacing: 1.2,
                           color: scheme.outline,
@@ -68,7 +69,7 @@ class RequirementsGroup extends StatelessWidget {
                         child: Text(
                           '${abiertos.length}',
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppFonts.mono,
                             fontSize: 10,
                             color: scheme.primary,
                           ),
@@ -189,7 +190,7 @@ class _RequirementRow extends StatelessWidget {
               child: Text(
                 glyph,
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 12,
                   color: color,
                 ),
@@ -199,7 +200,7 @@ class _RequirementRow extends StatelessWidget {
             Text(
               requirement.code.replaceAll('REQ-', ''),
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 10,
                 color: scheme.outline,
               ),

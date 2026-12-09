@@ -4,6 +4,7 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:keel_core/modules/boards/model/board.dart';
 import 'package:keel_core/modules/secrets/model/secret.dart';
 import 'package:keel_ui/src/modules/secrets/viewmodel/secrets_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Un campo del tablero, dibujado según lo que es.
 ///
@@ -91,7 +92,7 @@ class BoardFieldInput extends StatelessWidget {
       initialValue: value,
       minLines: 3,
       maxLines: 10,
-      style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+      style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 12),
       decoration: _decoration(context),
       onChanged: onChanged,
     ),
@@ -100,7 +101,7 @@ class BoardFieldInput extends StatelessWidget {
       keyboardType: field.kind == BoardFieldKind.numero
           ? TextInputType.number
           : null,
-      style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+      style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 12.5),
       decoration: _decoration(context),
       onChanged: onChanged,
     ),
@@ -152,7 +153,7 @@ class _SecretField extends StatelessWidget {
               Text(
                 field.secretName,
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 12,
                   color: color,
                 ),

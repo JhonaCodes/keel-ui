@@ -344,9 +344,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pageTitleRejectClosure => 'Rechazar el cierre';
 
   @override
-  String get settingTextSize => 'Tamaño del texto';
-
-  @override
   String get settingWritePermissions => 'Permisos de escritura';
 
   @override
@@ -1155,13 +1152,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'La sesión del padre se conserva y se reanuda.';
 
   @override
-  String get formLabelMaxAgenticTurns => 'Máximo de turnos agentic';
-
-  @override
-  String get formDescriptionMaxAgenticTurns =>
-      'Vacío o 0 usa el límite del proveedor.';
-
-  @override
   String get formLabelWorkflowOwner => 'Dueño';
 
   @override
@@ -1439,26 +1429,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String labelModelWithProvider(String provider) {
     return 'Modelo ($provider)';
-  }
-
-  @override
-  String labelMaxReplansLimit(int count) {
-    return 'Límite de reformulaciones: $count';
-  }
-
-  @override
-  String labelMaxReviewCyclesLimit(int count) {
-    return 'Ciclos compartidos de auditoría: $count';
-  }
-
-  @override
-  String labelMaxSubagentsLimit(int count) {
-    return 'Subagentes de lectura/verificación: $count';
-  }
-
-  @override
-  String labelSessionCostLimit(int amount) {
-    return 'Techo de costo de la sesión en USD (0 = sin techo): $amount';
   }
 
   @override
@@ -2323,8 +2293,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String panelReviewCycles(int done, int max) {
-    return 'auditorías $done/$max';
+  String panelReviewCycles(int done) {
+    return 'auditorías $done';
   }
 
   @override
@@ -3032,6 +3002,595 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get layaForAgentsHelp =>
       'Los agentes reciben la tool ask_laya para validar preguntas concretas y cerradas. Apagado: solo la usas tú.';
+
+  @override
+  String get dockToolKeelAi => 'Keel AI  ⌘⇧A';
+
+  @override
+  String get dockToolFlow => 'Estado del flujo  ⌘⇧F';
+
+  @override
+  String get dockKeelAiTitle => 'Keel AI';
+
+  @override
+  String get dockFlowTitle => 'Flujo';
+
+  @override
+  String get dockConversations => 'Conversaciones';
+
+  @override
+  String get dockOpenWindow => 'Abrir en su propia ventana';
+
+  @override
+  String get dockContextTooltip =>
+      'Lo que Keel AI está viendo; quitalo para preguntar sin contexto';
+
+  @override
+  String get dockRemoveContext => 'Quitar contexto';
+
+  @override
+  String get dockFlowPickSession => 'Cambiar de sesión';
+
+  @override
+  String get dockNeedsPermission => 'Te necesita · permiso';
+
+  @override
+  String get dockNeedsDecision =>
+      'Te necesita · decisión (respondé en el chat)';
+
+  @override
+  String get dockNeedsApproval => 'Te necesita · aprobación';
+
+  @override
+  String get dockNeedsPlan => 'Te necesita · plan listo';
+
+  @override
+  String get dockPlanReady => 'El plan está listo para implementar.';
+
+  @override
+  String get dockAllowOnce => 'Permitir una vez';
+
+  @override
+  String get dockAllowSession => 'Siempre en esta sesión';
+
+  @override
+  String get dockDeny => 'Denegar';
+
+  @override
+  String get dockImplementPlan => 'Implementar';
+
+  @override
+  String get dockKeepPlanning => 'Seguir planificando';
+
+  @override
+  String get dockFlowEmptyTitle => 'Esta sesión no corre un flujo';
+
+  @override
+  String get dockFlowEmptyBody =>
+      'Los agentes responden en el hilo de a uno. Elegí un workflow desde el compositor de la sesión para planificar, implementar, auditar y entregar con un paso por agente.';
+
+  @override
+  String get dockFlowNoSessionTitle => 'No hay una sesión abierta';
+
+  @override
+  String get dockFlowNoSessionBody =>
+      'Abrí una sesión de un proyecto para ver cómo va su flujo.';
+
+  @override
+  String dockFlowStepsOf(int done, int total) {
+    return '$done de $total pasos';
+  }
+
+  @override
+  String get dockFlowRunning => 'corriendo';
+
+  @override
+  String get dockFlowWaiting => 'esperándote';
+
+  @override
+  String get dockFlowIdle => 'en pausa';
+
+  @override
+  String get dockFlowFinished => 'terminado';
+
+  @override
+  String dockFlowSpent(String amount) {
+    return '$amount gastados';
+  }
+
+  @override
+  String dockFlowAudits(int count) {
+    return '$count auditorías';
+  }
+
+  @override
+  String dockFlowRecoveries(int count) {
+    return '$count recuperaciones';
+  }
+
+  @override
+  String get dockFlowActivate => 'Activar';
+
+  @override
+  String get dockFlowStepOptions => 'Opciones del paso';
+
+  @override
+  String get dockFlowChangeAgent => 'Cambiar el agente de este paso';
+
+  @override
+  String get dockFlowTuneModel => 'Ajustar modelo y esfuerzo';
+
+  @override
+  String get dockFlowRecovering => 'recuperándose';
+
+  @override
+  String get dockFlowSkills => 'Skills';
+
+  @override
+  String get dockFlowRules => 'Reglas de esta sesión';
+
+  @override
+  String get dockFlowKnowledge => 'Conocimiento';
+
+  @override
+  String dockFlowPreflightBlocked(String reason) {
+    return 'Preflight bloqueado: $reason';
+  }
+
+  @override
+  String dockFlowUseDefaultRole(String role) {
+    return 'Usar el default ($role)';
+  }
+
+  @override
+  String get sidebarAddSession => '+ Nueva sesión';
+
+  @override
+  String sidebarCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String get sidebarGroupEmpty =>
+      'Vacío: arrastra un proyecto acá, o clic derecho en un proyecto › Mover a este grupo.';
+
+  @override
+  String get sidebarGroupNameHint => 'Nombre del grupo';
+
+  @override
+  String get sidebarGroups => 'Grupos';
+
+  @override
+  String get sidebarGroupTooltip =>
+      'Clic: plegar · doble clic: renombrar · clic derecho: más opciones';
+
+  @override
+  String get sidebarLooseAgents => 'Agentes sueltos';
+
+  @override
+  String get sidebarMenuClose => 'Cerrar';
+
+  @override
+  String get sidebarMenuDelete => 'Eliminar…';
+
+  @override
+  String get sidebarMenuDeleteLocked => 'Eliminar (bloqueado en el catálogo)';
+
+  @override
+  String get sidebarMenuEdit => 'Editar…';
+
+  @override
+  String sidebarMenuMoveTo(String group) {
+    return 'Mover a «$group»';
+  }
+
+  @override
+  String get sidebarMenuNewGroupWith => 'Nuevo grupo con este proyecto';
+
+  @override
+  String get sidebarMenuOpen => 'Abrir';
+
+  @override
+  String get sidebarMenuRemoveGroup =>
+      'Quitar el grupo (los proyectos quedan sueltos)';
+
+  @override
+  String get sidebarMenuRename => 'Renombrar';
+
+  @override
+  String sidebarMenuUngroupFrom(String group) {
+    return 'Sacar de «$group»';
+  }
+
+  @override
+  String sidebarMoreProjects(int count) {
+    return '+ $count más';
+  }
+
+  @override
+  String sidebarPlanProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String sidebarRunningNow(int count) {
+    return 'En curso · $count';
+  }
+
+  @override
+  String sidebarRunningSessionTooltip(String project, String session) {
+    return '$project · $session';
+  }
+
+  @override
+  String get sidebarSearchHint => 'Buscar proyectos';
+
+  @override
+  String get sidebarSearchNoMatches => 'Ningún proyecto ni sesión coincide.';
+
+  @override
+  String get sidebarSearchShortcut => '⌘K';
+
+  @override
+  String sidebarTabBoards(int count) {
+    return 'Tableros $count';
+  }
+
+  @override
+  String sidebarTabSessions(int count) {
+    return 'Sesiones $count';
+  }
+
+  @override
+  String sidebarTabStatusPercent(int percent) {
+    return 'Estado $percent%';
+  }
+
+  @override
+  String sidebarTabStatusProblems(int count) {
+    return 'Estado $count';
+  }
+
+  @override
+  String get sidebarTooltipNewGroup => 'Nuevo grupo';
+
+  @override
+  String sidebarTooltipStatusProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chequeos fallaron',
+      one: '1 chequeo falló',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageCredits => 'Créditos';
+
+  @override
+  String get usageInUse => 'en uso';
+
+  @override
+  String get usageKeyLimit => 'Tope';
+
+  @override
+  String get usageNoAccounts => 'Ninguna cuenta con consumo todavía';
+
+  @override
+  String usageNoDataSince(String time) {
+    return 'sin datos desde $time';
+  }
+
+  @override
+  String get usageReading => 'Leyendo las cuentas…';
+
+  @override
+  String usageResets(String times) {
+    return 'reinicia $times';
+  }
+
+  @override
+  String get usageSession => 'Sesión';
+
+  @override
+  String usageSpent(String used, String limit) {
+    return '$used/$limit';
+  }
+
+  @override
+  String get usageTitle => 'Uso de planes';
+
+  @override
+  String get usageTooltipOpenMachine => 'Abrir Máquina para cambiar de cuenta';
+
+  @override
+  String usageUntil(String time) {
+    return 'hasta $time';
+  }
+
+  @override
+  String get usageWeek => 'Semana';
+
+  @override
+  String chatThoughtFor(int n) {
+    return 'Pensó durante $n s';
+  }
+
+  @override
+  String get chatReasoning => 'Razonamiento';
+
+  @override
+  String get chatThinking => 'Pensando…';
+
+  @override
+  String chatLiveElapsed(String status, int seconds) {
+    return '$status $seconds s';
+  }
+
+  @override
+  String chatLiveDetail(String elapsed, String detail) {
+    return '$elapsed · $detail';
+  }
+
+  @override
+  String get chatCopy => 'Copiar';
+
+  @override
+  String get chatCopied => 'Copiado';
+
+  @override
+  String get chatRegenerate => 'Regenerar';
+
+  @override
+  String get chatRetry => 'Reintentar';
+
+  @override
+  String get chatDeleteMessage => 'Eliminar mensaje';
+
+  @override
+  String get chatAttach => 'Adjuntar';
+
+  @override
+  String get chatTriggerAgent => '@ agente';
+
+  @override
+  String get chatTriggerDirectory => '/ carpeta';
+
+  @override
+  String get chatTriggerSkill => '\$ skill';
+
+  @override
+  String chatModelEffort(String model, String effort) {
+    return '$model · $effort';
+  }
+
+  @override
+  String get chatModelAndEffortTooltip => 'Modelo y esfuerzo';
+
+  @override
+  String get chatProvider => 'Proveedor';
+
+  @override
+  String get chatModel => 'Modelo';
+
+  @override
+  String get chatEffort => 'Esfuerzo';
+
+  @override
+  String get chatAskAnything => 'Pregunta lo que quieras';
+
+  @override
+  String get chatEmptyTitle => '¿Qué quieres cambiar?';
+
+  @override
+  String chatEmptyContext(String agent) {
+    return 'Estás hablando con $agent.';
+  }
+
+  @override
+  String get chatEmptySuggestionExplain => 'Explícame qué hace este proyecto';
+
+  @override
+  String get chatEmptySuggestionReview => 'Revisa los últimos cambios';
+
+  @override
+  String get chatEmptySuggestionNext => 'Propón el siguiente paso';
+
+  @override
+  String get chatOutcomeGo => 'GO';
+
+  @override
+  String get chatOutcomeNoGo => 'NO-GO';
+
+  @override
+  String get chatOutcomeDone => 'Hecho';
+
+  @override
+  String get chatOutcomeFailed => 'Falló';
+
+  @override
+  String get chatOutcomeBlocked => 'Bloqueado';
+
+  @override
+  String get chatOutcomeNeedsUser => 'Te necesita';
+
+  @override
+  String get chatOutcomeNeedsPermission => 'Pide permiso';
+
+  @override
+  String get chatOutcomeInProgress => 'En curso';
+
+  @override
+  String chatStepResultLines(int n) {
+    return 'Resultado del paso · $n líneas ›';
+  }
+
+  @override
+  String chatSessionPlaceholder(String project) {
+    return 'Mensaje a #$project · cambia el rumbo del flujo';
+  }
+
+  @override
+  String get chatSessionHint =>
+      'Queda en el paso activo · ⌘L para pasar a Keel AI';
+
+  @override
+  String get chatCopyLink => 'Copiar enlace';
+
+  @override
+  String get chatLinkCopied => 'Enlace copiado';
+
+  @override
+  String get chatFilterThread => 'Filtrar el hilo';
+
+  @override
+  String get chatOnBehalf => 'Keel AI · en tu nombre';
+
+  @override
+  String get outcomePanelTitle => 'Resultado del paso';
+
+  @override
+  String get outcomeSummary => 'Resumen';
+
+  @override
+  String get outcomeQuestion => 'Pregunta';
+
+  @override
+  String get outcomeFiles => 'Archivos';
+
+  @override
+  String get outcomeArtifacts => 'Artefactos';
+
+  @override
+  String outcomeNext(String step) {
+    return 'Sigue: $step';
+  }
+
+  @override
+  String get outcomeCopyBlock => 'Copiar bloque';
+
+  @override
+  String get outcomeCopied => 'Bloque copiado';
+
+  @override
+  String get settingAppTextSize => 'Tamaño de la letra';
+
+  @override
+  String get settingAppTextSizeHint =>
+      'Agranda toda la app desde el tamaño de hoy. ⌘+ y ⌘− también lo cambian.';
+
+  @override
+  String get textSizeNormal => 'Normal';
+
+  @override
+  String get textSizeLarge => 'Grande';
+
+  @override
+  String get textSizeLarger => 'Más grande';
+
+  @override
+  String get settingChatTextSize => 'Tamaño del chat';
+
+  @override
+  String get dockToolAutomode => 'Automode: tickets de Linear y GitHub';
+
+  @override
+  String get automodeTitle => 'Automode';
+
+  @override
+  String automodeWaiting(int count) {
+    return '$count esperando';
+  }
+
+  @override
+  String get automodeRefresh => 'Revisar ahora';
+
+  @override
+  String get automodeAdd => 'Agregar escucha';
+
+  @override
+  String get automodeEmptyTitle => 'Sin escuchas';
+
+  @override
+  String get automodeEmptyBody =>
+      'Agregá una escucha de Linear o GitHub: Keel trae los tickets asignados a vos con los tags que elijas y los deja acá esperando «Iniciar trabajo». Solo los lee.';
+
+  @override
+  String get automodeSourceLinear => 'Linear';
+
+  @override
+  String get automodeSourceGithub => 'GitHub';
+
+  @override
+  String get automodeProject => 'Proyecto de Keel donde se trabajan';
+
+  @override
+  String get automodeLinearProject => 'Proyecto de Linear (sin elegir = todos)';
+
+  @override
+  String get automodeGithubRepo => 'Repo de GitHub';
+
+  @override
+  String get automodeLabels => 'Tags o labels (sin elegir = todos)';
+
+  @override
+  String get automodeAutoStart =>
+      'Automático: arranca cada ticket sin esperar tu autorización';
+
+  @override
+  String get automodeAuto => 'Auto';
+
+  @override
+  String get automodeSave => 'Guardar';
+
+  @override
+  String get automodeCancel => 'Cancelar';
+
+  @override
+  String get automodePause => 'Pausar';
+
+  @override
+  String get automodeResume => 'Reanudar';
+
+  @override
+  String get automodePaused => 'pausada';
+
+  @override
+  String get automodeRemove => 'Quitar escucha';
+
+  @override
+  String get automodeStart => 'Iniciar trabajo';
+
+  @override
+  String get automodeDismiss => 'Descartar';
+
+  @override
+  String get automodeNoneWaiting => 'Nada esperando.';
+
+  @override
+  String get automodeStarted => 'Arrancados';
+
+  @override
+  String get automodePolling => 'Revisando…';
+
+  @override
+  String automodeLastPoll(String time) {
+    return 'Revisa cada 5 min · última $time';
+  }
+
+  @override
+  String get automodeNeverPolled => 'Revisa cada 5 min';
+
+  @override
+  String get automodeErrProject =>
+      'Elegí el proyecto de Keel donde se trabajan.';
+
+  @override
+  String get automodeErrRepo => 'Escribí el repo como dueño/repo.';
+
+  @override
+  String get automodeSearchPick => 'Buscar y elegir…';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -3374,9 +3933,6 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   String get pageTitleRejectClosure => 'Rechazar el cierre';
 
   @override
-  String get settingTextSize => 'Tamaño del texto';
-
-  @override
   String get settingWritePermissions => 'Permisos de escritura';
 
   @override
@@ -4185,13 +4741,6 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
       'La sesión del padre se conserva y se reanuda.';
 
   @override
-  String get formLabelMaxAgenticTurns => 'Máximo de turnos agentic';
-
-  @override
-  String get formDescriptionMaxAgenticTurns =>
-      'Vacío o 0 usa el límite del proveedor.';
-
-  @override
   String get formLabelWorkflowOwner => 'Dueño';
 
   @override
@@ -4469,26 +5018,6 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   @override
   String labelModelWithProvider(String provider) {
     return 'Modelo ($provider)';
-  }
-
-  @override
-  String labelMaxReplansLimit(int count) {
-    return 'Límite de reformulaciones: $count';
-  }
-
-  @override
-  String labelMaxReviewCyclesLimit(int count) {
-    return 'Ciclos compartidos de auditoría: $count';
-  }
-
-  @override
-  String labelMaxSubagentsLimit(int count) {
-    return 'Subagentes de lectura/verificación: $count';
-  }
-
-  @override
-  String labelSessionCostLimit(int amount) {
-    return 'Techo de costo de la sesión en USD (0 = sin techo): $amount';
   }
 
   @override
@@ -5353,8 +5882,8 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   }
 
   @override
-  String panelReviewCycles(int done, int max) {
-    return 'auditorías $done/$max';
+  String panelReviewCycles(int done) {
+    return 'auditorías $done';
   }
 
   @override
@@ -6062,4 +6591,593 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   @override
   String get layaForAgentsHelp =>
       'Los agentes reciben la tool ask_laya para validar preguntas concretas y cerradas. Apagado: solo la usas tú.';
+
+  @override
+  String get dockToolKeelAi => 'Keel AI  ⌘⇧A';
+
+  @override
+  String get dockToolFlow => 'Estado del flujo  ⌘⇧F';
+
+  @override
+  String get dockKeelAiTitle => 'Keel AI';
+
+  @override
+  String get dockFlowTitle => 'Flujo';
+
+  @override
+  String get dockConversations => 'Conversaciones';
+
+  @override
+  String get dockOpenWindow => 'Abrir en su propia ventana';
+
+  @override
+  String get dockContextTooltip =>
+      'Lo que Keel AI está viendo; quitalo para preguntar sin contexto';
+
+  @override
+  String get dockRemoveContext => 'Quitar contexto';
+
+  @override
+  String get dockFlowPickSession => 'Cambiar de sesión';
+
+  @override
+  String get dockNeedsPermission => 'Te necesita · permiso';
+
+  @override
+  String get dockNeedsDecision =>
+      'Te necesita · decisión (respondé en el chat)';
+
+  @override
+  String get dockNeedsApproval => 'Te necesita · aprobación';
+
+  @override
+  String get dockNeedsPlan => 'Te necesita · plan listo';
+
+  @override
+  String get dockPlanReady => 'El plan está listo para implementar.';
+
+  @override
+  String get dockAllowOnce => 'Permitir una vez';
+
+  @override
+  String get dockAllowSession => 'Siempre en esta sesión';
+
+  @override
+  String get dockDeny => 'Denegar';
+
+  @override
+  String get dockImplementPlan => 'Implementar';
+
+  @override
+  String get dockKeepPlanning => 'Seguir planificando';
+
+  @override
+  String get dockFlowEmptyTitle => 'Esta sesión no corre un flujo';
+
+  @override
+  String get dockFlowEmptyBody =>
+      'Los agentes responden en el hilo de a uno. Elegí un workflow desde el compositor de la sesión para planificar, implementar, auditar y entregar con un paso por agente.';
+
+  @override
+  String get dockFlowNoSessionTitle => 'No hay una sesión abierta';
+
+  @override
+  String get dockFlowNoSessionBody =>
+      'Abrí una sesión de un proyecto para ver cómo va su flujo.';
+
+  @override
+  String dockFlowStepsOf(int done, int total) {
+    return '$done de $total pasos';
+  }
+
+  @override
+  String get dockFlowRunning => 'corriendo';
+
+  @override
+  String get dockFlowWaiting => 'esperándote';
+
+  @override
+  String get dockFlowIdle => 'en pausa';
+
+  @override
+  String get dockFlowFinished => 'terminado';
+
+  @override
+  String dockFlowSpent(String amount) {
+    return '$amount gastados';
+  }
+
+  @override
+  String dockFlowAudits(int count) {
+    return '$count auditorías';
+  }
+
+  @override
+  String dockFlowRecoveries(int count) {
+    return '$count recuperaciones';
+  }
+
+  @override
+  String get dockFlowActivate => 'Activar';
+
+  @override
+  String get dockFlowStepOptions => 'Opciones del paso';
+
+  @override
+  String get dockFlowChangeAgent => 'Cambiar el agente de este paso';
+
+  @override
+  String get dockFlowTuneModel => 'Ajustar modelo y esfuerzo';
+
+  @override
+  String get dockFlowRecovering => 'recuperándose';
+
+  @override
+  String get dockFlowSkills => 'Skills';
+
+  @override
+  String get dockFlowRules => 'Reglas de esta sesión';
+
+  @override
+  String get dockFlowKnowledge => 'Conocimiento';
+
+  @override
+  String dockFlowPreflightBlocked(String reason) {
+    return 'Preflight bloqueado: $reason';
+  }
+
+  @override
+  String dockFlowUseDefaultRole(String role) {
+    return 'Usar el default ($role)';
+  }
+
+  @override
+  String get sidebarAddSession => '+ Nueva sesión';
+
+  @override
+  String sidebarCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String get sidebarGroupEmpty =>
+      'Vacío: arrastra un proyecto acá, o clic derecho en un proyecto › Mover a este grupo.';
+
+  @override
+  String get sidebarGroupNameHint => 'Nombre del grupo';
+
+  @override
+  String get sidebarGroups => 'Grupos';
+
+  @override
+  String get sidebarGroupTooltip =>
+      'Clic: plegar · doble clic: renombrar · clic derecho: más opciones';
+
+  @override
+  String get sidebarLooseAgents => 'Agentes sueltos';
+
+  @override
+  String get sidebarMenuClose => 'Cerrar';
+
+  @override
+  String get sidebarMenuDelete => 'Eliminar…';
+
+  @override
+  String get sidebarMenuDeleteLocked => 'Eliminar (bloqueado en el catálogo)';
+
+  @override
+  String get sidebarMenuEdit => 'Editar…';
+
+  @override
+  String sidebarMenuMoveTo(String group) {
+    return 'Mover a «$group»';
+  }
+
+  @override
+  String get sidebarMenuNewGroupWith => 'Nuevo grupo con este proyecto';
+
+  @override
+  String get sidebarMenuOpen => 'Abrir';
+
+  @override
+  String get sidebarMenuRemoveGroup =>
+      'Quitar el grupo (los proyectos quedan sueltos)';
+
+  @override
+  String get sidebarMenuRename => 'Renombrar';
+
+  @override
+  String sidebarMenuUngroupFrom(String group) {
+    return 'Sacar de «$group»';
+  }
+
+  @override
+  String sidebarMoreProjects(int count) {
+    return '+ $count más';
+  }
+
+  @override
+  String sidebarPlanProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String sidebarRunningNow(int count) {
+    return 'En curso · $count';
+  }
+
+  @override
+  String sidebarRunningSessionTooltip(String project, String session) {
+    return '$project · $session';
+  }
+
+  @override
+  String get sidebarSearchHint => 'Buscar proyectos';
+
+  @override
+  String get sidebarSearchNoMatches => 'Ningún proyecto ni sesión coincide.';
+
+  @override
+  String get sidebarSearchShortcut => '⌘K';
+
+  @override
+  String sidebarTabBoards(int count) {
+    return 'Tableros $count';
+  }
+
+  @override
+  String sidebarTabSessions(int count) {
+    return 'Sesiones $count';
+  }
+
+  @override
+  String sidebarTabStatusPercent(int percent) {
+    return 'Estado $percent%';
+  }
+
+  @override
+  String sidebarTabStatusProblems(int count) {
+    return 'Estado $count';
+  }
+
+  @override
+  String get sidebarTooltipNewGroup => 'Nuevo grupo';
+
+  @override
+  String sidebarTooltipStatusProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chequeos fallaron',
+      one: '1 chequeo falló',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageCredits => 'Créditos';
+
+  @override
+  String get usageInUse => 'en uso';
+
+  @override
+  String get usageKeyLimit => 'Tope';
+
+  @override
+  String get usageNoAccounts => 'Ninguna cuenta con consumo todavía';
+
+  @override
+  String usageNoDataSince(String time) {
+    return 'sin datos desde $time';
+  }
+
+  @override
+  String get usageReading => 'Leyendo las cuentas…';
+
+  @override
+  String usageResets(String times) {
+    return 'reinicia $times';
+  }
+
+  @override
+  String get usageSession => 'Sesión';
+
+  @override
+  String usageSpent(String used, String limit) {
+    return '$used/$limit';
+  }
+
+  @override
+  String get usageTitle => 'Uso de planes';
+
+  @override
+  String get usageTooltipOpenMachine => 'Abrir Máquina para cambiar de cuenta';
+
+  @override
+  String usageUntil(String time) {
+    return 'hasta $time';
+  }
+
+  @override
+  String get usageWeek => 'Semana';
+
+  @override
+  String chatThoughtFor(int n) {
+    return 'Pensó durante $n s';
+  }
+
+  @override
+  String get chatReasoning => 'Razonamiento';
+
+  @override
+  String get chatThinking => 'Pensando…';
+
+  @override
+  String chatLiveElapsed(String status, int seconds) {
+    return '$status $seconds s';
+  }
+
+  @override
+  String chatLiveDetail(String elapsed, String detail) {
+    return '$elapsed · $detail';
+  }
+
+  @override
+  String get chatCopy => 'Copiar';
+
+  @override
+  String get chatCopied => 'Copiado';
+
+  @override
+  String get chatRegenerate => 'Regenerar';
+
+  @override
+  String get chatRetry => 'Reintentar';
+
+  @override
+  String get chatDeleteMessage => 'Eliminar mensaje';
+
+  @override
+  String get chatAttach => 'Adjuntar';
+
+  @override
+  String get chatTriggerAgent => '@ agente';
+
+  @override
+  String get chatTriggerDirectory => '/ carpeta';
+
+  @override
+  String get chatTriggerSkill => '\$ skill';
+
+  @override
+  String chatModelEffort(String model, String effort) {
+    return '$model · $effort';
+  }
+
+  @override
+  String get chatModelAndEffortTooltip => 'Modelo y esfuerzo';
+
+  @override
+  String get chatProvider => 'Proveedor';
+
+  @override
+  String get chatModel => 'Modelo';
+
+  @override
+  String get chatEffort => 'Esfuerzo';
+
+  @override
+  String get chatAskAnything => 'Pregunta lo que quieras';
+
+  @override
+  String get chatEmptyTitle => '¿Qué quieres cambiar?';
+
+  @override
+  String chatEmptyContext(String agent) {
+    return 'Estás hablando con $agent.';
+  }
+
+  @override
+  String get chatEmptySuggestionExplain => 'Explícame qué hace este proyecto';
+
+  @override
+  String get chatEmptySuggestionReview => 'Revisa los últimos cambios';
+
+  @override
+  String get chatEmptySuggestionNext => 'Propón el siguiente paso';
+
+  @override
+  String get chatOutcomeGo => 'GO';
+
+  @override
+  String get chatOutcomeNoGo => 'NO-GO';
+
+  @override
+  String get chatOutcomeDone => 'Hecho';
+
+  @override
+  String get chatOutcomeFailed => 'Falló';
+
+  @override
+  String get chatOutcomeBlocked => 'Bloqueado';
+
+  @override
+  String get chatOutcomeNeedsUser => 'Te necesita';
+
+  @override
+  String get chatOutcomeNeedsPermission => 'Pide permiso';
+
+  @override
+  String get chatOutcomeInProgress => 'En curso';
+
+  @override
+  String chatStepResultLines(int n) {
+    return 'Resultado del paso · $n líneas ›';
+  }
+
+  @override
+  String chatSessionPlaceholder(String project) {
+    return 'Mensaje a #$project · cambia el rumbo del flujo';
+  }
+
+  @override
+  String get chatSessionHint =>
+      'Queda en el paso activo · ⌘L para pasar a Keel AI';
+
+  @override
+  String get chatCopyLink => 'Copiar enlace';
+
+  @override
+  String get chatLinkCopied => 'Enlace copiado';
+
+  @override
+  String get chatFilterThread => 'Filtrar el hilo';
+
+  @override
+  String get chatOnBehalf => 'Keel AI · en tu nombre';
+
+  @override
+  String get outcomePanelTitle => 'Resultado del paso';
+
+  @override
+  String get outcomeSummary => 'Resumen';
+
+  @override
+  String get outcomeQuestion => 'Pregunta';
+
+  @override
+  String get outcomeFiles => 'Archivos';
+
+  @override
+  String get outcomeArtifacts => 'Artefactos';
+
+  @override
+  String outcomeNext(String step) {
+    return 'Sigue: $step';
+  }
+
+  @override
+  String get outcomeCopyBlock => 'Copiar bloque';
+
+  @override
+  String get outcomeCopied => 'Bloque copiado';
+
+  @override
+  String get settingAppTextSize => 'Tamaño de la letra';
+
+  @override
+  String get settingAppTextSizeHint =>
+      'Agranda toda la app desde el tamaño de hoy. ⌘+ y ⌘− también lo cambian.';
+
+  @override
+  String get textSizeNormal => 'Normal';
+
+  @override
+  String get textSizeLarge => 'Grande';
+
+  @override
+  String get textSizeLarger => 'Más grande';
+
+  @override
+  String get settingChatTextSize => 'Tamaño del chat';
+
+  @override
+  String get dockToolAutomode => 'Automode: tickets de Linear y GitHub';
+
+  @override
+  String get automodeTitle => 'Automode';
+
+  @override
+  String automodeWaiting(int count) {
+    return '$count esperando';
+  }
+
+  @override
+  String get automodeRefresh => 'Revisar ahora';
+
+  @override
+  String get automodeAdd => 'Agregar escucha';
+
+  @override
+  String get automodeEmptyTitle => 'Sin escuchas';
+
+  @override
+  String get automodeEmptyBody =>
+      'Agregá una escucha de Linear o GitHub: Keel trae los tickets asignados a vos con los tags que elijas y los deja acá esperando «Iniciar trabajo». Solo los lee.';
+
+  @override
+  String get automodeSourceLinear => 'Linear';
+
+  @override
+  String get automodeSourceGithub => 'GitHub';
+
+  @override
+  String get automodeProject => 'Proyecto de Keel donde se trabajan';
+
+  @override
+  String get automodeLinearProject => 'Proyecto de Linear (sin elegir = todos)';
+
+  @override
+  String get automodeGithubRepo => 'Repo de GitHub';
+
+  @override
+  String get automodeLabels => 'Tags o labels (sin elegir = todos)';
+
+  @override
+  String get automodeAutoStart =>
+      'Automático: arranca cada ticket sin esperar tu autorización';
+
+  @override
+  String get automodeAuto => 'Auto';
+
+  @override
+  String get automodeSave => 'Guardar';
+
+  @override
+  String get automodeCancel => 'Cancelar';
+
+  @override
+  String get automodePause => 'Pausar';
+
+  @override
+  String get automodeResume => 'Reanudar';
+
+  @override
+  String get automodePaused => 'pausada';
+
+  @override
+  String get automodeRemove => 'Quitar escucha';
+
+  @override
+  String get automodeStart => 'Iniciar trabajo';
+
+  @override
+  String get automodeDismiss => 'Descartar';
+
+  @override
+  String get automodeNoneWaiting => 'Nada esperando.';
+
+  @override
+  String get automodeStarted => 'Arrancados';
+
+  @override
+  String get automodePolling => 'Revisando…';
+
+  @override
+  String automodeLastPoll(String time) {
+    return 'Revisa cada 5 min · última $time';
+  }
+
+  @override
+  String get automodeNeverPolled => 'Revisa cada 5 min';
+
+  @override
+  String get automodeErrProject =>
+      'Elegí el proyecto de Keel donde se trabajan.';
+
+  @override
+  String get automodeErrRepo => 'Escribí el repo como dueño/repo.';
+
+  @override
+  String get automodeSearchPick => 'Buscar y elegir…';
 }

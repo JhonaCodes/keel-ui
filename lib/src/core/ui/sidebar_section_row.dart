@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Una sección de proyecto en el sidebar: Estado, Tableros, Sesiones.
 ///
@@ -99,7 +100,7 @@ class SidebarCount extends StatelessWidget {
     return Text(
       '$value',
       style: TextStyle(
-        fontFamily: 'monospace',
+        fontFamily: AppFonts.mono,
         fontSize: 10,
         color: highlight ? scheme.primary : scheme.outline,
       ),

@@ -4,6 +4,7 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
 import 'package:keel_ui/src/modules/catalog_locks/viewmodel/catalog_locks_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openCatalogLocksPanel(BuildContext context) {
   return showFormPanel<void>(context, child: const CatalogLocksScreen());
@@ -159,7 +160,7 @@ class _Head extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final style = TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: AppFonts.mono,
       fontSize: 10,
       letterSpacing: 1.2,
       color: scheme.outline,

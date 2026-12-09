@@ -5,24 +5,6 @@ import 'package:keel_core/modules/workflows/repository/workflows_repository.dart
 
 void main() {
   group('Workflow adaptativo', () {
-    test('el cupo de subagentes sobrevive al viaje por disco', () {
-      final policy = WorkflowPolicy.fromJson({
-        'maxSubagents': kMaxSubagentsPerNode,
-      });
-
-      // Estaba recortado a 1 al LEER: el valor que el usuario elegía en la UI
-      // se guardaba bien y se perdía en silencio al recargar la app.
-      expect(policy.maxSubagents, kMaxSubagentsPerNode);
-    });
-
-    test('el cupo de subagentes sigue teniendo techo', () {
-      expect(
-        WorkflowPolicy.fromJson({'maxSubagents': 99}).maxSubagents,
-        kMaxSubagentsPerNode,
-      );
-      expect(WorkflowPolicy.fromJson({'maxSubagents': -1}).maxSubagents, 0);
-    });
-
     test('descarta la cadena ordenada al leer un registro anterior', () {
       final workflow = Workflow.fromJson({
         'id': 'legacy',
@@ -79,7 +61,6 @@ void main() {
           'activation': 'required',
           'executor': 'newSession',
           'parentCapabilityId': '',
-          'maxAgenticTurns': 0,
           'readOnly': false,
           'outputContract': '',
           'requiresIndependentOwner': false,
@@ -96,7 +77,6 @@ void main() {
           'activation': 'optional',
           'executor': 'newSession',
           'parentCapabilityId': '',
-          'maxAgenticTurns': 0,
           'readOnly': false,
           'outputContract': '',
           'requiresIndependentOwner': true,
@@ -107,25 +87,22 @@ void main() {
       ]);
     });
 
-    test(
-      'una capacidad parseada de un JSON anterior carga mcpServers y '
-      'e2eScenarios por defecto',
-      () {
-        final capability = WorkflowCapability.fromJson({
-          'id': 'implement',
-          'title': 'Implementar',
-          'instruction': 'Implementar.',
-          'role': 'implementador',
-        });
+    test('una capacidad parseada de un JSON anterior carga mcpServers y '
+        'e2eScenarios por defecto', () {
+      final capability = WorkflowCapability.fromJson({
+        'id': 'implement',
+        'title': 'Implementar',
+        'instruction': 'Implementar.',
+        'role': 'implementador',
+      });
 
-        // RED antes del fix: el campo no existía, así que esto fallaba en
-        // compilación/lectura. El oráculo es el valor leído, no solo que no
-        // reviente.
-        expect(capability.mcpServers, isEmpty);
-        expect(capability.e2eScenarios, const AllScenarios());
-        expect(capability.usesKeelE2e, isFalse);
-      },
-    );
+      // RED antes del fix: el campo no existía, así que esto fallaba en
+      // compilación/lectura. El oráculo es el valor leído, no solo que no
+      // reviente.
+      expect(capability.mcpServers, isEmpty);
+      expect(capability.e2eScenarios, const AllScenarios());
+      expect(capability.usesKeelE2e, isFalse);
+    });
 
     test('mcpServers y e2eScenarios sobreviven al viaje por disco', () {
       const capability = WorkflowCapability(
@@ -261,60 +238,57 @@ void main() {
       },
     );
 
-    test(
-      'usesKeelE2e es true solo con una capacidad requerida que declare '
-      'keel-e2e',
-      () {
-        final sinE2e = Workflow(
-          id: 'w1',
-          name: 'w1',
-          whenToApply: '',
-          createdAt: DateTime(2026),
-          capabilities: const [
-            WorkflowCapability(
-              id: 'implement',
-              title: 'Implementar',
-              instruction: 'Implementar.',
-              role: 'implementador',
-            ),
-          ],
-        );
-        expect(sinE2e.usesKeelE2e, isFalse);
+    test('usesKeelE2e es true solo con una capacidad requerida que declare '
+        'keel-e2e', () {
+      final sinE2e = Workflow(
+        id: 'w1',
+        name: 'w1',
+        whenToApply: '',
+        createdAt: DateTime(2026),
+        capabilities: const [
+          WorkflowCapability(
+            id: 'implement',
+            title: 'Implementar',
+            instruction: 'Implementar.',
+            role: 'implementador',
+          ),
+        ],
+      );
+      expect(sinE2e.usesKeelE2e, isFalse);
 
-        final conE2eOpcional = sinE2e.copyWith(
-          capabilities: [
-            ...sinE2e.capabilities,
-            const WorkflowCapability(
-              id: 'e2e',
-              title: 'E2E',
-              instruction: 'Correr E2E.',
-              role: 'verifier',
-              activation: WorkflowCapabilityActivation.optional,
-              mcpServers: [kKeelE2eMcpServerName],
-            ),
-          ],
-        );
-        expect(
-          conE2eOpcional.usesKeelE2e,
-          isFalse,
-          reason: 'un nodo OPCIONAL nunca se instancia solo',
-        );
+      final conE2eOpcional = sinE2e.copyWith(
+        capabilities: [
+          ...sinE2e.capabilities,
+          const WorkflowCapability(
+            id: 'e2e',
+            title: 'E2E',
+            instruction: 'Correr E2E.',
+            role: 'verifier',
+            activation: WorkflowCapabilityActivation.optional,
+            mcpServers: [kKeelE2eMcpServerName],
+          ),
+        ],
+      );
+      expect(
+        conE2eOpcional.usesKeelE2e,
+        isFalse,
+        reason: 'un nodo OPCIONAL nunca se instancia solo',
+      );
 
-        final conE2eRequerido = sinE2e.copyWith(
-          capabilities: [
-            ...sinE2e.capabilities,
-            const WorkflowCapability(
-              id: 'e2e',
-              title: 'E2E',
-              instruction: 'Correr E2E.',
-              role: 'verifier',
-              mcpServers: [kKeelE2eMcpServerName],
-            ),
-          ],
-        );
-        expect(conE2eRequerido.usesKeelE2e, isTrue);
-      },
-    );
+      final conE2eRequerido = sinE2e.copyWith(
+        capabilities: [
+          ...sinE2e.capabilities,
+          const WorkflowCapability(
+            id: 'e2e',
+            title: 'E2E',
+            instruction: 'Correr E2E.',
+            role: 'verifier',
+            mcpServers: [kKeelE2eMcpServerName],
+          ),
+        ],
+      );
+      expect(conE2eRequerido.usesKeelE2e, isTrue);
+    });
 
     test(
       'la plantilla de migración declara keel-e2e en su device-e2e opcional',
@@ -393,79 +367,38 @@ void main() {
     );
   });
 
-  group('topes por defecto', () {
-    test('un nodo sin tope declarado corre SIN tope; el declarado se respeta', () {
-      // 26 de 31 workflows guardados tenían `maxAgenticTurns: 0`: "sin
-      // tope" significaba turnos ilimitados, no "el default".
-      const writes = WorkflowCapability(
-        id: 'implement',
-        title: 'Implementar',
-        instruction: 'Implementar.',
-        role: 'implementador',
-      );
-      const reads = WorkflowCapability(
-        id: 'plan',
-        title: 'Planificar',
-        instruction: 'Planificar.',
-        role: 'planificador',
-        readOnly: true,
-      );
-      const explicit = WorkflowCapability(
-        id: 'audit',
-        title: 'Auditar',
-        instruction: 'Auditar.',
-        role: 'auditor',
-        maxAgenticTurns: 3,
-      );
+  group('sin topes', () {
+    test('un registro viejo pierde todos sus topes al volver a disco', () {
+      // Keel no tiene topes de uso: los workflows guardados con topes de
+      // reloj, turnos, subagentes, ciclos o costo los pierden al leerse.
+      final legacy = WorkflowPolicy.fromJson({
+        'idleTimeoutMinutes': 10,
+        'nodeTimeoutMinutes': 45,
+        'maxReplans': 2,
+        'maxSubagents': 1,
+        'maxReviewCycles': 3,
+        'maxSessionCostUsd': 5.5,
+      });
+      final saved = legacy.toJson();
+      for (final key in [
+        'idleTimeoutMinutes',
+        'nodeTimeoutMinutes',
+        'maxReplans',
+        'maxSubagents',
+        'maxReviewCycles',
+        'maxSessionCostUsd',
+      ]) {
+        expect(saved, isNot(contains(key)));
+      }
 
-        // 0 = SIN TOPE, por decisión explícita del usuario: un default de
-        // turnos cortaba trabajo legítimo (un nodo real se pausó a los 200
-        // turnos trabajando bien). El único freno es el techo de costo, si se
-        // declara — no un contador.
-        expect(writes.effectiveMaxAgenticTurns, 0);
-        expect(reads.effectiveMaxAgenticTurns, 0);
-        expect(explicit.effectiveMaxAgenticTurns, 3);
-      },
-    );
-
-    test(
-      'un workflow guardado con topes de reloj los pierde al volver a disco',
-      () {
-        // Registro real: los workflows creados con el default anterior quedaron
-        // con 10 min de inactividad y 45 por paso, y seguían cortando pasos
-        // largos aunque el default ya fuera «sin límite».
-        final legacy = WorkflowPolicy.fromJson({
-          'idleTimeoutMinutes': 10,
-          'nodeTimeoutMinutes': 45,
-          'maxSessionCostUsd': 5.5,
-        });
-
-        final saved = legacy.toJson();
-
-        expect(saved, isNot(contains('idleTimeoutMinutes')));
-        expect(saved, isNot(contains('nodeTimeoutMinutes')));
-        expect(saved['maxSessionCostUsd'], 5.5);
-      },
-    );
-
-    test('los topes altos sobreviven al disco: leer no los recorta', () {
-      // Regresión: `fromJson` recortaba `maxReplans` a 0..2 y
-      // `maxReviewCycles` a 1..4 con números escritos a mano, más bajos que
-      // los que acepta el formulario. Un workflow guardado con los defaults
-      // volvía del disco con otros valores, y el editor —cuyo slider llega
-      // hasta el techo real— reventaba al renderizar el valor recortado.
-      const policy = WorkflowPolicy();
-      final leido = WorkflowPolicy.fromJson(policy.toJson());
-      expect(leido.maxReplans, kDefaultMaxReplans);
-      expect(leido.maxReviewCycles, kDefaultMaxReviewCycles);
-      expect(leido.maxSubagents, kDefaultMaxSubagents);
-
-      // Y el techo declarable entra entero, no recortado.
-      final alTope = policy.copyWith(
-        maxReplans: kMaxReplans,
-        maxReviewCycles: kMaxReviewCycles,
-      );
-      expect(WorkflowPolicy.fromJson(alTope.toJson()), alTope);
+      final capability = WorkflowCapability.fromJson({
+        'id': 'audit',
+        'title': 'Auditar',
+        'instruction': 'Auditar.',
+        'role': 'auditor',
+        'maxAgenticTurns': 3,
+      });
+      expect(capability.toJson(), isNot(contains('maxAgenticTurns')));
     });
 
     test('la policy trae reuso de sesión, umbral de compactación y tope de '

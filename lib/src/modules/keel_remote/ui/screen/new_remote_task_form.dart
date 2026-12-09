@@ -12,6 +12,7 @@ import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart
 import 'package:keel_ui/src/modules/keel_remote/ui/widget/keel_remote_parts.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_nodes_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/remote_tasks_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openNewRemoteTaskForm(BuildContext context) {
   return showFormPanel<void>(context, child: const NewRemoteTaskForm());
@@ -137,7 +138,7 @@ class _NewRemoteTaskFormState extends State<NewRemoteTaskForm> {
                 controller: _payload,
                 minLines: 4,
                 maxLines: 12,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 13),
                 decoration: InputDecoration(
                   labelText: t.keelApiTaskPayloadLabel,
                   alignLabelWithHint: true,

@@ -29,6 +29,7 @@ import 'package:keel_ui/src/modules/app_status/viewmodel/app_status_viewmodel.da
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/core/services/store_mirror_view_model.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 part 'src/worktree_viewmodel.dart';
 part 'src/ui/worktree_strip.dart';

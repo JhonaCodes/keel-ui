@@ -5,6 +5,7 @@ import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_core/modules/requirements/model/internal_requirement.dart';
 import 'package:keel_ui/src/modules/requirements/ui/screen/requirement_form_screen.dart';
 import 'package:keel_ui/src/modules/requirements/viewmodel/requirements_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Todos los requerimientos, incluidos los cerrados.
 ///
@@ -73,7 +74,7 @@ class _RequirementTile extends StatelessWidget {
         '${requirement.code} · ${requirement.title}',
         style: Theme.of(
           context,
-        ).textTheme.titleSmall?.copyWith(fontFamily: 'monospace'),
+        ).textTheme.titleSmall?.copyWith(fontFamily: AppFonts.mono),
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +95,7 @@ class _RequirementTile extends StatelessWidget {
       trailing: Text(
         requirement.status.label.toLowerCase(),
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: 11,
           color: requirement.status.isOpen
               ? Theme.of(context).colorScheme.primary

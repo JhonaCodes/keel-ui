@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:keel_core/integrations/mcp_catalog/mcp_catalog.dart';
 import 'package:keel_core/modules/mcp_servers/model/mcp_server_config.dart';
 import 'package:keel_ui/src/modules/mcp_servers/ui/widget/integration_glyph.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Una ficha del catálogo, todavía sin instalar.
 ///
@@ -85,7 +86,7 @@ class CatalogEntryCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 9.5,
                         letterSpacing: 0.5,
                         color: scheme.outline,

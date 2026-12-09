@@ -27,6 +27,9 @@ class ChatReferenceComposerField extends StatefulWidget {
     required this.hintText,
     this.enabled = true,
     this.suggestionsResolver,
+    this.focusNode,
+    this.dense = false,
+    this.fontSize,
   });
 
   final TextEditingController controller;
@@ -35,6 +38,15 @@ class ChatReferenceComposerField extends StatefulWidget {
   final String hintText;
   final bool enabled;
   final ChatReferenceSuggestionsResolver? suggestionsResolver;
+
+  /// Ver [ChatComposerField.focusNode].
+  final FocusNode? focusNode;
+
+  /// Ver [ChatComposerField.dense].
+  final bool dense;
+
+  /// Ver [ChatComposerField.fontSize].
+  final double? fontSize;
 
   @override
   State<ChatReferenceComposerField> createState() =>
@@ -49,12 +61,41 @@ class _ChatReferenceComposerFieldState
   int _selectedIndex = 0;
   int _requestSerial = 0;
 
+  /// El texto que ya se miró. Las sugerencias se calculan escuchando al
+  /// controller y no solo lo que se tipea: una ficha «@ agent» de la píldora
+  /// inserta el `@` desde afuera, y eso también tiene que abrir la lista.
+  late String _seenText = widget.controller.text;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onControllerChanged);
+  }
+
   @override
   void didUpdateWidget(ChatReferenceComposerField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      widget.controller.addListener(_onControllerChanged);
+      _seenText = widget.controller.text;
+    }
     if (_query != null && oldWidget.scope != widget.scope) {
       _refreshSuggestions();
     }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    final text = widget.controller.text;
+    if (text == _seenText) return;
+    _seenText = text;
+    _onChanged(text);
   }
 
   void _onChanged(String text) {
@@ -201,8 +242,10 @@ class _ChatReferenceComposerFieldState
           onSend: _sendWithReferences,
           hintText: widget.hintText,
           enabled: widget.enabled,
-          onChanged: _onChanged,
           onKeyEvent: _onKeyEvent,
+          focusNode: widget.focusNode,
+          dense: widget.dense,
+          fontSize: widget.fontSize,
         ),
       ],
     );

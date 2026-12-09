@@ -8,7 +8,7 @@ import 'package:keel_ui/src/modules/agents/ui/widget/inline_file_editor.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/markdown_text.dart';
 
 /// The rendered contents of a chat message — the turn's blocks in the order
-/// the model emitted them, plus the duration footer. Shared by the 1:1 agent
+/// the model emitted them. Shared by the 1:1 agent
 /// bubble and the workstation bubble, which differ in their chrome, not their
 /// body.
 ///
@@ -28,6 +28,7 @@ class ChatMessageBody extends StatelessWidget {
     required this.onAskAboutLine,
     required this.onManualEditSaved,
     this.windowAgentId,
+    this.fontSize = 14,
   });
 
   final ChatMessage message;
@@ -45,9 +46,13 @@ class ChatMessageBody extends StatelessWidget {
   /// window.
   final String? windowAgentId;
 
+  /// El tamaño del texto antes de la escala del usuario: 14 en el hilo de
+  /// la sesión, 13 en la columna angosta de Keel AI.
+  final double fontSize;
+
   @override
   Widget build(BuildContext context) {
-    final base = 14 * fontScale;
+    final base = fontSize * fontScale;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,18 +74,8 @@ class ChatMessageBody extends StatelessWidget {
               onManualEditSaved: onManualEditSaved,
             ),
           },
-        // Cuánto tardó, y nada más. La plata que costó el turno no cambia
-        // ninguna decisión mientras leés el hilo, y estaba en cada burbuja.
-        if (message.durationMs != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            '${(message.durationMs! / 1000).round()}s',
-            style: TextStyle(
-              fontSize: 11 * fontScale,
-              color: foreground.withValues(alpha: 0.7),
-            ),
-          ),
-        ],
+        // La duración del turno ya no va al pie: la dice «Thought for N s»
+        // arriba de la respuesta, que es donde se la busca.
       ],
     );
   }

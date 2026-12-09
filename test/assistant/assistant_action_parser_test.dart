@@ -16,8 +16,6 @@ skills: flutter-dart-expert
 reglas: nui-rules
 conocimiento: NUI Docs
 gates: analysis, focusedTests, regression
-max_reformulaciones: 1
-max_subagentes: 2
 capacidades: diagnose|Diagnosticar|diagnosticador|required||shared|Aislar la causa ;; implement|Implementar|implementador|required|diagnose|shared|Corregir con pruebas ;; audit|Auditar|auditor|optional|implement|independent|Revisar evidencia
 ```
 ''');
@@ -30,10 +28,6 @@ capacidades: diagnose|Diagnosticar|diagnosticador|required||shared|Aislar la cau
       WorkflowQualityGate.focusedTests,
       WorkflowQualityGate.regression,
     ]);
-    expect(workflow.maxReplans, 1);
-    // Los 2 que declara el bloque sobreviven: el tope por nodo es
-    // kMaxSubagentsPerNode, no 1.
-    expect(workflow.maxSubagents, 2);
     expect(workflow.capabilities, hasLength(3));
     expect(workflow.capabilities[1].dependencyIds, ['diagnose']);
     expect(
@@ -44,46 +38,22 @@ capacidades: diagnose|Diagnosticar|diagnosticador|required||shared|Aislar la cau
     expect(workflow.capabilities.first.requiresIndependentOwner, isFalse);
   });
 
-  test('el tope de subagentes se recorta a kMaxSubagentsPerNode', () {
-    CreateWorkflowAction parseWith(String declared) =>
-        parseAssistantActions('''
-```workflow
-nombre: fan-out
-cuando: Probar el recorte del tope.
-responsable: resolver
-max_subagentes: $declared
-```
-''').single as CreateWorkflowAction;
-
-    // Un número absurdo no puede colarse: el mapa dibuja hasta ese tope y por
-    // encima de él la fan-out deja de ser observable.
-    expect(parseWith('99').maxSubagents, kMaxSubagentsPerNode);
-    // El borde exacto pasa entero.
-    expect(parseWith('$kMaxSubagentsPerNode').maxSubagents, kMaxSubagentsPerNode);
-    // Y cero sigue siendo válido: es "sin delegación interna".
-    expect(parseWith('0').maxSubagents, 0);
-    expect(parseWith('-3').maxSubagents, 0);
-  });
-
   test('el bloque workflow conserva el contrato de ejecución extendido', () {
     final workflow =
         parseAssistantActions('''
 ```workflow
 nombre: delivery-loop
-max_ciclos_auditoria: 4
-capacidades: implement|Implement|builder|required||shared|newSession||12|no||Implement with evidence ;; audit|Audit|auditor|required|implement|independent|providerSubagent|implement|3|yes|audit-feedback|Return findings
+capacidades: implement|Implement|builder|required||shared|newSession||no||Implement with evidence ;; audit|Audit|auditor|required|implement|independent|providerSubagent|implement|yes|audit-feedback|Return findings
 ```
 ''').single
             as CreateWorkflowAction;
 
-    expect(workflow.maxReviewCycles, 4);
     expect(workflow.capabilities[0].executor, WorkflowExecutor.newSession);
     expect(
       workflow.capabilities[1].executor,
       WorkflowExecutor.providerSubagent,
     );
     expect(workflow.capabilities[1].parentCapabilityId, 'implement');
-    expect(workflow.capabilities[1].maxAgenticTurns, 3);
     expect(workflow.capabilities[1].readOnly, isTrue);
     expect(workflow.capabilities[1].outputContract, 'audit-feedback');
   });

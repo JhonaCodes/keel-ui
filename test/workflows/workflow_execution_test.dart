@@ -17,7 +17,6 @@ void main() {
       dependencyIds: ['implementation'],
       executor: WorkflowExecutor.providerSubagent,
       parentCapabilityId: 'implementation',
-      maxAgenticTurns: 3,
       readOnly: true,
       outputContract: 'audit-feedback',
     );
@@ -123,7 +122,6 @@ void main() {
     );
   });
 
-
   test('el turno vivo sobrevive al disco y al revivir queda como mensaje', () {
     const turn = SessionLiveTurn(
       profileId: 'p1',
@@ -154,5 +152,4 @@ void main() {
     expect(revived.messages.last.text, contains('se cortó al cerrar la app'));
     expect(revived.messages.last.text, contains('pensando'));
   });
-
 }

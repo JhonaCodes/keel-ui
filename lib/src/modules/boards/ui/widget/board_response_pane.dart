@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/boards/model/board.dart';
 import 'package:keel_core/modules/boards/model/board_run.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Lo que contestó la última corrida.
 ///
@@ -49,7 +50,7 @@ class _StepHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final mono = TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: AppFonts.mono,
       fontSize: 11,
       color: scheme.outline,
     );
@@ -123,7 +124,7 @@ class _Body extends StatelessWidget {
               child: SelectableText(
                 _pretty(text),
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 11.5,
                   height: 1.45,
                   color: step.ok

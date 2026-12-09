@@ -94,7 +94,7 @@ class _Strip extends StatelessWidget {
                             TextSpan(
                               text: branch,
                               style: TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppFonts.mono,
                                 color: scheme.onSurface,
                               ),
                             ),
@@ -104,7 +104,7 @@ class _Strip extends StatelessWidget {
                             const TextSpan(text: ' · el principal es '),
                             TextSpan(
                               text: root,
-                              style: const TextStyle(fontFamily: 'monospace'),
+                              style: const TextStyle(fontFamily: AppFonts.mono),
                             ),
                           ],
                         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/projects/model/session_decision.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// La tarjeta de «te está esperando»: una pregunta, un permiso o una
 /// aprobación que un agente le pidió al usuario y sin la cual el nodo no
@@ -91,7 +92,7 @@ class _SessionDecisionCardState extends State<SessionDecisionCard> {
                 Text(
                   'ESPERÁNDOTE',
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 10,
                     letterSpacing: 1.1,
                     color: scheme.outline,

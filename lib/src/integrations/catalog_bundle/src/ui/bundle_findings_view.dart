@@ -86,7 +86,7 @@ class _RiskHead extends StatelessWidget {
           Text(
             t.bundleRiskLevelLabel(risk.label.toUpperCase()),
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 10,
               letterSpacing: 1.2,
               color: color,
@@ -98,7 +98,7 @@ class _RiskHead extends StatelessWidget {
           Text(
             '$count',
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 10,
               color: color,
             ),
@@ -150,7 +150,7 @@ class _FindingCard extends StatelessWidget {
                   finding.where,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 10.5,
                     color: scheme.outline,
                   ),
@@ -174,7 +174,7 @@ class _FindingCard extends StatelessWidget {
               ),
               child: SelectableText(
                 finding.excerpt,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 11),
               ),
             ),
           ],

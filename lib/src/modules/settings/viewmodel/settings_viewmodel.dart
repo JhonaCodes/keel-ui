@@ -22,6 +22,18 @@ class SettingsViewModel extends StoreMirrorViewModel<AppSettings> {
   void setKnowledgeRepoUrl(String url) =>
       SettingsStore.instance.setKnowledgeRepoUrl(url);
 
+  void setTextSize(AppTextSize size) =>
+      SettingsStore.instance.setTextSize(size);
+
+  /// ⌘+: un paso más grande, sin pasar del último.
+  void growText() => setTextSize(data.textSize.bigger);
+
+  /// ⌘−: un paso más chico, sin bajar del de hoy.
+  void shrinkText() => setTextSize(data.textSize.smaller);
+
+  /// ⌘0: vuelve al tamaño de hoy.
+  void resetText() => setTextSize(AppTextSize.normal);
+
   void setChatFontScale(double scale) =>
       SettingsStore.instance.setChatFontScale(scale);
 

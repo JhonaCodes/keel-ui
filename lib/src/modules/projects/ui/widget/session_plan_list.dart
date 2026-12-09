@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/projects/model/session_plan_item.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// El plan de trabajo de una sesión, colgando de ella en el sidebar.
 ///
@@ -154,7 +155,7 @@ class _PlanRowState extends State<_PlanRow> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 9.5,
-                          fontFamily: 'monospace',
+                          fontFamily: AppFonts.mono,
                           color: scheme.outline,
                         ),
                       ),

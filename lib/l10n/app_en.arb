@@ -169,7 +169,6 @@
     }
   },
   "pageTitleRejectClosure": "Reject Closure",
-  "settingTextSize": "Text Size",
   "settingWritePermissions": "Write Permissions",
   "settingScheduledJobsApi": "Scheduled Jobs API",
   "settingApplyToAllAgents": "Apply to all agents",
@@ -586,8 +585,6 @@
   "formLabelWorkflowActivation": "Activation",
   "formLabelWorkflowExecution": "Execution",
   "formDescriptionParentSessionKept": "The parent session is kept and resumed.",
-  "formLabelMaxAgenticTurns": "Maximum agentic turns",
-  "formDescriptionMaxAgenticTurns": "Empty or 0 uses the provider limit.",
   "formLabelWorkflowOwner": "Owner",
   "formDescriptionWorkflowOwner": "The owner must be different from those who produced its dependencies.",
   "formLabelWorkflowResponsible": "Responsible for resolution",
@@ -803,42 +800,6 @@
       "provider": {
         "type": "String",
         "example": "OpenAI"
-      }
-    }
-  },
-  "labelMaxReplansLimit": "Replan limit: {count}",
-  "@labelMaxReplansLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "labelMaxReviewCyclesLimit": "Shared audit cycles: {count}",
-  "@labelMaxReviewCyclesLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "4"
-      }
-    }
-  },
-  "labelMaxSubagentsLimit": "Read/verification subagents: {count}",
-  "@labelMaxSubagentsLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "labelSessionCostLimit": "Session cost ceiling in USD (0 = no ceiling): {amount}",
-  "@labelSessionCostLimit": {
-    "placeholders": {
-      "amount": {
-        "type": "int",
-        "example": "20"
       }
     }
   },
@@ -1221,14 +1182,11 @@
       }
     }
   },
-  "panelReviewCycles": "audits {done}/{max}",
+  "panelReviewCycles": "audits {done}",
   "@panelReviewCycles": {
     "description": "Workflow panel string: panelReviewCycles",
     "placeholders": {
       "done": {
-        "type": "int"
-      },
-      "max": {
         "type": "int"
       }
     }
@@ -1675,5 +1633,862 @@
   "settingLaya": "Laya",
   "descriptionLayaSettings": "Your Laya decision engine (secrets LAYA_URL and LAYA_API_KEY). You can always use it from the app.",
   "layaForAgents": "Laya for agents",
-  "layaForAgentsHelp": "Agents get the ask_laya tool to validate concrete, closed questions. Off: only you use it."
+  "layaForAgentsHelp": "Agents get the ask_laya tool to validate concrete, closed questions. Off: only you use it.",
+  "dockToolKeelAi": "Keel AI  ⌘⇧A",
+  "@dockToolKeelAi": {
+    "description": "dockToolKeelAi"
+  },
+  "dockToolFlow": "Flow status  ⌘⇧F",
+  "@dockToolFlow": {
+    "description": "dockToolFlow"
+  },
+  "dockKeelAiTitle": "Keel AI",
+  "@dockKeelAiTitle": {
+    "description": "dockKeelAiTitle"
+  },
+  "dockFlowTitle": "Flow",
+  "@dockFlowTitle": {
+    "description": "dockFlowTitle"
+  },
+  "dockConversations": "Conversations",
+  "@dockConversations": {
+    "description": "dockConversations"
+  },
+  "dockOpenWindow": "Open in its own window",
+  "@dockOpenWindow": {
+    "description": "dockOpenWindow"
+  },
+  "dockContextTooltip": "What Keel AI is looking at; remove it to ask without context",
+  "@dockContextTooltip": {
+    "description": "dockContextTooltip"
+  },
+  "dockRemoveContext": "Remove context",
+  "@dockRemoveContext": {
+    "description": "dockRemoveContext"
+  },
+  "dockFlowPickSession": "Switch session",
+  "@dockFlowPickSession": {
+    "description": "dockFlowPickSession"
+  },
+  "dockNeedsPermission": "Needs you · permission",
+  "@dockNeedsPermission": {
+    "description": "dockNeedsPermission"
+  },
+  "dockNeedsDecision": "Needs you · decision (answer in the chat)",
+  "@dockNeedsDecision": {
+    "description": "dockNeedsDecision"
+  },
+  "dockNeedsApproval": "Needs you · approval",
+  "@dockNeedsApproval": {
+    "description": "dockNeedsApproval"
+  },
+  "dockNeedsPlan": "Needs you · plan ready",
+  "@dockNeedsPlan": {
+    "description": "dockNeedsPlan"
+  },
+  "dockPlanReady": "The plan is ready to implement.",
+  "@dockPlanReady": {
+    "description": "dockPlanReady"
+  },
+  "dockAllowOnce": "Allow once",
+  "@dockAllowOnce": {
+    "description": "dockAllowOnce"
+  },
+  "dockAllowSession": "Always for this session",
+  "@dockAllowSession": {
+    "description": "dockAllowSession"
+  },
+  "dockDeny": "Deny",
+  "@dockDeny": {
+    "description": "dockDeny"
+  },
+  "dockImplementPlan": "Implement",
+  "@dockImplementPlan": {
+    "description": "dockImplementPlan"
+  },
+  "dockKeepPlanning": "Keep planning",
+  "@dockKeepPlanning": {
+    "description": "dockKeepPlanning"
+  },
+  "dockFlowEmptyTitle": "This session isn’t running a workflow",
+  "@dockFlowEmptyTitle": {
+    "description": "dockFlowEmptyTitle"
+  },
+  "dockFlowEmptyBody": "Agents answer in the thread one by one. Pick a workflow from the session composer to plan, implement, audit and deliver with a step per agent.",
+  "@dockFlowEmptyBody": {
+    "description": "dockFlowEmptyBody"
+  },
+  "dockFlowNoSessionTitle": "No session open",
+  "@dockFlowNoSessionTitle": {
+    "description": "dockFlowNoSessionTitle"
+  },
+  "dockFlowNoSessionBody": "Open a project session to see how its flow is going.",
+  "@dockFlowNoSessionBody": {
+    "description": "dockFlowNoSessionBody"
+  },
+  "dockFlowStepsOf": "{done} of {total} steps",
+  "@dockFlowStepsOf": {
+    "description": "dockFlowStepsOf",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dockFlowRunning": "running",
+  "@dockFlowRunning": {
+    "description": "dockFlowRunning"
+  },
+  "dockFlowWaiting": "waiting for you",
+  "@dockFlowWaiting": {
+    "description": "dockFlowWaiting"
+  },
+  "dockFlowIdle": "paused",
+  "@dockFlowIdle": {
+    "description": "dockFlowIdle"
+  },
+  "dockFlowFinished": "finished",
+  "@dockFlowFinished": {
+    "description": "dockFlowFinished"
+  },
+  "dockFlowSpent": "{amount} spent",
+  "@dockFlowSpent": {
+    "description": "dockFlowSpent",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dockFlowAudits": "{count} audits",
+  "@dockFlowAudits": {
+    "description": "dockFlowAudits",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dockFlowRecoveries": "{count} recoveries",
+  "@dockFlowRecoveries": {
+    "description": "dockFlowRecoveries",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dockFlowActivate": "Activate",
+  "@dockFlowActivate": {
+    "description": "dockFlowActivate"
+  },
+  "dockFlowStepOptions": "Step options",
+  "@dockFlowStepOptions": {
+    "description": "dockFlowStepOptions"
+  },
+  "dockFlowChangeAgent": "Change this step's agent",
+  "@dockFlowChangeAgent": {
+    "description": "dockFlowChangeAgent"
+  },
+  "dockFlowTuneModel": "Tune model and effort",
+  "@dockFlowTuneModel": {
+    "description": "dockFlowTuneModel"
+  },
+  "dockFlowRecovering": "recovering",
+  "@dockFlowRecovering": {
+    "description": "dockFlowRecovering"
+  },
+  "dockFlowSkills": "Skills",
+  "@dockFlowSkills": {
+    "description": "dockFlowSkills"
+  },
+  "dockFlowRules": "Rules on this session",
+  "@dockFlowRules": {
+    "description": "dockFlowRules"
+  },
+  "dockFlowKnowledge": "Knowledge",
+  "@dockFlowKnowledge": {
+    "description": "dockFlowKnowledge"
+  },
+  "dockFlowPreflightBlocked": "Preflight blocked: {reason}",
+  "@dockFlowPreflightBlocked": {
+    "description": "dockFlowPreflightBlocked",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dockFlowUseDefaultRole": "Use the default ({role})",
+  "@dockFlowUseDefaultRole": {
+    "description": "dockFlowUseDefaultRole",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarAddSession": "+ New session",
+  "@sidebarAddSession": {
+    "description": "sidebarAddSession"
+  },
+  "sidebarCount": "{count}",
+  "@sidebarCount": {
+    "description": "sidebarCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarGroupEmpty": "Empty: drag a project here, or right-click a project › Move to this group.",
+  "@sidebarGroupEmpty": {
+    "description": "sidebarGroupEmpty"
+  },
+  "sidebarGroupNameHint": "Group name",
+  "@sidebarGroupNameHint": {
+    "description": "sidebarGroupNameHint"
+  },
+  "sidebarGroups": "Groups",
+  "@sidebarGroups": {
+    "description": "sidebarGroups"
+  },
+  "sidebarGroupTooltip": "Click: fold · double-click: rename · right-click: more options",
+  "@sidebarGroupTooltip": {
+    "description": "sidebarGroupTooltip"
+  },
+  "sidebarLooseAgents": "Loose agents",
+  "@sidebarLooseAgents": {
+    "description": "sidebarLooseAgents"
+  },
+  "sidebarMenuClose": "Close",
+  "@sidebarMenuClose": {
+    "description": "sidebarMenuClose"
+  },
+  "sidebarMenuDelete": "Delete…",
+  "@sidebarMenuDelete": {
+    "description": "sidebarMenuDelete"
+  },
+  "sidebarMenuDeleteLocked": "Delete (locked in the catalog)",
+  "@sidebarMenuDeleteLocked": {
+    "description": "sidebarMenuDeleteLocked"
+  },
+  "sidebarMenuEdit": "Edit…",
+  "@sidebarMenuEdit": {
+    "description": "sidebarMenuEdit"
+  },
+  "sidebarMenuMoveTo": "Move to “{group}”",
+  "@sidebarMenuMoveTo": {
+    "description": "sidebarMenuMoveTo",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarMenuNewGroupWith": "New group with this project",
+  "@sidebarMenuNewGroupWith": {
+    "description": "sidebarMenuNewGroupWith"
+  },
+  "sidebarMenuOpen": "Open",
+  "@sidebarMenuOpen": {
+    "description": "sidebarMenuOpen"
+  },
+  "sidebarMenuRemoveGroup": "Remove the group (projects stay loose)",
+  "@sidebarMenuRemoveGroup": {
+    "description": "sidebarMenuRemoveGroup"
+  },
+  "sidebarMenuRename": "Rename",
+  "@sidebarMenuRename": {
+    "description": "sidebarMenuRename"
+  },
+  "sidebarMenuUngroupFrom": "Take out of “{group}”",
+  "@sidebarMenuUngroupFrom": {
+    "description": "sidebarMenuUngroupFrom",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarMoreProjects": "+ {count} more",
+  "@sidebarMoreProjects": {
+    "description": "sidebarMoreProjects",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarPlanProgress": "{done}/{total}",
+  "@sidebarPlanProgress": {
+    "description": "sidebarPlanProgress",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarRunningNow": "Running now · {count}",
+  "@sidebarRunningNow": {
+    "description": "sidebarRunningNow",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarRunningSessionTooltip": "{project} · {session}",
+  "@sidebarRunningSessionTooltip": {
+    "description": "sidebarRunningSessionTooltip",
+    "placeholders": {
+      "project": {
+        "type": "String"
+      },
+      "session": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarSearchHint": "Search projects",
+  "@sidebarSearchHint": {
+    "description": "sidebarSearchHint"
+  },
+  "sidebarSearchNoMatches": "No project or session matches.",
+  "@sidebarSearchNoMatches": {
+    "description": "sidebarSearchNoMatches"
+  },
+  "sidebarSearchShortcut": "⌘K",
+  "@sidebarSearchShortcut": {
+    "description": "sidebarSearchShortcut"
+  },
+  "sidebarTabBoards": "Boards {count}",
+  "@sidebarTabBoards": {
+    "description": "sidebarTabBoards",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarTabSessions": "Sessions {count}",
+  "@sidebarTabSessions": {
+    "description": "sidebarTabSessions",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarTabStatusPercent": "Status {percent}%",
+  "@sidebarTabStatusPercent": {
+    "description": "sidebarTabStatusPercent",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarTabStatusProblems": "Status {count}",
+  "@sidebarTabStatusProblems": {
+    "description": "sidebarTabStatusProblems",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarTooltipNewGroup": "New group",
+  "@sidebarTooltipNewGroup": {
+    "description": "sidebarTooltipNewGroup"
+  },
+  "sidebarTooltipStatusProblems": "{count, plural, =1{1 check failed} other{{count} checks failed}}",
+  "@sidebarTooltipStatusProblems": {
+    "description": "sidebarTooltipStatusProblems",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageCredits": "Credits",
+  "@usageCredits": {
+    "description": "usageCredits"
+  },
+  "usageInUse": "in use",
+  "@usageInUse": {
+    "description": "usageInUse"
+  },
+  "usageKeyLimit": "Key",
+  "@usageKeyLimit": {
+    "description": "usageKeyLimit"
+  },
+  "usageNoAccounts": "No account with usage yet",
+  "@usageNoAccounts": {
+    "description": "usageNoAccounts"
+  },
+  "usageNoDataSince": "no data since {time}",
+  "@usageNoDataSince": {
+    "description": "usageNoDataSince",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "usageReading": "Reading accounts…",
+  "@usageReading": {
+    "description": "usageReading"
+  },
+  "usageResets": "resets {times}",
+  "@usageResets": {
+    "description": "usageResets",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "usageSession": "Session",
+  "@usageSession": {
+    "description": "usageSession"
+  },
+  "usageSpent": "{used}/{limit}",
+  "@usageSpent": {
+    "description": "usageSpent",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "usageTitle": "Plan usage",
+  "@usageTitle": {
+    "description": "usageTitle"
+  },
+  "usageTooltipOpenMachine": "Open Machine to switch accounts",
+  "@usageTooltipOpenMachine": {
+    "description": "usageTooltipOpenMachine"
+  },
+  "usageUntil": "until {time}",
+  "@usageUntil": {
+    "description": "usageUntil",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "usageWeek": "Week",
+  "@usageWeek": {
+    "description": "usageWeek"
+  },
+  "chatThoughtFor": "Thought for {n} s",
+  "@chatThoughtFor": {
+    "description": "chatThoughtFor",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatReasoning": "Reasoning",
+  "@chatReasoning": {
+    "description": "chatReasoning"
+  },
+  "chatThinking": "Thinking…",
+  "@chatThinking": {
+    "description": "chatThinking"
+  },
+  "chatLiveElapsed": "{status} {seconds} s",
+  "@chatLiveElapsed": {
+    "description": "chatLiveElapsed",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "chatLiveDetail": "{elapsed} · {detail}",
+  "@chatLiveDetail": {
+    "description": "chatLiveDetail",
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCopy": "Copy",
+  "@chatCopy": {
+    "description": "chatCopy"
+  },
+  "chatCopied": "Copied",
+  "@chatCopied": {
+    "description": "chatCopied"
+  },
+  "chatRegenerate": "Regenerate",
+  "@chatRegenerate": {
+    "description": "chatRegenerate"
+  },
+  "chatRetry": "Retry",
+  "@chatRetry": {
+    "description": "chatRetry"
+  },
+  "chatDeleteMessage": "Delete message",
+  "@chatDeleteMessage": {
+    "description": "chatDeleteMessage"
+  },
+  "chatAttach": "Attach",
+  "@chatAttach": {
+    "description": "chatAttach"
+  },
+  "chatTriggerAgent": "@ agent",
+  "@chatTriggerAgent": {
+    "description": "chatTriggerAgent"
+  },
+  "chatTriggerDirectory": "/ directory",
+  "@chatTriggerDirectory": {
+    "description": "chatTriggerDirectory"
+  },
+  "chatTriggerSkill": "$ skill",
+  "@chatTriggerSkill": {
+    "description": "chatTriggerSkill"
+  },
+  "chatModelEffort": "{model} · {effort}",
+  "@chatModelEffort": {
+    "description": "chatModelEffort",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "chatModelAndEffortTooltip": "Model and effort",
+  "@chatModelAndEffortTooltip": {
+    "description": "chatModelAndEffortTooltip"
+  },
+  "chatProvider": "Provider",
+  "@chatProvider": {
+    "description": "chatProvider"
+  },
+  "chatModel": "Model",
+  "@chatModel": {
+    "description": "chatModel"
+  },
+  "chatEffort": "Effort",
+  "@chatEffort": {
+    "description": "chatEffort"
+  },
+  "chatAskAnything": "Ask anything",
+  "@chatAskAnything": {
+    "description": "chatAskAnything"
+  },
+  "chatEmptyTitle": "What do you want to change?",
+  "@chatEmptyTitle": {
+    "description": "chatEmptyTitle"
+  },
+  "chatEmptyContext": "You are talking to {agent}.",
+  "@chatEmptyContext": {
+    "description": "chatEmptyContext",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEmptySuggestionExplain": "Explain what this project does",
+  "@chatEmptySuggestionExplain": {
+    "description": "chatEmptySuggestionExplain"
+  },
+  "chatEmptySuggestionReview": "Review the latest changes",
+  "@chatEmptySuggestionReview": {
+    "description": "chatEmptySuggestionReview"
+  },
+  "chatEmptySuggestionNext": "Propose the next step",
+  "@chatEmptySuggestionNext": {
+    "description": "chatEmptySuggestionNext"
+  },
+  "chatOutcomeGo": "GO",
+  "@chatOutcomeGo": {
+    "description": "chatOutcomeGo"
+  },
+  "chatOutcomeNoGo": "NO-GO",
+  "@chatOutcomeNoGo": {
+    "description": "chatOutcomeNoGo"
+  },
+  "chatOutcomeDone": "Done",
+  "@chatOutcomeDone": {
+    "description": "chatOutcomeDone"
+  },
+  "chatOutcomeFailed": "Failed",
+  "@chatOutcomeFailed": {
+    "description": "chatOutcomeFailed"
+  },
+  "chatOutcomeBlocked": "Blocked",
+  "@chatOutcomeBlocked": {
+    "description": "chatOutcomeBlocked"
+  },
+  "chatOutcomeNeedsUser": "Needs you",
+  "@chatOutcomeNeedsUser": {
+    "description": "chatOutcomeNeedsUser"
+  },
+  "chatOutcomeNeedsPermission": "Needs permission",
+  "@chatOutcomeNeedsPermission": {
+    "description": "chatOutcomeNeedsPermission"
+  },
+  "chatOutcomeInProgress": "In progress",
+  "@chatOutcomeInProgress": {
+    "description": "chatOutcomeInProgress"
+  },
+  "chatStepResultLines": "Step result · {n} lines ›",
+  "@chatStepResultLines": {
+    "description": "chatStepResultLines",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSessionPlaceholder": "Message #{project} · changes the course of the flow",
+  "@chatSessionPlaceholder": {
+    "description": "chatSessionPlaceholder",
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSessionHint": "Recorded on the active step · ⌘L to switch to Keel AI",
+  "@chatSessionHint": {
+    "description": "chatSessionHint"
+  },
+  "chatCopyLink": "Copy link",
+  "@chatCopyLink": {
+    "description": "chatCopyLink"
+  },
+  "chatLinkCopied": "Link copied",
+  "@chatLinkCopied": {
+    "description": "chatLinkCopied"
+  },
+  "chatFilterThread": "Filter the thread",
+  "@chatFilterThread": {
+    "description": "chatFilterThread"
+  },
+  "chatOnBehalf": "Keel AI · on your behalf",
+  "@chatOnBehalf": {
+    "description": "chatOnBehalf"
+  },
+  "outcomePanelTitle": "Step result",
+  "@outcomePanelTitle": {
+    "description": "outcomePanelTitle"
+  },
+  "outcomeSummary": "Summary",
+  "@outcomeSummary": {
+    "description": "outcomeSummary"
+  },
+  "outcomeQuestion": "Question",
+  "@outcomeQuestion": {
+    "description": "outcomeQuestion"
+  },
+  "outcomeFiles": "Files",
+  "@outcomeFiles": {
+    "description": "outcomeFiles"
+  },
+  "outcomeArtifacts": "Artifacts",
+  "@outcomeArtifacts": {
+    "description": "outcomeArtifacts"
+  },
+  "outcomeNext": "Next: {step}",
+  "@outcomeNext": {
+    "description": "outcomeNext",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "outcomeCopyBlock": "Copy block",
+  "@outcomeCopyBlock": {
+    "description": "outcomeCopyBlock"
+  },
+  "outcomeCopied": "Block copied",
+  "@outcomeCopied": {
+    "description": "outcomeCopied"
+  },
+  "settingAppTextSize": "Text size",
+  "@settingAppTextSize": {
+    "description": "settingAppTextSize"
+  },
+  "settingAppTextSizeHint": "Enlarges the whole app from today’s size. ⌘+ and ⌘− change it too.",
+  "@settingAppTextSizeHint": {
+    "description": "settingAppTextSizeHint"
+  },
+  "textSizeNormal": "Normal",
+  "@textSizeNormal": {
+    "description": "textSizeNormal"
+  },
+  "textSizeLarge": "Large",
+  "@textSizeLarge": {
+    "description": "textSizeLarge"
+  },
+  "textSizeLarger": "Larger",
+  "@textSizeLarger": {
+    "description": "textSizeLarger"
+  },
+  "settingChatTextSize": "Chat text size",
+  "@settingChatTextSize": {
+    "description": "settingChatTextSize"
+  },
+  "dockToolAutomode": "Automode: Linear and GitHub tickets",
+  "@dockToolAutomode": {
+    "description": "dockToolAutomode"
+  },
+  "automodeTitle": "Automode",
+  "@automodeTitle": {
+    "description": "automodeTitle"
+  },
+  "automodeWaiting": "{count} waiting",
+  "@automodeWaiting": {
+    "description": "automodeWaiting",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "automodeRefresh": "Check now",
+  "@automodeRefresh": {
+    "description": "automodeRefresh"
+  },
+  "automodeAdd": "Add watcher",
+  "@automodeAdd": {
+    "description": "automodeAdd"
+  },
+  "automodeEmptyTitle": "No watchers",
+  "@automodeEmptyTitle": {
+    "description": "automodeEmptyTitle"
+  },
+  "automodeEmptyBody": "Add a Linear or GitHub watcher: Keel brings the tickets assigned to you with the tags you choose and leaves them here waiting for «Start work». It only reads them.",
+  "@automodeEmptyBody": {
+    "description": "automodeEmptyBody"
+  },
+  "automodeSourceLinear": "Linear",
+  "@automodeSourceLinear": {
+    "description": "automodeSourceLinear"
+  },
+  "automodeSourceGithub": "GitHub",
+  "@automodeSourceGithub": {
+    "description": "automodeSourceGithub"
+  },
+  "automodeProject": "Keel project to work them in",
+  "@automodeProject": {
+    "description": "automodeProject"
+  },
+  "automodeLinearProject": "Linear project (none = all)",
+  "@automodeLinearProject": {
+    "description": "automodeLinearProject"
+  },
+  "automodeGithubRepo": "GitHub repo",
+  "@automodeGithubRepo": {
+    "description": "automodeGithubRepo"
+  },
+  "automodeLabels": "Tags or labels (none = all)",
+  "@automodeLabels": {
+    "description": "automodeLabels"
+  },
+  "automodeAutoStart": "Automatic: start every ticket without waiting for your approval",
+  "@automodeAutoStart": {
+    "description": "automodeAutoStart"
+  },
+  "automodeAuto": "Auto",
+  "@automodeAuto": {
+    "description": "automodeAuto"
+  },
+  "automodeSave": "Save",
+  "@automodeSave": {
+    "description": "automodeSave"
+  },
+  "automodeCancel": "Cancel",
+  "@automodeCancel": {
+    "description": "automodeCancel"
+  },
+  "automodePause": "Pause",
+  "@automodePause": {
+    "description": "automodePause"
+  },
+  "automodeResume": "Resume",
+  "@automodeResume": {
+    "description": "automodeResume"
+  },
+  "automodePaused": "paused",
+  "@automodePaused": {
+    "description": "automodePaused"
+  },
+  "automodeRemove": "Remove watcher",
+  "@automodeRemove": {
+    "description": "automodeRemove"
+  },
+  "automodeStart": "Start work",
+  "@automodeStart": {
+    "description": "automodeStart"
+  },
+  "automodeDismiss": "Dismiss",
+  "@automodeDismiss": {
+    "description": "automodeDismiss"
+  },
+  "automodeNoneWaiting": "Nothing waiting.",
+  "@automodeNoneWaiting": {
+    "description": "automodeNoneWaiting"
+  },
+  "automodeStarted": "Started",
+  "@automodeStarted": {
+    "description": "automodeStarted"
+  },
+  "automodePolling": "Checking…",
+  "@automodePolling": {
+    "description": "automodePolling"
+  },
+  "automodeLastPoll": "Checks every 5 min · last {time}",
+  "@automodeLastPoll": {
+    "description": "automodeLastPoll",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "automodeNeverPolled": "Checks every 5 min",
+  "@automodeNeverPolled": {
+    "description": "automodeNeverPolled"
+  },
+  "automodeErrProject": "Pick the Keel project to work them in.",
+  "@automodeErrProject": {
+    "description": "automodeErrProject"
+  },
+  "automodeErrRepo": "Write the repo as owner/repo.",
+  "@automodeErrRepo": {
+    "description": "automodeErrRepo"
+  },
+  "automodeSearchPick": "Search and pick…",
+  "@automodeSearchPick": {
+    "description": "automodeSearchPick"
+  }
 }

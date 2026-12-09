@@ -79,10 +79,7 @@ void main() {
         workflows.createWorkflow(
           name: 'continuation-fixture',
           whenToApply: 'Continuar el trabajo autorizado.',
-          policy: const WorkflowPolicy(
-            resolutionRole: 'implementer',
-            maxSessionCostUsd: 20,
-          ),
+          policy: const WorkflowPolicy(resolutionRole: 'implementer'),
           capabilities: const [
             WorkflowCapability(
               id: 'plan',
@@ -237,18 +234,14 @@ void main() {
           .readAsLinesSync()
           .map((line) => jsonDecode(line) as Map<String, dynamic>)
           .toList();
-      expect(turns.map((turn) => turn['budget']), [
-        20,
-        19.5,
-        19,
-        18.5,
-        18,
-        17.5,
-        17,
-      ]);
+      // Sin techo de costo: ningún turno lleva `--max-budget-usd`.
+      expect(turns.map((turn) => turn['budget']), everyElement(0));
       expect(session.usage.reportedCostUsd, 3.5);
       final implementationPrompt = turns[1]['prompt'] as String;
-      expect(implementationPrompt, contains('REPARTO DEL TRABAJO ENTRE AGENTES'));
+      expect(
+        implementationPrompt,
+        contains('REPARTO DEL TRABAJO ENTRE AGENTES'),
+      );
       expect(implementationPrompt, contains('@planner (planner)'));
       expect(implementationPrompt, contains('@auditor (auditor)'));
       expect(implementationPrompt, contains('depende de: plan'));

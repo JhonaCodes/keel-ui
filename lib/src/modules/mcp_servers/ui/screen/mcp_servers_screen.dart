@@ -8,6 +8,7 @@ import 'package:keel_ui/src/modules/mcp_servers/ui/screen/mcp_server_form_screen
 import 'package:keel_ui/src/modules/mcp_servers/ui/widget/catalog_entry_card.dart';
 import 'package:keel_ui/src/modules/mcp_servers/ui/widget/installed_integration_card.dart';
 import 'package:keel_ui/src/modules/mcp_servers/viewmodel/mcp_servers_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// El catálogo de integraciones.
 ///
@@ -165,7 +166,7 @@ class _SectionHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final style = TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: AppFonts.mono,
       fontSize: 10,
       letterSpacing: 1.2,
       color: scheme.outline,

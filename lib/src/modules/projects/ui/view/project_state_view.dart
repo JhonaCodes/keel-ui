@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
@@ -19,15 +17,9 @@ import 'package:keel_core/modules/roadmap/model/task_claim.dart';
 import 'package:keel_ui/src/modules/roadmap/viewmodel/task_claims_viewmodel.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 import 'package:keel_ui/src/modules/laya/ui/widget/laya_task_review.dart';
-
-/// Cada cuánto se vuelve a leer la carpeta como piso.
-///
-/// Los momentos en que los números se mueven de verdad —una toma nueva, un
-/// turno que cierra— ya disparan un redibujo. Este intervalo existe para lo
-/// que pasa AFUERA de la app: un `git pull`, otro agente marcando
-/// `estado: hecho` desde otra máquina. Recorrer un directorio es barato;
-/// mostrar una foto vieja no.
-const _kRadarFloor = Duration(seconds: 15);
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/projects/model/task_board.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/project_status_viewmodel.dart';
 
 /// La sección fija de un proyecto: cómo va.
 ///
@@ -44,85 +36,71 @@ class ProjectStateView extends StatefulWidget {
 }
 
 class _ProjectStateViewState extends State<ProjectStateView> {
-  List<RoadmapTask> _roadmap = const [];
-  RoadmapFormatCheck? _check;
-  DateTime _readAt = DateTime.now();
-  Timer? _timer;
-
   @override
   void initState() {
     super.initState();
-    _reload();
-    _timer = Timer.periodic(_kRadarFloor, (_) => _reload());
+    ProjectStatusService.instance.notifier.watch(widget.project);
   }
 
   @override
   void didUpdateWidget(ProjectStateView old) {
     super.didUpdateWidget(old);
     if (old.project.workingDirectory != widget.project.workingDirectory) {
-      _reload();
+      ProjectStatusService.instance.notifier.watch(widget.project);
     }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    ProjectStatusService.instance.notifier.unwatch();
     super.dispose();
-  }
-
-  void _reload() {
-    final path = widget.project.workingDirectory;
-    final check = checkRoadmapFormat(path);
-    final roadmap = check.ok ? readRoadmap(path) : const <RoadmapTask>[];
-    if (!mounted) return;
-    setState(() {
-      _check = check;
-      _roadmap = roadmap;
-      _readAt = DateTime.now();
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final check = _check;
     return ReactiveViewModelBuilder<TaskClaimsViewModel, RoadmapClaimsState>(
       viewmodel: TaskClaimsService.instance.notifier,
-      build: (claimsState, viewmodel, keep) {
-        final now = DateTime.now();
-        final radar = buildProjectRadar(
-          project: widget.project,
-          roadmap: _roadmap,
-          claims: claimsState.claims
-              .where(
-                (claim) =>
-                    claim.projectPath.trim() ==
-                    widget.project.workingDirectory.trim(),
-              )
-              .toList(),
-          totalSteps: ProjectsService.instance.notifier.nodeCountFor(
-            widget.project,
+      build: (claimsState, claims, keep) =>
+          ReactiveViewModelBuilder<ProjectStatusViewModel, ProjectStatusState>(
+            viewmodel: ProjectStatusService.instance.notifier,
+            build: (status, viewmodel, keep) {
+              final radar = viewmodel.radarFor(
+                widget.project,
+                claimsState.claims,
+              );
+              return Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  _Header(
+                    project: widget.project,
+                    readAt: status.readAt ?? DateTime.now(),
+                    radar: radar,
+                  ),
+                  const Divider(height: 1),
+                  // Laya, cuando la bóveda la tiene: qué tareas están
+                  // demoradas y qué hacer con cada una.
+                  if (radar.hasRoadmap)
+                    LayaTaskReview(
+                      projectPath: widget.project.workingDirectory,
+                    ),
+                  Expanded(
+                    child: radar.hasRoadmap
+                        ? _Radar(
+                            radar: radar,
+                            project: widget.project,
+                            now: DateTime.now(),
+                            groups: viewmodel.taskGroups(radar),
+                            filter: status.filter,
+                          )
+                        : _SinFormato(
+                            check: status.check,
+                            project: widget.project,
+                          ),
+                  ),
+                ],
+              );
+            },
           ),
-          now: now,
-          hasRoadmap: check?.ok ?? false,
-        );
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Header(project: widget.project, readAt: _readAt, radar: radar),
-            const Divider(height: 1),
-            // Laya, cuando la bóveda la tiene: qué tareas están demoradas y
-            // qué hacer con cada una. Solo con roadmap, que es lo que lee.
-            if (radar.hasRoadmap)
-              LayaTaskReview(projectPath: widget.project.workingDirectory),
-            Expanded(
-              child: radar.hasRoadmap
-                  ? _Radar(radar: radar, project: widget.project, now: now)
-                  : _SinFormato(check: check, project: widget.project),
-            ),
-          ],
-        );
-      },
     );
   }
 }
@@ -159,7 +137,7 @@ class _Header extends StatelessWidget {
                     Text(
                       '#',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 16,
                         color: scheme.primary,
                       ),
@@ -242,7 +220,7 @@ class _Facepile extends StatelessWidget {
             child: Text(
               rest > 0 ? '+$rest  ${members.length}' : '${members.length}',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 11,
                 color: scheme.outline,
               ),
@@ -292,7 +270,11 @@ class _Chip extends StatelessWidget {
           ],
           Text(
             label,
-            style: TextStyle(fontFamily: 'monospace', fontSize: 10, color: fg),
+            style: TextStyle(
+              fontFamily: AppFonts.mono,
+              fontSize: 10,
+              color: fg,
+            ),
           ),
         ],
       ),
@@ -317,7 +299,7 @@ class _SectionHead extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 10,
               letterSpacing: 1.2,
               color: scheme.outline,
@@ -333,11 +315,19 @@ class _SectionHead extends StatelessWidget {
 
 /// El radar propiamente dicho: cinco bloques, ninguno interactivo.
 class _Radar extends StatelessWidget {
-  const _Radar({required this.radar, required this.project, required this.now});
+  const _Radar({
+    required this.radar,
+    required this.project,
+    required this.now,
+    required this.groups,
+    required this.filter,
+  });
 
   final ProjectRadar radar;
   final Project project;
   final DateTime now;
+  final List<TaskBoardGroup> groups;
+  final Set<RoadmapState> filter;
 
   @override
   Widget build(BuildContext context) {
@@ -347,7 +337,7 @@ class _Radar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _SectionHead('Cumplimiento', first: true),
-          _Cumplimiento(radar: radar),
+          _Cumplimiento(radar: radar, filter: filter),
           if (radar.inProgress.isNotEmpty) ...[
             const _SectionHead('En curso ahora'),
             _EnCurso(radar: radar, project: project, now: now),
@@ -356,10 +346,8 @@ class _Radar extends StatelessWidget {
             const _SectionHead('Sesiones en el radar'),
             _Sesiones(radar: radar),
           ],
-          if (radar.stuck.isNotEmpty) ...[
-            const _SectionHead('Trabado'),
-            _Trabado(radar: radar),
-          ],
+          const _SectionHead('Tareas'),
+          _TaskBoard(groups: groups, filtered: filter.isNotEmpty),
           const _SectionHead('Requerimientos'),
           _Requerimientos(project: project),
         ],
@@ -369,9 +357,10 @@ class _Radar extends StatelessWidget {
 }
 
 class _Cumplimiento extends StatelessWidget {
-  const _Cumplimiento({required this.radar});
+  const _Cumplimiento({required this.radar, required this.filter});
 
   final ProjectRadar radar;
+  final Set<RoadmapState> filter;
 
   @override
   Widget build(BuildContext context) {
@@ -389,7 +378,7 @@ class _Cumplimiento extends StatelessWidget {
             Text(
               '${radar.done} de $total',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 26,
                 letterSpacing: -0.5,
                 color: scheme.onSurface,
@@ -399,7 +388,7 @@ class _Cumplimiento extends StatelessWidget {
             Text(
               '${radar.completionPercent}%',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 26,
                 color: scheme.primary,
               ),
@@ -451,12 +440,29 @@ class _Cumplimiento extends StatelessWidget {
           spacing: 16,
           runSpacing: 4,
           children: [
-            _Legend(color: scheme.tertiary, label: '${radar.done} hechas'),
-            _Legend(color: scheme.primary, label: '${radar.running} en curso'),
-            _Legend(color: scheme.error, label: '${radar.blocked} bloqueadas'),
+            _Legend(
+              color: scheme.tertiary,
+              label: '${radar.done} hechas',
+              state: RoadmapState.hecho,
+              filter: filter,
+            ),
+            _Legend(
+              color: scheme.primary,
+              label: '${radar.running} en curso',
+              state: RoadmapState.enCurso,
+              filter: filter,
+            ),
+            _Legend(
+              color: scheme.error,
+              label: '${radar.blocked} bloqueadas',
+              state: RoadmapState.bloqueado,
+              filter: filter,
+            ),
             _Legend(
               color: scheme.outlineVariant,
               label: '${radar.free} libres',
+              state: RoadmapState.libre,
+              filter: filter,
             ),
           ],
         ),
@@ -465,28 +471,56 @@ class _Cumplimiento extends StatelessWidget {
   }
 }
 
+/// Un estado de la leyenda, que también filtra el tablero de tareas: tocarlo
+/// lo prende o lo apaga.
 class _Legend extends StatelessWidget {
-  const _Legend({required this.color, required this.label});
+  const _Legend({
+    required this.color,
+    required this.label,
+    required this.state,
+    required this.filter,
+  });
 
   final Color color;
   final String label;
+  final RoadmapState state;
+  final Set<RoadmapState> filter;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(1),
-          ),
+    final on = filter.contains(state);
+    return InkWell(
+      onTap: () => ProjectStatusService.instance.notifier.toggleFilter(state),
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: on ? AppColors.raise : null,
+          border: Border.all(color: on ? color : AppColors.rule),
+          borderRadius: BorderRadius.circular(999),
         ),
-        const SizedBox(width: 5),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
-      ],
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                color: on ? AppColors.ink : AppColors.inkSoft,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -515,7 +549,7 @@ class _Grid extends StatelessWidget {
                   child: Text(
                     column.label.toUpperCase(),
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 9.5,
                       letterSpacing: 0.9,
                       color: scheme.outline,
@@ -596,7 +630,7 @@ class _EnCurso extends StatelessWidget {
                     '@${item.profileHandle}',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: colorOf(item.profileHandle),
@@ -634,7 +668,7 @@ class _EnCurso extends StatelessWidget {
             Text(
               'vence en ${item.expiresIn(now).inMinutes}',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 11,
                 // A menos de cinco minutos la toma se cae sola y alguien más
                 // la va a agarrar: eso hay que verlo antes de que pase.
@@ -724,96 +758,205 @@ class _Sesiones extends StatelessWidget {
   }
 }
 
-/// Cuántas tareas trabadas se listan antes de pasar a contarlas.
-///
-/// Con treinta y una, la lista entera convierte la pantalla en una pared y
-/// empuja todo lo demás fuera de la vista. El tope no es silencioso: abajo
-/// dice cuántas quedaron, que es el número que importa.
-const _kStuckShown = 6;
+/// Todas las tareas de TASKS/, por grupo: cada grupo con su avance y cada
+/// tarea con su estado, quién la trabaja y lo que la traba. Sin tope: lo que
+/// no se ve acá no existe para quien mira.
+class _TaskBoard extends StatelessWidget {
+  const _TaskBoard({required this.groups, required this.filtered});
 
-class _Trabado extends StatelessWidget {
-  const _Trabado({required this.radar});
+  final List<TaskBoardGroup> groups;
+  final bool filtered;
 
-  final ProjectRadar radar;
+  @override
+  Widget build(BuildContext context) {
+    if (groups.isEmpty) {
+      return Text(
+        filtered
+            ? 'Ninguna tarea en ese estado. Tocá el filtro otra vez para quitarlo.'
+            : 'TASKS/ no tiene tareas todavía.',
+        style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
+      );
+    }
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [...groups.map((group) => _TaskGroupCard(group: group))],
+    );
+  }
+}
+
+class _TaskGroupCard extends StatelessWidget {
+  const _TaskGroupCard({required this.group});
+
+  final TaskBoardGroup group;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppColors.panel,
+        border: Border.all(color: AppColors.rule),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    group.folder,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: .w600,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${group.done} de ${group.total}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.inkSoft,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 64,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(2),
+                    child: LinearProgressIndicator(
+                      value: group.share,
+                      minHeight: 4,
+                      color: AppColors.added,
+                      backgroundColor: AppColors.rule,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ...group.rows.map((row) => _TaskRow(row: row)),
+        ],
+      ),
+    );
+  }
+}
+
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({required this.row});
+
+  final TaskBoardRow row;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final shown = radar.stuck.take(_kStuckShown).toList();
-    final rest = radar.stuck.length - shown.length;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final item in shown)
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.fromLTRB(12, 8, 0, 8),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  width: 2,
-                  color: item.worst == StuckKind.blocker
-                      ? scheme.primary
-                      : scheme.error,
-                ),
-              ),
-            ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.rule)),
+      ),
+      child: Row(
+        crossAxisAlignment: .start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: _StateDot(state: row.state),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 Text(
-                  item.taskPath,
+                  row.title,
                   style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11.5,
-                    color: scheme.onSurface,
+                    fontSize: 13,
+                    height: 1.35,
+                    color: row.state == RoadmapState.hecho
+                        ? AppColors.inkSoft
+                        : AppColors.ink,
                   ),
                 ),
-                for (final issue in item.issues)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                const SizedBox(height: 2),
+                Text(
+                  row.fileName,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.mono,
+                    fontSize: 11,
+                    color: AppColors.inkFaint,
+                  ),
+                ),
+                ...row.openBlockers.map(
+                  (blocker) => Padding(
+                    padding: const EdgeInsets.only(top: 4),
                     child: Text.rich(
                       TextSpan(
                         children: [
-                          const TextSpan(text: 'bloqueante '),
                           TextSpan(
-                            text: issue.reference,
-                            style: const TextStyle(fontFamily: 'monospace'),
+                            text: blocker.broken
+                                ? 'referencia rota '
+                                : 'espera ',
                           ),
-                          const TextSpan(text: ' → '),
                           TextSpan(
-                            text: issue.detail,
-                            style: TextStyle(
-                              color: issue.kind == StuckKind.blocker
-                                  ? scheme.onSurfaceVariant
-                                  : scheme.onErrorContainer,
-                              fontWeight: issue.kind == StuckKind.blocker
-                                  ? FontWeight.normal
-                                  : FontWeight.w600,
-                            ),
+                            text: blocker.reference,
+                            style: const TextStyle(fontFamily: AppFonts.mono),
                           ),
+                          if (blocker.detail.isNotEmpty)
+                            TextSpan(text: ' · ${blocker.detail}'),
                         ],
                       ),
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: scheme.onSurfaceVariant,
+                        height: 1.4,
+                        color: blocker.broken
+                            ? scheme.onErrorContainer
+                            : AppColors.inkSoft,
                       ),
                     ),
                   ),
+                ),
               ],
             ),
           ),
-        if (rest > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 2, left: 14),
-            child: Text(
-              'y $rest ${rest == 1 ? 'tarea trabada más' : 'tareas trabadas más'} '
-              '— están todas en TASKS/',
-              style: TextStyle(fontSize: 11.5, color: scheme.outline),
+          if (row.workingHandle.isNotEmpty) ...[
+            const SizedBox(width: 10),
+            Text(
+              '@${row.workingHandle}',
+              style: const TextStyle(fontSize: 11.5, color: AppColors.brass),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StateDot extends StatelessWidget {
+  const _StateDot({required this.state});
+
+  final RoadmapState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: state.label,
+      child: Container(
+        width: 9,
+        height: 9,
+        decoration: BoxDecoration(
+          color: switch (state) {
+            RoadmapState.hecho => scheme.tertiary,
+            RoadmapState.enCurso => scheme.primary,
+            RoadmapState.bloqueado => scheme.error,
+            RoadmapState.libre => scheme.outlineVariant,
+          },
+          shape: BoxShape.circle,
+        ),
+      ),
     );
   }
 }
@@ -829,7 +972,7 @@ class _Mono extends StatelessWidget {
       text,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontFamily: 'monospace',
+        fontFamily: AppFonts.mono,
         fontSize: 11,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
@@ -989,7 +1132,7 @@ class _CheckLine extends StatelessWidget {
           Text(
             ok ? '✓' : '✗',
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 12,
               color: ok ? scheme.tertiary : scheme.error,
             ),
@@ -1082,7 +1225,7 @@ class _Counter extends StatelessWidget {
         Text(
           '$value',
           style: TextStyle(
-            fontFamily: 'monospace',
+            fontFamily: AppFonts.mono,
             fontSize: 13,
             fontWeight: FontWeight.bold,
             color: color,

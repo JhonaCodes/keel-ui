@@ -38,27 +38,6 @@ class _WorkflowFormScreenState extends State<WorkflowFormScreen> {
   );
   late WorkflowKind _kind = widget.initial?.kind ?? WorkflowKind.bug;
   late String _ownerRole = widget.initial?.policy.resolutionRole ?? '';
-  // Clamped, not just defaulted: a workflow saved before a ceiling moved can
-  // hold a value the slider no longer accepts, and Slider asserts on that.
-  // Rendering a stored workflow must never be able to crash the editor.
-  late int _maxReplans =
-      (widget.initial?.policy.maxReplans ?? kDefaultMaxReplans).clamp(
-        0,
-        kMaxReplans,
-      );
-  late int _maxSubagents =
-      (widget.initial?.policy.maxSubagents ?? kDefaultMaxSubagents).clamp(
-        0,
-        kMaxSubagentsPerNode,
-      );
-  late int _maxReviewCycles =
-      (widget.initial?.policy.maxReviewCycles ?? kDefaultMaxReviewCycles).clamp(
-        1,
-        kMaxReviewCycles,
-      );
-  late int _maxSessionCostUsd =
-      widget.initial?.policy.maxSessionCostUsd.round() ??
-      kDefaultMaxSessionCostUsd.round();
   late String _layaForm = widget.initial?.policy.layaFormName ?? '';
   late bool _layaGate = widget.initial?.policy.layaGate ?? false;
   late List<String> _skills = [...?widget.initial?.policy.requiredSkillNames];
@@ -109,10 +88,6 @@ class _WorkflowFormScreenState extends State<WorkflowFormScreen> {
               WorkflowQualityGate.focusedTests,
               WorkflowQualityGate.regression,
             ],
-      maxReplans: _maxReplans,
-      maxSubagents: _maxSubagents,
-      maxReviewCycles: _maxReviewCycles,
-      maxSessionCostUsd: _maxSessionCostUsd.toDouble(),
       layaFormName: _layaForm,
       layaGate: _layaGate && _layaForm.isNotEmpty,
     );
@@ -249,54 +224,6 @@ class _WorkflowFormScreenState extends State<WorkflowFormScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          Text(AppLocalizations.of(context)!.labelMaxReplansLimit(_maxReplans)),
-          Slider(
-            value: _maxReplans.toDouble(),
-            min: 0,
-            max: kMaxReplans.toDouble(),
-            divisions: kMaxReplans,
-            label: '$_maxReplans',
-            onChanged: (value) => setState(() => _maxReplans = value.round()),
-          ),
-          Text(
-            AppLocalizations.of(context)!.labelMaxSubagentsLimit(_maxSubagents),
-          ),
-          Slider(
-            value: _maxSubagents.toDouble(),
-            min: 0,
-            max: kMaxSubagentsPerNode.toDouble(),
-            divisions: kMaxSubagentsPerNode,
-            label: '$_maxSubagents',
-            onChanged: (value) => setState(() => _maxSubagents = value.round()),
-          ),
-          Text(
-            AppLocalizations.of(
-              context,
-            )!.labelMaxReviewCyclesLimit(_maxReviewCycles),
-          ),
-          Slider(
-            value: _maxReviewCycles.toDouble(),
-            min: 1,
-            max: kMaxReviewCycles.toDouble(),
-            divisions: kMaxReviewCycles - 1,
-            label: '$_maxReviewCycles',
-            onChanged: (value) =>
-                setState(() => _maxReviewCycles = value.round()),
-          ),
-          Text(
-            AppLocalizations.of(
-              context,
-            ).labelSessionCostLimit(_maxSessionCostUsd),
-          ),
-          Slider(
-            value: _maxSessionCostUsd.toDouble(),
-            min: 0,
-            max: 200,
-            divisions: 40,
-            label: _maxSessionCostUsd == 0 ? '∞' : '$_maxSessionCostUsd',
-            onChanged: (value) =>
-                setState(() => _maxSessionCostUsd = value.round()),
-          ),
           const SizedBox(height: 12),
           WorkflowLayaCheckField(
             formName: _layaForm,
@@ -433,11 +360,6 @@ class _CapabilityEditorTileState extends State<_CapabilityEditorTile> {
   late final TextEditingController _parent = TextEditingController(
     text: widget.capability.parentCapabilityId,
   );
-  late final TextEditingController _maxTurns = TextEditingController(
-    text: widget.capability.maxAgenticTurns == 0
-        ? ''
-        : '${widget.capability.maxAgenticTurns}',
-  );
   late final TextEditingController _outputContract = TextEditingController(
     text: widget.capability.outputContract,
   );
@@ -449,7 +371,6 @@ class _CapabilityEditorTileState extends State<_CapabilityEditorTile> {
     _role.dispose();
     _dependencies.dispose();
     _parent.dispose();
-    _maxTurns.dispose();
     _outputContract.dispose();
     super.dispose();
   }
@@ -481,7 +402,6 @@ class _CapabilityEditorTileState extends State<_CapabilityEditorTile> {
         activation: activation,
         executor: executor,
         parentCapabilityId: _parent.text.trim(),
-        maxAgenticTurns: int.tryParse(_maxTurns.text.trim()) ?? 0,
         readOnly: readOnly,
         outputContract: _outputContract.text.trim(),
         requiresIndependentOwner: requiresIndependentOwner,
@@ -605,17 +525,6 @@ class _CapabilityEditorTileState extends State<_CapabilityEditorTile> {
                 )!.formDescriptionParentSessionKept,
               ),
             ),
-          TextField(
-            controller: _maxTurns,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => _emit(),
-            decoration: InputDecoration(
-              labelText: AppLocalizations.of(context)!.formLabelMaxAgenticTurns,
-              helperText: AppLocalizations.of(
-                context,
-              )!.formDescriptionMaxAgenticTurns,
-            ),
-          ),
           TextField(
             controller: _outputContract,
             onChanged: (_) => _emit(),

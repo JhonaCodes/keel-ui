@@ -4,6 +4,7 @@ import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/integrations/mcp_catalog/mcp_catalog.dart';
 import 'package:keel_ui/src/modules/mcp_servers/viewmodel/mcp_servers_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openMcpConfigImportScreen(BuildContext context) {
   return showFormPanel<void>(context, child: const McpConfigImportScreen());
@@ -113,7 +114,7 @@ class _McpConfigImportScreenState extends State<McpConfigImportScreen> {
             minLines: 8,
             maxLines: 18,
             onChanged: _onChanged,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 12),
             decoration: InputDecoration(
               labelText: t.labelPasteBlockAsInDocs,
               alignLabelWithHint: true,
@@ -131,7 +132,7 @@ class _McpConfigImportScreenState extends State<McpConfigImportScreen> {
             Text(
               'SE VAN A REGISTRAR',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 10,
                 letterSpacing: 1.2,
                 color: scheme.outline,
@@ -149,7 +150,7 @@ class _McpConfigImportScreenState extends State<McpConfigImportScreen> {
             Text(
               'NO SE PUDIERON LEER',
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 10,
                 letterSpacing: 1.2,
                 color: scheme.error,
@@ -201,7 +202,7 @@ class _PreviewRow extends StatelessWidget {
           Text(
             replaces ? '~' : '+',
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               color: replaces ? scheme.primary : scheme.tertiary,
             ),
           ),
@@ -233,7 +234,7 @@ class _PreviewRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 11,
                     color: scheme.outline,
                   ),

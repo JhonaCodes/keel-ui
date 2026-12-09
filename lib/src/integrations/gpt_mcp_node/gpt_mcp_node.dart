@@ -24,6 +24,7 @@ import 'package:keel_ui/src/modules/keel_remote/model/keel_account_state.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/remote_task.dart';
 import 'package:keel_ui/src/modules/keel_remote/repository/keel_nodes_repository.dart';
 import 'package:keel_ui/src/modules/keel_remote/repository/remote_tasks_repository.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 part 'src/gpt_mcp_node_state.dart';
 part 'src/gpt_mcp_node_viewmodel.dart';

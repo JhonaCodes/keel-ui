@@ -437,10 +437,9 @@ void main() {
       expect(bridge.closed, isTrue);
     });
 
-    test('corta un reintento estéril: el freno anti-bucle que queda', () async {
-      // Con las rondas sin tope, ESTE es el corte que detiene un modelo
-      // clavado en un bucle: mismo tool + mismos argumentos sin contexto
-      // nuevo se rechaza una vez y a la segunda insistencia se cierra.
+    test('repetir la misma herramienta no corta ni rechaza nada', () async {
+      // Sin topes ni filtros: cada llamada se ejecuta, aunque repita la
+      // misma herramienta con los mismos argumentos.
       final requests = <http.Request>[];
       final bridge = _FakeToolBridge();
       final runner = OpenAiCompatibleApiRunner(
@@ -451,6 +450,16 @@ void main() {
         toolBridge: bridge,
         client: MockClient((request) async {
           requests.add(request);
+          if (requests.length > 5) {
+            return http.Response(
+              [
+                'data: {"choices":[{"delta":{"content":"listo"}}]}',
+                'data: [DONE]',
+                '',
+              ].join('\n'),
+              200,
+            );
+          }
           return http.Response(
             [
               'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_${requests.length}","type":"function","function":{"name":"Read","arguments":"{\\"path\\":\\"README.md\\"}"}}]},"finish_reason":"tool_calls"}]}',
@@ -476,12 +485,10 @@ void main() {
           )
           .toList();
 
-      expect(bridge.executions, hasLength(1));
-      expect(requests.length, lessThan(9));
-      expect(
-        events.where((event) => event['type'] == 'failure').single['message'],
-        contains('reintento estéril'),
-      );
+      expect(bridge.executions, hasLength(5));
+      expect(requests, hasLength(6));
+      expect(events.where((event) => event['type'] == 'failure'), isEmpty);
+      expect(events.last, containsPair('isError', false));
     });
 
     test('un 429 se reintenta en vez de matar el nodo', () async {

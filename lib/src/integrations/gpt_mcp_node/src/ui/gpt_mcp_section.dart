@@ -241,7 +241,7 @@ class _GptMcpChatUrl extends StatelessWidget {
         Expanded(
           child: SelectableText(
             '${t.labelGptMcpChatUrl}: $url',
-            style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+            style: theme.textTheme.bodySmall?.copyWith(fontFamily: AppFonts.mono),
           ),
         ),
         IconButton(
@@ -301,7 +301,7 @@ class _GptMcpGrantTile extends StatelessWidget {
             child: Text(
               grant.path,
               style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -508,7 +508,7 @@ class _GptMcpRequestTile extends StatelessWidget {
                 Text(
                   request.path,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                   ),
                 ),
                 Text(

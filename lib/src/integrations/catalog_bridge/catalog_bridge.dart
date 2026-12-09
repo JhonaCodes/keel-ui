@@ -20,6 +20,7 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/integrations/catalog_bridge/catalog_bridge_core.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 export 'package:keel_ui/src/integrations/catalog_bridge/catalog_bridge_core.dart';
 

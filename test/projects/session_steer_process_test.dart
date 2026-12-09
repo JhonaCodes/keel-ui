@@ -63,7 +63,6 @@ void main() {
         whenToApply: 'Implementar un cambio.',
         policy: const WorkflowPolicy(
           resolutionRole: 'implementer',
-          maxSessionCostUsd: 20,
         ),
         capabilities: const [
           WorkflowCapability(
@@ -174,7 +173,6 @@ void main() {
           whenToApply: 'Implementar un cambio con codex.',
           policy: const WorkflowPolicy(
             resolutionRole: 'coder',
-            maxSessionCostUsd: 20,
           ),
           capabilities: const [
             WorkflowCapability(

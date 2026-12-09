@@ -41,7 +41,9 @@ void main() {
       ]),
     );
     expect(
-      resolution.nodes.firstWhere((node) => node.id == 'implementation').dependencyIds,
+      resolution.nodes
+          .firstWhere((node) => node.id == 'implementation')
+          .dependencyIds,
       ['impact'],
     );
     // Sin nodos de corrección: el NO-GO de una auditoría devuelve el nodo
@@ -133,13 +135,11 @@ void main() {
       resolution,
       evidence: evidence,
       affectedNodeId: 'implement',
-      maxReplans: 2,
     );
     final repeated = ResolutionEngine.reportFinding(
       first.resolution,
       evidence: evidence,
       affectedNodeId: 'implement',
-      maxReplans: 2,
     );
 
     expect(first.accepted, isTrue);
@@ -155,9 +155,9 @@ void main() {
     expect(repeated.resolution.findings, hasLength(1));
   });
 
-  // «Sin progreso» es del NODO: dos fallas del mismo nodo. Antes bastaban dos
-  // fallas de nodos DISTINTOS —cada uno en su primera— para bloquear el caso.
-  test('dos reformulaciones sin progreso bloquean el caso con evidencia', () {
+  // Sin tope de reformulaciones: fallas con evidencia distinta reintentan
+  // siempre; solo repetir la MISMA evidencia bloquea.
+  test('reformulaciones con evidencia distinta nunca bloquean el caso', () {
     final resolution = ResolutionEngine.start(
       id: 'case-1',
       kind: WorkflowKind.bug,
@@ -167,7 +167,6 @@ void main() {
       resolution,
       evidence: evidence,
       affectedNodeId: 'implementation',
-      maxReplans: 2,
     );
     final second = ResolutionEngine.reportFinding(
       first.resolution,
@@ -179,10 +178,9 @@ void main() {
         createdAt: DateTime(2026),
       ),
       affectedNodeId: 'implementation',
-      maxReplans: 2,
     );
 
-    expect(second.resolution.status, ResolutionCaseStatus.blocked);
+    expect(second.resolution.status, ResolutionCaseStatus.replanning);
     expect(second.resolution.findings, hasLength(2));
   });
 
@@ -196,7 +194,6 @@ void main() {
       resolution,
       evidence: evidence,
       affectedNodeId: 'implementation',
-      maxReplans: 3,
     ).resolution;
     final withVerification = ResolutionEngine.reportFinding(
       implementation,
@@ -208,7 +205,6 @@ void main() {
         createdAt: DateTime(2026),
       ),
       affectedNodeId: 'verification',
-      maxReplans: 3,
     ).resolution;
 
     final resolved = ResolutionEngine.resolveAssignedFindings(
@@ -253,7 +249,9 @@ void main() {
     final running = started.copyWith(
       nodes: [
         for (final node in started.nodes)
-          node.id == first ? node.copyWith(status: WorkNodeStatus.running) : node,
+          node.id == first
+              ? node.copyWith(status: WorkNodeStatus.running)
+              : node,
       ],
     );
 
@@ -264,7 +262,10 @@ void main() {
       WorkNodeStatus.pending,
     );
     expect(released.status, ResolutionCaseStatus.active);
-    expect(released.nodes.where((n) => n.status == WorkNodeStatus.running), isEmpty);
+    expect(
+      released.nodes.where((n) => n.status == WorkNodeStatus.running),
+      isEmpty,
+    );
   });
 
   group('applyOutcome', () {
@@ -299,7 +300,6 @@ void main() {
         ),
         isAudit: true,
         parentNodeId: 'implement',
-        maxReplans: 2,
         profileId: 'auditor',
         now: DateTime(2026),
         newId: nextId,
@@ -314,7 +314,10 @@ void main() {
       expect(resolution.status, ResolutionCaseStatus.active);
       expect(resolution.reviewCycleCount, 1);
       expect(resolution.findings, hasLength(1));
-      expect(resolution.findings.single.status, ResolutionFindingStatus.assigned);
+      expect(
+        resolution.findings.single.status,
+        ResolutionFindingStatus.assigned,
+      );
       expect(resolution.findings.single.affectedNodeId, 'implement');
       expect(
         resolution.findings.single.evidence.source,
@@ -336,7 +339,6 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
         nodeId: 'implement',
         report: TurnOutcomeReport.fromJson(progress.toJson()),
         isAudit: false,
-        maxReplans: 2,
         profileId: 'dev',
         now: DateTime(2026),
         newId: nextId,
@@ -371,7 +373,6 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
           summary: 'unwrap reemplazado por ?',
         ),
         isAudit: false,
-        maxReplans: 2,
         profileId: 'dev',
         now: DateTime(2026),
         newId: nextId,
@@ -386,16 +387,12 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
         ),
         isAudit: true,
         parentNodeId: 'implement',
-        maxReplans: 2,
         profileId: 'auditor',
         now: DateTime(2026),
         newId: nextId,
       ).resolution;
 
-      expect(
-        go.findings.single.status,
-        ResolutionFindingStatus.resolved,
-      );
+      expect(go.findings.single.status, ResolutionFindingStatus.resolved);
       expect(
         go.nodes.firstWhere((node) => node.id == 'audit').status,
         WorkNodeStatus.done,
@@ -417,7 +414,6 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
         ),
         isAudit: true,
         parentNodeId: 'implement',
-        maxReplans: 2,
         profileId: 'auditor',
         now: DateTime(2026),
         newId: nextId,
@@ -451,7 +447,6 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
         ),
         isAudit: true,
         parentNodeId: 'implement',
-        maxReplans: 2,
         profileId: 'auditor',
         now: DateTime(2026),
         newId: nextId,
@@ -470,15 +465,16 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
         ),
         isAudit: true,
         parentNodeId: 'implement',
-        maxReplans: 2,
         profileId: 'auditor',
         now: DateTime(2026),
         newId: nextId,
       );
 
       final resolution = application.resolution;
-      expect(resolution.findings.single.evidence.source,
-          ResolutionEvidenceSource.contract);
+      expect(
+        resolution.findings.single.evidence.source,
+        ResolutionEvidenceSource.contract,
+      );
       expect(
         resolution.nodes.firstWhere((node) => node.id == 'audit').status,
         WorkNodeStatus.pending,
@@ -487,30 +483,32 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
     });
   });
 
-  test('reintentar un nodo bloqueado lo devuelve a pendiente y reabre el caso',
-      () {
-    final started = ResolutionEngine.start(
-      id: 'case-1',
-      kind: WorkflowKind.general,
-      ownerRole: 'dev',
-    );
-    final blocked = started.copyWith(
-      status: ResolutionCaseStatus.blocked,
-      nodes: [
-        for (final node in started.nodes)
-          node.id == 'implement'
-              ? node.copyWith(status: WorkNodeStatus.blocked, attempts: 2)
-              : node,
-      ],
-    );
+  test(
+    'reintentar un nodo bloqueado lo devuelve a pendiente y reabre el caso',
+    () {
+      final started = ResolutionEngine.start(
+        id: 'case-1',
+        kind: WorkflowKind.general,
+        ownerRole: 'dev',
+      );
+      final blocked = started.copyWith(
+        status: ResolutionCaseStatus.blocked,
+        nodes: [
+          for (final node in started.nodes)
+            node.id == 'implement'
+                ? node.copyWith(status: WorkNodeStatus.blocked, attempts: 2)
+                : node,
+        ],
+      );
 
-    final retried = ResolutionEngine.retryNode(blocked, 'implement');
+      final retried = ResolutionEngine.retryNode(blocked, 'implement');
 
-    final node = retried.nodes.firstWhere((n) => n.id == 'implement');
-    expect(node.status, WorkNodeStatus.pending);
-    expect(node.attempts, 2);
-    expect(retried.status, ResolutionCaseStatus.active);
-  });
+      final node = retried.nodes.firstWhere((n) => n.id == 'implement');
+      expect(node.status, WorkNodeStatus.pending);
+      expect(node.attempts, 2);
+      expect(retried.status, ResolutionCaseStatus.active);
+    },
+  );
 
   test('reintentar un nodo le devuelve su presupuesto: descarta SUS hallazgos '
       'y no los de otros nodos', () {
@@ -538,10 +536,9 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
       started,
       evidence: evidenceFor('plan-1', 'plan', 'claude terminó con código 1'),
       affectedNodeId: 'plan',
-      maxReplans: 2,
     ).resolution;
 
-    // Dos fallas del nodo que nos importa: lo bloquean.
+    // Dos fallas del nodo que nos importa: no lo bloquean, se reintenta.
     for (final (id, cause) in const [
       ('impl-1', 'claude terminó con código 1'),
       ('impl-2', 'el proceso murió sin decir nada'),
@@ -550,29 +547,27 @@ summary: Gate inicial limpio; falta reemplazar el unwrap y verificar.
         resolution,
         evidence: evidenceFor(id, 'implement', cause),
         affectedNodeId: 'implement',
-        maxReplans: 2,
       ).resolution;
     }
-    expect(resolution.status, ResolutionCaseStatus.blocked);
+    expect(resolution.status, isNot(ResolutionCaseStatus.blocked));
 
     final retried = ResolutionEngine.retryNode(resolution, 'implement');
 
     // Los suyos se fueron; el del otro nodo sigue.
-    expect(
-      retried.findings.map((finding) => finding.affectedNodeId),
-      ['plan'],
-    );
+    expect(retried.findings.map((finding) => finding.affectedNodeId), ['plan']);
 
     // Y el presupuesto volvió: una falla con la MISMA causa que antes se
     // acepta como intento nuevo en vez de descartarse por «misma evidencia».
     final again = ResolutionEngine.reportFinding(
       retried,
-      evidence: evidenceFor('impl-3', 'implement', 'claude terminó con código 1'),
+      evidence: evidenceFor(
+        'impl-3',
+        'implement',
+        'claude terminó con código 1',
+      ),
       affectedNodeId: 'implement',
-      maxReplans: 2,
     );
     expect(again.accepted, isTrue);
     expect(again.resolution.status, isNot(ResolutionCaseStatus.blocked));
   });
-
 }

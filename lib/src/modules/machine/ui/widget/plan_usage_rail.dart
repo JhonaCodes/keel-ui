@@ -7,6 +7,7 @@ import 'package:keel_core/integrations/plan_usage/plan_usage.dart';
 import 'package:keel_ui/src/modules/machine/model/plan_accounts_state.dart';
 import 'package:keel_ui/src/modules/machine/model/plan_usage_labels.dart';
 import 'package:keel_ui/src/modules/machine/viewmodel/plan_accounts_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// El consumo de todas las cuentas, a la vista en el riel, por proveedor:
 /// S = sesión, W = semana, $ = créditos, K = tope de la clave. La cuenta en
@@ -254,7 +255,7 @@ class _RailGauge extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 8.5,
                       height: 1.3,
                       fontWeight: FontWeight.w600,

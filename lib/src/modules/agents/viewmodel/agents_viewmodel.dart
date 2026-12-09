@@ -10,7 +10,6 @@ import 'package:keel_ui/l10n/generated/app_localizations_en.dart';
 import 'package:keel_ui/l10n/generated/app_localizations_es.dart';
 
 import 'package:keel_core/integrations/task_runner/task_runner.dart';
-import 'package:keel_core/core/services/cli_turn_contract.dart';
 import 'package:keel_core/core/services/file_edit_collector.dart';
 import 'package:keel_ui/src/integrations/assistant_mcp/assistant_mcp_server.dart';
 import 'package:keel_ui/src/integrations/prompt_insights/prompt_insights.dart';
@@ -698,19 +697,22 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     if (trimmed.isEmpty && imagePaths.isEmpty) return;
 
     final target = data.agents.firstWhere((agent) => agent.id == agentId);
-    // Mid-turn: the message waits in the queue and goes out as the next turn
-    // instead of the composer refusing it. «Enviar ahora» hands it to the
-    // turn in flight when its provider takes one (see sendQueuedMessageNow).
+    // A mitad de turno el mensaje sale de una vez, como en Claude Code: el
+    // turno en curso lo lee en su próximo paso y sigue, sin cortarse. Si el
+    // proveedor no recibe mensajes en vivo, espera a que el turno termine y
+    // sale solo; nunca corta el turno por un mensaje.
     if (target.isStreaming) {
+      final queued = QueuedMessage(
+        text: trimmed,
+        imagePaths: imagePaths,
+        delivery: QueuedDelivery.afterCurrentTurn,
+      );
       _updateAgent(
         agentId,
-        (agent) => agent.copyWith(
-          queuedMessages: [
-            ...agent.queuedMessages,
-            QueuedMessage(text: trimmed, imagePaths: imagePaths),
-          ],
-        ),
+        (agent) =>
+            agent.copyWith(queuedMessages: [...agent.queuedMessages, queued]),
       );
+      await _steerQueuedMessage(agentId, queued.id);
       return;
     }
 
@@ -993,6 +995,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       workingDirectory: looseAgentWorkingDirectory,
     );
     final assistantTextBuffer = StringBuffer();
+    var toolSinceText = false;
     _runningTurns[agentId] = run;
 
     var wasStopped = false;
@@ -1029,9 +1032,15 @@ class AgentsViewModel extends ViewModel<AgentsState> {
               (agent) => agent.copyWith(sessionId: sessionId),
             );
 
-          case TaskAssistantText(text: final chunk):
+          case TaskAssistantText(text: final raw):
             providerEngaged = true;
             _setCurrentActivity(agentId, null);
+            // Después de una herramienta, el texto nuevo es otro párrafo;
+            // sin el corte quedaba pegado al anterior en la burbuja.
+            final chunk = toolSinceText && assistantTextBuffer.isNotEmpty
+                ? '\n\n$raw'
+                : raw;
+            toolSinceText = false;
             assistantTextBuffer.writeln(chunk);
             _appendStreamingAssistantMessage(
               agentId,
@@ -1045,6 +1054,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
             );
 
           case TaskToolUse(name: final name, input: final input):
+            toolSinceText = true;
             _setCurrentActivity(
               agentId,
               AgentToolActivity.fromToolUse(name, input),
@@ -1612,10 +1622,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     await HooksService.instance.notifier.ready;
     final catalog = HooksService.instance.notifier.data.hooks;
     final gate = await _permissionGateFor(agent);
-    // Claude opens subagents with its own tool, with no cap of its own: the
-    // guard keeps at most `SubagentLimits.maxParallel` running at once.
-    final isClaude = agent.provider == AgentProvider.claude;
-    if (catalog.isEmpty && gate == null && !isClaude) return TurnHooks.none;
+    if (catalog.isEmpty && gate == null) return TurnHooks.none;
 
     final profile = agent.profileId == null
         ? null
@@ -1635,7 +1642,6 @@ class AgentsViewModel extends ViewModel<AgentsState> {
           : HookProvider.claude,
       profile: profile,
       gate: gate,
-      parallelSubagentCap: isClaude ? SubagentLimits.maxParallel : null,
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_core/integrations/usage_ledger/usage_ledger_data.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Tokens por día, apilados por modelo.
 ///
@@ -148,7 +149,7 @@ class _UsageBarsPainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(fontFamily: 'monospace', fontSize: 9.5, color: ink),
+        style: TextStyle(fontFamily: AppFonts.mono, fontSize: 9.5, color: ink),
       ),
       textAlign: align,
       textDirection: TextDirection.ltr,

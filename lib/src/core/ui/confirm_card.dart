@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Un detalle de la confirmación: lo que se lleva puesto, o lo que va a
 /// pasar, con la parte que importa al frente.
@@ -266,7 +267,7 @@ class _ConfirmCardState extends State<_ConfirmCard> {
                               TextSpan(
                                 text: expected,
                                 style: const TextStyle(
-                                  fontFamily: 'monospace',
+                                  fontFamily: AppFonts.mono,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -282,7 +283,7 @@ class _ConfirmCardState extends State<_ConfirmCard> {
                           controller: _controller,
                           autofocus: true,
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppFonts.mono,
                             fontSize: 13,
                           ),
                           onChanged: (_) => setState(() {}),

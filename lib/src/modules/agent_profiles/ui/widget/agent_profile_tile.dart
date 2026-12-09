@@ -11,6 +11,7 @@ import 'package:keel_ui/src/modules/agent_profiles/ui/screen/agent_profile_form_
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/effort_level.dart';
 import 'package:keel_ui/src/core/ui/confirm_card.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 class AgentProfileTile extends StatelessWidget {
   const AgentProfileTile({super.key, required this.profile});
@@ -42,7 +43,7 @@ class AgentProfileTile extends StatelessWidget {
         profile.name,
         style: Theme.of(
           context,
-        ).textTheme.titleSmall?.copyWith(fontFamily: 'monospace'),
+        ).textTheme.titleSmall?.copyWith(fontFamily: AppFonts.mono),
       ),
       isThreeLine: true,
       subtitle: Column(

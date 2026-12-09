@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
-import 'package:keel_ui/src/modules/assistant/service/assistant_window_bridge.dart';
+import 'package:keel_ui/src/modules/dock/viewmodel/dock_viewmodel.dart';
 import 'package:keel_core/modules/boards/model/board.dart';
 import 'package:keel_core/modules/boards/model/board_run.dart';
 import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
@@ -13,6 +13,7 @@ import 'package:keel_ui/src/modules/boards/ui/widget/delete_board_dialog.dart';
 import 'package:keel_ui/src/modules/boards/viewmodel/boards_viewmodel.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Los tableros de un proyecto, en el área central.
 ///
@@ -88,7 +89,7 @@ class _Header extends StatelessWidget {
                     Text(
                       '#',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 16,
                         color: scheme.primary,
                       ),
@@ -172,7 +173,7 @@ class _Empty extends StatelessWidget {
                 children: [
                   FilledButton.icon(
                     // El camino corto: el agente lee el repo y lo arma solo.
-                    onPressed: () => AssistantWindowBridge.instance.openAsking(
+                    onPressed: () => DockService.instance.notifier.ask(
                       boardRequestFor(project),
                     ),
                     icon: const Icon(Icons.auto_awesome, size: 16),
@@ -341,7 +342,7 @@ class _BoardCard extends StatelessWidget {
                     '$campos ${campos == 1 ? 'campo' : 'campos'} · '
                     '$acciones ${acciones == 1 ? 'acción' : 'acciones'}',
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 10,
                       color: scheme.outline,
                     ),

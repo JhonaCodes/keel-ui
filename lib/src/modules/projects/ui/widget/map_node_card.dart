@@ -178,7 +178,7 @@ class _Head extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 11,
                     color: idle ? scheme.onSurfaceVariant : scheme.onSurface,
                   ),
@@ -376,7 +376,7 @@ class _Glyph extends StatelessWidget {
       child: Text(
         initialsOf(node.label),
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: 9.5,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.2,
@@ -645,7 +645,7 @@ class _Chip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: 9,
           color: scheme.outline,
         ),
@@ -678,7 +678,7 @@ class _Count extends StatelessWidget {
         const SizedBox(width: 3),
         Text(
           label,
-          style: TextStyle(fontFamily: 'monospace', fontSize: 9.5, color: tint),
+          style: TextStyle(fontFamily: AppFonts.mono, fontSize: 9.5, color: tint),
         ),
       ],
     );

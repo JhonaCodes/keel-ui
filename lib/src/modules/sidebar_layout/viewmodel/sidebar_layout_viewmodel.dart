@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:logger_rs/logger_rs.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
+import 'package:keel_ui/src/modules/projects/model/member_color.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_band_members.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/repository/sidebar_layout_repository.dart';
 import 'package:keel_core/shared/shared.dart';
@@ -373,6 +375,108 @@ class SidebarLayoutViewModel extends ViewModel<SidebarLayoutState> {
     }
     slots.add(dragged);
   }
+
+  /// Cuántos proyectos muestra un grupo abierto antes de «+ N más».
+  static const bandPreviewSize = 4;
+
+  /// La clave de «En curso» plegada. Se guarda la PLEGADA porque el default
+  /// es verla: es el atajo a lo que está trabajando.
+  static const _runningNowFoldedKey = 'running-now:folded';
+
+  /// La clave de un grupo desplegado entero, más allá de su vista previa.
+  static String _bandAllKey(String groupId) => 'band-all:$groupId';
+
+  bool get isRunningNowFolded => isSectionOpen(_runningNowFoldedKey);
+
+  Future<void> toggleRunningNow() => toggleSection(_runningNowFoldedKey);
+
+  /// Muestra todos los proyectos del grupo, no solo su vista previa.
+  Future<void> showWholeBand(String groupId) async {
+    if (isSectionOpen(_bandAllKey(groupId))) return;
+    await toggleSection(_bandAllKey(groupId));
+  }
+
+  /// Un grupo de proyectos ya resuelto para dibujarse.
+  ///
+  /// - Buscando, todos los que coinciden, y si no coincide ninguno el grupo
+  ///   no se dibuja: esconder un resultado detrás de «+ N más» sería buscar
+  ///   dos veces.
+  /// - Plegado, solo el abierto, como hace Slack: plegar es dejar de mirar el
+  ///   resto, no perder de vista dónde estás.
+  /// - Abierto, los primeros [bandPreviewSize] más el abierto y los que
+  ///   corren aunque queden más abajo; el resto va a «+ N más».
+  SidebarBandMembers bandMembers(
+    SidebarGroupSlot slot, {
+    required Set<String> visibleIds,
+    required String? selectedId,
+    required Map<String, int> runningSessions,
+    required bool searching,
+  }) {
+    final members = slot.memberIds.where(visibleIds.contains).toList();
+    final base = SidebarBandMembers(
+      showsEmptyHint: !searching && !slot.collapsed && slot.memberIds.isEmpty,
+      runningSessions: slot.memberIds.fold(
+        0,
+        (total, id) => total + (runningSessions[id] ?? 0),
+      ),
+      total: slot.memberIds.length,
+      paletteIndex: authorPaletteIndex(slot.id, const []),
+    );
+    if (searching) {
+      return base.copyWith(isVisible: members.isNotEmpty, shown: members);
+    }
+    // Cerrado es cerrado, aunque adentro esté lo que tenés abierto: no asoma
+    // ninguna fila, y el encabezado queda marcado como seleccionado.
+    if (slot.collapsed) {
+      return base.copyWith(holdsSelection: slot.memberIds.contains(selectedId));
+    }
+    if (members.length <= bandPreviewSize ||
+        isSectionOpen(_bandAllKey(slot.id))) {
+      return base.copyWith(shown: members);
+    }
+    final shown = [
+      for (final (index, id) in members.indexed)
+        if (index < bandPreviewSize ||
+            id == selectedId ||
+            (runningSessions[id] ?? 0) > 0)
+          id,
+    ];
+    return base.copyWith(shown: shown, hidden: members.length - shown.length);
+  }
+
+  /// Los lugares de la sección que se dibujan con la búsqueda puesta: los
+  /// grupos siempre (cada uno decide si se ve) y los sueltos que coinciden.
+  List<SidebarSlot> visibleSlotsFor(
+    SidebarSectionKind kind,
+    Iterable<String> presentIds,
+    Set<String> visibleIds,
+  ) => [
+    for (final slot in slotsFor(kind, presentIds))
+      if (slot is! SidebarItemSlot || visibleIds.contains(slot.itemId)) slot,
+  ];
+
+  /// Si lo abierto está adentro del grupo.
+  bool groupContains(SidebarGroupSlot slot, String? selectedId) =>
+      slot.memberIds.contains(selectedId);
+
+  /// Cuántos ítems del grupo están trabajando.
+  int runningInGroup(SidebarGroupSlot slot, Set<String> runningIds) =>
+      slot.memberIds.where(runningIds.contains).length;
+
+  /// Los miembros que se dibujan bajo una fila de grupo: todos si está
+  /// abierto, y plegado solo el abierto.
+  List<String> groupMembersShown(
+    SidebarGroupSlot slot, {
+    required String? selectedId,
+  }) => slot.collapsed
+      ? [
+          for (final id in slot.memberIds)
+            if (id == selectedId) id,
+        ]
+      : slot.memberIds;
+
+  /// Si la sección [kind] tiene algún grupo armado.
+  bool hasGroups(SidebarSectionKind kind) => groupsOf(kind).isNotEmpty;
 
   /// ¿Está abierta la sección [key]?
   ///

@@ -2,13 +2,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:keel_core/core/services/cli_turn_contract.dart';
 import 'package:keel_core/integrations/llm/codex/codex_arguments.dart';
 
 void main() {
   group('buildCodexPrompt', () {
-    test('sin modo plan, el prompt queda tal cual: el rol ya no viaja acá',
-        () {
+    test('sin modo plan, el prompt queda tal cual: el rol ya no viaja acá', () {
       expect(buildCodexPrompt(prompt: 'Hola', planMode: false), 'Hola');
     });
 
@@ -21,27 +19,6 @@ void main() {
       expect(prompt, contains('PLAN MODE'));
       expect(prompt, endsWith('Agregá manejo de errores'));
     });
-  });
-
-  test('codex nunca abre más subagentes a la vez que el tope de Keel', () {
-    final args = buildCodexArguments(
-      prompt: 'x',
-      sessionId: null,
-      model: '',
-      fullFileSystemAccess: false,
-      planMode: false,
-    );
-
-    expect(
-      args,
-      containsAllInOrder([
-        '-c',
-        'agents.max_threads=${SubagentLimits.maxParallel}',
-        '-c',
-        'agents.max_concurrent_threads_per_session=${SubagentLimits.maxParallel}',
-      ]),
-    );
-    expect(SubagentLimits.maxParallel, 4);
   });
 
   group('sandbox, red y esfuerzo desde Ajustes', () {
@@ -57,7 +34,10 @@ void main() {
 
       expect(
         args,
-        containsAllInOrder(['-c', 'sandbox_workspace_write.network_access=true']),
+        containsAllInOrder([
+          '-c',
+          'sandbox_workspace_write.network_access=true',
+        ]),
       );
     });
 
@@ -86,7 +66,10 @@ void main() {
         effort: 'xhigh',
       );
 
-      expect(args, containsAllInOrder(['-c', 'model_reasoning_effort="xhigh"']));
+      expect(
+        args,
+        containsAllInOrder(['-c', 'model_reasoning_effort="xhigh"']),
+      );
     });
   });
 
@@ -136,10 +119,6 @@ void main() {
         'workspace-write',
         '--color',
         'never',
-        '-c',
-        'agents.max_threads=4',
-        '-c',
-        'agents.max_concurrent_threads_per_session=4',
         'Hola',
       ]);
     });
@@ -161,10 +140,6 @@ void main() {
         '--skip-git-repo-check',
         '-c',
         'sandbox_mode="workspace-write"',
-        '-c',
-        'agents.max_threads=4',
-        '-c',
-        'agents.max_concurrent_threads_per_session=4',
         'Seguí',
       ]);
     });

@@ -15,6 +15,7 @@ import 'package:keel_ui/src/modules/projects/ui/widget/map_legend.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/map_callout_box.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/map_node_card.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Debajo de esto el nodo pierde el pie: a esa escala se mira la forma del
 /// recorrido, no los detalles de cada cuadro.
@@ -509,7 +510,7 @@ class _LaneLabel extends StatelessWidget {
             Text(
               label.toUpperCase(),
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppFonts.mono,
                 fontSize: 9,
                 letterSpacing: 1.3,
                 color: scheme.outline,
@@ -570,7 +571,7 @@ class _MapBar extends StatelessWidget {
                   '${(scale * 100).round()}%',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 10.5,
                     color: scheme.outline,
                   ),
@@ -614,7 +615,7 @@ class _MapBar extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 9.5,
                       color: scheme.outline,
                     ),

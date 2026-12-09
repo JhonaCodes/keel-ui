@@ -5,6 +5,7 @@ import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/requirements/viewmodel/requirements_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Abre el panel para escribir un requerimiento a mano.
 ///
@@ -213,7 +214,7 @@ class _ProjectPicker extends StatelessWidget {
             value: project.id,
             child: Text(
               '#${project.name}${project.maintained ? '' : '  🔒'}',
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+              style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 13),
             ),
           ),
       ],

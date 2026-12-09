@@ -13,6 +13,7 @@ import 'package:keel_core/modules/projects/model/session_subagent.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/map_edges_painter.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/map_node_card.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Entrar a un nodo del mapa: qué se le pidió, cómo lo razona, qué hizo, sus
 /// números, y —cuando corresponde— escribirle.
@@ -285,7 +286,7 @@ class _Header extends StatelessWidget {
                 Text(
                   node.label,
                   style: const TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 13.5,
                   ),
                 ),
@@ -378,7 +379,7 @@ class _Section extends StatelessWidget {
               Text(
                 label.toUpperCase(),
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 9,
                   letterSpacing: 1.3,
                   color: scheme.outline,
@@ -389,7 +390,7 @@ class _Section extends StatelessWidget {
                 Text(
                   trailing!,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 9.5,
                     color: scheme.outline,
                   ),
@@ -429,7 +430,7 @@ class _Body extends StatelessWidget {
       return Text(
         text.trim(),
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: 11.5,
           height: 1.55,
           color: scheme.onSurfaceVariant,
@@ -474,7 +475,7 @@ class _Consults extends StatelessWidget {
                   '@${consult.askedBy}'.toUpperCase(),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 9,
                     letterSpacing: 1,
                     color: kMapConsultColor,
@@ -633,7 +634,7 @@ class _Number extends StatelessWidget {
         Text(
           label.toUpperCase(),
           style: TextStyle(
-            fontFamily: 'monospace',
+            fontFamily: AppFonts.mono,
             fontSize: 9,
             letterSpacing: 1,
             color: scheme.outline,
@@ -643,7 +644,7 @@ class _Number extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            fontFamily: 'monospace',
+            fontFamily: AppFonts.mono,
             fontSize: 14,
             color: muted ? scheme.outline : scheme.onSurface,
           ),

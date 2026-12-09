@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/integrations/keel_api/keel_api.dart';
 import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// The thin line that says something is being read, without moving a pixel
 /// of what is already on screen.
@@ -52,7 +53,7 @@ class KeelSectionTitle extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: TextStyle(
-          fontFamily: 'monospace',
+          fontFamily: AppFonts.mono,
           fontSize: 10.5,
           letterSpacing: 1.1,
           fontWeight: FontWeight.w600,

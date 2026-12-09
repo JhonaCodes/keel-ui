@@ -13,6 +13,7 @@ import 'package:keel_ui/src/modules/mcp_servers/ui/widget/integration_credential
 import 'package:keel_ui/src/modules/mcp_servers/ui/widget/integration_glyph.dart';
 import 'package:keel_ui/src/modules/mcp_servers/ui/widget/probe_status.dart';
 import 'package:keel_ui/src/modules/secrets/ui/widget/secret_multi_select.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openMcpServerFormScreen(
   BuildContext context, {
@@ -472,7 +473,7 @@ class _ToolChips extends StatelessWidget {
     child: Text(
       label,
       style: TextStyle(
-        fontFamily: 'monospace',
+        fontFamily: AppFonts.mono,
         fontSize: 10.5,
         color: scheme.onSurfaceVariant,
       ),

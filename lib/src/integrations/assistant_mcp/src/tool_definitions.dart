@@ -522,9 +522,6 @@ final List<Tool> keelAiTools = _withCatalogChangeParameters([
           description:
               'Gates: analysis, focusedTests, compatibility, regression.',
         ),
-        'max_replans': Schema.int(
-          description: 'Máximo de reformulaciones, de 0 a $kMaxReplans.',
-        ),
         'laya_form': Schema.string(
           description:
               'Opcional: el nombre de un formulario de Laya que se pregunta '
@@ -537,18 +534,6 @@ final List<Tool> keelAiTools = _withCatalogChangeParameters([
               'Con laya_form: si una pregunta sí/no de ese formulario sale '
               '«no» con confianza, el nodo vuelve a pendiente (como un '
               'NO-GO). Escribí las preguntas para que «sí» sea lo bueno.',
-        ),
-        'max_subagents': Schema.int(
-          description:
-              'Máximo de subagentes de lectura/verificación que cada NODO '
-              'puede abrir en paralelo, de 0 a $kMaxSubagentsPerNode. El cupo '
-              'es por nodo, no por '
-              'corrida: un nodo no le consume el presupuesto al siguiente.',
-        ),
-        'max_review_cycles': Schema.int(
-          description:
-              'Máximo total de ciclos auditoría/corrección, de 1 a '
-              '$kMaxReviewCycles.',
         ),
         'builds_roadmap': Schema.bool(
           description:
@@ -581,13 +566,6 @@ final List<Tool> keelAiTools = _withCatalogChangeParameters([
               'parent_capability_id': Schema.string(
                 description:
                     'Nodo padre obligatorio para resumeParent y providerSubagent.',
-              ),
-              'max_agentic_turns': Schema.int(
-                description:
-                    'Tope de turnos del paso, de 0 a $kMaxDeclarableTurns. '
-                    '0 es el default y significa SIN tope: el paso corre '
-                    'hasta terminar, sin tope de tiempo; solo lo frena el '
-                    'techo de costo, si el workflow declara uno.',
               ),
               'approval_required': Schema.bool(
                 description:
@@ -1067,9 +1045,6 @@ final List<Tool> keelAiTools = _withCatalogChangeParameters([
           description:
               'Gates: analysis, focusedTests, compatibility, regression.',
         ),
-        'max_replans': Schema.int(
-          description: 'Máximo de reformulaciones, de 0 a $kMaxReplans.',
-        ),
         'laya_form': Schema.string(
           description:
               'Opcional: el nombre de un formulario de Laya que se pregunta '
@@ -1082,18 +1057,6 @@ final List<Tool> keelAiTools = _withCatalogChangeParameters([
               'Con laya_form: si una pregunta sí/no de ese formulario sale '
               '«no» con confianza, el nodo vuelve a pendiente (como un '
               'NO-GO). Escribí las preguntas para que «sí» sea lo bueno.',
-        ),
-        'max_subagents': Schema.int(
-          description:
-              'Máximo de subagentes de lectura/verificación que cada NODO '
-              'puede abrir en paralelo, de 0 a $kMaxSubagentsPerNode. El cupo '
-              'es por nodo, no por '
-              'corrida: un nodo no le consume el presupuesto al siguiente.',
-        ),
-        'max_review_cycles': Schema.int(
-          description:
-              'Máximo total de ciclos auditoría/corrección, de 1 a '
-              '$kMaxReviewCycles.',
         ),
         'builds_roadmap': Schema.bool(
           description:
@@ -1126,13 +1089,6 @@ final List<Tool> keelAiTools = _withCatalogChangeParameters([
               'parent_capability_id': Schema.string(
                 description:
                     'Nodo padre obligatorio para resumeParent y providerSubagent.',
-              ),
-              'max_agentic_turns': Schema.int(
-                description:
-                    'Tope de turnos del paso, de 0 a $kMaxDeclarableTurns. '
-                    '0 es el default y significa SIN tope: el paso corre '
-                    'hasta terminar, sin tope de tiempo; solo lo frena el '
-                    'techo de costo, si el workflow declara uno.',
               ),
               'approval_required': Schema.bool(
                 description:

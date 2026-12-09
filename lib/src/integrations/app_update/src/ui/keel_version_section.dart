@@ -117,7 +117,7 @@ class _Current extends StatelessWidget {
               Text(
                 version.head.isEmpty ? '—' : version.head,
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 12,
                   color: scheme.primary,
                 ),
@@ -142,7 +142,7 @@ class _Current extends StatelessWidget {
               if (version.dirty) 'con cambios sin commitear',
             ].join('  ·  '),
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
               fontSize: 10,
               color: version.stale ? scheme.error : scheme.outline,
             ),
@@ -183,7 +183,7 @@ class _Incoming extends StatelessWidget {
                 Text(
                   commit.sha,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 10.5,
                     color: scheme.outline,
                   ),
@@ -263,7 +263,7 @@ class _Report extends StatelessWidget {
                         SelectableText(
                           step.detail,
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppFonts.mono,
                             fontSize: 10.5,
                             height: 1.4,
                             color: scheme.onSurfaceVariant,
@@ -365,7 +365,7 @@ class _SectionHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final style = TextStyle(
-      fontFamily: 'monospace',
+      fontFamily: AppFonts.mono,
       fontSize: 10,
       letterSpacing: 1.2,
       color: scheme.outline,
@@ -443,7 +443,7 @@ class _Marked extends StatelessWidget {
               text: part,
               style: index.isOdd
                   ? TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: style.fontSize! - 0.5,
                       color: scheme.onSurface,
                     )

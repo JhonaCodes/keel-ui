@@ -7,6 +7,7 @@ import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/ui/screen/project_form_screen.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/project_delete_dialog.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 class ProjectTile extends StatelessWidget {
   const ProjectTile({super.key, required this.project});
@@ -24,7 +25,7 @@ class ProjectTile extends StatelessWidget {
         '#${project.name}',
         style: Theme.of(
           context,
-        ).textTheme.titleSmall?.copyWith(fontFamily: 'monospace'),
+        ).textTheme.titleSmall?.copyWith(fontFamily: AppFonts.mono),
       ),
       isThreeLine: true,
       onTap: () => WorkspaceService.instance.notifier.openProject(project.id),

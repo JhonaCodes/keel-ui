@@ -13,6 +13,7 @@ import 'package:keel_ui/src/modules/workflows/ui/screen/workflow_picker_panel.da
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 import 'package:keel_core/integrations/chat_references/chat_references.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_reference_composer_field.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Los dos lados, con su color. Origen y destino se distinguen a simple vista
 /// o el hilo se vuelve una pared de texto de dos autores anónimos.
@@ -201,7 +202,7 @@ class _Header extends StatelessWidget {
                     Text(
                       requirement.code,
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppFonts.mono,
                         fontSize: 13,
                         color: scheme.primary,
                       ),
@@ -296,7 +297,7 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         status.label.toLowerCase(),
-        style: TextStyle(fontFamily: 'monospace', fontSize: 10, color: fg),
+        style: TextStyle(fontFamily: AppFonts.mono, fontSize: 10, color: fg),
       ),
     );
   }
@@ -352,7 +353,7 @@ class _Band extends StatelessWidget {
                 Text(
                   side.label.toUpperCase(),
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 10,
                     letterSpacing: 0.8,
                     color: color,
@@ -362,7 +363,7 @@ class _Band extends StatelessWidget {
                   Text(
                     '@$handle',
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: color,
@@ -371,7 +372,7 @@ class _Band extends StatelessWidget {
                 Text(
                   _cuando(t, at),
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 11,
                     color: scheme.outline,
                   ),
@@ -507,7 +508,7 @@ class _VerdictBox extends StatelessWidget {
               Text(
                 t.labelVerdict,
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppFonts.mono,
                   fontSize: 10,
                   letterSpacing: 1,
                   color: scheme.outline,
@@ -525,7 +526,7 @@ class _VerdictBox extends StatelessWidget {
                 child: Text(
                   verdict.kind.label.toLowerCase(),
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppFonts.mono,
                     fontSize: 10,
                     color: good ? scheme.tertiary : scheme.onErrorContainer,
                   ),

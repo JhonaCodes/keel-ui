@@ -675,12 +675,6 @@ abstract class AppLocalizations {
   /// **'Reject Closure'**
   String get pageTitleRejectClosure;
 
-  /// No description provided for @settingTextSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Text Size'**
-  String get settingTextSize;
-
   /// No description provided for @settingWritePermissions.
   ///
   /// In en, this message translates to:
@@ -2115,18 +2109,6 @@ abstract class AppLocalizations {
   /// **'The parent session is kept and resumed.'**
   String get formDescriptionParentSessionKept;
 
-  /// No description provided for @formLabelMaxAgenticTurns.
-  ///
-  /// In en, this message translates to:
-  /// **'Maximum agentic turns'**
-  String get formLabelMaxAgenticTurns;
-
-  /// No description provided for @formDescriptionMaxAgenticTurns.
-  ///
-  /// In en, this message translates to:
-  /// **'Empty or 0 uses the provider limit.'**
-  String get formDescriptionMaxAgenticTurns;
-
   /// No description provided for @formLabelWorkflowOwner.
   ///
   /// In en, this message translates to:
@@ -2546,30 +2528,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Model ({provider})'**
   String labelModelWithProvider(String provider);
-
-  /// No description provided for @labelMaxReplansLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Replan limit: {count}'**
-  String labelMaxReplansLimit(int count);
-
-  /// No description provided for @labelMaxReviewCyclesLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared audit cycles: {count}'**
-  String labelMaxReviewCyclesLimit(int count);
-
-  /// No description provided for @labelMaxSubagentsLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Read/verification subagents: {count}'**
-  String labelMaxSubagentsLimit(int count);
-
-  /// No description provided for @labelSessionCostLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Session cost ceiling in USD (0 = no ceiling): {amount}'**
-  String labelSessionCostLimit(int amount);
 
   /// No description provided for @labelNoBoardsYet.
   ///
@@ -4026,8 +3984,8 @@ abstract class AppLocalizations {
   /// Workflow panel string: panelReviewCycles
   ///
   /// In en, this message translates to:
-  /// **'audits {done}/{max}'**
-  String panelReviewCycles(int done, int max);
+  /// **'audits {done}'**
+  String panelReviewCycles(int done);
 
   /// Workflow panel string: panelSectionSkills
   ///
@@ -5288,6 +5246,1020 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agents get the ask_laya tool to validate concrete, closed questions. Off: only you use it.'**
   String get layaForAgentsHelp;
+
+  /// dockToolKeelAi
+  ///
+  /// In en, this message translates to:
+  /// **'Keel AI  ⌘⇧A'**
+  String get dockToolKeelAi;
+
+  /// dockToolFlow
+  ///
+  /// In en, this message translates to:
+  /// **'Flow status  ⌘⇧F'**
+  String get dockToolFlow;
+
+  /// dockKeelAiTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Keel AI'**
+  String get dockKeelAiTitle;
+
+  /// dockFlowTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Flow'**
+  String get dockFlowTitle;
+
+  /// dockConversations
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get dockConversations;
+
+  /// dockOpenWindow
+  ///
+  /// In en, this message translates to:
+  /// **'Open in its own window'**
+  String get dockOpenWindow;
+
+  /// dockContextTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'What Keel AI is looking at; remove it to ask without context'**
+  String get dockContextTooltip;
+
+  /// dockRemoveContext
+  ///
+  /// In en, this message translates to:
+  /// **'Remove context'**
+  String get dockRemoveContext;
+
+  /// dockFlowPickSession
+  ///
+  /// In en, this message translates to:
+  /// **'Switch session'**
+  String get dockFlowPickSession;
+
+  /// dockNeedsPermission
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you · permission'**
+  String get dockNeedsPermission;
+
+  /// dockNeedsDecision
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you · decision (answer in the chat)'**
+  String get dockNeedsDecision;
+
+  /// dockNeedsApproval
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you · approval'**
+  String get dockNeedsApproval;
+
+  /// dockNeedsPlan
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you · plan ready'**
+  String get dockNeedsPlan;
+
+  /// dockPlanReady
+  ///
+  /// In en, this message translates to:
+  /// **'The plan is ready to implement.'**
+  String get dockPlanReady;
+
+  /// dockAllowOnce
+  ///
+  /// In en, this message translates to:
+  /// **'Allow once'**
+  String get dockAllowOnce;
+
+  /// dockAllowSession
+  ///
+  /// In en, this message translates to:
+  /// **'Always for this session'**
+  String get dockAllowSession;
+
+  /// dockDeny
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get dockDeny;
+
+  /// dockImplementPlan
+  ///
+  /// In en, this message translates to:
+  /// **'Implement'**
+  String get dockImplementPlan;
+
+  /// dockKeepPlanning
+  ///
+  /// In en, this message translates to:
+  /// **'Keep planning'**
+  String get dockKeepPlanning;
+
+  /// dockFlowEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'This session isn’t running a workflow'**
+  String get dockFlowEmptyTitle;
+
+  /// dockFlowEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'Agents answer in the thread one by one. Pick a workflow from the session composer to plan, implement, audit and deliver with a step per agent.'**
+  String get dockFlowEmptyBody;
+
+  /// dockFlowNoSessionTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No session open'**
+  String get dockFlowNoSessionTitle;
+
+  /// dockFlowNoSessionBody
+  ///
+  /// In en, this message translates to:
+  /// **'Open a project session to see how its flow is going.'**
+  String get dockFlowNoSessionBody;
+
+  /// dockFlowStepsOf
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} steps'**
+  String dockFlowStepsOf(int done, int total);
+
+  /// dockFlowRunning
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get dockFlowRunning;
+
+  /// dockFlowWaiting
+  ///
+  /// In en, this message translates to:
+  /// **'waiting for you'**
+  String get dockFlowWaiting;
+
+  /// dockFlowIdle
+  ///
+  /// In en, this message translates to:
+  /// **'paused'**
+  String get dockFlowIdle;
+
+  /// dockFlowFinished
+  ///
+  /// In en, this message translates to:
+  /// **'finished'**
+  String get dockFlowFinished;
+
+  /// dockFlowSpent
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent'**
+  String dockFlowSpent(String amount);
+
+  /// dockFlowAudits
+  ///
+  /// In en, this message translates to:
+  /// **'{count} audits'**
+  String dockFlowAudits(int count);
+
+  /// dockFlowRecoveries
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recoveries'**
+  String dockFlowRecoveries(int count);
+
+  /// dockFlowActivate
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get dockFlowActivate;
+
+  /// dockFlowStepOptions
+  ///
+  /// In en, this message translates to:
+  /// **'Step options'**
+  String get dockFlowStepOptions;
+
+  /// dockFlowChangeAgent
+  ///
+  /// In en, this message translates to:
+  /// **'Change this step\'s agent'**
+  String get dockFlowChangeAgent;
+
+  /// dockFlowTuneModel
+  ///
+  /// In en, this message translates to:
+  /// **'Tune model and effort'**
+  String get dockFlowTuneModel;
+
+  /// dockFlowRecovering
+  ///
+  /// In en, this message translates to:
+  /// **'recovering'**
+  String get dockFlowRecovering;
+
+  /// dockFlowSkills
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get dockFlowSkills;
+
+  /// dockFlowRules
+  ///
+  /// In en, this message translates to:
+  /// **'Rules on this session'**
+  String get dockFlowRules;
+
+  /// dockFlowKnowledge
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge'**
+  String get dockFlowKnowledge;
+
+  /// dockFlowPreflightBlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Preflight blocked: {reason}'**
+  String dockFlowPreflightBlocked(String reason);
+
+  /// dockFlowUseDefaultRole
+  ///
+  /// In en, this message translates to:
+  /// **'Use the default ({role})'**
+  String dockFlowUseDefaultRole(String role);
+
+  /// sidebarAddSession
+  ///
+  /// In en, this message translates to:
+  /// **'+ New session'**
+  String get sidebarAddSession;
+
+  /// sidebarCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String sidebarCount(int count);
+
+  /// sidebarGroupEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'Empty: drag a project here, or right-click a project › Move to this group.'**
+  String get sidebarGroupEmpty;
+
+  /// sidebarGroupNameHint
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get sidebarGroupNameHint;
+
+  /// sidebarGroups
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get sidebarGroups;
+
+  /// sidebarGroupTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Click: fold · double-click: rename · right-click: more options'**
+  String get sidebarGroupTooltip;
+
+  /// sidebarLooseAgents
+  ///
+  /// In en, this message translates to:
+  /// **'Loose agents'**
+  String get sidebarLooseAgents;
+
+  /// sidebarMenuClose
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get sidebarMenuClose;
+
+  /// sidebarMenuDelete
+  ///
+  /// In en, this message translates to:
+  /// **'Delete…'**
+  String get sidebarMenuDelete;
+
+  /// sidebarMenuDeleteLocked
+  ///
+  /// In en, this message translates to:
+  /// **'Delete (locked in the catalog)'**
+  String get sidebarMenuDeleteLocked;
+
+  /// sidebarMenuEdit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit…'**
+  String get sidebarMenuEdit;
+
+  /// sidebarMenuMoveTo
+  ///
+  /// In en, this message translates to:
+  /// **'Move to “{group}”'**
+  String sidebarMenuMoveTo(String group);
+
+  /// sidebarMenuNewGroupWith
+  ///
+  /// In en, this message translates to:
+  /// **'New group with this project'**
+  String get sidebarMenuNewGroupWith;
+
+  /// sidebarMenuOpen
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get sidebarMenuOpen;
+
+  /// sidebarMenuRemoveGroup
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the group (projects stay loose)'**
+  String get sidebarMenuRemoveGroup;
+
+  /// sidebarMenuRename
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get sidebarMenuRename;
+
+  /// sidebarMenuUngroupFrom
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of “{group}”'**
+  String sidebarMenuUngroupFrom(String group);
+
+  /// sidebarMoreProjects
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more'**
+  String sidebarMoreProjects(int count);
+
+  /// sidebarPlanProgress
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total}'**
+  String sidebarPlanProgress(int done, int total);
+
+  /// sidebarRunningNow
+  ///
+  /// In en, this message translates to:
+  /// **'Running now · {count}'**
+  String sidebarRunningNow(int count);
+
+  /// sidebarRunningSessionTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{project} · {session}'**
+  String sidebarRunningSessionTooltip(String project, String session);
+
+  /// sidebarSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search projects'**
+  String get sidebarSearchHint;
+
+  /// sidebarSearchNoMatches
+  ///
+  /// In en, this message translates to:
+  /// **'No project or session matches.'**
+  String get sidebarSearchNoMatches;
+
+  /// sidebarSearchShortcut
+  ///
+  /// In en, this message translates to:
+  /// **'⌘K'**
+  String get sidebarSearchShortcut;
+
+  /// sidebarTabBoards
+  ///
+  /// In en, this message translates to:
+  /// **'Boards {count}'**
+  String sidebarTabBoards(int count);
+
+  /// sidebarTabSessions
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions {count}'**
+  String sidebarTabSessions(int count);
+
+  /// sidebarTabStatusPercent
+  ///
+  /// In en, this message translates to:
+  /// **'Status {percent}%'**
+  String sidebarTabStatusPercent(int percent);
+
+  /// sidebarTabStatusProblems
+  ///
+  /// In en, this message translates to:
+  /// **'Status {count}'**
+  String sidebarTabStatusProblems(int count);
+
+  /// sidebarTooltipNewGroup
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get sidebarTooltipNewGroup;
+
+  /// sidebarTooltipStatusProblems
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 check failed} other{{count} checks failed}}'**
+  String sidebarTooltipStatusProblems(int count);
+
+  /// usageCredits
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get usageCredits;
+
+  /// usageInUse
+  ///
+  /// In en, this message translates to:
+  /// **'in use'**
+  String get usageInUse;
+
+  /// usageKeyLimit
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get usageKeyLimit;
+
+  /// usageNoAccounts
+  ///
+  /// In en, this message translates to:
+  /// **'No account with usage yet'**
+  String get usageNoAccounts;
+
+  /// usageNoDataSince
+  ///
+  /// In en, this message translates to:
+  /// **'no data since {time}'**
+  String usageNoDataSince(String time);
+
+  /// usageReading
+  ///
+  /// In en, this message translates to:
+  /// **'Reading accounts…'**
+  String get usageReading;
+
+  /// usageResets
+  ///
+  /// In en, this message translates to:
+  /// **'resets {times}'**
+  String usageResets(String times);
+
+  /// usageSession
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get usageSession;
+
+  /// usageSpent
+  ///
+  /// In en, this message translates to:
+  /// **'{used}/{limit}'**
+  String usageSpent(String used, String limit);
+
+  /// usageTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Plan usage'**
+  String get usageTitle;
+
+  /// usageTooltipOpenMachine
+  ///
+  /// In en, this message translates to:
+  /// **'Open Machine to switch accounts'**
+  String get usageTooltipOpenMachine;
+
+  /// usageUntil
+  ///
+  /// In en, this message translates to:
+  /// **'until {time}'**
+  String usageUntil(String time);
+
+  /// usageWeek
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get usageWeek;
+
+  /// chatThoughtFor
+  ///
+  /// In en, this message translates to:
+  /// **'Thought for {n} s'**
+  String chatThoughtFor(int n);
+
+  /// chatReasoning
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning'**
+  String get chatReasoning;
+
+  /// chatThinking
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get chatThinking;
+
+  /// chatLiveElapsed
+  ///
+  /// In en, this message translates to:
+  /// **'{status} {seconds} s'**
+  String chatLiveElapsed(String status, int seconds);
+
+  /// chatLiveDetail
+  ///
+  /// In en, this message translates to:
+  /// **'{elapsed} · {detail}'**
+  String chatLiveDetail(String elapsed, String detail);
+
+  /// chatCopy
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get chatCopy;
+
+  /// chatCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get chatCopied;
+
+  /// chatRegenerate
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get chatRegenerate;
+
+  /// chatRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get chatRetry;
+
+  /// chatDeleteMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Delete message'**
+  String get chatDeleteMessage;
+
+  /// chatAttach
+  ///
+  /// In en, this message translates to:
+  /// **'Attach'**
+  String get chatAttach;
+
+  /// chatTriggerAgent
+  ///
+  /// In en, this message translates to:
+  /// **'@ agent'**
+  String get chatTriggerAgent;
+
+  /// chatTriggerDirectory
+  ///
+  /// In en, this message translates to:
+  /// **'/ directory'**
+  String get chatTriggerDirectory;
+
+  /// chatTriggerSkill
+  ///
+  /// In en, this message translates to:
+  /// **'\$ skill'**
+  String get chatTriggerSkill;
+
+  /// chatModelEffort
+  ///
+  /// In en, this message translates to:
+  /// **'{model} · {effort}'**
+  String chatModelEffort(String model, String effort);
+
+  /// chatModelAndEffortTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Model and effort'**
+  String get chatModelAndEffortTooltip;
+
+  /// chatProvider
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get chatProvider;
+
+  /// chatModel
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get chatModel;
+
+  /// chatEffort
+  ///
+  /// In en, this message translates to:
+  /// **'Effort'**
+  String get chatEffort;
+
+  /// chatAskAnything
+  ///
+  /// In en, this message translates to:
+  /// **'Ask anything'**
+  String get chatAskAnything;
+
+  /// chatEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to change?'**
+  String get chatEmptyTitle;
+
+  /// chatEmptyContext
+  ///
+  /// In en, this message translates to:
+  /// **'You are talking to {agent}.'**
+  String chatEmptyContext(String agent);
+
+  /// chatEmptySuggestionExplain
+  ///
+  /// In en, this message translates to:
+  /// **'Explain what this project does'**
+  String get chatEmptySuggestionExplain;
+
+  /// chatEmptySuggestionReview
+  ///
+  /// In en, this message translates to:
+  /// **'Review the latest changes'**
+  String get chatEmptySuggestionReview;
+
+  /// chatEmptySuggestionNext
+  ///
+  /// In en, this message translates to:
+  /// **'Propose the next step'**
+  String get chatEmptySuggestionNext;
+
+  /// chatOutcomeGo
+  ///
+  /// In en, this message translates to:
+  /// **'GO'**
+  String get chatOutcomeGo;
+
+  /// chatOutcomeNoGo
+  ///
+  /// In en, this message translates to:
+  /// **'NO-GO'**
+  String get chatOutcomeNoGo;
+
+  /// chatOutcomeDone
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get chatOutcomeDone;
+
+  /// chatOutcomeFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get chatOutcomeFailed;
+
+  /// chatOutcomeBlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get chatOutcomeBlocked;
+
+  /// chatOutcomeNeedsUser
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get chatOutcomeNeedsUser;
+
+  /// chatOutcomeNeedsPermission
+  ///
+  /// In en, this message translates to:
+  /// **'Needs permission'**
+  String get chatOutcomeNeedsPermission;
+
+  /// chatOutcomeInProgress
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get chatOutcomeInProgress;
+
+  /// chatStepResultLines
+  ///
+  /// In en, this message translates to:
+  /// **'Step result · {n} lines ›'**
+  String chatStepResultLines(int n);
+
+  /// chatSessionPlaceholder
+  ///
+  /// In en, this message translates to:
+  /// **'Message #{project} · changes the course of the flow'**
+  String chatSessionPlaceholder(String project);
+
+  /// chatSessionHint
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on the active step · ⌘L to switch to Keel AI'**
+  String get chatSessionHint;
+
+  /// chatCopyLink
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get chatCopyLink;
+
+  /// chatLinkCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get chatLinkCopied;
+
+  /// chatFilterThread
+  ///
+  /// In en, this message translates to:
+  /// **'Filter the thread'**
+  String get chatFilterThread;
+
+  /// chatOnBehalf
+  ///
+  /// In en, this message translates to:
+  /// **'Keel AI · on your behalf'**
+  String get chatOnBehalf;
+
+  /// outcomePanelTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Step result'**
+  String get outcomePanelTitle;
+
+  /// outcomeSummary
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get outcomeSummary;
+
+  /// outcomeQuestion
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get outcomeQuestion;
+
+  /// outcomeFiles
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get outcomeFiles;
+
+  /// outcomeArtifacts
+  ///
+  /// In en, this message translates to:
+  /// **'Artifacts'**
+  String get outcomeArtifacts;
+
+  /// outcomeNext
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {step}'**
+  String outcomeNext(String step);
+
+  /// outcomeCopyBlock
+  ///
+  /// In en, this message translates to:
+  /// **'Copy block'**
+  String get outcomeCopyBlock;
+
+  /// outcomeCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Block copied'**
+  String get outcomeCopied;
+
+  /// settingAppTextSize
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settingAppTextSize;
+
+  /// settingAppTextSizeHint
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarges the whole app from today’s size. ⌘+ and ⌘− change it too.'**
+  String get settingAppTextSizeHint;
+
+  /// textSizeNormal
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get textSizeNormal;
+
+  /// textSizeLarge
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get textSizeLarge;
+
+  /// textSizeLarger
+  ///
+  /// In en, this message translates to:
+  /// **'Larger'**
+  String get textSizeLarger;
+
+  /// settingChatTextSize
+  ///
+  /// In en, this message translates to:
+  /// **'Chat text size'**
+  String get settingChatTextSize;
+
+  /// dockToolAutomode
+  ///
+  /// In en, this message translates to:
+  /// **'Automode: Linear and GitHub tickets'**
+  String get dockToolAutomode;
+
+  /// automodeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Automode'**
+  String get automodeTitle;
+
+  /// automodeWaiting
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String automodeWaiting(int count);
+
+  /// automodeRefresh
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get automodeRefresh;
+
+  /// automodeAdd
+  ///
+  /// In en, this message translates to:
+  /// **'Add watcher'**
+  String get automodeAdd;
+
+  /// automodeEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No watchers'**
+  String get automodeEmptyTitle;
+
+  /// automodeEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Linear or GitHub watcher: Keel brings the tickets assigned to you with the tags you choose and leaves them here waiting for «Start work». It only reads them.'**
+  String get automodeEmptyBody;
+
+  /// automodeSourceLinear
+  ///
+  /// In en, this message translates to:
+  /// **'Linear'**
+  String get automodeSourceLinear;
+
+  /// automodeSourceGithub
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub'**
+  String get automodeSourceGithub;
+
+  /// automodeProject
+  ///
+  /// In en, this message translates to:
+  /// **'Keel project to work them in'**
+  String get automodeProject;
+
+  /// automodeLinearProject
+  ///
+  /// In en, this message translates to:
+  /// **'Linear project (none = all)'**
+  String get automodeLinearProject;
+
+  /// automodeGithubRepo
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub repo'**
+  String get automodeGithubRepo;
+
+  /// automodeLabels
+  ///
+  /// In en, this message translates to:
+  /// **'Tags or labels (none = all)'**
+  String get automodeLabels;
+
+  /// automodeAutoStart
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic: start every ticket without waiting for your approval'**
+  String get automodeAutoStart;
+
+  /// automodeAuto
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get automodeAuto;
+
+  /// automodeSave
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get automodeSave;
+
+  /// automodeCancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get automodeCancel;
+
+  /// automodePause
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get automodePause;
+
+  /// automodeResume
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get automodeResume;
+
+  /// automodePaused
+  ///
+  /// In en, this message translates to:
+  /// **'paused'**
+  String get automodePaused;
+
+  /// automodeRemove
+  ///
+  /// In en, this message translates to:
+  /// **'Remove watcher'**
+  String get automodeRemove;
+
+  /// automodeStart
+  ///
+  /// In en, this message translates to:
+  /// **'Start work'**
+  String get automodeStart;
+
+  /// automodeDismiss
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get automodeDismiss;
+
+  /// automodeNoneWaiting
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting.'**
+  String get automodeNoneWaiting;
+
+  /// automodeStarted
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get automodeStarted;
+
+  /// automodePolling
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get automodePolling;
+
+  /// automodeLastPoll
+  ///
+  /// In en, this message translates to:
+  /// **'Checks every 5 min · last {time}'**
+  String automodeLastPoll(String time);
+
+  /// automodeNeverPolled
+  ///
+  /// In en, this message translates to:
+  /// **'Checks every 5 min'**
+  String get automodeNeverPolled;
+
+  /// automodeErrProject
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the Keel project to work them in.'**
+  String get automodeErrProject;
+
+  /// automodeErrRepo
+  ///
+  /// In en, this message translates to:
+  /// **'Write the repo as owner/repo.'**
+  String get automodeErrRepo;
+
+  /// automodeSearchPick
+  ///
+  /// In en, this message translates to:
+  /// **'Search and pick…'**
+  String get automodeSearchPick;
 }
 
 class _AppLocalizationsDelegate

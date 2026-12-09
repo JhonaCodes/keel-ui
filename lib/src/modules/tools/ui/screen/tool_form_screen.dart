@@ -8,6 +8,7 @@ import 'package:keel_ui/src/modules/agents/model/highlighted_line.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/code_editing_controller.dart';
 import 'package:keel_core/modules/tools/model/tool.dart';
 import 'package:keel_ui/src/modules/tools/viewmodel/tools_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 Future<void> openToolFormScreen(BuildContext context, {Tool? initial}) {
   return showFormPanel<void>(context, child: ToolFormScreen(initial: initial));
@@ -219,7 +220,7 @@ class _ToolFormScreenState extends State<ToolFormScreen> {
                     minLines: null,
                     textAlignVertical: TextAlignVertical.top,
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 13,
                       height: 1.45,
                     ),

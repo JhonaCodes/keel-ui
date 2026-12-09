@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:keel_core/integrations/chat_references/chat_references.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
+import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_core/modules/agents/model/file_edit.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
 
@@ -22,6 +23,18 @@ abstract class ChatActions {
     String text, {
     List<String> imagePaths = const [],
   });
+
+  /// Vuelve a mandar el último pedido tuyo del hilo, con sus adjuntos: es
+  /// el «Retry» de un turno que falló y el «Regenerate» de la última
+  /// respuesta. Se arma sobre [sendMessage], así que cada implementación
+  /// (la local y el puente de Keel AI) lo hereda sin escribir nada.
+  void resendLastPrompt(String agentId, List<ChatMessage> messages) {
+    final last = messages
+        .where((message) => message.role == ChatRole.user)
+        .lastOrNull;
+    if (last == null) return;
+    sendMessage(agentId, last.text, imagePaths: last.imagePaths);
+  }
 
   /// Sends what is queued right now, without waiting for a turn to end —
   /// the escape hatch after stopping an agent mid-turn.

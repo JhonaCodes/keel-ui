@@ -5,6 +5,10 @@ import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_core/core/services/external_link_service.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/modules/agents/model/code_block_presentation.dart';
+import 'package:keel_core/modules/projects/model/turn_outcome_report.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/agents/model/keel_outcome_summary.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/keel_outcome_panel.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/syntax_highlighted_code_view.dart';
 import 'package:keel_core/shared/shared.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
@@ -53,6 +57,20 @@ class _CollapsibleCodeBlockState extends State<CollapsibleCodeBlock> {
 
   @override
   Widget build(BuildContext context) {
+    // El cierre de un paso no es código para leer: es el resultado. Va como
+    // píldora «GO · Step result · 6 lines ›» y el bloque completo se abre en
+    // el mismo panel que cualquier otro.
+    if (KeelOutcomeSummary.isOutcomeFence(widget.name)) {
+      final summary = KeelOutcomeSummary.from(widget.code);
+      return _OutcomePill(
+        summary: summary,
+        onOpen: () => showFormPanel<void>(
+          context,
+          width: 720,
+          child: KeelOutcomePanel(summary: summary),
+        ),
+      );
+    }
     if (_closed) return const SizedBox.shrink();
 
     final scheme = Theme.of(context).colorScheme;
@@ -113,6 +131,83 @@ class _CollapsibleCodeBlockState extends State<CollapsibleCodeBlock> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// La píldora de cierre de un paso: el veredicto en su color, «Step result»
+/// y cuántas líneas trae el bloque.
+class _OutcomePill extends StatelessWidget {
+  const _OutcomePill({required this.summary, required this.onOpen});
+
+  final KeelOutcomeSummary summary;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final verdict = switch ((summary.verdict, summary.status)) {
+      (TurnVerdict.go, _) => t.chatOutcomeGo,
+      (TurnVerdict.noGo, _) => t.chatOutcomeNoGo,
+      (null, TurnOutcomeStatus.done) => t.chatOutcomeDone,
+      (null, TurnOutcomeStatus.failed) => t.chatOutcomeFailed,
+      (null, TurnOutcomeStatus.blocked) => t.chatOutcomeBlocked,
+      (null, TurnOutcomeStatus.needsUser) => t.chatOutcomeNeedsUser,
+      (null, TurnOutcomeStatus.needsPermission) => t.chatOutcomeNeedsPermission,
+      (null, TurnOutcomeStatus.inProgress) => t.chatOutcomeInProgress,
+      (null, null) => null,
+    };
+    final toneColor = switch (summary.tone) {
+      KeelOutcomeTone.positive => AppColors.added,
+      KeelOutcomeTone.negative => scheme.error,
+      KeelOutcomeTone.attention => AppColors.brass,
+      KeelOutcomeTone.neutral => AppColors.inkSoft,
+    };
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(999),
+      side: const BorderSide(color: AppColors.rule),
+    );
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Material(
+          color: Colors.transparent,
+          shape: shape,
+          child: InkWell(
+            onTap: onOpen,
+            customBorder: shape,
+            hoverColor: AppColors.raise,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  if (verdict != null)
+                    Text(
+                      verdict,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: toneColor,
+                      ),
+                    ),
+                  Text(
+                    t.chatStepResultLines(summary.lineCount),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.inkSoft,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

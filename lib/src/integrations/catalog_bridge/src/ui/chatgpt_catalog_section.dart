@@ -118,7 +118,7 @@ class _CatalogConfigBlockState extends State<_CatalogConfigBlock> {
           child: SelectableText(
             widget.json,
             style: theme.textTheme.bodySmall?.copyWith(
-              fontFamily: 'monospace',
+              fontFamily: AppFonts.mono,
             ),
           ),
         ),

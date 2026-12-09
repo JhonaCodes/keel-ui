@@ -39,6 +39,7 @@ import 'package:keel_ui/src/modules/app_status/viewmodel/app_status_viewmodel.da
 import 'package:keel_core/modules/knowledge/model/knowledge_base.dart';
 import 'package:keel_ui/src/modules/knowledge/viewmodel/knowledge_viewmodel.dart';
 import 'package:keel_core/modules/mcp_servers/model/mcp_server_config.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 part 'src/bundle_manifest.dart';
 part 'src/bundle_closure.dart';

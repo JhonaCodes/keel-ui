@@ -615,9 +615,6 @@ Future<(bool, String)> _runKeelAiTool(
               ? null
               : _stringList(arguments['knowledge_base_names']),
           qualityGates: qualityGates,
-          maxReplans: _boundedReplanLimit(arguments['max_replans']),
-          maxSubagents: _boundedSubagentLimit(arguments['max_subagents']),
-          maxReviewCycles: _boundedReviewCycles(arguments['max_review_cycles']),
           layaFormName: (arguments['laya_form'] as String?)?.trim(),
           layaGate: arguments['laya_gate'] as bool?,
         ),
@@ -749,9 +746,6 @@ Future<(bool, String)> _runKeelAiTool(
             arguments['knowledge_base_names'],
           ),
           qualityGates: _workflowQualityGates(arguments['quality_gates']),
-          maxReplans: _boundedReplanLimit(arguments['max_replans']),
-          maxSubagents: _boundedSubagentLimit(arguments['max_subagents']),
-          maxReviewCycles: _boundedReviewCycles(arguments['max_review_cycles']),
           capabilities:
               _workflowCapabilities(arguments['capabilities']) ?? const [],
           buildsRoadmap: arguments['builds_roadmap'] as bool?,
@@ -2036,21 +2030,6 @@ List<WorkflowQualityGate> _workflowQualityGates(Object? value) => [
       if (gate.name == name) gate,
 ];
 
-int? _boundedReplanLimit(Object? value) {
-  final number = value as num?;
-  return number?.toInt().clamp(0, kMaxReplans).toInt();
-}
-
-int? _boundedSubagentLimit(Object? value) {
-  final number = value as num?;
-  return number?.toInt().clamp(0, kMaxSubagentsPerNode).toInt();
-}
-
-int? _boundedReviewCycles(Object? value) {
-  final number = value as num?;
-  return number?.toInt().clamp(1, kMaxReviewCycles).toInt();
-}
-
 List<WorkflowCapability>? _workflowCapabilities(Object? value) {
   if (value == null) return null;
   final capabilities = <WorkflowCapability>[];
@@ -2081,9 +2060,6 @@ List<WorkflowCapability>? _workflowCapabilities(Object? value) {
         ),
         parentCapabilityId: (data['parent_capability_id'] as String? ?? '')
             .trim(),
-        maxAgenticTurns: ((data['max_agentic_turns'] as num?)?.toInt() ?? 0)
-            .clamp(0, kMaxDeclarableTurns)
-            .toInt(),
         readOnly: data['read_only'] as bool? ?? false,
         approvalRequired: data['approval_required'] as bool? ?? false,
         outputContract: (data['output_contract'] as String? ?? '').trim(),

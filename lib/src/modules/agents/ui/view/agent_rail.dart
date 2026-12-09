@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
-import 'package:keel_ui/src/modules/assistant/service/assistant_window_bridge.dart';
 import 'package:keel_ui/src/integrations/app_update/app_update.dart';
 import 'package:keel_ui/src/integrations/fault_journal/fault_journal.dart';
 import 'package:keel_ui/src/integrations/system_vault/system_vault.dart';
@@ -22,7 +21,7 @@ import 'package:keel_ui/src/modules/workspace/model/running_work.dart';
 import 'package:keel_ui/src/modules/laya/model/laya_state.dart';
 import 'package:keel_ui/src/modules/laya/ui/screen/laya_chat_panel.dart';
 import 'package:keel_ui/src/modules/laya/viewmodel/laya_viewmodel.dart';
-import 'package:keel_ui/src/modules/machine/ui/widget/plan_usage_rail.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 
 /// Ancho de la columna. Sale del texto más largo que tiene que entrar con
 /// [_railLabelStyle], no al revés: el rail es lo más angosto que puede ser sin
@@ -38,7 +37,8 @@ const _railLabelStyle = TextStyle(
   fontWeight: FontWeight.w500,
 );
 
-/// La columna de la izquierda: el asistente y los registros de la app.
+/// La columna de la izquierda: los registros de la app. Keel AI vive en la
+/// columna de la derecha y el uso de los planes al pie de Proyectos.
 ///
 /// Conversaciones NO — ni los proyectos ni los agentes sueltos. Esa lista
 /// vive en el sidebar, y estuvo un tiempo también acá: dos columnas pegadas
@@ -119,14 +119,6 @@ class _AgentRailState extends State<AgentRail> {
                 child: Column(
                   children: [
                     const SizedBox(height: 10),
-                    // Keel AI arriba de todo: es lo primero que se abre en una
-                    // sesión y lo que se usa para arreglar todo lo demás.
-                    _RailButton(
-                      label: 'Keel AI',
-                      icon: Icons.auto_awesome,
-                      tooltip: t.navAssistantTooltip,
-                      onPressed: () => AssistantWindowBridge.instance.open(),
-                    ),
                     // Laya, solo si la bóveda la tiene: el mini chat para
                     // preguntarle algo cerrado.
                     _LayaRailButton(
@@ -224,12 +216,6 @@ class _AgentRailState extends State<AgentRail> {
             // canal de reportes, que es donde alguien puede hacer algo con
             // ellas. Ver `reportToDiscord`.
             if (kDebugMode) const _FaultsRailButton(),
-            // El consumo de la cuenta en uso de cada proveedor, siempre a la
-            // vista: para saberlo no hace falta abrir Máquina. Un clic la abre
-            // igual, porque ahí se elige la cuenta y se inicia sesión.
-            PlanUsageRail(
-              onPressed: () => _open('machine', widget.onOpenMachine),
-            ),
             _MachineRailButton(
               onPressed: () => _open('machine', widget.onOpenMachine),
               selected: _openPanel == 'machine',
@@ -317,7 +303,7 @@ class _InstalledVersionRailButton extends StatelessWidget {
                           key: const Key('keel-app-version'),
                           maxLines: 1,
                           style: _railLabelStyle.copyWith(
-                            fontFamily: 'monospace',
+                            fontFamily: AppFonts.mono,
                             color: available ? scheme.primary : scheme.outline,
                           ),
                         ),
@@ -456,7 +442,7 @@ class _FaultsRailButton extends StatelessWidget {
                   child: Text(
                     state.unseen > 9 ? '9+' : '${state.unseen}',
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppFonts.mono,
                       fontSize: 9,
                       height: 1.2,
                       fontWeight: FontWeight.w600,

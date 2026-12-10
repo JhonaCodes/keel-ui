@@ -48,6 +48,7 @@ import 'package:keel_core/modules/agents/model/file_editor_window_arguments.dart
 import 'package:keel_ui/src/modules/agents/ui/screen/agents_screen.dart';
 import 'package:keel_ui/src/modules/agents/ui/screen/file_editor_window.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/pr_review_watch_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/app_status/ui/widget/app_busy_overlay.dart';
 import 'package:keel_ui/src/modules/app_status/viewmodel/app_status_viewmodel.dart';
@@ -182,6 +183,9 @@ Future<void> main(List<String> rawArgs) async {
       // saber si hay commits nuevos. Si no los hay —lo normal— nadie se
       // entera de que se preguntó.
       unawaited(AppUpdateService.instance.notifier.check());
+      // Read only, every few minutes: new review comments on the pull
+      // requests sessions opened go to those sessions.
+      unawaited(PrReviewWatchService.instance.notifier.start());
       runApp(const KeelUiApp());
   }
 }

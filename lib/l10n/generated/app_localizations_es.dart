@@ -6368,6 +6368,92 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get agentQuestionAnswerHint => 'o escribe tu respuesta…';
+
+  @override
+  String get prLivePhaseDraft => 'Borrador';
+
+  @override
+  String get prLivePhaseOpen => 'Abierto';
+
+  @override
+  String get prLivePhaseMerged => 'Fusionado';
+
+  @override
+  String get prLivePhaseClosed => 'Cerrado';
+
+  @override
+  String get prLiveReviewApproved => 'Aprobado';
+
+  @override
+  String get prLiveReviewChangesRequested => 'Cambios pedidos';
+
+  @override
+  String get prLiveReviewRequired => 'Revisión pendiente';
+
+  @override
+  String get prLiveConflicts => 'Conflictos';
+
+  @override
+  String prLiveChecksPassed(int count) {
+    return '$count ✓';
+  }
+
+  @override
+  String prLiveChecksPending(int count) {
+    return '$count en curso';
+  }
+
+  @override
+  String prLiveChecksFailed(int count) {
+    return '$count ✗';
+  }
+
+  @override
+  String prLiveChecksSkipped(int count) {
+    return '$count omitidos';
+  }
+
+  @override
+  String get prLiveNoChecks => 'Sin checks';
+
+  @override
+  String get prLiveLoading => 'Leyendo el estado…';
+
+  @override
+  String get prLiveUnavailable => 'No se pudo leer el estado del PR';
+
+  @override
+  String get prLiveCheckQueued => 'En cola';
+
+  @override
+  String get prLiveCheckRunning => 'En curso';
+
+  @override
+  String get prLiveCheckPassed => 'Pasó';
+
+  @override
+  String get prLiveCheckFailed => 'Falló';
+
+  @override
+  String get prLiveCheckSkipped => 'Omitido';
+
+  @override
+  String prReviewNotice(int number, int count) {
+    return 'PR #$number: $count comentarios nuevos de revisión, la sesión los está atendiendo';
+  }
+
+  @override
+  String get prReviewNoticeDismiss => 'Cerrar aviso';
+
+  @override
+  String prReviewSessionPrompt(
+    int count,
+    int number,
+    String url,
+    String comments,
+  ) {
+    return 'Hay $count comentarios nuevos de revisión en el PR #$number ($url). Atiéndelos siguiendo la skill `github-pr-feedback` exactamente como lo dice: investiga cada comentario contra el código real, corrige lo que aplique, responde en cada hilo y haz push, respetando sus propias reglas de vista previa y aprobación.\n\n$comments';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -12734,4 +12820,90 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get agentQuestionAnswerHint => 'o escribe tu respuesta…';
+
+  @override
+  String get prLivePhaseDraft => 'Borrador';
+
+  @override
+  String get prLivePhaseOpen => 'Abierto';
+
+  @override
+  String get prLivePhaseMerged => 'Fusionado';
+
+  @override
+  String get prLivePhaseClosed => 'Cerrado';
+
+  @override
+  String get prLiveReviewApproved => 'Aprobado';
+
+  @override
+  String get prLiveReviewChangesRequested => 'Cambios pedidos';
+
+  @override
+  String get prLiveReviewRequired => 'Revisión pendiente';
+
+  @override
+  String get prLiveConflicts => 'Conflictos';
+
+  @override
+  String prLiveChecksPassed(int count) {
+    return '$count ✓';
+  }
+
+  @override
+  String prLiveChecksPending(int count) {
+    return '$count en curso';
+  }
+
+  @override
+  String prLiveChecksFailed(int count) {
+    return '$count ✗';
+  }
+
+  @override
+  String prLiveChecksSkipped(int count) {
+    return '$count omitidos';
+  }
+
+  @override
+  String get prLiveNoChecks => 'Sin checks';
+
+  @override
+  String get prLiveLoading => 'Leyendo el estado…';
+
+  @override
+  String get prLiveUnavailable => 'No se pudo leer el estado del PR';
+
+  @override
+  String get prLiveCheckQueued => 'En cola';
+
+  @override
+  String get prLiveCheckRunning => 'En curso';
+
+  @override
+  String get prLiveCheckPassed => 'Pasó';
+
+  @override
+  String get prLiveCheckFailed => 'Falló';
+
+  @override
+  String get prLiveCheckSkipped => 'Omitido';
+
+  @override
+  String prReviewNotice(int number, int count) {
+    return 'PR #$number: $count comentarios nuevos de revisión, la sesión los está atendiendo';
+  }
+
+  @override
+  String get prReviewNoticeDismiss => 'Cerrar aviso';
+
+  @override
+  String prReviewSessionPrompt(
+    int count,
+    int number,
+    String url,
+    String comments,
+  ) {
+    return 'Hay $count comentarios nuevos de revisión en el PR #$number ($url). Atiéndelos siguiendo la skill `github-pr-feedback` exactamente como lo dice: investiga cada comentario contra el código real, corrige lo que aplique, responde en cada hilo y haz push, respetando sus propias reglas de vista previa y aprobación.\n\n$comments';
+  }
 }

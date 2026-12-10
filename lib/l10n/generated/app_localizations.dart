@@ -10376,6 +10376,149 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'or type your answer…'**
   String get agentQuestionAnswerHint;
+
+  /// prLivePhaseDraft
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get prLivePhaseDraft;
+
+  /// prLivePhaseOpen
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get prLivePhaseOpen;
+
+  /// prLivePhaseMerged
+  ///
+  /// In en, this message translates to:
+  /// **'Merged'**
+  String get prLivePhaseMerged;
+
+  /// prLivePhaseClosed
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get prLivePhaseClosed;
+
+  /// prLiveReviewApproved
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get prLiveReviewApproved;
+
+  /// prLiveReviewChangesRequested
+  ///
+  /// In en, this message translates to:
+  /// **'Changes requested'**
+  String get prLiveReviewChangesRequested;
+
+  /// prLiveReviewRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Review required'**
+  String get prLiveReviewRequired;
+
+  /// prLiveConflicts
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts'**
+  String get prLiveConflicts;
+
+  /// prLiveChecksPassed
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ✓'**
+  String prLiveChecksPassed(int count);
+
+  /// prLiveChecksPending
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in progress'**
+  String prLiveChecksPending(int count);
+
+  /// prLiveChecksFailed
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ✗'**
+  String prLiveChecksFailed(int count);
+
+  /// prLiveChecksSkipped
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String prLiveChecksSkipped(int count);
+
+  /// prLiveNoChecks
+  ///
+  /// In en, this message translates to:
+  /// **'No checks'**
+  String get prLiveNoChecks;
+
+  /// prLiveLoading
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the status…'**
+  String get prLiveLoading;
+
+  /// prLiveUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the PR status'**
+  String get prLiveUnavailable;
+
+  /// prLiveCheckQueued
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get prLiveCheckQueued;
+
+  /// prLiveCheckRunning
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get prLiveCheckRunning;
+
+  /// prLiveCheckPassed
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get prLiveCheckPassed;
+
+  /// prLiveCheckFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get prLiveCheckFailed;
+
+  /// prLiveCheckSkipped
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get prLiveCheckSkipped;
+
+  /// prReviewNotice
+  ///
+  /// In en, this message translates to:
+  /// **'PR #{number}: {count} new review comments, the session is attending them'**
+  String prReviewNotice(int number, int count);
+
+  /// prReviewNoticeDismiss
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss notice'**
+  String get prReviewNoticeDismiss;
+
+  /// prReviewSessionPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'There are {count} new review comments on PR #{number} ({url}). Attend them following the `github-pr-feedback` skill exactly as it says: investigate each comment against the real code, fix what applies, reply in each thread and push, keeping the skill\'s own preview and approval rules.\n\n{comments}'**
+  String prReviewSessionPrompt(
+    int count,
+    int number,
+    String url,
+    String comments,
+  );
 }
 
 class _AppLocalizationsDelegate

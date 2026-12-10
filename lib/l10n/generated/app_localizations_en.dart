@@ -6310,4 +6310,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agentQuestionAnswerHint => 'or type your answer…';
+
+  @override
+  String get prLivePhaseDraft => 'Draft';
+
+  @override
+  String get prLivePhaseOpen => 'Open';
+
+  @override
+  String get prLivePhaseMerged => 'Merged';
+
+  @override
+  String get prLivePhaseClosed => 'Closed';
+
+  @override
+  String get prLiveReviewApproved => 'Approved';
+
+  @override
+  String get prLiveReviewChangesRequested => 'Changes requested';
+
+  @override
+  String get prLiveReviewRequired => 'Review required';
+
+  @override
+  String get prLiveConflicts => 'Conflicts';
+
+  @override
+  String prLiveChecksPassed(int count) {
+    return '$count ✓';
+  }
+
+  @override
+  String prLiveChecksPending(int count) {
+    return '$count in progress';
+  }
+
+  @override
+  String prLiveChecksFailed(int count) {
+    return '$count ✗';
+  }
+
+  @override
+  String prLiveChecksSkipped(int count) {
+    return '$count skipped';
+  }
+
+  @override
+  String get prLiveNoChecks => 'No checks';
+
+  @override
+  String get prLiveLoading => 'Reading the status…';
+
+  @override
+  String get prLiveUnavailable => 'Could not read the PR status';
+
+  @override
+  String get prLiveCheckQueued => 'Queued';
+
+  @override
+  String get prLiveCheckRunning => 'In progress';
+
+  @override
+  String get prLiveCheckPassed => 'Passed';
+
+  @override
+  String get prLiveCheckFailed => 'Failed';
+
+  @override
+  String get prLiveCheckSkipped => 'Skipped';
+
+  @override
+  String prReviewNotice(int number, int count) {
+    return 'PR #$number: $count new review comments, the session is attending them';
+  }
+
+  @override
+  String get prReviewNoticeDismiss => 'Dismiss notice';
+
+  @override
+  String prReviewSessionPrompt(
+    int count,
+    int number,
+    String url,
+    String comments,
+  ) {
+    return 'There are $count new review comments on PR #$number ($url). Attend them following the `github-pr-feedback` skill exactly as it says: investigate each comment against the real code, fix what applies, reply in each thread and push, keeping the skill\'s own preview and approval rules.\n\n$comments';
+  }
 }

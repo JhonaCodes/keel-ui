@@ -7,6 +7,7 @@ import 'package:keel_core/modules/agents/model/agent.dart';
 import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/confirm_card.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
@@ -389,8 +390,7 @@ class _SessionEntry extends StatelessWidget {
               sidebar.renameSession(project.id, sessionId, name),
           onClose: () => _confirmAndClose(context),
         ),
-        if (item.showsPlan)
-          SessionPlanList(project: project, session: item.session),
+        if (item.showsPlan) _NestedPlan(project: project, item: item),
       ],
     );
   }
@@ -801,4 +801,28 @@ class _ProjectAction {
 
   @override
   int get hashCode => Object.hash(verb, groupId);
+}
+
+/// El plan de una sesión, colgado de ella: sangrado y con una guía vertical
+/// a la izquierda, para que sus tickets (HP-08, HP-14) se lean como parte
+/// de esa sesión y no como sesiones hermanas.
+class _NestedPlan extends StatelessWidget {
+  const _NestedPlan({required this.project, required this.item});
+
+  final Project project;
+  final SidebarSessionItem item;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 22, bottom: 6),
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(left: BorderSide(color: AppColors.rule, width: 1.5)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: SessionPlanList(project: project, session: item.session),
+      ),
+    ),
+  );
 }

@@ -6214,5 +6214,139 @@
   "agentQuestionAnswerHint": "or type your answer…",
   "@agentQuestionAnswerHint": {
     "description": "agentQuestionAnswerHint"
+  },
+  "prLivePhaseDraft": "Draft",
+  "@prLivePhaseDraft": {
+    "description": "prLivePhaseDraft"
+  },
+  "prLivePhaseOpen": "Open",
+  "@prLivePhaseOpen": {
+    "description": "prLivePhaseOpen"
+  },
+  "prLivePhaseMerged": "Merged",
+  "@prLivePhaseMerged": {
+    "description": "prLivePhaseMerged"
+  },
+  "prLivePhaseClosed": "Closed",
+  "@prLivePhaseClosed": {
+    "description": "prLivePhaseClosed"
+  },
+  "prLiveReviewApproved": "Approved",
+  "@prLiveReviewApproved": {
+    "description": "prLiveReviewApproved"
+  },
+  "prLiveReviewChangesRequested": "Changes requested",
+  "@prLiveReviewChangesRequested": {
+    "description": "prLiveReviewChangesRequested"
+  },
+  "prLiveReviewRequired": "Review required",
+  "@prLiveReviewRequired": {
+    "description": "prLiveReviewRequired"
+  },
+  "prLiveConflicts": "Conflicts",
+  "@prLiveConflicts": {
+    "description": "prLiveConflicts"
+  },
+  "prLiveChecksPassed": "{count} ✓",
+  "@prLiveChecksPassed": {
+    "description": "prLiveChecksPassed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prLiveChecksPending": "{count} in progress",
+  "@prLiveChecksPending": {
+    "description": "prLiveChecksPending",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prLiveChecksFailed": "{count} ✗",
+  "@prLiveChecksFailed": {
+    "description": "prLiveChecksFailed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prLiveChecksSkipped": "{count} skipped",
+  "@prLiveChecksSkipped": {
+    "description": "prLiveChecksSkipped",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prLiveNoChecks": "No checks",
+  "@prLiveNoChecks": {
+    "description": "prLiveNoChecks"
+  },
+  "prLiveLoading": "Reading the status…",
+  "@prLiveLoading": {
+    "description": "prLiveLoading"
+  },
+  "prLiveUnavailable": "Could not read the PR status",
+  "@prLiveUnavailable": {
+    "description": "prLiveUnavailable"
+  },
+  "prLiveCheckQueued": "Queued",
+  "@prLiveCheckQueued": {
+    "description": "prLiveCheckQueued"
+  },
+  "prLiveCheckRunning": "In progress",
+  "@prLiveCheckRunning": {
+    "description": "prLiveCheckRunning"
+  },
+  "prLiveCheckPassed": "Passed",
+  "@prLiveCheckPassed": {
+    "description": "prLiveCheckPassed"
+  },
+  "prLiveCheckFailed": "Failed",
+  "@prLiveCheckFailed": {
+    "description": "prLiveCheckFailed"
+  },
+  "prLiveCheckSkipped": "Skipped",
+  "@prLiveCheckSkipped": {
+    "description": "prLiveCheckSkipped"
+  },
+  "prReviewNotice": "PR #{number}: {count} new review comments, the session is attending them",
+  "@prReviewNotice": {
+    "description": "prReviewNotice",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prReviewNoticeDismiss": "Dismiss notice",
+  "@prReviewNoticeDismiss": {
+    "description": "prReviewNoticeDismiss"
+  },
+  "prReviewSessionPrompt": "There are {count} new review comments on PR #{number} ({url}). Attend them following the `github-pr-feedback` skill exactly as it says: investigate each comment against the real code, fix what applies, reply in each thread and push, keeping the skill's own preview and approval rules.\n\n{comments}",
+  "@prReviewSessionPrompt": {
+    "description": "prReviewSessionPrompt",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      },
+      "url": {
+        "type": "String"
+      },
+      "comments": {
+        "type": "String"
+      }
+    }
   }
 }

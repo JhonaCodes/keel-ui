@@ -88,23 +88,34 @@ extension ThreadCrewEntryPresentation on ThreadCrewEntry {
 }
 
 extension SessionThreadTabPresentation on SessionThreadTab {
-  /// «Hilo», «Cambios · 3», «Herramientas · 41».
-  String toLabel(AppLocalizations t, SessionTimelineView? view) => switch ((
-    this,
-    view,
-  )) {
-    (SessionThreadTab.thread, _) => t.threadTabThread,
-    (SessionThreadTab.changes, final SessionTimelineView view)
-        when view.timeline.fileChanges.isNotEmpty =>
-      t.threadTabCount(t.threadTabChanges, view.timeline.fileChanges.length),
-    (SessionThreadTab.changes, _) => t.threadTabChanges,
-    (SessionThreadTab.tools, final SessionTimelineView view)
-        when view.timeline.toolCallCount > 0 =>
-      t.threadTabCount(t.threadTabTools, view.timeline.toolCallCount),
-    (SessionThreadTab.tools, _) => t.threadTabTools,
-    (SessionThreadTab.usage, _) => t.threadTabUsage,
-    (SessionThreadTab.map, _) => t.labelMap,
-    (SessionThreadTab.e2e, _) => t.labelE2e,
+  /// «Hilo», «Cambios», «Herramientas»: el nombre sin la cuenta.
+  String toTitle(AppLocalizations t) => switch (this) {
+    SessionThreadTab.thread => t.threadTabThread,
+    SessionThreadTab.changes => t.threadTabChanges,
+    SessionThreadTab.tools => t.threadTabTools,
+    SessionThreadTab.usage => t.threadTabUsage,
+    SessionThreadTab.map => t.labelMap,
+    SessionThreadTab.e2e => t.labelE2e,
+  };
+
+  /// La cuenta que va en su ficha: archivos cambiados, herramientas usadas.
+  /// Cero cuando no hay nada que contar (y entonces no se dibuja).
+  int toCount(SessionTimelineView? view) => switch ((this, view)) {
+    (SessionThreadTab.changes, final SessionTimelineView view) =>
+      view.timeline.fileChanges.length,
+    (SessionThreadTab.tools, final SessionTimelineView view) =>
+      view.timeline.toolCallCount,
+    _ => 0,
+  };
+
+  /// Un ícono por pestaña, para leerlas de un vistazo.
+  IconData get icon => switch (this) {
+    SessionThreadTab.thread => Icons.forum_outlined,
+    SessionThreadTab.changes => Icons.difference_outlined,
+    SessionThreadTab.tools => Icons.handyman_outlined,
+    SessionThreadTab.usage => Icons.insights_outlined,
+    SessionThreadTab.map => Icons.account_tree_outlined,
+    SessionThreadTab.e2e => Icons.devices_outlined,
   };
 }
 

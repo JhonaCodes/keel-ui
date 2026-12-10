@@ -61,7 +61,11 @@ class WorkflowProgressPanel extends StatelessWidget {
         if (progress.preflightError.isNotEmpty)
           _PanelNote(t.dockFlowPreflightBlocked(progress.preflightError)),
         ...progress.steps.map(
-          (step) => _CapabilityRow(step: step, actions: actions),
+          (step) => _CapabilityRow(
+            step: step,
+            actions: actions,
+            phase: progress.phase,
+          ),
         ),
         if (progress.skills.isNotEmpty) ...[
           _FoldHead(label: t.dockFlowSkills),
@@ -449,7 +453,15 @@ class _FoldHead extends StatelessWidget {
 }
 
 class _CapabilityRow extends StatelessWidget {
-  const _CapabilityRow({required this.step, required this.actions});
+  const _CapabilityRow({
+    required this.step,
+    required this.actions,
+    required this.phase,
+  });
+
+  /// Si el flujo corre, espera al dueño o está en pausa: decide el ícono del
+  /// paso en curso.
+  final FlowPhase phase;
 
   final FlowStep step;
   final _FlowActions actions;
@@ -467,7 +479,11 @@ class _CapabilityRow extends StatelessWidget {
             child: Column(
               children: [
                 const SizedBox(height: 7),
-                _StateGlyph(state: step.state, recovering: step.recovering),
+                _StateGlyph(
+                  state: step.state,
+                  recovering: step.recovering,
+                  phase: phase,
+                ),
                 if (!step.isLast)
                   const Expanded(
                     child: VerticalDivider(width: 1, color: AppColors.rule),
@@ -582,26 +598,45 @@ class _CapabilityRow extends StatelessWidget {
 /// El círculo de estado de un paso: hecho, en curso, recuperándose,
 /// pendiente, bloqueado, opcional o no requerido, cada uno con forma propia.
 class _StateGlyph extends StatelessWidget {
-  const _StateGlyph({required this.state, required this.recovering});
+  const _StateGlyph({
+    required this.state,
+    required this.recovering,
+    required this.phase,
+  });
 
   final FlowStepState state;
   final bool recovering;
+  final FlowPhase phase;
 
   @override
   Widget build(BuildContext context) {
-    return switch (state) {
-      FlowStepState.current => SizedBox.square(
+    return switch ((state, phase)) {
+      // El paso en curso solo gira si el flujo corre: en pausa muestra pausa
+      // y esperándote muestra que espera una respuesta tuya.
+      (FlowStepState.current, FlowPhase.idle) => const _Glyph(
+        border: AppColors.inkSoft,
+        child: Icon(Icons.pause, size: 12, color: AppColors.inkSoft),
+      ),
+      (FlowStepState.current, FlowPhase.waiting) => const _Glyph(
+        border: AppColors.brass,
+        child: Icon(Icons.question_mark, size: 11, color: AppColors.brass),
+      ),
+      (FlowStepState.current, FlowPhase.finished) => const _Glyph(
+        tint: AppColors.added,
+        child: Icon(Icons.check, size: 12, color: AppColors.added),
+      ),
+      (FlowStepState.current, FlowPhase.running) => SizedBox.square(
         dimension: 18,
         child: CircularProgressIndicator(
           strokeWidth: 2,
           color: recovering ? AppColors.removed : AppColors.brass,
         ),
       ),
-      FlowStepState.done => const _Glyph(
+      (FlowStepState.done, _) => const _Glyph(
         tint: AppColors.added,
         child: Icon(Icons.check, size: 12, color: AppColors.added),
       ),
-      FlowStepState.blocked => const _Glyph(
+      (FlowStepState.blocked, _) => const _Glyph(
         fill: AppColors.removed,
         child: Text(
           '!',
@@ -612,9 +647,11 @@ class _StateGlyph extends StatelessWidget {
           ),
         ),
       ),
-      FlowStepState.pending => const _Glyph(border: AppColors.inkSoft),
-      FlowStepState.available => const _Glyph(border: AppColors.brass),
-      FlowStepState.notRequired => const _Glyph(border: AppColors.inkFaint),
+      (FlowStepState.pending, _) => const _Glyph(border: AppColors.inkSoft),
+      (FlowStepState.available, _) => const _Glyph(border: AppColors.brass),
+      (FlowStepState.notRequired, _) => const _Glyph(
+        border: AppColors.inkFaint,
+      ),
     };
   }
 }

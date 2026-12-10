@@ -270,6 +270,9 @@ class FencedBlock extends StatelessWidget {
           source: code,
         ),
         (null, GithubRef.fence) => switch (GithubRef.tryParse(code)) {
+          final GithubRef ref when ref.isPullRequest => PullRequestStatusCard(
+            ref: ref,
+          ),
           final GithubRef ref => GithubRefCard(ref: ref),
           null => CollapsibleCodeBlock(name: name, code: code),
         },
@@ -312,8 +315,8 @@ class InlineCodeChip extends StatelessWidget {
   );
 }
 
-/// «PR #786 · nuimarkets/con-app» con el logo de GitHub y «Abrir», en vez de
-/// la URL suelta en el texto.
+/// «Issue #786 · nuimarkets/con-app» con el logo de GitHub y «Abrir», en vez
+/// de la URL suelta en el texto. Un PR va en vivo: [PullRequestStatusCard].
 class GithubRefCard extends StatelessWidget {
   const GithubRefCard({super.key, required this.ref});
 

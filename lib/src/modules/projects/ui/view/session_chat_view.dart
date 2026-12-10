@@ -43,6 +43,7 @@ import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/session_thread_viewmodel.dart';
 import 'package:keel_core/modules/projects/model/resolution_finding.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/pr_review_notice_bar.dart';
 import 'package:keel_ui/src/modules/workflows/ui/screen/workflow_picker_panel.dart';
 import 'package:keel_ui/src/modules/workflows/viewmodel/workflows_viewmodel.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
@@ -267,6 +268,8 @@ class _ChannelLayout extends StatelessWidget {
         // a decision or missing context to the case owner.
         if (channel.finding case final finding? when chat)
           _FindingBar(finding: finding),
+        // Review comments Keel sent to this session from its pull request.
+        if (chat && session != null) PrReviewNoticeBar(sessionId: session.id),
         // Sin barra de progreso sobre el compositor: que el flujo corre lo
         // dice la línea en vivo del turno, arriba.
         if (chat)

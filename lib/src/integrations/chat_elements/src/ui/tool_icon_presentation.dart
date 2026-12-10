@@ -155,7 +155,8 @@ extension ToolGlyphResolution on String {
     'edit' || 'multiedit' || 'write' || 'notebookedit' || 'apply_patch' =>
       const SymbolToolGlyph(Icons.edit_outlined, ToolGlyphTone.edit),
     'bash' || 'bashoutput' || 'killshell' || 'shell' || 'exec_command' =>
-      const SymbolToolGlyph(Icons.arrow_right, ToolGlyphTone.internal),
+      // `>_` de terminal: el ▸ se confundía con la flecha de desplegar.
+      const SymbolToolGlyph(Icons.terminal, ToolGlyphTone.internal),
     'read' ||
     'read_file' => const SymbolToolGlyph(Icons.notes, ToolGlyphTone.internal),
     'grep' ||

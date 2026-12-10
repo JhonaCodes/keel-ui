@@ -359,28 +359,30 @@ class AgentAnswerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: .stretch,
-      mainAxisSize: .min,
-      spacing: 6,
+    // En fila: el campo y «Responder» a la misma altura. En columna el
+    // botón quedaba aplastado debajo del campo.
+    return Row(
+      spacing: 8,
       children: [
-        TextField(
-          controller: controller,
-          enabled: !isAnswered,
-          minLines: 1,
-          maxLines: 2,
-          style: const TextStyle(fontSize: 12, color: AppColors.ink),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: AppColors.bg,
-            hintText: t.agentQuestionAnswerHint,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.control),
-              borderSide: const BorderSide(color: AppColors.userBubbleBorder),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            enabled: !isAnswered,
+            minLines: 1,
+            maxLines: 2,
+            style: const TextStyle(fontSize: 12, color: AppColors.ink),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: AppColors.bg,
+              hintText: t.agentQuestionAnswerHint,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.control),
+                borderSide: const BorderSide(color: AppColors.userBubbleBorder),
+              ),
             ),
+            onSubmitted: onSubmit,
           ),
-          onSubmitted: onSubmit,
         ),
         FilledButton(
           onPressed: isAnswered ? null : () => onSubmit(controller.text),
@@ -388,11 +390,11 @@ class AgentAnswerField extends StatelessWidget {
             backgroundColor: accent,
             foregroundColor: AppColors.void_,
             shape: AppRadius.control.smoothBorder(),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            minimumSize: Size.zero,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            minimumSize: const Size(0, 38),
             tapTargetSize: .shrinkWrap,
             textStyle: const TextStyle(
-              fontSize: 11.5,
+              fontSize: 12.5,
               fontFamily: AppFonts.mono,
               fontWeight: .w700,
             ),

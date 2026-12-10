@@ -12,6 +12,7 @@ import 'package:keel_ui/src/modules/agents/ui/view/chat_view.dart';
 import 'package:keel_ui/src/modules/assistant/model/assistant_window_state.dart';
 import 'package:keel_ui/src/modules/assistant/service/bridge_chat_actions.dart';
 import 'package:keel_ui/src/modules/assistant/ui/widget/assistant_welcome_card.dart';
+import 'package:keel_ui/src/modules/assistant/ui/widget/conversation_history_menu.dart';
 import 'package:keel_ui/src/modules/assistant/viewmodel/assistant_window_viewmodel.dart';
 
 /// Root widget of the dedicated Keel AI window — a presentation client of
@@ -92,11 +93,13 @@ class _AssistantWindowState extends State<AssistantWindow> {
                     // Visible con una sola: escondido, no había forma de
                     // saber que existe una lista de conversaciones.
                     if (state.sessions.isNotEmpty)
-                      _SessionsMenu(
-                        sessions: state.sessions,
+                      ConversationHistoryMenu(
+                        conversations: state.sessions,
                         selectedId: state.activeAgentId,
                         onSelect: (id) =>
                             unawaited(viewmodel.selectSession(id)),
+                        onDelete: (id) =>
+                            unawaited(viewmodel.deleteSession(id)),
                       ),
                     IconButton(
                       tooltip: t.tooltipNewConversation,
@@ -123,35 +126,6 @@ class _AssistantWindowState extends State<AssistantWindow> {
           ),
         );
       },
-    );
-  }
-}
-
-class _SessionsMenu extends StatelessWidget {
-  const _SessionsMenu({
-    required this.sessions,
-    required this.selectedId,
-    required this.onSelect,
-  });
-
-  final List<AssistantSessionSummary> sessions;
-  final String? selectedId;
-  final ValueChanged<String> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String>(
-      tooltip: 'Conversaciones',
-      icon: const Icon(Icons.history),
-      onSelected: onSelect,
-      itemBuilder: (context) => [
-        for (final session in sessions)
-          CheckedPopupMenuItem(
-            value: session.id,
-            checked: session.id == selectedId,
-            child: Text(session.label),
-          ),
-      ],
     );
   }
 }

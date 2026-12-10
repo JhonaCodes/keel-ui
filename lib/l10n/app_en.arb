@@ -1654,6 +1654,19 @@
   "@dockConversations": {
     "description": "dockConversations"
   },
+  "conversationDelete": "Delete conversation",
+  "@conversationDelete": {
+    "description": "Tooltip and confirmation title for deleting a Keel AI conversation from the history menu"
+  },
+  "conversationDeleteConfirmation": "\"{label}\" and all its messages will be deleted. This can't be undone.",
+  "@conversationDeleteConfirmation": {
+    "description": "Body of the confirmation before deleting a Keel AI conversation",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "dockOpenWindow": "Open in its own window",
   "@dockOpenWindow": {
     "description": "dockOpenWindow"

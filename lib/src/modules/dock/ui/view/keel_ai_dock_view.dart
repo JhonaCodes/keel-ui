@@ -8,6 +8,7 @@ import 'package:keel_ui/src/modules/agents/ui/view/chat_view.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
 import 'package:keel_ui/src/modules/assistant/model/assistant_window_state.dart';
 import 'package:keel_ui/src/modules/assistant/ui/widget/assistant_welcome_card.dart';
+import 'package:keel_ui/src/modules/assistant/ui/widget/conversation_history_menu.dart';
 import 'package:keel_ui/src/modules/dock/model/dock_state.dart';
 import 'package:keel_ui/src/modules/dock/service/keel_ai_dock_actions.dart';
 import 'package:keel_ui/src/modules/dock/ui/widget/dock_header.dart';
@@ -78,20 +79,13 @@ class _KeelAiHeader extends StatelessWidget {
     return DockHeader(
       title: t.dockKeelAiTitle,
       actions: [
-        PopupMenuButton<String>(
-          tooltip: t.dockConversations,
-          icon: const Icon(Icons.history, size: 16),
+        ConversationHistoryMenu(
+          conversations: conversations,
+          selectedId: selectedId,
+          onSelect: viewmodel.selectKeelAiConversation,
+          onDelete: viewmodel.deleteKeelAiConversation,
+          iconSize: 16,
           iconColor: AppColors.inkSoft,
-          onSelected: viewmodel.selectKeelAiConversation,
-          itemBuilder: (context) => [
-            ...conversations.map(
-              (entry) => CheckedPopupMenuItem<String>(
-                value: entry.id,
-                checked: entry.id == selectedId,
-                child: Text(entry.label),
-              ),
-            ),
-          ],
         ),
         DockHeaderAction(
           tooltip: t.tooltipNewConversation,

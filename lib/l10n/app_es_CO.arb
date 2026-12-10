@@ -1309,6 +1309,8 @@
   "dockKeelAiTitle": "Keel AI",
   "dockFlowTitle": "Flujo",
   "dockConversations": "Conversaciones",
+  "conversationDelete": "Eliminar conversación",
+  "conversationDeleteConfirmation": "Se eliminará \"{label}\" con todos sus mensajes. No se puede deshacer.",
   "dockOpenWindow": "Abrir en su propia ventana",
   "dockContextTooltip": "Lo que Keel AI está viendo; quitalo para preguntar sin contexto",
   "dockRemoveContext": "Quitar contexto",

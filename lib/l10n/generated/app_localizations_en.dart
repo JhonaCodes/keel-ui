@@ -3003,6 +3003,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dockConversations => 'Conversations';
 
   @override
+  String get conversationDelete => 'Delete conversation';
+
+  @override
+  String conversationDeleteConfirmation(String label) {
+    return '\"$label\" and all its messages will be deleted. This can\'t be undone.';
+  }
+
+  @override
   String get dockOpenWindow => 'Open in its own window';
 
   @override

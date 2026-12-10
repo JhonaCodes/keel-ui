@@ -3019,6 +3019,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dockConversations => 'Conversaciones';
 
   @override
+  String get conversationDelete => 'Eliminar conversación';
+
+  @override
+  String conversationDeleteConfirmation(String label) {
+    return 'Se eliminará \"$label\" con todos sus mensajes. No se puede deshacer.';
+  }
+
+  @override
   String get dockOpenWindow => 'Abrir en su propia ventana';
 
   @override
@@ -9469,6 +9477,14 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get dockConversations => 'Conversaciones';
+
+  @override
+  String get conversationDelete => 'Eliminar conversación';
+
+  @override
+  String conversationDeleteConfirmation(String label) {
+    return 'Se eliminará \"$label\" con todos sus mensajes. No se puede deshacer.';
+  }
 
   @override
   String get dockOpenWindow => 'Abrir en su propia ventana';

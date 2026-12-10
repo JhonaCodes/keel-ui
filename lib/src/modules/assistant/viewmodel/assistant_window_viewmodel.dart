@@ -87,6 +87,10 @@ class AssistantWindowViewModel extends ViewModel<AssistantWindowState> {
     await _requestState('assistant.selectSession', {'agentId': agentId});
   }
 
+  Future<void> deleteSession(String agentId) async {
+    await _requestState('assistant.deleteAgent', {'agentId': agentId});
+  }
+
   Future<void> _requestState(
     String method,
     Map<String, dynamic> payload,

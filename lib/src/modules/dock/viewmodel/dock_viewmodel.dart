@@ -250,6 +250,17 @@ class DockViewModel extends ViewModel<DockState> {
     _warmKeelAi();
   }
 
+  /// Deletes a Keel AI conversation. When it was the open one, the newest
+  /// that remains opens (or a fresh one): the dock never points at a deleted
+  /// conversation.
+  void deleteKeelAiConversation(String agentId) {
+    _agents.deleteAgent(agentId);
+    if (agentId != data.keelAiAgentId) return;
+    final next = _agents.resolveKeelAiSession();
+    if (next == null) return;
+    selectKeelAiConversation(next);
+  }
+
   void setWithContext(bool value) {
     updateState(data.copyWith(withContext: value));
   }

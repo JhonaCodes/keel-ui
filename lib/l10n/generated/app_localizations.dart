@@ -5277,6 +5277,18 @@ abstract class AppLocalizations {
   /// **'Conversations'**
   String get dockConversations;
 
+  /// Tooltip and confirmation title for deleting a Keel AI conversation from the history menu
+  ///
+  /// In en, this message translates to:
+  /// **'Delete conversation'**
+  String get conversationDelete;
+
+  /// Body of the confirmation before deleting a Keel AI conversation
+  ///
+  /// In en, this message translates to:
+  /// **'\"{label}\" and all its messages will be deleted. This can\'t be undone.'**
+  String conversationDeleteConfirmation(String label);
+
   /// dockOpenWindow
   ///
   /// In en, this message translates to:

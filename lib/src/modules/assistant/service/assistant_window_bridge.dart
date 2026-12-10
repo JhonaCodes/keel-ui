@@ -282,8 +282,12 @@ class AssistantWindowBridge {
       case 'deleteAgent':
         _agents.deleteAgent(agentId!);
         // Never leave the window pointing at a ghost: fall through to the
-        // most recent surviving session (or a fresh one).
-        _activeAgentId = _agents.resolveKeelAiSession();
+        // most recent surviving session (or a fresh one). Deleting another
+        // one from the history keeps the open one where it is.
+        if (agentId == _activeAgentId) {
+          _activeAgentId = _agents.resolveKeelAiSession();
+          _warmActiveSession();
+        }
         return _encodeWireState();
 
       case 'newSession':

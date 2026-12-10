@@ -81,11 +81,26 @@ class _OwnerLine extends StatelessWidget {
       children: [
         AgentBadge(badge: owner, size: 16),
         Flexible(
-          child: Text(
-            step.toOwnerLine(AppLocalizations.of(context)),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                // El nombre en el color de su sigla: se reconoce de un vistazo.
+                TextSpan(
+                  text: owner.name,
+                  style: TextStyle(color: owner.color, fontWeight: .w500),
+                ),
+                TextSpan(
+                  text: step.toOwnerExtras(AppLocalizations.of(context)),
+                ),
+              ],
+            ),
             maxLines: 1,
             overflow: .ellipsis,
-            style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+            style: const TextStyle(
+              fontSize: 11.5,
+              color: AppColors.inkSoft,
+              fontWeight: AppWeights.secondary,
+            ),
           ),
         ),
       ],

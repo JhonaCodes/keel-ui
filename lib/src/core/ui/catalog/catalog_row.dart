@@ -169,7 +169,11 @@ class _CatalogRowTitle extends StatelessWidget {
         meta,
         maxLines: 1,
         overflow: .ellipsis,
-        style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+        style: const TextStyle(
+          fontSize: 11.5,
+          color: AppColors.inkSoft,
+          fontWeight: AppWeights.secondary,
+        ),
       ),
     ],
   );

@@ -67,6 +67,7 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
                   fontSize: 12.5 * widget.fontScale,
                   height: 1.45,
                   color: AppColors.inkSoft,
+                  fontWeight: AppWeights.secondary,
                 ),
               ),
             ),
@@ -130,6 +131,7 @@ class _ThoughtToggleState extends State<_ThoughtToggle> {
                   style: TextStyle(
                     fontSize: 12 * widget.fontScale,
                     color: color,
+                    fontWeight: AppWeights.faint,
                   ),
                 ),
               ],

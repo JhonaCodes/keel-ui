@@ -424,7 +424,11 @@ class _Count extends StatelessWidget {
           TextSpan(text: parts.after),
         ],
       ),
-      style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+      style: const TextStyle(
+        fontSize: 11.5,
+        color: AppColors.inkSoft,
+        fontWeight: AppWeights.secondary,
+      ),
     );
   }
 }

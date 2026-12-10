@@ -19,6 +19,14 @@ abstract final class AppFonts {
 /// abren algo) es un rectángulo con esquinas suaves; lo que informa un
 /// estado («in use», «pendiente», «conectado») es una pastilla. Antes estaba
 /// al revés y no se distinguía qué se podía tocar.
+/// Los pesos de la letra. Lo secundario (argumentos, datos, duraciones) va
+/// más fino que el texto principal para que se lea como subtexto; lo de
+/// fondo (el razonamiento) más fino todavía.
+abstract final class AppWeights {
+  static const FontWeight secondary = FontWeight.w300;
+  static const FontWeight faint = FontWeight.w200;
+}
+
 abstract final class AppRadius {
   static const double control = 8;
   static const double pill = 999;

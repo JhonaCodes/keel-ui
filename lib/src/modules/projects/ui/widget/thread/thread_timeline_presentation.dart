@@ -65,6 +65,12 @@ extension ThreadStepPresentation on ThreadStep {
   };
 
   /// «planner · 9 herramientas · 1 subagente».
+  /// Lo que sigue al nombre del dueño: « · 12 herramientas · 2 subagentes».
+  String toOwnerExtras(AppLocalizations t) => [
+    if (toolRows.isNotEmpty) t.threadToolCount(toolRows.length),
+    if (subagents.isNotEmpty) t.threadSubagentCount(subagents.length),
+  ].map((part) => ' · $part').join();
+
   String toOwnerLine(AppLocalizations t) => [
     ?owner?.name,
     if (toolRows.isNotEmpty) t.threadToolCount(toolRows.length),

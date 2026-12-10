@@ -171,7 +171,11 @@ class _CrewChip extends StatelessWidget {
                 AgentBadge(badge: entry.badge),
                 Text(
                   entry.badge.name,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.ink),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: entry.badge.color,
+                    fontWeight: .w500,
+                  ),
                 ),
                 if (tag.isNotEmpty)
                   Text(

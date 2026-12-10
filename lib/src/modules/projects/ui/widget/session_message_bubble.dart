@@ -334,10 +334,10 @@ class _ByLine extends StatelessWidget {
         AgentBadge(badge: author),
         Text(
           author.name,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             fontWeight: .w600,
-            color: AppColors.ink,
+            color: author.color,
           ),
         ),
         if (row.askedBy case final askedBy?)

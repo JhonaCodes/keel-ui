@@ -678,7 +678,11 @@ class _Count extends StatelessWidget {
         const SizedBox(width: 3),
         Text(
           label,
-          style: TextStyle(fontFamily: AppFonts.mono, fontSize: 9.5, color: tint),
+          style: TextStyle(
+            fontFamily: AppFonts.mono,
+            fontSize: 9.5,
+            color: tint,
+          ),
         ),
       ],
     );

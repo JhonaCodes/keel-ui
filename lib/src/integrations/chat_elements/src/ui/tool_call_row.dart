@@ -112,6 +112,7 @@ class _ToolCallLine extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.inkSoft,
+                            fontWeight: AppWeights.secondary,
                           ),
                         ),
                       ),

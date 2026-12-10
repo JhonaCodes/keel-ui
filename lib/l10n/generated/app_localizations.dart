@@ -10274,6 +10274,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick an agent to see only their part of the thread.'**
   String get threadCrewPanelHint;
+
+  /// diagramDefaultTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Diagram'**
+  String get diagramDefaultTitle;
+
+  /// diagramExpand
+  ///
+  /// In en, this message translates to:
+  /// **'⤢ expand'**
+  String get diagramExpand;
+
+  /// diagramExpandTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Open the full diagram, with zoom'**
+  String get diagramExpandTooltip;
+
+  /// diagramShowAll
+  ///
+  /// In en, this message translates to:
+  /// **'⤢ see all'**
+  String get diagramShowAll;
+
+  /// diagramSavePng
+  ///
+  /// In en, this message translates to:
+  /// **'↓ PNG'**
+  String get diagramSavePng;
+
+  /// diagramCopy
+  ///
+  /// In en, this message translates to:
+  /// **'⧉ copy'**
+  String get diagramCopy;
+
+  /// diagramCopied
+  ///
+  /// In en, this message translates to:
+  /// **'✓ copied'**
+  String get diagramCopied;
+
+  /// diagramCopyTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the mermaid source'**
+  String get diagramCopyTooltip;
+
+  /// diagramFileName
+  ///
+  /// In en, this message translates to:
+  /// **'diagram.png'**
+  String get diagramFileName;
+
+  /// diagramPanelHint
+  ///
+  /// In en, this message translates to:
+  /// **'drag or scroll to move · pinch or use the wheel to zoom'**
+  String get diagramPanelHint;
+
+  /// githubRefPull
+  ///
+  /// In en, this message translates to:
+  /// **'PR #{number}'**
+  String githubRefPull(int number);
+
+  /// githubRefIssue
+  ///
+  /// In en, this message translates to:
+  /// **'Issue #{number}'**
+  String githubRefIssue(int number);
 }
 
 class _AppLocalizationsDelegate

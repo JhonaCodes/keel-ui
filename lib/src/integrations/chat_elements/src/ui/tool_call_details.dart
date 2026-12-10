@@ -4,13 +4,14 @@ import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/model/thread_tool_row.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/ui/chat_elements_presentation.dart';
-import 'package:keel_ui/src/integrations/chat_elements/src/ui/tool_icon.dart';
+import 'package:keel_ui/src/shared/num_extension.dart';
 
-/// Una llamada entera, en el panel lateral: el nombre crudo, sobre qué
-/// actuó completo (el comando, la ruta, la búsqueda), cómo terminó con su
-/// resumen, cuándo empezó y cuánto tardó.
-class ToolCallPanel extends StatelessWidget {
-  const ToolCallPanel({super.key, required this.row});
+/// Una llamada entera, desplegada debajo de su fila: sobre qué actuó
+/// completo (el comando, la ruta, la búsqueda), cómo terminó con su resumen,
+/// cuándo empezó y cuánto tardó. Se abre y se cierra con un clic en la fila,
+/// sin panel lateral: lo que se lee queda junto a lo demás del hilo.
+class ToolCallDetails extends StatelessWidget {
+  const ToolCallDetails({super.key, required this.row});
 
   final ThreadToolRow row;
 
@@ -18,24 +19,19 @@ class ToolCallPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final call = row.call;
-    return Scaffold(
-      backgroundColor: AppColors.panel,
-      appBar: AppBar(
-        backgroundColor: AppColors.panel,
-        titleSpacing: 0,
-        title: Row(
-          spacing: 10,
-          children: [
-            ToolIcon(name: call.name, server: call.server, size: 20),
-            Flexible(child: Text(row.title, maxLines: 1, overflow: .ellipsis)),
-          ],
+    return Container(
+      margin: const EdgeInsets.fromLTRB(30, 2, 4, 8),
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
+      decoration: ShapeDecoration(
+        color: AppColors.panel,
+        shape: AppRadius.control.smoothBorder(
+          side: const BorderSide(color: AppColors.rule),
         ),
       ),
-      body: SelectionArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+      child: SelectionArea(
+        child: Column(
+          crossAxisAlignment: .stretch,
           children: [
-            _PanelField(label: t.threadToolPanelName, value: call.name),
             if (call.target.isNotEmpty)
               _PanelField(
                 label: t.threadToolPanelTarget,
@@ -43,26 +39,25 @@ class ToolCallPanel extends StatelessWidget {
                 isCode: true,
               ),
             _PanelField(
-              label: t.threadToolPanelStatus,
-              value: row.toStatusLabel(t),
-              ink: row.outcomeInk,
-            ),
-            _PanelField(
               label: t.threadToolPanelResult,
               value: call.resultSummary.isEmpty
                   ? t.threadToolPanelNoResult
                   : call.resultSummary,
               isCode: call.resultSummary.isNotEmpty,
+              ink: call.resultSummary.isEmpty
+                  ? AppColors.inkSoft
+                  : AppColors.ink,
             ),
             _PanelField(
-              label: t.threadToolPanelStarted,
-              value: row.toStartedLabel(t),
+              label: t.threadToolPanelStatus,
+              value: [
+                row.toStatusLabel(t),
+                row.toStartedLabel(t),
+                if (call.durationMs case final durationMs?)
+                  durationMs.toToolDuration(t),
+              ].join(' · '),
+              ink: row.outcomeInk,
             ),
-            if (call.durationMs case final durationMs?)
-              _PanelField(
-                label: t.threadToolPanelDuration,
-                value: durationMs.toToolDuration(t),
-              ),
           ],
         ),
       ),
@@ -87,15 +82,15 @@ class _PanelField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16),
+    padding: const EdgeInsets.only(top: 10),
     child: Column(
       crossAxisAlignment: .start,
-      spacing: 6,
+      spacing: 4,
       children: [
         Text(
           label,
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: .w600,
             color: AppColors.inkSoft,
           ),
@@ -103,7 +98,7 @@ class _PanelField extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 12,
             height: 1.5,
             color: ink,
             fontFamily: isCode ? AppFonts.mono : null,

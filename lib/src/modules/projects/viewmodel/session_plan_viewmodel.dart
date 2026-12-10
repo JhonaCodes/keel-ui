@@ -140,7 +140,23 @@ class SessionPlanViewModel extends ViewModel<SessionPlanState> {
           SessionThreadViewModel.stepTitleOf(workflow, node.id, node),
       ],
       selectedItemId: data.selectedOf(session.id),
+      workDir: _workDirOf(session, project.workingDirectory),
     );
+  }
+
+  static final _cdPattern = RegExp(r'^\s*cd\s+("([^"]+)"|(\S+))\s*(&&|;|$)');
+
+  /// El worktree de la sesión: los agentes entran con `cd <dir> && …` en
+  /// cada comando, así que el último `cd` absoluto es dónde trabaja ahora.
+  String _workDirOf(Session session, String projectDir) {
+    for (final message in session.messages.reversed) {
+      for (final call in message.toolCalls.reversed) {
+        final match = _cdPattern.firstMatch(call.target);
+        final dir = match?.group(2) ?? match?.group(3) ?? '';
+        if (dir.startsWith('/')) return dir;
+      }
+    }
+    return projectDir;
   }
 
   /// Abre o pliega el grupo de [ticketKey].

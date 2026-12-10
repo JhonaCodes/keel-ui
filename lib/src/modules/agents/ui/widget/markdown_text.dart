@@ -3,6 +3,9 @@ import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_core/core/services/external_link_service.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/shared/num_extension.dart';
+import 'package:keel_ui/src/modules/agents/model/github_ref.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/modules/agents/model/counterfactual_entry.dart';
 import 'package:keel_ui/src/modules/agents/model/markdown_table.dart';
@@ -37,7 +40,8 @@ import 'package:keel_core/shared/shared.dart';
 ///   sintaxis de enlace, y las que importan llegan crudas: el PR que abre el
 ///   último paso viene tal como lo imprime `gh`.
 /// - **Los diagramas.** Un bloque ```mermaid o ```svg se dibuja en vez de
-///   mostrarse como código.
+///   mostrarse como código, en su tarjeta; el renglón corto que lo
+///   presenta («Lógica del plan») pasa a ser el título de la tarjeta.
 /// - **Los reportes.** Un ```cobertura se dibuja como la matriz de áreas
 ///   —todos los del mensaje juntos en una sola— y los bloques de
 ///   declaración (```plan, ```agente, ```regla…) como tarjeta con sus
@@ -72,7 +76,9 @@ class MarkdownText extends StatelessWidget {
       text
           .toRenderableMarkdown()
           .withMergedCoverageFences()
-          .withTablesAsFences(),
+          .withTablesAsFences()
+          .withGithubRefsAsFences()
+          .withTitledDiagrams(),
     );
 
     return GptMarkdownTheme(
@@ -245,7 +251,7 @@ class FencedBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      switch ((ReportFenceKind.fromFence(name), name.trim().toLowerCase())) {
+      switch ((ReportFenceKind.fromFence(name), name.fenceLanguage)) {
         (ReportFenceKind.coverage, _) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: CoverageMatrixCard(items: code.toCoverageItems()),
@@ -263,8 +269,15 @@ class FencedBlock extends StatelessWidget {
           fence: ReportFence.parse(kind, code),
           source: code,
         ),
+        (null, GithubRef.fence) => switch (GithubRef.tryParse(code)) {
+          final GithubRef ref => GithubRefCard(ref: ref),
+          null => CollapsibleCodeBlock(name: name, code: code),
+        },
         (null, _svgFence) when closed => SvgDiagram(code: code),
-        (null, _mermaidFence) when closed => MermaidDiagram(code: code),
+        (null, _mermaidFence) when closed => MermaidDiagram(
+          code: code,
+          title: name.fenceTitle,
+        ),
         (null, _) => CollapsibleCodeBlock(name: name, code: code),
       };
 
@@ -297,4 +310,72 @@ class InlineCodeChip extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// «PR #786 · nuimarkets/con-app» con el logo de GitHub y «Abrir», en vez de
+/// la URL suelta en el texto.
+class GithubRefCard extends StatelessWidget {
+  const GithubRefCard({super.key, required this.ref});
+
+  final GithubRef ref;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        decoration: ShapeDecoration(
+          color: AppColors.panel,
+          shape: AppRadius.control.smoothBorder(
+            side: const BorderSide(color: AppColors.rule),
+          ),
+        ),
+        child: Row(
+          spacing: 10,
+          children: [
+            const ToolIcon(name: 'github', server: 'github', size: 20),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: ref.isPullRequest
+                          ? t.githubRefPull(ref.number)
+                          : t.githubRefIssue(ref.number),
+                      style: const TextStyle(fontWeight: .w600),
+                    ),
+                    TextSpan(
+                      text: '  ${ref.owner}/${ref.repo}',
+                      style: const TextStyle(color: AppColors.inkSoft),
+                    ),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
+              ),
+            ),
+            OutlinedButton(
+              onPressed: () => openExternalUrl(ref.url),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.ink,
+                side: const BorderSide(color: AppColors.userBubbleBorder),
+                minimumSize: const Size(0, 28),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: AppRadius.control.smoothBorder(),
+                textStyle: const TextStyle(
+                  fontFamily: AppFonts.mono,
+                  fontSize: 11.5,
+                  fontWeight: .w600,
+                ),
+              ),
+              child: Text(t.buttonOpen, maxLines: 1, softWrap: false),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

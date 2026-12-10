@@ -6252,4 +6252,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get threadCrewPanelHint =>
       'Pick an agent to see only their part of the thread.';
+
+  @override
+  String get diagramDefaultTitle => 'Diagram';
+
+  @override
+  String get diagramExpand => '⤢ expand';
+
+  @override
+  String get diagramExpandTooltip => 'Open the full diagram, with zoom';
+
+  @override
+  String get diagramShowAll => '⤢ see all';
+
+  @override
+  String get diagramSavePng => '↓ PNG';
+
+  @override
+  String get diagramCopy => '⧉ copy';
+
+  @override
+  String get diagramCopied => '✓ copied';
+
+  @override
+  String get diagramCopyTooltip => 'Copy the mermaid source';
+
+  @override
+  String get diagramFileName => 'diagram.png';
+
+  @override
+  String get diagramPanelHint =>
+      'drag or scroll to move · pinch or use the wheel to zoom';
+
+  @override
+  String githubRefPull(int number) {
+    return 'PR #$number';
+  }
+
+  @override
+  String githubRefIssue(int number) {
+    return 'Issue #$number';
+  }
 }

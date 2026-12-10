@@ -6310,6 +6310,47 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get threadCrewPanelHint =>
       'Elige un agente para ver solo lo suyo en el hilo.';
+
+  @override
+  String get diagramDefaultTitle => 'Diagrama';
+
+  @override
+  String get diagramExpand => '⤢ ampliar';
+
+  @override
+  String get diagramExpandTooltip => 'Ver el diagrama completo, con zoom';
+
+  @override
+  String get diagramShowAll => '⤢ ver completo';
+
+  @override
+  String get diagramSavePng => '↓ PNG';
+
+  @override
+  String get diagramCopy => '⧉ copiar';
+
+  @override
+  String get diagramCopied => '✓ copiado';
+
+  @override
+  String get diagramCopyTooltip => 'Copiar el código mermaid';
+
+  @override
+  String get diagramFileName => 'diagrama.png';
+
+  @override
+  String get diagramPanelHint =>
+      'arrastra o desliza para moverte · pellizca o usa la rueda para acercar';
+
+  @override
+  String githubRefPull(int number) {
+    return 'PR #$number';
+  }
+
+  @override
+  String githubRefIssue(int number) {
+    return 'Issue #$number';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -12618,4 +12659,45 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   @override
   String get threadCrewPanelHint =>
       'Elige un agente para ver solo lo suyo en el hilo.';
+
+  @override
+  String get diagramDefaultTitle => 'Diagrama';
+
+  @override
+  String get diagramExpand => '⤢ ampliar';
+
+  @override
+  String get diagramExpandTooltip => 'Ver el diagrama completo, con zoom';
+
+  @override
+  String get diagramShowAll => '⤢ ver completo';
+
+  @override
+  String get diagramSavePng => '↓ PNG';
+
+  @override
+  String get diagramCopy => '⧉ copiar';
+
+  @override
+  String get diagramCopied => '✓ copiado';
+
+  @override
+  String get diagramCopyTooltip => 'Copiar el código mermaid';
+
+  @override
+  String get diagramFileName => 'diagrama.png';
+
+  @override
+  String get diagramPanelHint =>
+      'arrastra o desliza para moverte · pellizca o usa la rueda para acercar';
+
+  @override
+  String githubRefPull(int number) {
+    return 'PR #$number';
+  }
+
+  @override
+  String githubRefIssue(int number) {
+    return 'Issue #$number';
+  }
 }

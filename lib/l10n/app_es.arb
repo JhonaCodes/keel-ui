@@ -2141,5 +2141,17 @@
   "closingToolMcp": "MCP",
   "closingToolKeel": "Keel",
   "threadCrewAll": "Equipo · {count}",
-  "threadCrewPanelHint": "Elige un agente para ver solo lo suyo en el hilo."
+  "threadCrewPanelHint": "Elige un agente para ver solo lo suyo en el hilo.",
+  "diagramDefaultTitle": "Diagrama",
+  "diagramExpand": "⤢ ampliar",
+  "diagramExpandTooltip": "Ver el diagrama completo, con zoom",
+  "diagramShowAll": "⤢ ver completo",
+  "diagramSavePng": "↓ PNG",
+  "diagramCopy": "⧉ copiar",
+  "diagramCopied": "✓ copiado",
+  "diagramCopyTooltip": "Copiar el código mermaid",
+  "diagramFileName": "diagrama.png",
+  "diagramPanelHint": "arrastra o desliza para moverte · pellizca o usa la rueda para acercar",
+  "githubRefPull": "PR #{number}",
+  "githubRefIssue": "Issue #{number}"
 }

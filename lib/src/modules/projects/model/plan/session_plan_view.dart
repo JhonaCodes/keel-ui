@@ -19,6 +19,7 @@ class SessionPlanView {
     this.discarded = 0,
     this.chain = const [],
     this.selectedItemId,
+    this.workDir = '',
   });
 
   final String projectId;
@@ -41,6 +42,10 @@ class SessionPlanView {
   /// La tarea abierta en el detalle, resaltada en la lista.
   final String? selectedItemId;
 
+  /// Dónde trabaja la sesión: el worktree al que hizo `cd` por última vez,
+  /// o el directorio del proyecto.
+  final String workDir;
+
   bool get isEmpty => loose.isEmpty && groups.isEmpty;
 
   /// Nada por hacer: todo hecho o descartado.
@@ -62,6 +67,7 @@ class SessionPlanView {
     int? discarded,
     List<String>? chain,
     String? selectedItemId,
+    String? workDir,
   }) => SessionPlanView(
     projectId: projectId ?? this.projectId,
     sessionId: sessionId ?? this.sessionId,
@@ -73,6 +79,7 @@ class SessionPlanView {
     discarded: discarded ?? this.discarded,
     chain: chain ?? this.chain,
     selectedItemId: selectedItemId ?? this.selectedItemId,
+    workDir: workDir ?? this.workDir,
   );
 
   @override
@@ -88,7 +95,8 @@ class SessionPlanView {
           total == other.total &&
           discarded == other.discarded &&
           CollectionEquality.list(chain, other.chain) &&
-          selectedItemId == other.selectedItemId;
+          selectedItemId == other.selectedItemId &&
+          workDir == other.workDir;
 
   @override
   int get hashCode => Object.hash(
@@ -102,5 +110,6 @@ class SessionPlanView {
     discarded,
     Object.hashAll(chain),
     selectedItemId,
+    workDir,
   );
 }

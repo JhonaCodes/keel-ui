@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui';
 
 /// Qué diagrama se pidió y con qué colores: dos pedidos iguales dan la misma
 /// imagen.
@@ -19,7 +20,9 @@ class MermaidRender {
   final int width;
   final int height;
 
-  double get aspectRatio => height == 0 ? 1 : width / height;
+  /// El tamaño del PNG, que es el natural del diagrama: mermaid.ink lo
+  /// dibuja a un píxel por punto.
+  Size get size => Size(width.toDouble(), height.toDouble());
 
   @override
   bool operator ==(Object other) =>

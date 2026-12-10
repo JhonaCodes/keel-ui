@@ -3,6 +3,7 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_core/core/services/mermaid_render_service.dart';
 import 'package:keel_ui/src/modules/agents/model/mermaid_render.dart';
+import 'package:keel_ui/src/modules/agents/service/mermaid_ink_theme.dart';
 
 /// Los diagramas ya dibujados en esta corrida de la app.
 ///
@@ -13,6 +14,9 @@ import 'package:keel_ui/src/modules/agents/model/mermaid_render.dart';
 /// Con esto, el segundo dibujo es inmediato y ya sabe su alto.
 ///
 /// Un pedido que falla no se queda: el próximo intento vuelve a pedirlo.
+///
+/// Solo llegan acá los diagramas que no se dibujan en la app (todo lo que
+/// no es un flowchart): se piden con el tema oscuro de Keel.
 class MermaidRenderCache {
   static const _capacity = 48;
 
@@ -31,7 +35,7 @@ class MermaidRenderCache {
   Future<MermaidRender> _load(MermaidRenderKey key) async {
     try {
       final bytes = await renderMermaidPng(
-        key.code,
+        key.code.toMermaidInkPayload(),
         dark: key.dark,
         backgroundHex: key.backgroundHex,
       );

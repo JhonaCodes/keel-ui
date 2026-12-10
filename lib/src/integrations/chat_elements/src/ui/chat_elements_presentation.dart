@@ -45,6 +45,12 @@ extension ToolRowTagPresentation on ToolRowTag {
 }
 
 extension ThreadToolRowPresentation on ThreadToolRow {
+  /// La clave con que se recuerda si la llamada está desplegada: el id del
+  /// proveedor o, si no vino, cuándo empezó.
+  String get detailKey => call.id.isEmpty
+      ? 'tool:${call.name}:${call.startedAt.microsecondsSinceEpoch}'
+      : 'tool:${call.id}';
+
   /// «Bash», «linear · get_issue», «Skill».
   String get title => switch (category) {
     ThreadToolCategory.mcp || ThreadToolCategory.keel

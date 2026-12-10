@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_core/modules/projects/model/project.dart';
@@ -68,6 +69,7 @@ class _DetailLayout extends StatelessWidget {
               spacing: 14,
               children: [
                 _DetailTitle(task: task),
+                if (plan.workDir.isNotEmpty) _WorkDirLine(path: plan.workDir),
                 MarkdownText(
                   task.item.text,
                   color: AppColors.ink,
@@ -82,6 +84,61 @@ class _DetailLayout extends StatelessWidget {
         _DetailActions(plan: plan, task: task),
       ],
     ),
+  );
+}
+
+/// El worktree de la sesión bajo el título, en una línea y con copiar:
+/// para reusarlo (abrirlo, pasárselo a otra sesión).
+class _WorkDirLine extends StatefulWidget {
+  const _WorkDirLine({required this.path});
+
+  final String path;
+
+  @override
+  State<_WorkDirLine> createState() => _WorkDirLineState();
+}
+
+class _WorkDirLineState extends State<_WorkDirLine> {
+  /// Solo presentación: el ✓ un momento después de copiar.
+  bool _copied = false;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.path));
+    if (!mounted) return;
+    setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 6,
+    children: [
+      const Icon(
+        Icons.account_tree_outlined,
+        size: 14,
+        color: AppColors.inkSoft,
+      ),
+      Expanded(
+        child: Tooltip(
+          message: widget.path,
+          child: Text(
+            widget.path,
+            maxLines: 1,
+            overflow: .ellipsis,
+            style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+          ),
+        ),
+      ),
+      IconButton(
+        tooltip: AppLocalizations.of(context).chatCopy,
+        onPressed: _copy,
+        iconSize: 14,
+        visualDensity: .compact,
+        constraints: const BoxConstraints.tightFor(width: 26, height: 26),
+        padding: .zero,
+        color: _copied ? AppColors.added : AppColors.inkSoft,
+        icon: Icon(_copied ? Icons.check : Icons.copy_rounded),
+      ),
+    ],
   );
 }
 

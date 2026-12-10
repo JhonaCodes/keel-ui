@@ -6128,5 +6128,63 @@
   "threadCrewPanelHint": "Pick an agent to see only their part of the thread.",
   "@threadCrewPanelHint": {
     "description": "threadCrewPanelHint"
+  },
+  "diagramDefaultTitle": "Diagram",
+  "@diagramDefaultTitle": {
+    "description": "diagramDefaultTitle"
+  },
+  "diagramExpand": "⤢ expand",
+  "@diagramExpand": {
+    "description": "diagramExpand"
+  },
+  "diagramExpandTooltip": "Open the full diagram, with zoom",
+  "@diagramExpandTooltip": {
+    "description": "diagramExpandTooltip"
+  },
+  "diagramShowAll": "⤢ see all",
+  "@diagramShowAll": {
+    "description": "diagramShowAll"
+  },
+  "diagramSavePng": "↓ PNG",
+  "@diagramSavePng": {
+    "description": "diagramSavePng"
+  },
+  "diagramCopy": "⧉ copy",
+  "@diagramCopy": {
+    "description": "diagramCopy"
+  },
+  "diagramCopied": "✓ copied",
+  "@diagramCopied": {
+    "description": "diagramCopied"
+  },
+  "diagramCopyTooltip": "Copy the mermaid source",
+  "@diagramCopyTooltip": {
+    "description": "diagramCopyTooltip"
+  },
+  "diagramFileName": "diagram.png",
+  "@diagramFileName": {
+    "description": "diagramFileName"
+  },
+  "diagramPanelHint": "drag or scroll to move · pinch or use the wheel to zoom",
+  "@diagramPanelHint": {
+    "description": "diagramPanelHint"
+  },
+  "githubRefPull": "PR #{number}",
+  "@githubRefPull": {
+    "description": "githubRefPull",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "githubRefIssue": "Issue #{number}",
+  "@githubRefIssue": {
+    "description": "githubRefIssue",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -14,6 +14,10 @@ import 'package:keel_ui/src/modules/dock/ui/view/flow_dock_view.dart';
 import 'package:keel_ui/src/modules/dock/ui/view/keel_ai_dock_view.dart';
 import 'package:keel_ui/src/modules/dock/ui/widget/dock_toolbar.dart';
 import 'package:keel_ui/src/modules/dock/viewmodel/dock_viewmodel.dart';
+import 'package:keel_ui/src/modules/keel_approvals/model/approvals_state.dart';
+import 'package:keel_ui/src/modules/keel_approvals/ui/view/approvals_dock_view.dart';
+import 'package:keel_ui/src/modules/keel_approvals/ui/widget/approval_toast.dart';
+import 'package:keel_ui/src/modules/keel_approvals/viewmodel/approvals_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/workspace/model/workspace_lens.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
@@ -85,6 +89,9 @@ class _DockShellState extends State<DockShell> {
 /// El área que navega. Ve su propio ancho como el de la ventana: los
 /// paneles laterales miden su lugar con `MediaQuery`, y sin esto se
 /// calcularían contra un ancho que incluye la columna.
+///
+/// Abajo a la derecha, encima de todo lo que navega pero sin tapar la
+/// columna, el aviso de una aprobación nueva.
 class _WorkArea extends StatelessWidget {
   const _WorkArea({required this.child});
 
@@ -97,7 +104,12 @@ class _WorkArea extends StatelessWidget {
         data: MediaQuery.of(
           context,
         ).copyWith(size: Size(constraints.maxWidth, constraints.maxHeight)),
-        child: child,
+        child: Stack(
+          children: [
+            Positioned.fill(child: child),
+            const Positioned(right: 16, bottom: 16, child: ApprovalToastHost()),
+          ],
+        ),
       ),
     );
   }
@@ -151,25 +163,35 @@ class _DockSideContent extends StatelessWidget {
                     >(
                       viewmodel: AutomodeService.instance.notifier,
                       build: (automode, automodeViewModel, keepAutomode) =>
-                          Material(
-                            color: AppColors.panel,
-                            child: Row(
-                              crossAxisAlignment: .stretch,
-                              children: [
-                                _DockColumn(
-                                  dock: dock,
-                                  flow: viewmodel.flowContent,
-                                  contextLabel: viewmodel.contextLabel,
+                          ReactiveViewModelBuilder<
+                            ApprovalsViewModel,
+                            ApprovalsState
+                          >(
+                            viewmodel: ApprovalsService.instance.notifier,
+                            build: (approvals, approvalsViewModel, keep) =>
+                                Material(
+                                  color: AppColors.panel,
+                                  child: Row(
+                                    crossAxisAlignment: .stretch,
+                                    children: [
+                                      _DockColumn(
+                                        dock: dock,
+                                        flow: viewmodel.flowContent,
+                                        contextLabel: viewmodel.contextLabel,
+                                      ),
+                                      DockToolbar(
+                                        panel: dock.panel,
+                                        unreadKeelAi:
+                                            viewmodel.unreadKeelAiReplies,
+                                        flowSignal: viewmodel.flowSignal,
+                                        waitingTickets:
+                                            automodeViewModel.waitingCount,
+                                        pendingApprovals:
+                                            approvals.pendingCount,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                DockToolbar(
-                                  panel: dock.panel,
-                                  unreadKeelAi: viewmodel.unreadKeelAiReplies,
-                                  flowSignal: viewmodel.flowSignal,
-                                  waitingTickets:
-                                      automodeViewModel.waitingCount,
-                                ),
-                              ],
-                            ),
                           ),
                     );
                   },
@@ -224,6 +246,7 @@ class _DockColumn extends StatelessWidget {
                 ),
                 DockPanel.flow => FlowDockView(content: flow),
                 DockPanel.automode => const AutomodeDockView(),
+                DockPanel.keel => const ApprovalsDockView(),
                 DockPanel.none => const SizedBox.shrink(),
               },
             ),

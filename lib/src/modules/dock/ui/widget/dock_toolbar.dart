@@ -16,6 +16,7 @@ class DockToolbar extends StatelessWidget {
     required this.unreadKeelAi,
     required this.flowSignal,
     required this.waitingTickets,
+    required this.pendingApprovals,
   });
 
   final DockPanel panel;
@@ -24,6 +25,9 @@ class DockToolbar extends StatelessWidget {
 
   /// Tickets del automode esperando «Iniciar trabajo».
   final int waitingTickets;
+
+  /// Aprobaciones esperando en todas las máquinas.
+  final int pendingApprovals;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +71,17 @@ class DockToolbar extends StatelessWidget {
               badge: waitingTickets > 0 ? _Badge.count(waitingTickets) : null,
               onPressed: () =>
                   DockService.instance.notifier.toggle(DockPanel.automode),
+            ),
+            const SizedBox(height: 6),
+            _ToolButton(
+              tooltip: t.dockToolKeel,
+              icon: Icons.verified_user_outlined,
+              selected: panel == DockPanel.keel,
+              badge: pendingApprovals > 0
+                  ? _Badge.count(pendingApprovals)
+                  : null,
+              onPressed: () =>
+                  DockService.instance.notifier.toggle(DockPanel.keel),
             ),
           ],
         ),

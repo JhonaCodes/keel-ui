@@ -42,6 +42,10 @@ class SystemVaultState {
   /// diría que todo está bien sobre un respaldo que nunca se escribió.
   final String lastFailure;
 
+  /// Las secciones del respaldo leído que se van a restaurar. Al leer uno
+  /// arrancan marcadas todas las que trae.
+  final Set<BackupSection> selectedSections;
+
   const SystemVaultState({
     this.busy = false,
     this.log = '',
@@ -53,6 +57,7 @@ class SystemVaultState {
     this.hasUnpushedBackup = false,
     this.preview,
     this.lastFailure = '',
+    this.selectedSections = const {},
   });
 
   /// Qué le falta al respaldo para estar realmente a salvo, o null si no le
@@ -119,6 +124,7 @@ class SystemVaultState {
     bool? hasUnpushedBackup,
     BackupPreview? preview,
     String? lastFailure,
+    Set<BackupSection>? selectedSections,
     bool clearPreview = false,
     bool clearLastBackup = false,
     bool clearFailure = false,
@@ -136,6 +142,7 @@ class SystemVaultState {
       hasUnpushedBackup: hasUnpushedBackup ?? this.hasUnpushedBackup,
       preview: clearPreview ? null : (preview ?? this.preview),
       lastFailure: clearFailure ? '' : (lastFailure ?? this.lastFailure),
+      selectedSections: selectedSections ?? this.selectedSections,
     );
   }
 
@@ -152,7 +159,9 @@ class SystemVaultState {
           hasRemote == other.hasRemote &&
           gitSizeKiB == other.gitSizeKiB &&
           hasUnpushedBackup == other.hasUnpushedBackup &&
-          preview == other.preview;
+          preview == other.preview &&
+          selectedSections.length == other.selectedSections.length &&
+          selectedSections.containsAll(other.selectedSections);
 
   @override
   int get hashCode => Object.hash(
@@ -165,6 +174,7 @@ class SystemVaultState {
     gitSizeKiB,
     hasUnpushedBackup,
     preview,
+    Object.hashAllUnordered(selectedSections),
   );
 
   @override
@@ -474,19 +484,52 @@ class SystemVaultViewModel extends ViewModel<SystemVaultState> {
   Future<String> _inspectFile(File file) async {
     final contents = decodeVault(await file.readAsBytes());
     _loaded = contents;
+    final preview = backupPreviewOf(
+      contents.catalog,
+      knowledgeDocCounts: {
+        for (final entry in contents.knowledgeDocs.entries)
+          entry.key: entry.value.length,
+      },
+      secretCount: contents.secrets.length,
+    );
     updateState(
       data.copyWith(
-        preview: backupPreviewOf(
-          contents.catalog,
-          knowledgeDocCounts: {
-            for (final entry in contents.knowledgeDocs.entries)
-              entry.key: entry.value.length,
-          },
-          secretCount: contents.secrets.length,
-        ),
+        preview: preview,
+        selectedSections: {...preview.sectionsPresent},
       ),
     );
     return 'Respaldo leído: ${contents.catalogCount} elementos.';
+  }
+
+  /// Marca o desmarca [section] para restaurar.
+  void markSection(BackupSection section, bool marked) => updateState(
+    data.copyWith(
+      selectedSections: marked
+          ? {...data.selectedSections, section}
+          : ({...data.selectedSections}..remove(section)),
+    ),
+  );
+
+  /// Restaura lo marcado del respaldo leído.
+  Future<String> applyMarked() => applyLoaded(sections: data.selectedSections);
+
+  /// Adopta [path] como carpeta del vault y relee su estado, para que la
+  /// página diga enseguida si ahí ya hay un respaldo.
+  Future<void> useFolder(String path) async {
+    SettingsService.instance.notifier.setVaultPath(path);
+    await refreshStatus();
+  }
+
+  /// La URL del repo del vault para abrir en el navegador, o null si no hay
+  /// una que se pueda abrir: `git@github.com:yo/vault.git` →
+  /// `https://github.com/yo/vault`.
+  String? get repoWebUrl {
+    final url = SettingsService.instance.notifier.data.vaultRepoUrl.trim();
+    final bare = url.endsWith('.git') ? url.substring(0, url.length - 4) : url;
+    if (bare.startsWith('https://') || bare.startsWith('http://')) return bare;
+    final scp = RegExp(r'^[\w.-]+@([\w.-]+):(.+)$').firstMatch(bare);
+    if (scp == null) return null;
+    return 'https://${scp.group(1)}/${scp.group(2)}';
   }
 
   /// Aplica el respaldo ya inspeccionado: solo las [sections] elegidas.

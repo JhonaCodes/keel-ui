@@ -52,7 +52,7 @@ class _CollapsibleCodeBlockState extends State<CollapsibleCodeBlock> {
   Future<void> _ver() => showFormPanel<void>(
     context,
     width: 720,
-    child: _CodeBlockPanel(presentation: _presentation),
+    child: CodeBlockPanel(presentation: _presentation),
   );
 
   @override
@@ -213,9 +213,10 @@ class _OutcomePill extends StatelessWidget {
   }
 }
 
-/// El código completo, dentro del panel lateral que abre "Ver".
-class _CodeBlockPanel extends StatelessWidget {
-  const _CodeBlockPanel({required this.presentation});
+/// El código completo, dentro del panel lateral que abre "Ver". También lo
+/// abre la tarjeta de un bloque de reporte para leerlo entero.
+class CodeBlockPanel extends StatelessWidget {
+  const CodeBlockPanel({super.key, required this.presentation});
 
   final CodeBlockPresentation presentation;
 

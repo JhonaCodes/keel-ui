@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/projects/model/session_decision.dart';
-import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/pending_request_card.dart';
+
+/// Hasta dónde vale un permiso concedido. El nombre es el valor que espera
+/// `answerSessionDecision`.
+enum _GrantScope { once, session, profile, app }
 
 /// La tarjeta de «te está esperando»: una pregunta, un permiso o una
 /// aprobación que un agente le pidió al usuario y sin la cual el nodo no
@@ -11,6 +16,10 @@ import 'package:keel_ui/src/core/ui/app_theme.dart';
 /// banner del plan, porque es la misma clase de cosa: un turno suspendido
 /// esperándote. Muestra una decisión a la vez, la más vieja; la cola entera
 /// llega con la fase de permisos bloqueantes.
+///
+/// Con la altura acotada por [PendingRequestCard]: una pregunta larga se lee
+/// entera en el panel de «Ver completo», y los controles para contestar no se
+/// van nunca de la pantalla.
 class SessionDecisionCard extends StatefulWidget {
   const SessionDecisionCard({
     super.key,
@@ -46,176 +55,198 @@ class _SessionDecisionCardState extends State<SessionDecisionCard> {
     super.dispose();
   }
 
+  /// La única puerta de salida de una respuesta: un doble click —o contestar
+  /// en el panel y en la tarjeta— no la manda dos veces.
+  void _answer(VoidCallback send) {
+    if (_answered) return;
+    setState(() => _answered = true);
+    send();
+  }
+
   void _submit(String text) {
     final trimmed = text.trim();
-    if (trimmed.isEmpty || _answered) return;
-    setState(() => _answered = true);
-    widget.onAnswer(trimmed);
+    if (trimmed.isEmpty) return;
+    _answer(() => widget.onAnswer(trimmed));
   }
+
+  void _permit(bool grant, _GrantScope scope) =>
+      _answer(() => widget.onPermission(grant, scope.name));
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = AppLocalizations.of(context);
     final decision = widget.decision;
-    final isApproval = decision.kind == SessionDecisionKind.approval;
-    final isPermission =
-        decision.kind == SessionDecisionKind.permission && decision.blocking;
 
-    void permit(bool grant, String scope) {
-      if (_answered) return;
-      setState(() => _answered = true);
-      widget.onPermission(grant, scope);
-    }
-
-    return Material(
-      color: scheme.tertiaryContainer.withValues(alpha: 0.35),
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: scheme.outlineVariant)),
+    return PendingRequestCard(
+      style: .docked,
+      icon: decision.kind.toIcon(),
+      label: t.pendingRequestWaitingLabel,
+      title: t.sessionDecisionTitle(widget.memberHandle, decision.title),
+      body: decision.detail,
+      isAnswered: _answered,
+      actions: switch ((decision.kind, decision.blocking)) {
+        (SessionDecisionKind.permission, true) => _PermissionActions(
+          isAnswered: _answered,
+          onPermit: _permit,
         ),
-        padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  switch (decision.kind) {
-                    SessionDecisionKind.question => Icons.help_outline_rounded,
-                    SessionDecisionKind.permission => Icons.lock_open_rounded,
-                    SessionDecisionKind.approval => Icons.fact_check_outlined,
-                  },
-                  size: 16,
-                  color: scheme.tertiary,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'ESPERÁNDOTE',
-                  style: TextStyle(
-                    fontFamily: AppFonts.mono,
-                    fontSize: 10,
-                    letterSpacing: 1.1,
-                    color: scheme.outline,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '@${widget.memberHandle} · ${decision.title}',
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (decision.detail.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              SelectableText(
-                decision.detail,
-                style: const TextStyle(fontSize: 13),
-              ),
-            ],
-            const SizedBox(height: 8),
-            if (isPermission)
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  OutlinedButton(
-                    onPressed: _answered ? null : () => permit(false, 'once'),
-                    child: const Text('Rechazar'),
-                  ),
-                  FilledButton.tonal(
-                    onPressed: _answered ? null : () => permit(true, 'once'),
-                    child: const Text('Solo esta vez'),
-                  ),
-                  FilledButton.tonal(
-                    onPressed: _answered ? null : () => permit(true, 'session'),
-                    child: const Text('Esta sesión'),
-                  ),
-                  FilledButton.tonal(
-                    onPressed: _answered ? null : () => permit(true, 'profile'),
-                    child: const Text('Este agente acá'),
-                  ),
-                  FilledButton(
-                    onPressed: _answered ? null : () => permit(true, 'app'),
-                    child: const Text('Siempre'),
-                  ),
-                ],
-              )
-            else if (isApproval)
-              Row(
-                children: [
-                  FilledButton.tonal(
-                    onPressed: _answered
-                        ? null
-                        : () {
-                            setState(() => _answered = true);
-                            widget.onReject();
-                          },
-                    child: const Text('Rechazar'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: _answered
-                        ? null
-                        : () {
-                            setState(() => _answered = true);
-                            widget.onApprove();
-                          },
-                    child: const Text('Aprobar y continuar'),
-                  ),
-                ],
-              )
-            else
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (decision.options.isNotEmpty)
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final option in decision.options)
-                          ActionChip(
-                            label: Text(option),
-                            onPressed: _answered ? null : () => _submit(option),
-                          ),
-                      ],
-                    ),
-                  if (decision.options.isNotEmpty) const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _controller,
-                          enabled: !_answered,
-                          minLines: 1,
-                          maxLines: 4,
-                          decoration: const InputDecoration(
-                            isDense: true,
-                            hintText: 'Tu respuesta',
-                            border: OutlineInputBorder(),
-                          ),
-                          onSubmitted: _submit,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: _answered
-                            ? null
-                            : () => _submit(_controller.text),
-                        child: const Text('Responder'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-          ],
+        (SessionDecisionKind.approval, _) => _ApprovalActions(
+          isAnswered: _answered,
+          onApprove: () => _answer(widget.onApprove),
+          onReject: () => _answer(widget.onReject),
         ),
-      ),
+        (SessionDecisionKind.question || SessionDecisionKind.permission, _) =>
+          _AnswerActions(
+            options: decision.options,
+            controller: _controller,
+            isAnswered: _answered,
+            onSubmit: _submit,
+          ),
+      },
     );
   }
+}
+
+/// Un permiso que un turno vivo espera: rechazarlo, o concederlo con su
+/// alcance.
+class _PermissionActions extends StatelessWidget {
+  const _PermissionActions({required this.isAnswered, required this.onPermit});
+
+  final bool isAnswered;
+  final void Function(bool grant, _GrantScope scope) onPermit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      children: [
+        OutlinedButton(
+          onPressed: isAnswered ? null : () => onPermit(false, .once),
+          child: Text(t.buttonReject),
+        ),
+        FilledButton.tonal(
+          onPressed: isAnswered ? null : () => onPermit(true, .once),
+          child: Text(t.sessionDecisionGrantOnce),
+        ),
+        FilledButton.tonal(
+          onPressed: isAnswered ? null : () => onPermit(true, .session),
+          child: Text(t.sessionDecisionGrantSession),
+        ),
+        FilledButton.tonal(
+          onPressed: isAnswered ? null : () => onPermit(true, .profile),
+          child: Text(t.sessionDecisionGrantProfile),
+        ),
+        FilledButton(
+          onPressed: isAnswered ? null : () => onPermit(true, .app),
+          child: Text(t.sessionDecisionGrantApp),
+        ),
+      ],
+    );
+  }
+}
+
+/// La aprobación de un paso antes de correrlo.
+class _ApprovalActions extends StatelessWidget {
+  const _ApprovalActions({
+    required this.isAnswered,
+    required this.onApprove,
+    required this.onReject,
+  });
+
+  final bool isAnswered;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      children: [
+        FilledButton.tonal(
+          onPressed: isAnswered ? null : onReject,
+          child: Text(t.buttonReject),
+        ),
+        FilledButton(
+          onPressed: isAnswered ? null : onApprove,
+          child: Text(t.buttonApproveAndContinue),
+        ),
+      ],
+    );
+  }
+}
+
+/// Una pregunta: las opciones que trajo el agente, o una respuesta libre.
+class _AnswerActions extends StatelessWidget {
+  const _AnswerActions({
+    required this.options,
+    required this.controller,
+    required this.isAnswered,
+    required this.onSubmit,
+  });
+
+  final List<String> options;
+  final TextEditingController controller;
+  final bool isAnswered;
+  final ValueChanged<String> onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        if (options.isNotEmpty) ...[
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              ...options.map(
+                (option) => ActionChip(
+                  label: Text(option),
+                  onPressed: isAnswered ? null : () => onSubmit(option),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                enabled: !isAnswered,
+                minLines: 1,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: t.sessionDecisionAnswerHint,
+                  border: const OutlineInputBorder(),
+                ),
+                onSubmitted: onSubmit,
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              onPressed: isAnswered ? null : () => onSubmit(controller.text),
+              child: Text(t.sessionDecisionAnswerSubmit),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// El ícono de cada clase de pedido.
+extension _SessionDecisionKindIcon on SessionDecisionKind {
+  IconData toIcon() => switch (this) {
+    .question => Icons.help_outline_rounded,
+    .permission => Icons.lock_open_rounded,
+    .approval => Icons.fact_check_outlined,
+  };
 }

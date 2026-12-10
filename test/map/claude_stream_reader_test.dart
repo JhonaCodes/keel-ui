@@ -145,9 +145,9 @@ void main() {
         ]),
       );
 
-      final events = reader.read(
-        _toolResult('toolu_01', 'Está en la línea 88'),
-      );
+      final events = reader
+          .read(_toolResult('toolu_01', 'Está en la línea 88'))
+          .withoutToolResults();
       expect(events.single, {
         'type': 'subagentFinished',
         'id': 'toolu_01',
@@ -156,9 +156,16 @@ void main() {
       });
     });
 
-    test('un tool_result de una herramienta común no emite nada', () {
+    test('un tool_result de una herramienta común solo trae su resultado', () {
       final reader = ClaudeStreamReader();
-      expect(reader.read(_toolResult('toolu_77', 'ok')), isEmpty);
+      expect(reader.read(_toolResult('toolu_77', 'ok')), [
+        {
+          'type': 'toolResult',
+          'toolUseId': 'toolu_77',
+          'isError': false,
+          'summary': 'ok',
+        },
+      ]);
     });
 
     test('un Task que falló se cierra como fallado', () {
@@ -177,6 +184,7 @@ void main() {
       expect(
         reader
             .read(_toolResult('toolu_03', 'sin resultados', isError: true))
+            .withoutToolResults()
             .single['isError'],
         isTrue,
       );
@@ -195,7 +203,10 @@ void main() {
         ]),
       );
       reader.read(_toolResult('toolu_04', 'listo'));
-      expect(reader.read(_toolResult('toolu_04', 'listo')), isEmpty);
+      expect(
+        reader.read(_toolResult('toolu_04', 'listo')).withoutToolResults(),
+        isEmpty,
+      );
     });
   });
 
@@ -260,12 +271,14 @@ void main() {
 
     test('el bloqueo de un hook se reconoce por su marca', () {
       final reader = ClaudeStreamReader();
-      final events = reader.read(
-        _toolResult(
-          'toolu_50',
-          'PreToolUse:Bash blocked\n[keel:hook sin-push]',
-        ),
-      );
+      final events = reader
+          .read(
+            _toolResult(
+              'toolu_50',
+              'PreToolUse:Bash blocked\n[keel:hook sin-push]',
+            ),
+          )
+          .withoutToolResults();
 
       expect(events.single['type'], 'permissionDenied');
       expect(events.single['toolName'], 'Bash');
@@ -379,4 +392,14 @@ void main() {
     expect(first['costUsd'], closeTo(0.004, 1e-9));
     expect(second['costUsd'], closeTo(0.006, 1e-9));
   });
+}
+
+/// El resultado de cada herramienta (`toolResult`) es un evento propio que
+/// sale siempre; estos tests miran lo que el mismo `tool_result` significa
+/// además (cerrar un subagente, un bloqueo de hook).
+extension on List<Map<String, dynamic>> {
+  List<Map<String, dynamic>> withoutToolResults() => [
+    for (final event in this)
+      if (event['type'] != 'toolResult') event,
+  ];
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:multiselect_field/multiselect_field.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
@@ -43,9 +45,8 @@ class _AutomodeDockViewState extends State<AutomodeDockView> {
                   icon: Icons.refresh,
                   onPressed: viewmodel.poll,
                 ),
-                DockHeaderAction(
-                  tooltip: t.automodeAdd,
-                  icon: Icons.add,
+                // Con texto: un «+» suelto no decía que crea una escucha.
+                _NewWatcherButton(
                   onPressed: () => setState(() => _adding = true),
                 ),
               ],
@@ -62,7 +63,15 @@ class _AutomodeDockViewState extends State<AutomodeDockView> {
                     _WatcherForm(onDone: () => setState(() => _adding = false)),
                   if (watchers.isEmpty && !_adding)
                     _AutomodeEmpty(onAdd: () => setState(() => _adding = true)),
-                  ...watchers.map((view) => _WatcherSection(view: view)),
+                  ...watchers.map(
+                    (view) => view.watcher.id == state.editingWatcherId
+                        ? _WatcherForm(
+                            key: ValueKey('edit-${view.watcher.id}'),
+                            initial: view.watcher,
+                            onDone: viewmodel.endEdit,
+                          )
+                        : _WatcherSection(view: view),
+                  ),
                 ],
               ),
             ),
@@ -275,6 +284,10 @@ class _WatcherMenu extends StatelessWidget {
       padding: .zero,
       onSelected: (action) => action(),
       itemBuilder: (context) => [
+        PopupMenuItem(
+          value: () => viewmodel.beginEdit(watcher),
+          child: Text(t.automodeEdit),
+        ),
         PopupMenuItem(
           value: () => viewmodel.setEnabled(watcher, !watcher.enabled),
           child: Text(watcher.enabled ? t.automodePause : t.automodeResume),
@@ -535,9 +548,12 @@ class _ParallelBar extends StatelessWidget {
 
 /// El alta de una escucha: fuente, proyecto de Keel, filtro y «Auto».
 class _WatcherForm extends StatefulWidget {
-  const _WatcherForm({required this.onDone});
+  const _WatcherForm({super.key, required this.onDone, this.initial});
 
   final VoidCallback onDone;
+
+  /// La escucha a editar; null para una nueva.
+  final AutomodeWatcher? initial;
 
   @override
   State<_WatcherForm> createState() => _WatcherFormState();
@@ -549,14 +565,42 @@ class _WatcherFormState extends State<_WatcherForm> {
   String _sourceName = '';
   List<String> _labels = const [];
   List<String> _states = const [];
+  bool _labelsMatchAll = true;
   bool _autoStart = false;
   String _problem = '';
 
   @override
   void initState() {
     super.initState();
-    AutomodeService.instance.notifier.loadSourceOptions(_source);
+    final initial = widget.initial;
+    if (initial != null) {
+      _source = initial.source;
+      _projectId = initial.keelProjectId;
+      _sourceName = switch (initial.source) {
+        TicketSource.linear => initial.linearTeam,
+        TicketSource.github => initial.githubRepo,
+      };
+      _labels = initial.labels;
+      _states = initial.states;
+      _labelsMatchAll = initial.labelsMatchAll;
+      _autoStart = initial.autoStart;
+    }
+    unawaited(_loadOptions());
   }
+
+  /// Las opciones de la fuente y, si ya hay equipo o repo, sus labels y
+  /// estados: en orden, porque cargar la fuente limpia los labels.
+  Future<void> _loadOptions() async {
+    final viewmodel = AutomodeService.instance.notifier;
+    await viewmodel.loadSourceOptions(_source);
+    if (_sourceName.isNotEmpty) {
+      await viewmodel.loadLabels(_source, _sourceName);
+    }
+  }
+
+  List<Choice<String>> _choices(List<String> names) => [
+    for (final name in names) Choice(name, name, metadata: name),
+  ];
 
   void _pickSource(TicketSource source) {
     setState(() {
@@ -578,13 +622,15 @@ class _WatcherFormState extends State<_WatcherForm> {
   }
 
   Future<void> _save() async {
-    final problem = await AutomodeService.instance.notifier.addWatcher(
+    final problem = await AutomodeService.instance.notifier.saveWatcher(
+      editingId: widget.initial?.id ?? '',
       source: _source,
       keelProjectId: _projectId,
       linearTeam: _source == TicketSource.linear ? _sourceName : '',
       githubRepo: _source == TicketSource.github ? _sourceName : '',
       labels: _labels,
       states: _states,
+      labelsMatchAll: _labelsMatchAll,
       autoStart: _autoStart,
     );
     if (!mounted) return;
@@ -659,6 +705,9 @@ class _WatcherFormState extends State<_WatcherForm> {
                   'source-${_source.name}-${options.sourceOptions.length}',
                 ),
                 data: () => viewmodel.sourceChoices,
+                defaultData: _sourceName.isEmpty
+                    ? null
+                    : _choices([_sourceName]),
                 singleSelection: true,
                 useTextFilter: true,
                 closeOnSelect: true,
@@ -688,6 +737,7 @@ class _WatcherFormState extends State<_WatcherForm> {
                     'states-$_sourceName-${options.stateOptions.length}',
                   ),
                   data: () => viewmodel.stateChoices,
+                  defaultData: _states.isEmpty ? null : _choices(_states),
                   useTextFilter: true,
                   title: (isEmpty) => Text(
                     t.automodeStates,
@@ -717,6 +767,7 @@ class _WatcherFormState extends State<_WatcherForm> {
                   'labels-${_source.name}-$_sourceName-${options.labelOptions.length}',
                 ),
                 data: () => viewmodel.labelChoices,
+                defaultData: _labels.isEmpty ? null : _choices(_labels),
                 useTextFilter: true,
                 title: (isEmpty) => Text(
                   t.automodeLabels,
@@ -738,6 +789,19 @@ class _WatcherFormState extends State<_WatcherForm> {
             ),
           ],
           const SizedBox(height: 4),
+          if (_labels.length > 1)
+            CheckboxListTile(
+              value: _labelsMatchAll,
+              onChanged: (value) =>
+                  setState(() => _labelsMatchAll = value ?? true),
+              title: Text(
+                t.automodeLabelsMatchAll,
+                style: const TextStyle(fontSize: 12.5),
+              ),
+              contentPadding: .zero,
+              controlAffinity: .leading,
+              dense: true,
+            ),
           CheckboxListTile(
             value: _autoStart,
             onChanged: (value) => setState(() => _autoStart = value ?? false),
@@ -849,5 +913,33 @@ class _SecondaryButton extends StatelessWidget {
       textStyle: const TextStyle(fontSize: 12),
     ),
     child: Text(label),
+  );
+}
+
+/// «+ Nueva escucha»: el alta de una escucha, con su nombre a la vista.
+class _NewWatcherButton extends StatelessWidget {
+  const _NewWatcherButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 4),
+    child: OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.add, size: 15),
+      label: Text(
+        AppLocalizations.of(context).automodeNewWatcher,
+        maxLines: 1,
+        softWrap: false,
+      ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.ink,
+        side: const BorderSide(color: AppColors.userBubbleBorder),
+        minimumSize: const Size(0, 28),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        textStyle: const TextStyle(fontSize: 12, fontWeight: .w600),
+      ),
+    ),
   );
 }

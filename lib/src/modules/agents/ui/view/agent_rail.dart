@@ -10,8 +10,9 @@ import 'package:keel_core/modules/agents/model/agent.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/keel_account_state.dart';
 import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart';
-import 'package:keel_ui/src/modules/keel_remote/ui/screen/keel_remote_panel.dart';
+import 'package:keel_ui/src/modules/keel_remote/ui/screen/keel_section_panel.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_account_viewmodel.dart';
+import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_section_viewmodel.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/requirements/model/internal_requirement.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
@@ -86,6 +87,39 @@ class _AgentRailState extends State<AgentRail> {
   /// mientras mirás un chat—, así que el botón queda marcado solo mientras
   /// su panel está en pantalla.
   String? _openPanel;
+
+  /// El último pedido de abrir la sección Keel que ya se atendió: el aviso
+  /// de una aprobación y la notificación de macOS la piden desde fuera del
+  /// Navigator, y es acá donde hay uno.
+  int _keelRequest = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final section = KeelSectionService.instance.notifier;
+    _keelRequest = section.data.openRequest;
+    section.addListener(_onKeelSectionRequest);
+  }
+
+  @override
+  void dispose() {
+    KeelSectionService.instance.notifier.removeListener(_onKeelSectionRequest);
+    super.dispose();
+  }
+
+  /// Abre la sección Keel cuando alguien lo pide; si ya está abierta, la
+  /// sección ya cambió sola a «Aprobaciones». Otro panel abierto se cierra
+  /// primero, para no apilar uno sobre otro.
+  void _onKeelSectionRequest() {
+    final request = KeelSectionService.instance.notifier.data.openRequest;
+    if (request == _keelRequest) return;
+    _keelRequest = request;
+    if (!mounted || _openPanel == 'keel') return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _open('keel', () => openKeelSection(context));
+    });
+  }
 
   Future<void> _open(String label, Future<void> Function() show) async {
     setState(() => _openPanel = label);
@@ -221,8 +255,7 @@ class _AgentRailState extends State<AgentRail> {
               selected: _openPanel == 'machine',
             ),
             _KeelApiRailButton(
-              onPressed: () =>
-                  _open('keel', () => openKeelRemotePanel(context)),
+              onPressed: () => _open('keel', () => openKeelSection(context)),
               selected: _openPanel == 'keel',
             ),
             _VaultRailButton(

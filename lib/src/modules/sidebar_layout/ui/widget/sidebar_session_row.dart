@@ -125,6 +125,7 @@ class _SidebarSessionRowState extends State<SidebarSessionRow> {
                   total: item.planTotal,
                   ratio: item.planRatio,
                   isComplete: item.isPlanComplete,
+                  showsBar: !item.showsPlan,
                 ),
               ],
             ],

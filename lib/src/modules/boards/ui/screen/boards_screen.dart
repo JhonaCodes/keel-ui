@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
-import 'package:keel_ui/l10n/generated/app_localizations.dart';
-import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
-import 'package:keel_ui/src/modules/catalog_locks/ui/widget/catalog_lock_button.dart';
 import 'package:keel_ui/src/modules/catalog_locks/viewmodel/catalog_locks_viewmodel.dart';
+
 import 'package:keel_core/modules/boards/model/board.dart';
 import 'package:keel_core/modules/boards/model/board_run.dart';
+import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_list_scaffold.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_list_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_row.dart';
 import 'package:keel_ui/src/modules/boards/ui/screen/board_form_screen.dart';
 import 'package:keel_ui/src/modules/boards/ui/widget/delete_board_dialog.dart';
 import 'package:keel_ui/src/modules/boards/viewmodel/boards_viewmodel.dart';
-import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
-import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_elapsed_presentation.dart';
+import 'package:keel_ui/src/modules/catalog_locks/ui/widget/catalog_lock_button.dart';
 
 /// El banco: todos los tableros, agrupados por proyecto.
 ///
@@ -27,169 +32,251 @@ class BoardsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Banco de pruebas')),
-      body: ReactiveViewModelBuilder<BoardsViewModel, BoardsState>(
-        viewmodel: BoardsService.instance.notifier,
-        build: (state, viewmodel, keep) {
-          if (state.boards.isEmpty) return const _Empty();
-
-          final projects = ProjectsService.instance.notifier.data.projects;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-            children: [
-              for (final project in projects)
-                if (state.forProject(project.id) case final boards)
-                  if (boards.isNotEmpty) ...[
-                    _ProjectHead(name: project.name, count: boards.length),
-                    for (final board in boards)
-                      _BoardTile(
-                        board: board,
-                        projectName: project.name,
-                        lastRun: state.runs[board.id]?.firstOrNull,
-                        onOpen: () {
-                          Navigator.of(context).pop();
-                          onOpen(board.id);
-                        },
+    final t = AppLocalizations.of(context);
+    return ReactiveViewModelBuilder<CatalogLocksViewModel, CatalogLocksState>(
+      // Los candados cambian el filtro «Bloqueados»: sin este builder la
+      // lista no se enteraba hasta volver a entrar.
+      viewmodel: CatalogLocksService.instance.notifier,
+      build: (locks, lockViewModel, keep) =>
+          ReactiveViewModelBuilder<CatalogListViewModel, CatalogListsState>(
+            viewmodel: CatalogListService.instance.notifier,
+            build: (lists, catalog, keep) =>
+                ReactiveViewModelBuilder<BoardsViewModel, BoardsState>(
+                  viewmodel: BoardsService.instance.notifier,
+                  build: (state, viewmodel, keep) => CatalogListScaffold(
+                    listKey: BoardsViewModel.listKey,
+                    title: t.pageTitleTestBoard,
+                    searchHint: t.boardsSearchHint,
+                    countLabel: t.catalogCount(
+                      viewmodel.visibleCount,
+                      viewmodel.totalCount,
+                    ),
+                    filters: [
+                      CatalogFilter(CatalogListView.all, t.catalogFilterAll),
+                      CatalogFilter(
+                        BoardsViewModel.filterFailing,
+                        t.boardsFilterFailing,
                       ),
-                  ],
-            ],
-          );
-        },
-      ),
+                    ],
+                    child: _BoardsList(
+                      groups: viewmodel.visibleGroups,
+                      empty: state.boards.isEmpty,
+                      query: lists.viewOf(BoardsViewModel.listKey).query,
+                      onOpen: onOpen,
+                    ),
+                  ),
+                ),
+          ),
     );
   }
 }
 
-class _Empty extends StatelessWidget {
-  const _Empty();
+class _BoardsList extends StatelessWidget {
+  const _BoardsList({
+    required this.groups,
+    required this.empty,
+    required this.query,
+    required this.onOpen,
+  });
+
+  final List<({String projectName, List<Board> boards})> groups;
+  final bool empty;
+  final String query;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.tune, size: 28, color: theme.colorScheme.outline),
-            const SizedBox(height: 14),
-            Text(t.labelNoBoardsYet, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Text(
-              t.messageNoBoardsExplainer,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+    if (empty) {
+      return CatalogEmpty(
+        title: t.labelNoBoardsYet,
+        body: t.messageNoBoardsExplainer,
+      );
+    }
+    if (groups.isEmpty) {
+      return CatalogEmpty(
+        title: t.catalogNoResultsTitle(query),
+        body: t.catalogNoResultsBody,
+      );
+    }
+    return CatalogListBody(
+      children: [
+        ...groups.map(
+          (group) => _BoardGroup(
+            projectName: group.projectName,
+            boards: group.boards,
+            onOpen: onOpen,
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _ProjectHead extends StatelessWidget {
-  const _ProjectHead({required this.name, required this.count});
+/// Los tableros de un proyecto, con su título.
+class _BoardGroup extends StatelessWidget {
+  const _BoardGroup({
+    required this.projectName,
+    required this.boards,
+    required this.onOpen,
+  });
 
-  final String name;
-  final int count;
+  final String projectName;
+  final List<Board> boards;
+  final ValueChanged<String> onOpen;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final style = TextStyle(
-      fontFamily: AppFonts.mono,
-      fontSize: 10,
-      letterSpacing: 1.2,
-      color: scheme.outline,
-    );
-    return Padding(
-      padding: const EdgeInsets.only(top: 18, bottom: 8),
-      child: Row(
-        children: [
-          Text(name.toUpperCase(), style: style),
-          const SizedBox(width: 8),
-          Expanded(child: Divider(height: 1, color: scheme.outlineVariant)),
-          const SizedBox(width: 8),
-          Text('$count', style: style),
-        ],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      CatalogGroupHeader(
+        label: AppLocalizations.of(
+          context,
+        ).boardsGroup(projectName, boards.length),
       ),
-    );
-  }
+      ...boards.map(
+        (board) => _BoardTile(
+          board: board,
+          projectName: projectName,
+          onOpen: () {
+            Navigator.of(context).pop();
+            onOpen(board.id);
+          },
+        ),
+      ),
+    ],
+  );
 }
 
+/// Un tablero en una línea: «campos · acciones · cómo terminó la última
+/// corrida», con «Abrir» al frente porque es lo que se hace con un tablero.
 class _BoardTile extends StatelessWidget {
   const _BoardTile({
     required this.board,
     required this.projectName,
-    required this.lastRun,
     required this.onOpen,
   });
 
   final Board board;
   final String projectName;
-  final BoardRun? lastRun;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final acciones = board.actions.length;
-    final campos = board.fields.length;
-    final lockName = catalogBoardLockName(projectName, board.name);
-    final isLocked = CatalogLocksService.instance.notifier.isLocked(
-      CatalogLockKind.board,
-      lockName,
-    );
-
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      onTap: onOpen,
-      title: Row(
+    final t = AppLocalizations.of(context);
+    final viewmodel = BoardsService.instance.notifier;
+    final locked = viewmodel.isLocked(board, projectName);
+    final lastRun = viewmodel.lastRunOf(board);
+    return CatalogRow(
+      listKey: BoardsViewModel.listKey,
+      id: board.id,
+      name: board.name,
+      leading: viewmodel.runsCommands(board)
+          ? Tooltip(
+              message: t.boardsRunsCommands,
+              child: const Icon(
+                Icons.terminal_outlined,
+                size: 13,
+                color: AppColors.inkFaint,
+              ),
+            )
+          : null,
+      meta: TextSpan(
         children: [
-          Flexible(child: Text(board.name, overflow: TextOverflow.ellipsis)),
-          if (board.actions.any((action) => action.runsCommands)) ...[
-            const SizedBox(width: 8),
-            Icon(Icons.terminal_outlined, size: 14, color: scheme.outline),
-          ],
+          TextSpan(
+            text: [
+              t.boardsFields(board.fields.length),
+              t.boardsActions(board.actions.length),
+            ].join(' · '),
+          ),
+          const TextSpan(text: ' · '),
+          ...(lastRun?.toMetaSpans(t) ??
+              [TextSpan(text: t.boardsNoRuns, style: CatalogMetaStyle.soft)]),
         ],
       ),
-      subtitle: Text(
-        '$campos ${campos == 1 ? 'campo' : 'campos'} · '
-        '$acciones ${acciones == 1 ? 'acción' : 'acciones'}'
-        '${lastRun == null ? '' : ' · última corrida ${lastRun!.ok ? 'ok' : 'con error'}'}',
-        style: TextStyle(fontSize: 11.5, color: scheme.outline),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CatalogLockButton(
-            kind: CatalogLockKind.board,
-            name: lockName,
-            size: 18,
-            compact: true,
-          ),
-          IconButton(
-            tooltip: 'Editar',
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            onPressed: isLocked
-                ? null
-                : () => openBoardFormScreen(context, initial: board),
-          ),
-          IconButton(
-            tooltip: 'Eliminar',
-            icon: const Icon(Icons.delete_outline, size: 18),
-            onPressed: isLocked
-                ? null
-                : () => confirmAndDeleteBoard(context, board),
-          ),
-        ],
-      ),
+      actions: [
+        CatalogTextAction(
+          label: t.buttonOpen,
+          primary: true,
+          onPressed: onOpen,
+        ),
+        CatalogLockButton(
+          kind: CatalogLockKind.board,
+          name: catalogBoardLockName(projectName, board.name),
+          size: 16,
+          compact: true,
+        ),
+        CatalogIconAction(
+          icon: Icons.edit_outlined,
+          tooltip: t.buttonEdit,
+          onPressed: locked
+              ? null
+              : () => openBoardFormScreen(context, initial: board),
+        ),
+        CatalogIconAction(
+          icon: Icons.delete_outline,
+          tooltip: t.buttonDelete,
+          danger: true,
+          onPressed: locked
+              ? null
+              : () => confirmAndDeleteBoard(context, board),
+        ),
+      ],
+      body: _BoardDetail(board: board, runs: viewmodel.runCountOf(board)),
     );
   }
+}
+
+class _BoardDetail extends StatelessWidget {
+  const _BoardDetail({required this.board, required this.runs});
+
+  final Board board;
+  final ({int total, int failed}) runs;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        if (board.note.isNotEmpty) CatalogDescription(board.note),
+        CatalogDetailGrid(
+          entries: [
+            if (board.fields.isNotEmpty)
+              (
+                t.boardsFieldsLabel,
+                CatalogChips(
+                  names: [...board.fields.map((field) => field.label)],
+                ),
+              ),
+            if (board.actions.isNotEmpty)
+              (
+                t.boardsActionsLabel,
+                CatalogChips(
+                  names: [...board.actions.map((action) => action.label)],
+                ),
+              ),
+            (
+              t.boardsRunsLabel,
+              CatalogDetailText(t.boardsRunsSummary(runs.total, runs.failed)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+extension BoardRunMeta on BoardRun {
+  /// «última corrida OK hace 1 h», con el resultado en verde o en rojo.
+  List<TextSpan> toMetaSpans(AppLocalizations t) => [
+    TextSpan(text: t.boardsLastRun),
+    const TextSpan(text: ' '),
+    switch (ok) {
+      true => TextSpan(text: t.boardsRunOk, style: CatalogMetaStyle.ok),
+      false => TextSpan(text: t.boardsRunFailed, style: CatalogMetaStyle.error),
+    },
+    const TextSpan(text: ' '),
+    TextSpan(text: at.toElapsed(t)),
+  ];
 }

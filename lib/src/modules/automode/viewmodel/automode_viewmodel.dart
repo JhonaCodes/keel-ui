@@ -404,33 +404,57 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
   Future<void> dismiss(AutomodeTicket ticket) =>
       _replaceTicket(ticket.copyWith(status: AutomodeTicketStatus.dismissed));
 
-  /// Agrega una escucha desde el formulario.
-  /// Devuelve el motivo si falta algo, o null si se agregó.
-  Future<String?> addWatcher({
+  /// Abre el formulario de [watcher] en su lugar, con todo cargado.
+  void beginEdit(AutomodeWatcher watcher) =>
+      updateState(data.copyWith(editingWatcherId: watcher.id));
+
+  void endEdit() => updateState(data.copyWith(editingWatcherId: ''));
+
+  /// Guarda una escucha desde el formulario: nueva, o [editingId] con sus
+  /// cambios (conserva si estaba pausada). Devuelve el motivo si falta algo,
+  /// o null si se guardó.
+  Future<String?> saveWatcher({
+    String editingId = '',
     required TicketSource source,
     required String keelProjectId,
     required String linearTeam,
     required String githubRepo,
     required List<String> labels,
     required List<String> states,
+    required bool labelsMatchAll,
     required bool autoStart,
   }) async {
     if (keelProjectId.isEmpty) return 'project';
     if (source == TicketSource.github && githubRepo.trim().isEmpty) {
       return 'repo';
     }
+    final previous = data.watchers
+        .where((entry) => entry.id == editingId)
+        .firstOrNull;
     final watcher = AutomodeWatcher(
-      id: generateUuidV4(),
+      id: previous?.id ?? generateUuidV4(),
       source: source,
       keelProjectId: keelProjectId,
       linearTeam: linearTeam.trim(),
       githubRepo: githubRepo.trim(),
       labels: labels,
       states: states,
+      labelsMatchAll: labelsMatchAll,
       autoStart: autoStart,
+      enabled: previous?.enabled ?? true,
     );
     await _repository.saveWatcher(watcher);
-    updateState(data.copyWith(watchers: [...data.watchers, watcher]));
+    updateState(
+      data.copyWith(
+        watchers: previous == null
+            ? [...data.watchers, watcher]
+            : [
+                for (final entry in data.watchers)
+                  entry.id == watcher.id ? watcher : entry,
+              ],
+        editingWatcherId: '',
+      ),
+    );
     unawaited(poll());
     return null;
   }
@@ -506,7 +530,7 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
         : ' · ${watcher.states.join(', ')}';
     final tags = watcher.labels.isEmpty
         ? ''
-        : ' · ${watcher.labels.join(', ')}';
+        : ' · ${watcher.labels.join(watcher.labelsMatchAll ? ' + ' : ' o ')}';
     return switch (watcher.source) {
       TicketSource.linear =>
         'Linear${watcher.linearTeam.isEmpty ? '' : ' · ${watcher.linearTeam}'}$states$tags',

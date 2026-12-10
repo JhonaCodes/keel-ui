@@ -60,7 +60,7 @@ void main() {
             },
           ],
         },
-      }),
+      }).withoutToolResults(),
       isEmpty,
     );
     final done = reader.read({
@@ -114,7 +114,7 @@ void main() {
               },
             ],
           },
-        }),
+        }).withoutToolResults(),
         isEmpty,
       );
       final progress = reader.read({
@@ -293,4 +293,13 @@ void main() {
       isTrue,
     );
   });
+}
+
+/// El resultado de cada herramienta (`toolResult`) es un evento propio que
+/// sale siempre; estos tests miran si el acuse cierra o no al subagente.
+extension on List<Map<String, dynamic>> {
+  List<Map<String, dynamic>> withoutToolResults() => [
+    for (final event in this)
+      if (event['type'] != 'toolResult') event,
+  ];
 }

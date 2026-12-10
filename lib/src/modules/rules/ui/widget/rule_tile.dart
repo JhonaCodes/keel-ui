@@ -1,118 +1,159 @@
 import 'package:flutter/material.dart';
-import 'package:keel_ui/l10n/generated/app_localizations.dart';
 
-import 'package:reactive_notifier/reactive_notifier.dart';
-
-import 'package:keel_core/modules/hooks/model/hook.dart';
 import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
-import 'package:keel_ui/src/modules/catalog_locks/ui/widget/catalog_lock_button.dart';
-import 'package:keel_ui/src/modules/catalog_locks/viewmodel/catalog_locks_viewmodel.dart';
-import 'package:keel_ui/src/modules/hooks/viewmodel/hooks_viewmodel.dart';
+import 'package:keel_core/modules/hooks/model/hook.dart';
 import 'package:keel_core/modules/rules/model/rule.dart';
-import 'package:keel_ui/src/modules/rules/viewmodel/rules_viewmodel.dart';
-import 'package:keel_ui/src/modules/rules/ui/screen/rule_form_screen.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_row.dart';
 import 'package:keel_ui/src/core/ui/confirm_card.dart';
+import 'package:keel_ui/src/modules/catalog_locks/ui/widget/catalog_lock_button.dart';
+import 'package:keel_ui/src/modules/rules/ui/screen/rule_form_screen.dart';
+import 'package:keel_ui/src/modules/rules/viewmodel/rules_viewmodel.dart';
 
+/// Una regla en la lista: una línea con «primera frase · agentes · hook»;
+/// abierta, su contenido entero, el hook que la hace cumplir y quién la
+/// tiene.
 class RuleTile extends StatelessWidget {
   const RuleTile({super.key, required this.rule});
 
   final Rule rule;
 
   Future<void> _confirmAndDelete(BuildContext context) async {
+    final t = AppLocalizations.of(context);
     final confirmed = await confirmWithCard(
       context,
-      title: 'Eliminar regla',
-      body:
-          'Se eliminará la regla "${rule.name}". Los agentes que la tenían '
-          'asignada dejarán de recibir sus instrucciones.',
+      title: t.ruleDeleteTitle,
+      body: t.ruleDeleteBody(rule.name),
       destructive: true,
     );
-
-    if (confirmed) {
-      RulesService.instance.notifier.deleteRule(rule.id);
-    }
+    if (confirmed) RulesService.instance.notifier.deleteRule(rule.id);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final isLocked = CatalogLocksService.instance.notifier.isLocked(
-      CatalogLockKind.rule,
-      rule.name,
-    );
-    return ListTile(
-      title: Text(rule.name),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final t = AppLocalizations.of(context);
+    final viewmodel = RulesService.instance.notifier;
+    final locked = viewmodel.isLocked(rule);
+    final summary = viewmodel.summaryOf(rule);
+    final agents = viewmodel.agentsWith(rule);
+    final enforcers = viewmodel.enforcersOf(rule);
+    return CatalogRow(
+      listKey: RulesViewModel.listKey,
+      id: rule.id,
+      name: rule.name,
+      meta: TextSpan(
         children: [
-          Text(rule.content, maxLines: 2, overflow: TextOverflow.ellipsis),
-          _EnforcedBadge(ruleName: rule.name),
+          TextSpan(
+            text: [
+              if (summary.isNotEmpty) summary,
+              if (agents.isNotEmpty) t.ruleAgentCount(agents.length),
+            ].join(' · '),
+          ),
+          if (enforcers.isNotEmpty) ...[
+            const TextSpan(text: ' · '),
+            TextSpan(text: t.ruleHook, style: CatalogMetaStyle.ok),
+          ],
         ],
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CatalogLockButton(kind: CatalogLockKind.rule, name: rule.name),
-          IconButton(
-            tooltip: t.buttonEdit,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: isLocked
-                ? null
-                : () => openRuleFormScreen(context, initial: rule),
-          ),
-          IconButton(
-            tooltip: t.buttonDelete,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: isLocked ? null : () => _confirmAndDelete(context),
-          ),
-        ],
-      ),
+      actions: [
+        CatalogLockButton(
+          kind: CatalogLockKind.rule,
+          name: rule.name,
+          size: 16,
+          compact: true,
+        ),
+        CatalogIconAction(
+          icon: Icons.edit_outlined,
+          tooltip: t.buttonEdit,
+          onPressed: locked
+              ? null
+              : () => openRuleFormScreen(context, initial: rule),
+        ),
+        CatalogIconAction(
+          icon: Icons.delete_outline,
+          tooltip: t.buttonDelete,
+          danger: true,
+          onPressed: locked ? null : () => _confirmAndDelete(context),
+        ),
+      ],
+      body: _RuleDetail(rule: rule, agents: agents, enforcers: enforcers),
     );
   }
 }
 
-/// Si algún hook activo hace cumplir esta regla.
-///
-/// Es la respuesta visible a "¿esto se cumple, o se pide?": una regla sola
-/// depende de que el modelo obedezca; con un hook detrás, no.
-class _EnforcedBadge extends StatelessWidget {
-  const _EnforcedBadge({required this.ruleName});
+class _RuleDetail extends StatelessWidget {
+  const _RuleDetail({
+    required this.rule,
+    required this.agents,
+    required this.enforcers,
+  });
 
-  final String ruleName;
+  final Rule rule;
+  final List<String> agents;
+  final List<Hook> enforcers;
 
   @override
   Widget build(BuildContext context) {
-    return ReactiveViewModelBuilder<HooksViewModel, HooksState>(
-      viewmodel: HooksService.instance.notifier,
-      build: (state, viewmodel, keep) {
-        final enforcing = state.hooks
-            .where((hook) => hook.enabled && hook.enforces.contains(ruleName))
-            .map((hook) => hook.name)
-            .toList();
-        if (enforcing.isEmpty) return const SizedBox.shrink();
-
-        final colors = Theme.of(context).colorScheme;
-        return Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.verified_outlined, size: 14, color: colors.primary),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  'Garantizada por ${enforcing.join(', ')}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: colors.primary),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    final t = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: .stretch,
+      spacing: 12,
+      children: [
+        CatalogCodeBlock(rule.content, maxLines: 16),
+        CatalogDetailGrid(
+          entries: [
+            if (enforcers.isNotEmpty)
+              (t.ruleEnforcedByLabel, _RuleEnforcers(hooks: enforcers)),
+            if (agents.isNotEmpty)
+              (t.ruleHeldByLabel, CatalogChips(names: agents, max: 4)),
+          ],
+        ),
+      ],
     );
   }
+}
+
+/// Cada hook que la hace cumplir, con su evento y su matcher.
+class _RuleEnforcers extends StatelessWidget {
+  const _RuleEnforcers({required this.hooks});
+
+  final List<Hook> hooks;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: .start,
+      spacing: 3,
+      children: [
+        ...hooks.map(
+          (hook) => Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: t.ruleEnforcedByHook(hook.name),
+                  style: CatalogMetaStyle.ok,
+                ),
+                const TextSpan(text: ' '),
+                TextSpan(
+                  text: hook.toWhereLabel(t),
+                  style: CatalogMetaStyle.soft,
+                ),
+              ],
+            ),
+            style: const TextStyle(fontSize: 12),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+extension HookWhereLabel on Hook {
+  /// «(PreToolUse en Bash)», o solo el evento si no tiene matcher.
+  String toWhereLabel(AppLocalizations t) => switch (matcher) {
+    '' => t.ruleHookEvent(event.alias),
+    _ => t.ruleHookWhere(event.alias, matcher),
+  };
 }

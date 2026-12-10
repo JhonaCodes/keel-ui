@@ -220,7 +220,7 @@ class _ContextChip extends StatelessWidget {
         padding: const EdgeInsets.only(left: 9),
         decoration: BoxDecoration(
           border: Border.all(color: AppColors.rule),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadius.control),
         ),
         child: Row(
           mainAxisSize: .min,

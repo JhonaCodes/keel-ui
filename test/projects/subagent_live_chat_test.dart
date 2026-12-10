@@ -13,7 +13,7 @@ import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/modules/projects/model/session_subagent.dart';
 import 'package:keel_ui/src/modules/projects/ui/view/session_chat_view.dart';
-import 'package:keel_ui/src/modules/projects/ui/widget/session_subagent_card.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/turn_phase_label.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 
@@ -67,7 +67,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byType(SessionSubagentCard), findsNothing);
+      expect(find.byType(SubagentBranchCard), findsNothing);
       vm.updateState(
         ProjectsState(
           projects: [
@@ -81,7 +81,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byType(SessionSubagentCard), findsOneWidget);
+      expect(find.byType(SubagentBranchCard), findsOneWidget);
       expect(find.byType(TurnPhaseLabel), findsOneWidget);
       final working = child.copyWith(
         phase: .working,

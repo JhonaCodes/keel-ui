@@ -122,6 +122,8 @@ void main() {
         'type': 'toolUse',
         'name': 'mcp__keel-plan__set_session_plan',
         'input': {'items': <Object>[]},
+        // El id del item: con él se cierra la llamada cuando termina.
+        'id': 'item_1',
       },
     ]);
   });

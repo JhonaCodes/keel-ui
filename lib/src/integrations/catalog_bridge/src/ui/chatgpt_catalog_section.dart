@@ -12,58 +12,66 @@ class ChatGptCatalogSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return ReactiveViewModelBuilder<CatalogBridgeViewModel, CatalogBridgeState>(
       viewmodel: CatalogBridgeService.instance.notifier,
-      build: (bridge, viewmodel, keep) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      build: (bridge, viewmodel, keep) => SettingsPane(
+        title: t.settingChatGptCatalog,
+        description: t.descriptionChatGptCatalog,
         children: [
-          Text(
-            t.settingChatGptCatalog,
-            style: theme.textTheme.labelLarge,
+          SettingsCard(
+            children: [
+              SettingsRow(
+                label: t.settingsStatusLabel,
+                help: bridge.toStatusHelp(t),
+                controls: [
+                  if (bridge.isWorkerMissing)
+                    CatalogTextAction(
+                      label: t.buttonCheckAgain,
+                      onPressed: viewmodel.refreshCommand,
+                    ),
+                  CatalogPill(
+                    label: bridge.toStatusLabel(t),
+                    tone: bridge.toStatusTone(),
+                  ),
+                ],
+              ),
+              if (bridge.isInstallable)
+                SettingsCardBody(
+                  child: _CatalogConfigBlock(
+                    json: bridge.command.toPrettyJson(),
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            t.descriptionChatGptCatalog,
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 8),
-          switch ((bridge.isServing, bridge.command.isResolved)) {
-            (false, _) => Text(t.messageCatalogBridgeNotRunning),
-            (true, false) => _WorkerMissing(onRetry: viewmodel.refreshCommand),
-            (true, true) => _CatalogConfigBlock(
-              json: bridge.command.toPrettyJson(),
-            ),
-          },
         ],
       ),
     );
   }
 }
 
-/// El catálogo está sirviendo pero el binario del worker no existe en esta
-/// máquina: el día uno, y después de cada `flutter clean`.
-class _WorkerMissing extends StatelessWidget {
-  const _WorkerMissing({required this.onRetry});
+extension CatalogBridgeStatePresentation on CatalogBridgeState {
+  /// Se sirve el catálogo, pero falta compilar el worker.
+  bool get isWorkerMissing => isServing && !command.isResolved;
 
-  final VoidCallback onRetry;
+  String toStatusLabel(AppLocalizations t) =>
+      switch ((isServing, command.isResolved)) {
+        (false, _) => t.settingsChatGptOff,
+        (true, false) => t.settingsBadgeNoWorker,
+        (true, true) => t.settingsChatGptReady,
+      };
 
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(t.messageCatalogWorkerMissing),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: onRetry,
-          icon: const Icon(Icons.refresh, size: 18),
-          label: Text(t.buttonCheckAgain),
-        ),
-      ],
-    );
-  }
+  CatalogTone toStatusTone() => switch ((isServing, command.isResolved)) {
+    (false, _) => CatalogTone.faint,
+    (true, false) => CatalogTone.red,
+    (true, true) => CatalogTone.green,
+  };
+
+  String toStatusHelp(AppLocalizations t) =>
+      switch ((isServing, command.isResolved)) {
+        (false, _) => t.messageCatalogBridgeNotRunning,
+        (true, false) => t.messageCatalogWorkerMissing,
+        (true, true) => t.settingsChatGptReadyHelp,
+      };
 }
 
 /// El bloque JSON listo para copiar.
@@ -104,31 +112,14 @@ class _CatalogConfigBlockState extends State<_CatalogConfigBlock> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
+      spacing: 8,
       children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: SelectableText(
-            widget.json,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontFamily: AppFonts.mono,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
+        CatalogCodeBlock(widget.json),
+        CatalogTextAction(
+          label: _copied ? t.messageCopiedToClipboard : t.chatCopy,
           onPressed: _copy,
-          icon: Icon(_copied ? Icons.check : Icons.copy, size: 18),
-          label: Text(
-            _copied ? t.messageCopiedToClipboard : t.tooltipCopyToClipboard,
-          ),
         ),
       ],
     );

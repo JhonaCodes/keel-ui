@@ -28,4 +28,14 @@ abstract final class KeelApiPaths {
   static String task(String id) => '$tasks/${Uri.encodeComponent(id)}';
   static String taskEvents(String id) => '${task(id)}/events';
   static const String workerSessions = '$keelBot/workers/sessions';
+
+  /// What the nodes ask the owner to approve. A person lists them
+  /// (`?status=pending|all|…&limit=`) and decides one; a node's token is
+  /// refused with 403 on both.
+  static const String approvals = '$keelBot/approvals';
+
+  /// `PUT {"decision": "approve"|"deny"}`: keel-api sends the decision to
+  /// the approval's node as an `approval.decide` task.
+  static String approvalDecision(String id) =>
+      '$approvals/${Uri.encodeComponent(id)}/decision';
 }

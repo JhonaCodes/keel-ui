@@ -2,20 +2,26 @@ PODS:
   - flutter_local_db (1.0.0):
     - FlutterMacOS
   - FlutterMacOS (1.0.0)
+  - local_notifier (0.1.0):
+    - FlutterMacOS
 
 DEPENDENCIES:
   - flutter_local_db (from `Flutter/ephemeral/.symlinks/plugins/flutter_local_db/macos`)
   - FlutterMacOS (from `Flutter/ephemeral`)
+  - local_notifier (from `Flutter/ephemeral/.symlinks/plugins/local_notifier/macos`)
 
 EXTERNAL SOURCES:
   flutter_local_db:
     :path: Flutter/ephemeral/.symlinks/plugins/flutter_local_db/macos
   FlutterMacOS:
     :path: Flutter/ephemeral
+  local_notifier:
+    :path: Flutter/ephemeral/.symlinks/plugins/local_notifier/macos
 
 SPEC CHECKSUMS:
   flutter_local_db: a05f80193d3604a7835d04256a01f6af1252039c
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
+  local_notifier: ebf072651e35ae5e47280ad52e2707375cb2ae4e
 
 PODFILE CHECKSUM: 9fbce04c2f235a98faeb95cb7ef8d6ff80bac7fa
 

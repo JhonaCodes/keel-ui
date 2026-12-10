@@ -11,6 +11,8 @@ import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_notice_bubble.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/markdown_text.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_row.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/timeline_rail.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_message_bubble.dart';
 
 /// El hilo tiene que decir CUÁL de las dos cosas pasó. Un cierre bloqueado
@@ -35,21 +37,21 @@ void main() {
         theme: buildAppTheme(),
         home: Scaffold(
           body: SessionMessageBubble(
-            message: ChatMessage(
-              role: role,
-              text:
-                  'Caso bloqueado en "Ejecutar la tanda, tarea por tarea": '
-                  'el nodo cerró con evidencia y checklist.',
-              timestamp: at,
-              workNodeId: 'run-batch',
+            row: TimelineMessageRow(
+              key: 'notice',
+              rail: TimelineRail.none,
+              parts: const [],
+              message: ChatMessage(
+                role: role,
+                text:
+                    'Caso bloqueado en "Ejecutar la tanda, tarea por tarea": '
+                    'el nodo cerró con evidencia y checklist.',
+                timestamp: at,
+                workNodeId: 'run-batch',
+              ),
             ),
             projectId: 'project',
             sessionId: 'session',
-            author: null,
-            nodeTitle: null,
-            askedBy: null,
-            memberIndex: 0,
-            askedByIndex: 0,
           ),
         ),
       ),
@@ -75,10 +77,12 @@ void main() {
 
     // Marco de burbuja, no cartel plano: borde del tono y esquinas del chat.
     final container = tester.widget<Container>(
-      find.descendant(
-        of: find.byType(ChatNoticeBubble),
-        matching: find.byType(Container),
-      ).first,
+      find
+          .descendant(
+            of: find.byType(ChatNoticeBubble),
+            matching: find.byType(Container),
+          )
+          .first,
     );
     final decoration = container.decoration! as BoxDecoration;
     expect(decoration.borderRadius, BorderRadius.circular(12));
@@ -189,10 +193,12 @@ void main() {
 /// burbuja: es lo que distingue una advertencia de una falla a simple vista.
 Color _accentOf(WidgetTester tester) {
   final container = tester.widget<Container>(
-    find.descendant(
-      of: find.byType(ChatNoticeBubble),
-      matching: find.byType(Container),
-    ).first,
+    find
+        .descendant(
+          of: find.byType(ChatNoticeBubble),
+          matching: find.byType(Container),
+        )
+        .first,
   );
   final decoration = container.decoration! as BoxDecoration;
   return decoration.border!.top.color;

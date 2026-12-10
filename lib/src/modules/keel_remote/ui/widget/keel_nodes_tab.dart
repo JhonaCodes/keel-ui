@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_row.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/keel_node.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/keel_nodes_state.dart';
 import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart';
@@ -29,22 +31,22 @@ class _KeelNodesTabState extends State<KeelNodesTab> {
     return ReactiveViewModelBuilder<KeelNodesViewModel, KeelNodesState>(
       viewmodel: KeelNodesService.instance.notifier,
       build: (state, viewmodel, keep) {
-        final failure = state.failure;
+        final now = DateTime.now();
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             KeelTabToolbar(onRefresh: viewmodel.refresh),
             KeelLoadingBar(loading: state.loading),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+              child: CatalogListBody(
                 children: [
-                  if (failure != null) KeelFailureText(failure: failure),
+                  if (state.failure case final failure?)
+                    KeelFailureText(failure: failure),
                   if (state.nodes.isEmpty && !state.loading)
                     KeelEmptyText(
                       text: AppLocalizations.of(context).keelApiNodesEmpty,
                     ),
-                  for (final node in state.nodes) _NodeTile(node: node),
+                  ...state.nodes.map((node) => _NodeRow(node: node, now: now)),
                 ],
               ),
             ),
@@ -55,10 +57,13 @@ class _KeelNodesTabState extends State<KeelNodesTab> {
   }
 }
 
-class _NodeTile extends StatelessWidget {
-  const _NodeTile({required this.node});
+/// A node in one line: its name, kind and whether it is online; opened, the
+/// projects it reported.
+class _NodeRow extends StatelessWidget {
+  const _NodeRow({required this.node, required this.now});
 
   final KeelNode node;
+  final DateTime now;
 
   void _openChat(BuildContext context) {
     Navigator.of(context).pop();
@@ -68,27 +73,26 @@ class _NodeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-      leading: Stack(
-        alignment: Alignment.bottomRight,
-        children: [
-          Icon(
-            node.isServer ? Icons.dns_outlined : Icons.laptop_mac_outlined,
-            size: 22,
+    return CatalogRow(
+      listKey: KeelRemoteLists.nodes,
+      id: node.id,
+      name: node.displayName,
+      meta: TextSpan(text: node.statusLine(t, now)),
+      leading: CatalogStatusDot(tone: node.tone),
+      actions: [
+        if (node.offersChat)
+          CatalogTextAction(
+            label: t.keelApiNodeChat,
+            onPressed: () => _openChat(context),
           ),
-          KeelOnlineDot(online: node.online),
-        ],
-      ),
-      title: Text(node.displayName),
-      subtitle: Text(node.statusLine(t, DateTime.now())),
-      trailing: node.isServer && node.online
-          ? TextButton.icon(
-              onPressed: () => _openChat(context),
-              icon: const Icon(Icons.forum_outlined, size: 16),
-              label: Text(t.keelApiNodeChat),
-            )
-          : null,
+      ],
+      body: node.projects.isEmpty
+          ? null
+          : CatalogDetailGrid(
+              entries: [
+                (t.remoteProjectsLabel, CatalogChips(names: node.projects)),
+              ],
+            ),
     );
   }
 }

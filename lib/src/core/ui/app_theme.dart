@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keel_ui/src/shared/num_extension.dart';
 
 /// A neutral grey ground with a brass accent. The ground used to be blue-slate
 /// — every surface carried its blue channel 20-40 points above its red one —
@@ -12,6 +13,15 @@ import 'package:flutter/material.dart';
 /// antes se pedía la monoespaciada del sistema.
 abstract final class AppFonts {
   static const mono = 'JetBrainsMono';
+}
+
+/// Las formas de la app. Lo que se pulsa (botones, filtros, fichas que
+/// abren algo) es un rectángulo con esquinas suaves; lo que informa un
+/// estado («in use», «pendiente», «conectado») es una pastilla. Antes estaba
+/// al revés y no se distinguía qué se podía tocar.
+abstract final class AppRadius {
+  static const double control = 8;
+  static const double pill = 999;
 }
 
 abstract final class AppColors {
@@ -103,7 +113,14 @@ ThemeData buildAppTheme() {
     // `onPrimary` foreground, which is what turned the send arrow grey-blue
     // on its brass circle. Material 3 already derives icon colours per
     // component from the scheme.
-    chipTheme: const ChipThemeData(
+    // Lo que se pulsa, rectángulo con esquinas suaves (ver [AppRadius]).
+    filledButtonTheme: FilledButtonThemeData(style: _controlShape),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: _controlShape),
+    textButtonTheme: TextButtonThemeData(style: _controlShape),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: _controlShape),
+    segmentedButtonTheme: SegmentedButtonThemeData(style: _controlShape),
+    chipTheme: ChipThemeData(
+      shape: AppRadius.control.smoothBorder(),
       backgroundColor: AppColors.panel,
       selectedColor: AppColors.brassDeep,
       side: BorderSide(color: AppColors.rule),
@@ -132,3 +149,9 @@ ThemeData buildAppTheme() {
     ),
   );
 }
+
+/// La forma de todos los botones de la app.
+/// Esquinas «smooth» (squircle), las mismas de las tarjetas.
+final _controlShape = ButtonStyle(
+  shape: WidgetStatePropertyAll(AppRadius.control.smoothBorder()),
+);

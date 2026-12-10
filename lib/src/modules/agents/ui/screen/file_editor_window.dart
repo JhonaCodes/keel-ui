@@ -58,6 +58,8 @@ class _FileEditorWindowState extends State<FileEditorWindow> {
   }) {
     return agentBridgeChannel.invokeMethod('askAboutLine', {
       'agentId': widget.arguments.agentId,
+      'projectId': widget.arguments.projectId,
+      'profileId': widget.arguments.profileId,
       'filePath': filePath,
       'lineNumber': lineNumber,
       'lineContent': lineContent,
@@ -72,6 +74,8 @@ class _FileEditorWindowState extends State<FileEditorWindow> {
   }) {
     return agentBridgeChannel.invokeMethod('recordManualEdit', {
       'agentId': widget.arguments.agentId,
+      'projectId': widget.arguments.projectId,
+      'profileId': widget.arguments.profileId,
       'filePath': filePath,
       'beforeContent': beforeContent,
       'afterContent': afterContent,

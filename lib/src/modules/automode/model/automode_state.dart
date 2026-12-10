@@ -18,6 +18,7 @@ class AutomodeState {
     this.optionsError = '',
     this.stateOptions = const [],
     this.maxParallel = 1,
+    this.editingWatcherId = '',
   });
 
   final List<AutomodeWatcher> watchers;
@@ -41,6 +42,9 @@ class AutomodeState {
   /// Cuántos tickets se trabajan a la vez; lo que excede espera en la cola.
   final int maxParallel;
 
+  /// La escucha que se está editando en su lugar; vacío si ninguna.
+  final String editingWatcherId;
+
   AutomodeState copyWith({
     List<AutomodeWatcher>? watchers,
     List<AutomodeTicket>? tickets,
@@ -53,6 +57,7 @@ class AutomodeState {
     String? optionsError,
     List<String>? stateOptions,
     int? maxParallel,
+    String? editingWatcherId,
   }) => AutomodeState(
     watchers: watchers ?? this.watchers,
     tickets: tickets ?? this.tickets,
@@ -65,6 +70,7 @@ class AutomodeState {
     optionsError: optionsError ?? this.optionsError,
     stateOptions: stateOptions ?? this.stateOptions,
     maxParallel: maxParallel ?? this.maxParallel,
+    editingWatcherId: editingWatcherId ?? this.editingWatcherId,
   );
 
   @override
@@ -84,7 +90,8 @@ class AutomodeState {
           loadingOptions == other.loadingOptions &&
           optionsError == other.optionsError &&
           CollectionEquality.list(stateOptions, other.stateOptions) &&
-          maxParallel == other.maxParallel;
+          maxParallel == other.maxParallel &&
+          editingWatcherId == other.editingWatcherId;
 
   @override
   int get hashCode => Object.hash(
@@ -101,6 +108,7 @@ class AutomodeState {
     optionsError,
     Object.hashAll(stateOptions),
     maxParallel,
+    editingWatcherId,
   );
 }
 

@@ -48,6 +48,7 @@ import 'package:keel_core/modules/agents/model/file_editor_window_arguments.dart
 import 'package:keel_ui/src/modules/agents/ui/screen/agents_screen.dart';
 import 'package:keel_ui/src/modules/agents/ui/screen/file_editor_window.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/app_status/ui/widget/app_busy_overlay.dart';
 import 'package:keel_ui/src/modules/app_status/viewmodel/app_status_viewmodel.dart';
 import 'package:keel_core/modules/assistant/model/assistant_window_arguments.dart';
@@ -214,8 +215,12 @@ void _registerAgentBridgeHandler() {
 
     final args = (call.arguments as Map).cast<String, dynamic>();
 
-    switch (call.method) {
-      case 'askAboutLine':
+    // Un archivo abierto desde una sesión trae su proyecto: la pregunta y la
+    // edición vuelven al miembro que lo cambió, no a un agente suelto.
+    final projectId = args['projectId'] as String? ?? '';
+    final profileId = args['profileId'] as String? ?? '';
+    switch ((call.method, projectId.isEmpty)) {
+      case ('askAboutLine', true):
         await AgentsService.instance.notifier.askAboutLine(
           args['agentId'] as String,
           filePath: args['filePath'] as String,
@@ -223,7 +228,16 @@ void _registerAgentBridgeHandler() {
           lineContent: args['lineContent'] as String,
           question: args['question'] as String,
         );
-      case 'recordManualEdit':
+      case ('askAboutLine', false):
+        await ProjectsService.instance.notifier.askAboutLine(
+          projectId,
+          profileId: profileId,
+          filePath: args['filePath'] as String,
+          lineNumber: args['lineNumber'] as int,
+          lineContent: args['lineContent'] as String,
+          question: args['question'] as String,
+        );
+      case ('recordManualEdit', true):
         AgentsService.instance.notifier.recordManualEdit(
           args['agentId'] as String,
           FileEdit(
@@ -231,6 +245,12 @@ void _registerAgentBridgeHandler() {
             beforeContent: args['beforeContent'] as String,
             afterContent: args['afterContent'] as String,
           ),
+        );
+      case ('recordManualEdit', false):
+        await ProjectsService.instance.notifier.recordManualEdit(
+          projectId,
+          profileId: profileId,
+          filePath: args['filePath'] as String,
         );
     }
     return null;

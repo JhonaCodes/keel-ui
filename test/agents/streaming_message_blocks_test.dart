@@ -9,7 +9,7 @@ import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_core/modules/agents/model/file_edit.dart';
 import 'package:keel_core/modules/agents/model/message_block.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_bubble.dart';
-import 'package:keel_ui/src/modules/agents/ui/widget/inline_file_editor.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/markdown_text.dart';
 
 final _epoch = DateTime(2026, 8, 28);
@@ -72,61 +72,60 @@ void main() {
   });
 
   group('la burbuja renderiza los bloques en orden', () {
-    testWidgets('la tarjeta de edicion va ENTRE los dos textos', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(900, 900));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets(
+      'los cambios del turno van en «Cambios de este mensaje», al pie',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(900, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(
-        MaterialApp(
-          // The widgets under test read AppLocalizations; without the
-          // delegates `AppLocalizations.of` returns null and build throws.
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SizedBox(
-              width: 800,
-              child: ChatMessageBubble(
-                message: _turnoConEdicionEnElMedio(),
-                agentId: 'agente-de-prueba',
-                agentColor: Colors.deepPurple,
-                fontScaleOverride: 1,
+        await tester.pumpWidget(
+          MaterialApp(
+            // The widgets under test read AppLocalizations; without the
+            // delegates `AppLocalizations.of` returns null and build throws.
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SizedBox(
+                width: 800,
+                child: ChatMessageBubble(
+                  message: _turnoConEdicionEnElMedio(),
+                  agentId: 'agente-de-prueba',
+                  agentColor: Colors.deepPurple,
+                  fontScaleOverride: 1,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final textos = find.byType(MarkdownText);
-      final tarjeta = find.byType(InlineFileEditor);
+        final textos = find.byType(MarkdownText);
+        final tarjeta = find.byType(StepChangesCard);
 
-      expect(
-        tarjeta,
-        findsOneWidget,
-        reason: 'la tarjeta de edicion tiene que estar visible en la burbuja',
-      );
-      expect(textos, findsNWidgets(2));
+        expect(
+          tarjeta,
+          findsOneWidget,
+          reason: 'el archivo que tocó el turno se ve en la tarjeta de cambios',
+        );
+        expect(textos, findsNWidgets(2));
 
-      final primerTexto = tester.getTopLeft(textos.at(0)).dy;
-      final tarjetaY = tester.getTopLeft(tarjeta).dy;
-      final segundoTexto = tester.getTopLeft(textos.at(1)).dy;
+        final primerTexto = tester.getTopLeft(textos.at(0)).dy;
+        final segundoTexto = tester.getTopLeft(textos.at(1)).dy;
+        final tarjetaY = tester.getTopLeft(tarjeta).dy;
 
-      expect(
-        primerTexto,
-        lessThan(tarjetaY),
-        reason: 'el texto anterior a la edicion va arriba de la tarjeta',
-      );
-      expect(
-        tarjetaY,
-        lessThan(segundoTexto),
-        reason:
-            'el texto posterior a la edicion va DEBAJO de la tarjeta, no '
-            'fusionado con el anterior ni con las tarjetas apiladas al final',
-      );
-    });
+        expect(
+          primerTexto,
+          lessThan(segundoTexto),
+          reason: 'los textos conservan el orden en que el modelo los escribió',
+        );
+        expect(
+          segundoTexto,
+          lessThan(tarjetaY),
+          reason: 'los cambios cierran el mensaje, como cierran un paso',
+        );
+      },
+    );
   });
 
   group('la persistencia del hilo', () {

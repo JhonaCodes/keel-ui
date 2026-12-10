@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_core/modules/agents/model/agent.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/agents/model/agent_icon_colors.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
@@ -618,49 +619,59 @@ class _ChatConversation extends StatelessWidget {
     return Stack(
       children: [
         SelectionArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // Columna centrada de 760 a pantalla completa; en la columna
-              // angosta, el margen fijo del panel.
-              final side = compact
-                  ? 16.0
-                  : ChatColumn.sideInset(constraints.maxWidth);
-              final vertical = compact ? 16.0 : 22.0;
-              return ListView.separated(
-                controller: scrollController,
-                reverse: true,
-                padding: EdgeInsets.fromLTRB(
-                  side,
-                  vertical,
-                  side,
-                  vertical + bottomInset,
-                ),
-                itemCount: thread.entries.length,
-                separatorBuilder: (context, index) =>
-                    SizedBox(height: compact ? 14 : 22),
-                itemBuilder: (context, index) {
-                  final entry = thread.entries[index];
-                  final message = entry.message;
-                  return FadeInEntrance(
-                    key: ValueKey(message.timestamp.microsecondsSinceEpoch),
-                    child: ChatMessageBubble(
-                      message: message,
-                      agentId: agent.id,
-                      agentColor: agent.iconColor,
-                      actions: actions,
-                      fontScaleOverride: fontScaleOverride,
-                      compact: compact,
-                      onResend: entry.canResend
-                          ? () => actions.resendLastPrompt(
-                              agent.id,
-                              agent.messages,
-                            )
-                          : null,
-                    ),
-                  );
-                },
-              );
-            },
+          // Un chat suelto corre en la carpeta de inicio: ahí se resuelven
+          // las rutas que nombra el agente; los cambios son los de cada
+          // mensaje.
+          child: CodeReferenceScope(
+            context: CodeReferenceContext(
+              workingDirectory:
+                  CodeReferenceService.instance.notifier.looseWorkingDirectory,
+              changeScope: .message,
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Columna centrada de 760 a pantalla completa; en la columna
+                // angosta, el margen fijo del panel.
+                final side = compact
+                    ? 16.0
+                    : ChatColumn.sideInset(constraints.maxWidth);
+                final vertical = compact ? 16.0 : 22.0;
+                return ListView.separated(
+                  controller: scrollController,
+                  reverse: true,
+                  padding: EdgeInsets.fromLTRB(
+                    side,
+                    vertical,
+                    side,
+                    vertical + bottomInset,
+                  ),
+                  itemCount: thread.entries.length,
+                  separatorBuilder: (context, index) =>
+                      SizedBox(height: compact ? 14 : 22),
+                  itemBuilder: (context, index) {
+                    final entry = thread.entries[index];
+                    final message = entry.message;
+                    return FadeInEntrance(
+                      key: ValueKey(message.timestamp.microsecondsSinceEpoch),
+                      child: ChatMessageBubble(
+                        message: message,
+                        agentId: agent.id,
+                        agentColor: agent.iconColor,
+                        actions: actions,
+                        fontScaleOverride: fontScaleOverride,
+                        compact: compact,
+                        onResend: entry.canResend
+                            ? () => actions.resendLastPrompt(
+                                agent.id,
+                                agent.messages,
+                              )
+                            : null,
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
         if (!atLatest)

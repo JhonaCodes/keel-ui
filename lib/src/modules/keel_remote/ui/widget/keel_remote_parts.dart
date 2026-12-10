@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
-import 'package:keel_ui/src/integrations/keel_api/keel_api.dart';
-import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
+import 'package:keel_ui/src/integrations/keel_api/keel_api.dart';
+import 'package:keel_ui/src/modules/keel_remote/model/desktop_node_state.dart';
+import 'package:keel_ui/src/modules/keel_remote/model/keel_account_state.dart';
+import 'package:keel_ui/src/modules/keel_remote/model/keel_node.dart';
+import 'package:keel_ui/src/modules/keel_remote/model/live_session.dart';
+import 'package:keel_ui/src/modules/keel_remote/model/remote_task.dart';
+import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart';
+
+/// Las claves de las listas de Keel remoto en `CatalogListService`: cada una
+/// recuerda qué fila tiene abierta.
+abstract final class KeelRemoteLists {
+  static const nodes = 'keel-remote-nodes';
+  static const sessions = 'keel-remote-sessions';
+  static const tasks = 'keel-remote-tasks';
+}
 
 /// The thin line that says something is being read, without moving a pixel
 /// of what is already on screen.
@@ -29,12 +43,15 @@ class KeelFailureText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
         failure.message(AppLocalizations.of(context)),
-        style: TextStyle(color: scheme.error, fontSize: 12.5),
+        style: const TextStyle(
+          color: AppColors.errInk,
+          fontSize: 12.5,
+          height: 1.5,
+        ),
       ),
     );
   }
@@ -47,21 +64,7 @@ class KeelSectionTitle extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
-      child: Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          fontFamily: AppFonts.mono,
-          fontSize: 10.5,
-          letterSpacing: 1.1,
-          fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.outline,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CatalogGroupHeader(label: text);
 }
 
 /// What a tab says while nobody is signed in.
@@ -70,22 +73,11 @@ class KeelSignInFirst extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final t = AppLocalizations.of(context);
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, color: theme.colorScheme.outline),
-            const SizedBox(height: 12),
-            Text(
-              AppLocalizations.of(context).keelApiSignInFirst,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
+      child: CatalogEmpty(
+        title: t.remoteDisconnected,
+        body: t.keelApiSignInFirst,
       ),
     );
   }
@@ -100,39 +92,19 @@ class KeelEmptyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
+      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
       child: Center(
         child: Text(
           text,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Theme.of(context).colorScheme.outline),
+          textAlign: .center,
+          style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
         ),
       ),
     );
   }
 }
 
-/// Online or not, as a dot.
-class KeelOnlineDot extends StatelessWidget {
-  const KeelOnlineDot({super.key, required this.online});
-
-  final bool online;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(
-        color: online ? scheme.primary : scheme.outlineVariant,
-        shape: BoxShape.circle,
-      ),
-    );
-  }
-}
-
-/// The row on top of a tab: what it is, and its refresh button.
+/// The row on top of a tab: its filters, its actions and refresh.
 class KeelTabToolbar extends StatelessWidget {
   const KeelTabToolbar({
     super.key,
@@ -148,19 +120,61 @@ class KeelTabToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 12, 6),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
       child: Row(
+        spacing: 8,
         children: [
-          ...leading,
-          const Spacer(),
+          Expanded(child: Wrap(spacing: 6, runSpacing: 6, children: leading)),
           ...trailing,
-          IconButton(
+          CatalogIconAction(
+            icon: Icons.refresh,
             tooltip: AppLocalizations.of(context).keelApiRefresh,
             onPressed: onRefresh,
-            icon: const Icon(Icons.refresh, size: 18),
           ),
         ],
       ),
     );
   }
+}
+
+extension KeelConnectionTone on KeelConnection {
+  CatalogTone get tone => switch (this) {
+    KeelConnection.connected => CatalogTone.green,
+    KeelConnection.off => CatalogTone.faint,
+    KeelConnection.ended => CatalogTone.red,
+  };
+}
+
+extension DesktopNodeStatusTone on DesktopNodeStatus {
+  CatalogTone get tone => switch (this) {
+    DesktopNodeStatus.on => CatalogTone.green,
+    DesktopNodeStatus.failed => CatalogTone.red,
+    DesktopNodeStatus.connecting ||
+    DesktopNodeStatus.disconnecting => CatalogTone.brass,
+    DesktopNodeStatus.off => CatalogTone.faint,
+  };
+}
+
+extension KeelNodeTone on KeelNode {
+  CatalogTone get tone => online ? CatalogTone.green : CatalogTone.faint;
+}
+
+extension RemoteTaskStatusTone on RemoteTaskStatus {
+  CatalogTone get tone => switch (this) {
+    RemoteTaskStatus.todo => CatalogTone.neutral,
+    RemoteTaskStatus.evaluating ||
+    RemoteTaskStatus.inProgress => CatalogTone.brass,
+    RemoteTaskStatus.paused => CatalogTone.faint,
+    RemoteTaskStatus.done => CatalogTone.green,
+    RemoteTaskStatus.cancelled => CatalogTone.faint,
+  };
+}
+
+extension LiveSessionTone on LiveSession {
+  /// Brass while it waits on you, grey once it ended, green while it runs.
+  CatalogTone get tone => switch ((waitingOnYou, isFinished)) {
+    (true, _) => CatalogTone.brass,
+    (false, true) => CatalogTone.faint,
+    (false, false) => CatalogTone.green,
+  };
 }

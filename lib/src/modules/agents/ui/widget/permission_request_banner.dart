@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
+import 'package:keel_ui/src/core/ui/pending_request_card.dart';
 import 'package:keel_core/modules/agents/model/permission_request.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
@@ -68,279 +69,154 @@ class _PermissionRequestBannerState extends State<PermissionRequestBanner> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     final request = widget.request;
-    final busy = _answered;
-    final onRespond = _respond;
-    final scheme = Theme.of(context).colorScheme;
-    // Un bloqueo de hook NO se destraba con un permiso: no fue el permiso lo
-    // que frenó. Ofrecer "permitir" ahí manda al usuario a prender un ajuste
-    // global que no cambia nada, y a quedarse sin entender por qué.
-    if (request.isHookDenial) {
-      return _HookDenialBanner(request: request, onDismiss: widget.onDismiss);
-    }
-
-    if (request.blocking) {
-      return _ToolGateBanner(
+    final grantAlways = widget.onGrantAlways == null ? null : _grantAlways;
+    return switch (request) {
+      // Un bloqueo de hook NO se destraba con un permiso: no fue el permiso
+      // lo que frenó. Ofrecer "permitir" ahí manda al usuario a prender un
+      // ajuste global que no cambia nada, y a quedarse sin entender por qué.
+      PermissionRequest(isHookDenial: true) => _HookDenialBanner(
         request: request,
-        busy: busy,
-        onRespond: onRespond,
-        onGrantAlways: widget.onGrantAlways == null ? null : _grantAlways,
-      );
-    }
-
-    if (request.isCatalogChange) {
-      return _CatalogChangePermissionBanner(
-        request: request,
-        busy: busy,
-        onRespond: onRespond,
-      );
-    }
-
-    final grantLabel = request.isSandboxRestriction
-        ? 'Dar acceso a todo el disco'
-        : 'Permitir ${request.toolName}';
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          padding: const EdgeInsets.all(14),
-          decoration: ShapeDecoration(
-            color: scheme.surfaceContainerHigh,
-            shape: 16.smoothBorder(
-              side: BorderSide(color: scheme.primary.withValues(alpha: 0.3)),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.lock_outline, size: 18, color: scheme.primary),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      request.message,
-                      style: TextStyle(color: scheme.onSurface, fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: busy ? null : () => onRespond(false),
-                    child: const Text('Rechazar'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: busy ? null : () => onRespond(true),
-                    child: Text(grantLabel),
-                  ),
-                ],
-              ),
-            ],
-          ),
+        onDismiss: widget.onDismiss,
+      ),
+      // Con clave por pedido: si llega otro con el panel de «Ver completo»
+      // abierto, la tarjeta vieja se va y se lleva el panel, en vez de dejar
+      // a la vista un pedido cuyos botones contestarían el nuevo.
+      PermissionRequest(blocking: true) => PendingRequestCard(
+        key: ValueKey(request),
+        icon: Icons.lock_outline,
+        title: t.permissionGateTitle,
+        body: request.message,
+        isVerbatim: true,
+        isAnswered: _answered,
+        actions: _ToolGateActions(
+          isAnswered: _answered,
+          onRespond: _respond,
+          onGrantAlways: grantAlways,
         ),
       ),
-    );
+      PermissionRequest(isCatalogChange: true) => PendingRequestCard(
+        key: ValueKey(request),
+        icon: Icons.lock_outline,
+        title: t.permissionCatalogTitle,
+        body: request.toCatalogChangeSummary(t),
+        maxBodyLines: 4,
+        isAnswered: _answered,
+        actions: _GrantActions(
+          isAnswered: _answered,
+          grantLabel: t.buttonApproveChange,
+          onRespond: _respond,
+        ),
+      ),
+      PermissionRequest() => PendingRequestCard(
+        key: ValueKey(request),
+        icon: Icons.lock_outline,
+        title: t.permissionGateTitle,
+        body: request.message,
+        isVerbatim: true,
+        isAnswered: _answered,
+        actions: _GrantActions(
+          isAnswered: _answered,
+          grantLabel: request.toGrantLabel(t),
+          onRespond: _respond,
+        ),
+      ),
+    };
   }
 }
 
 /// A tool the agent wants to run right now, with its turn suspended on the
-/// answer: the command or the files it would touch, and once / always /
-/// deny. "Always" grants the tool for every chat, like claude's allowed
-/// tools.
-class _ToolGateBanner extends StatelessWidget {
-  const _ToolGateBanner({
-    required this.request,
-    required this.busy,
+/// answer: once / always / deny. "Always" grants the tool for every chat,
+/// like claude's allowed tools.
+class _ToolGateActions extends StatelessWidget {
+  const _ToolGateActions({
+    required this.isAnswered,
     required this.onRespond,
     required this.onGrantAlways,
   });
 
-  final PermissionRequest request;
-  final bool busy;
+  final bool isAnswered;
   final void Function(bool grant) onRespond;
   final VoidCallback? onGrantAlways;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     final t = AppLocalizations.of(context);
     return Align(
-      alignment: .centerLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          padding: const EdgeInsets.all(14),
-          decoration: ShapeDecoration(
-            color: scheme.surfaceContainerHigh,
-            shape: 16.smoothBorder(
-              side: BorderSide(color: scheme.primary.withValues(alpha: 0.3)),
+      alignment: .centerRight,
+      child: Wrap(
+        alignment: .end,
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          TextButton(
+            onPressed: isAnswered ? null : () => onRespond(false),
+            child: Text(t.permissionDeny),
+          ),
+          if (onGrantAlways case final grantAlways?)
+            OutlinedButton(
+              onPressed: isAnswered ? null : grantAlways,
+              child: Text(t.permissionAllowAlways),
             ),
+          FilledButton(
+            onPressed: isAnswered ? null : () => onRespond(true),
+            child: Text(t.permissionAllowOnce),
           ),
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.lock_outline, size: 18, color: scheme.primary),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      t.permissionGateTitle,
-                      style: text.titleSmall?.copyWith(color: scheme.onSurface),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              SelectableText(
-                request.message,
-                style: text.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontFamily: AppFonts.mono,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                alignment: .end,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  TextButton(
-                    onPressed: busy ? null : () => onRespond(false),
-                    child: Text(t.permissionDeny),
-                  ),
-                  if (onGrantAlways case final grantAlways?)
-                    OutlinedButton(
-                      onPressed: busy ? null : grantAlways,
-                      child: Text(t.permissionAllowAlways),
-                    ),
-                  FilledButton(
-                    onPressed: busy ? null : () => onRespond(true),
-                    child: Text(t.permissionAllowOnce),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _CatalogChangePermissionBanner extends StatelessWidget {
-  const _CatalogChangePermissionBanner({
-    required this.request,
-    required this.busy,
+/// Rechazar o conceder: el par de botones de un permiso que no es del gate.
+class _GrantActions extends StatelessWidget {
+  const _GrantActions({
+    required this.isAnswered,
+    required this.grantLabel,
     required this.onRespond,
   });
 
-  final PermissionRequest request;
-  final bool busy;
+  final bool isAnswered;
+  final String grantLabel;
   final void Function(bool grant) onRespond;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          padding: const EdgeInsets.all(14),
-          decoration: ShapeDecoration(
-            color: scheme.surfaceContainerHigh,
-            shape: 16.smoothBorder(
-              side: BorderSide(color: scheme.primary.withValues(alpha: 0.3)),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.lock_outline, size: 18, color: scheme.primary),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Cambio sobre un elemento bloqueado',
-                      style: TextStyle(
-                        color: scheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _CatalogDetail(
-                label: 'Elemento',
-                value: '${request.kind} · ${request.itemName}',
-              ),
-              _CatalogDetail(
-                label: 'Intención',
-                value: request.changeIntent ?? '',
-              ),
-              _CatalogDetail(
-                label: 'Motivo',
-                value: request.changeReason ?? '',
-              ),
-              _CatalogDetail(
-                label: 'Solicitado por',
-                value: request.requestedBy ?? 'Keel AI',
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: busy ? null : () => onRespond(false),
-                    child: const Text('Rechazar'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: busy ? null : () => onRespond(true),
-                    child: const Text('Aprobar cambio'),
-                  ),
-                ],
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => Align(
+    alignment: .centerRight,
+    child: Wrap(
+      alignment: .end,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        TextButton(
+          onPressed: isAnswered ? null : () => onRespond(false),
+          child: Text(AppLocalizations.of(context).buttonReject),
         ),
-      ),
-    );
-  }
-}
-
-class _CatalogDetail extends StatelessWidget {
-  const _CatalogDetail({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      '$label: $value',
-      style: TextStyle(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-        fontSize: 12,
-      ),
+        FilledButton(
+          onPressed: isAnswered ? null : () => onRespond(true),
+          child: Text(grantLabel),
+        ),
+      ],
     ),
   );
+}
+
+/// Los textos de un pedido de permiso.
+extension _PermissionRequestPresentation on PermissionRequest {
+  String toGrantLabel(AppLocalizations t) => switch (isSandboxRestriction) {
+    true => t.permissionGrantFullDisk,
+    false => t.permissionGrantTool(toolName),
+  };
+
+  /// Qué se toca, para qué, por qué y quién lo pide: una lista en markdown,
+  /// que en la tarjeta se lee igual de corrido.
+  String toCatalogChangeSummary(AppLocalizations t) => [
+    t.permissionCatalogItem(kind ?? '', itemName ?? ''),
+    t.permissionCatalogIntent(changeIntent ?? ''),
+    t.permissionCatalogReason(changeReason ?? ''),
+    t.permissionCatalogRequestedBy(requestedBy ?? 'Keel AI'),
+  ].map((line) => '- $line').join('\n');
 }
 
 /// Lo frenó un guardarraíl, no un permiso.

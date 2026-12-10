@@ -74,6 +74,10 @@ dependencies:
   archive: ^4.1.0
   keel_e2e_panel:
     path: ../keel-e2e/packages/keel_e2e_panel
+  local_notifier: ^0.1.6
+  # Logos de marca (CC0) empaquetados como fuente: el ícono de una tool MCP
+  # se dibuja sin salir a la red.
+  simple_icons: ^16.23.0
 
 dev_dependencies:
   flutter_test:

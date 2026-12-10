@@ -66,7 +66,7 @@ class _VaultBootGateState extends State<VaultBootGate> {
   }
 }
 
-/// "Este sistema está vacío: ¿lo traigo de tu repo o empezás de cero?".
+/// "Este sistema está vacío: ¿lo traigo de tu repo o empiezas de cero?".
 class VaultWelcomeScreen extends StatefulWidget {
   final VoidCallback onFinish;
 
@@ -94,10 +94,9 @@ class _VaultWelcomeScreenState extends State<VaultWelcomeScreen> {
     super.dispose();
   }
 
-  Future<void> _pickDestination() async {
-    final path = await getDirectoryPath(confirmButtonText: 'Usar esta carpeta');
-    if (path == null) return;
-    setState(() => _destination = path);
+  Future<void> _pickDestination(String confirmLabel) async {
+    final path = await getDirectoryPath(confirmButtonText: confirmLabel);
+    if (path case final chosen?) setState(() => _destination = chosen);
   }
 
   Future<void> _bringEverything() async {
@@ -114,73 +113,74 @@ class _VaultWelcomeScreenState extends State<VaultWelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     return Scaffold(
+      backgroundColor: AppColors.bg,
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: ReactiveViewModelBuilder<SystemVaultViewModel, SystemVaultState>(
-            viewmodel: SystemVaultService.instance.notifier,
-            build: (vault, viewmodel, keep) {
-              return ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.all(32),
-                children: [
-                  Text(
-                    'Este sistema está vacío',
-                    style: Theme.of(context).textTheme.headlineSmall,
+          constraints: const BoxConstraints(maxWidth: 600),
+          child:
+              ReactiveViewModelBuilder<SystemVaultViewModel, SystemVaultState>(
+                viewmodel: SystemVaultService.instance.notifier,
+                build: (vault, viewmodel, keep) => SingleChildScrollView(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    spacing: 16,
+                    children: [
+                      SettingsPaneTitle(
+                        title: t.backupWelcomeTitle,
+                        description: t.backupWelcomeBody,
+                      ),
+                      SettingsCard(
+                        busy: vault.busy,
+                        children: [
+                          SettingsFactRow(
+                            label: t.backupRepoLabel,
+                            content: SettingsTextField(
+                              controller: _url,
+                              hint: t.backupRepoHint,
+                              onChanged: (_) => setState(() {}),
+                            ),
+                          ),
+                          SettingsFactRow(
+                            label: t.backupFolderLabel,
+                            value: _destination.isEmpty
+                                ? t.backupNoFolderChosen
+                                : _destination,
+                            isSoft: _destination.isEmpty,
+                            actions: [
+                              CatalogTextAction(
+                                label: t.backupChange,
+                                onPressed: vault.busy
+                                    ? null
+                                    : () => _pickDestination(
+                                        t.backupUseThisFolder,
+                                      ),
+                              ),
+                            ],
+                          ),
+                          SettingsCardBody(
+                            child: CatalogDetailText(
+                              t.backupWelcomeAdoptNote(kVaultBackupFileName),
+                              soft: true,
+                            ),
+                          ),
+                          _WelcomeActions(
+                            busy: vault.busy,
+                            restored: _restored,
+                            canBring: _destination.isNotEmpty,
+                            onBring: _bringEverything,
+                            onSkip: widget.onFinish,
+                            onEnter: widget.onFinish,
+                          ),
+                        ],
+                      ),
+                      BackupOutcome(busy: vault.busy, log: vault.log),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Si ya tenías keel en otra máquina, tu vault trae todo de '
-                    'vuelta: skills, reglas, tools, workflows, MCPs, agentes, '
-                    'proyectos, bases de saber y ajustes. Los hilos de chat '
-                    'no vuelven, y los secrets vuelven por nombre — sin sus '
-                    'valores.',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 24),
-                  TextField(
-                    controller: _url,
-                    decoration: const InputDecoration(
-                      labelText: 'URL del repo del vault',
-                      hintText:
-                          'git@github.com:usuario/keel-knowledge-bases.git',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: vault.busy ? null : _pickDestination,
-                    icon: const Icon(Icons.folder_open, size: 18),
-                    label: Text(
-                      _destination.isEmpty
-                          ? 'Elegir dónde va a vivir el vault…'
-                          : _destination,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Si esa carpeta ya tiene el $kVaultBackupFileName porque '
-                    'clonaste el repo a mano, la adopto tal cual y no clono '
-                    'nada.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 24),
-                  _WelcomeActions(
-                    busy: vault.busy,
-                    restored: _restored,
-                    canBring: _destination.isNotEmpty,
-                    onBring: _bringEverything,
-                    onSkip: widget.onFinish,
-                    onEnter: widget.onFinish,
-                  ),
-                  _VaultStatus(state: vault),
-                ],
-              );
-            },
-          ),
+                ),
+              ),
         ),
       ),
     );
@@ -206,27 +206,29 @@ class _WelcomeActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (restored) {
-      return FilledButton.icon(
-        onPressed: onEnter,
-        icon: const Icon(Icons.arrow_forward, size: 18),
-        label: const Text('Listo — entrar'),
-      );
-    }
-
-    return Row(
-      children: [
-        FilledButton.icon(
-          onPressed: busy || !canBring ? null : onBring,
-          icon: const Icon(Icons.cloud_download_outlined, size: 18),
-          label: const Text('Traer todo y empezar'),
-        ),
-        const SizedBox(width: 12),
-        TextButton(
-          onPressed: busy ? null : onSkip,
-          child: const Text('Empezar de cero'),
-        ),
-      ],
+    final t = AppLocalizations.of(context);
+    return SettingsActionBar(
+      alignEnd: true,
+      children: switch (restored) {
+        true => [
+          CatalogTextAction(
+            label: t.backupWelcomeEnter,
+            primary: true,
+            onPressed: onEnter,
+          ),
+        ],
+        false => [
+          CatalogTextAction(
+            label: t.backupWelcomeSkip,
+            onPressed: busy ? null : onSkip,
+          ),
+          CatalogTextAction(
+            label: t.backupWelcomeBring,
+            primary: true,
+            onPressed: busy || !canBring ? null : onBring,
+          ),
+        ],
+      },
     );
   }
 }

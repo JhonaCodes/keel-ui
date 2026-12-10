@@ -9,6 +9,9 @@ import 'package:keel_ui/src/core/services/flutter_local_db_store.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/mermaid_diagram.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_row.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/timeline_rail.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_message_bubble.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 
@@ -77,14 +80,14 @@ void main() {
           home: Scaffold(
             body: SingleChildScrollView(
               child: SessionMessageBubble(
-                message: message,
+                row: TimelineMessageRow(
+                  key: 'plan',
+                  rail: TimelineRail.none,
+                  message: message,
+                  parts: [MessageTextPart(message.text)],
+                ),
                 projectId: projectId,
                 sessionId: sessionId,
-                author: null,
-                nodeTitle: null,
-                askedBy: null,
-                memberIndex: 0,
-                askedByIndex: 0,
               ),
             ),
           ),

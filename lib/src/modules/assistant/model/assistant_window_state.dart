@@ -142,7 +142,7 @@ class AssistantAgentSnapshot {
             blocks: [
               for (final block in message.blocks)
                 if (switch (block) {
-                  MessageTextBlock() => true,
+                  MessageTextBlock() || MessageToolBlock() => true,
                   MessageFileEditBlock(edit: final edit) =>
                     index >= firstKept && _editChars(edit) <= _maxEditChars,
                 })

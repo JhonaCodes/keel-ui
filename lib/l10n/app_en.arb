@@ -2530,5 +2530,3590 @@
   "automodeAllOpenStates": "All open",
   "@automodeAllOpenStates": {
     "description": "automodeAllOpenStates"
+  },
+  "automodeEdit": "Edit",
+  "@automodeEdit": {
+    "description": "automodeEdit"
+  },
+  "automodeLabelsMatchAll": "Must have every label (otherwise one is enough)",
+  "@automodeLabelsMatchAll": {
+    "description": "automodeLabelsMatchAll"
+  },
+  "catalogFilterAll": "All",
+  "@catalogFilterAll": {
+    "description": "catalogFilterAll"
+  },
+  "catalogFilterE2e": "With e2e",
+  "@catalogFilterE2e": {
+    "description": "catalogFilterE2e"
+  },
+  "catalogFilterLocked": "Locked",
+  "@catalogFilterLocked": {
+    "description": "catalogFilterLocked"
+  },
+  "catalogCount": "{shown} of {total}",
+  "@catalogCount": {
+    "description": "catalogCount",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogSteps": "{count, plural, =1{1 step} other{{count} steps}}",
+  "@catalogSteps": {
+    "description": "catalogSteps",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogSkills": "{count, plural, =1{1 skill} other{{count} skills}}",
+  "@catalogSkills": {
+    "description": "catalogSkills",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogResponsible": "Owner",
+  "@catalogResponsible": {
+    "description": "catalogResponsible"
+  },
+  "catalogStepsLabel": "Steps",
+  "@catalogStepsLabel": {
+    "description": "catalogStepsLabel"
+  },
+  "catalogSkillsLabel": "Skills",
+  "@catalogSkillsLabel": {
+    "description": "catalogSkillsLabel"
+  },
+  "catalogRulesLabel": "Rules",
+  "@catalogRulesLabel": {
+    "description": "catalogRulesLabel"
+  },
+  "catalogGatesLabel": "Gates",
+  "@catalogGatesLabel": {
+    "description": "catalogGatesLabel"
+  },
+  "catalogNoResultsTitle": "Nothing matches «{query}»",
+  "@catalogNoResultsTitle": {
+    "description": "catalogNoResultsTitle",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogNoResultsBody": "Searches the name, the description and what is assigned. Clear the search or change the filter.",
+  "@catalogNoResultsBody": {
+    "description": "catalogNoResultsBody"
+  },
+  "catalogEmptyBody": "Create the first one with +, or import a package.",
+  "@catalogEmptyBody": {
+    "description": "catalogEmptyBody"
+  },
+  "catalogLock": "Lock",
+  "@catalogLock": {
+    "description": "catalogLock"
+  },
+  "catalogUnlock": "Unlock",
+  "@catalogUnlock": {
+    "description": "catalogUnlock"
+  },
+  "catalogSearchWorkflows": "Search by name, skill or description",
+  "@catalogSearchWorkflows": {
+    "description": "catalogSearchWorkflows"
+  },
+  "workflowAnyMember": "any member",
+  "@workflowAnyMember": {
+    "description": "workflowAnyMember"
+  },
+  "workflowDeleteTitle": "Delete workflow",
+  "@workflowDeleteTitle": {
+    "description": "workflowDeleteTitle"
+  },
+  "workflowDeleteBody": "The workflow «{name}» will be deleted and its assignments, default, overrides and session references cleaned up in every project. History and cases already built are kept.",
+  "@workflowDeleteBody": {
+    "description": "workflowDeleteBody",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowKindGeneral": "General",
+  "@workflowKindGeneral": {
+    "description": "workflowKindGeneral"
+  },
+  "workflowKindBug": "Bug",
+  "@workflowKindBug": {
+    "description": "workflowKindBug"
+  },
+  "workflowKindRoadmap": "Task format",
+  "@workflowKindRoadmap": {
+    "description": "workflowKindRoadmap"
+  },
+  "workflowGateAnalysis": "Clean analysis",
+  "@workflowGateAnalysis": {
+    "description": "workflowGateAnalysis"
+  },
+  "workflowGateFocusedTests": "Focused tests",
+  "@workflowGateFocusedTests": {
+    "description": "workflowGateFocusedTests"
+  },
+  "workflowGateCompatibility": "Compatibility",
+  "@workflowGateCompatibility": {
+    "description": "workflowGateCompatibility"
+  },
+  "workflowGateRegression": "Regression",
+  "@workflowGateRegression": {
+    "description": "workflowGateRegression"
+  },
+  "agentSearchHint": "Search by name, role, skill or rule",
+  "@agentSearchHint": {
+    "description": "agentSearchHint"
+  },
+  "agentRuleCount": "{count, plural, =1{1 rule} other{{count} rules}}",
+  "@agentRuleCount": {
+    "description": "agentRuleCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentRoleLabel": "Role",
+  "@agentRoleLabel": {
+    "description": "agentRoleLabel"
+  },
+  "agentModelLabel": "Model",
+  "@agentModelLabel": {
+    "description": "agentModelLabel"
+  },
+  "agentModelEffort": "{model} · {effort} effort",
+  "@agentModelEffort": {
+    "description": "agentModelEffort",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "skillSearchHint": "Search by name or description",
+  "@skillSearchHint": {
+    "description": "skillSearchHint"
+  },
+  "skillFilterAll": "All",
+  "@skillFilterAll": {
+    "description": "skillFilterAll"
+  },
+  "skillFilterGlobal": "Global",
+  "@skillFilterGlobal": {
+    "description": "skillFilterGlobal"
+  },
+  "skillFilterUnused": "Unused",
+  "@skillFilterUnused": {
+    "description": "skillFilterUnused"
+  },
+  "skillFilterLocked": "Locked",
+  "@skillFilterLocked": {
+    "description": "skillFilterLocked"
+  },
+  "skillAgentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
+  "@skillAgentCount": {
+    "description": "skillAgentCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillWorkflowCount": "{count, plural, =1{1 workflow} other{{count} workflows}}",
+  "@skillWorkflowCount": {
+    "description": "skillWorkflowCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillUnused": "unused",
+  "@skillUnused": {
+    "description": "skillUnused"
+  },
+  "skillGlobalTooltip": "Global: every agent gets it",
+  "@skillGlobalTooltip": {
+    "description": "skillGlobalTooltip"
+  },
+  "skillUsedByLabel": "Used by",
+  "@skillUsedByLabel": {
+    "description": "skillUsedByLabel"
+  },
+  "skillInWorkflowsLabel": "In workflows",
+  "@skillInWorkflowsLabel": {
+    "description": "skillInWorkflowsLabel"
+  },
+  "skillDeleteTitle": "Delete skill",
+  "@skillDeleteTitle": {
+    "description": "skillDeleteTitle"
+  },
+  "skillDeleteBody": "The skill «{name}» will be deleted. Agents that had it assigned will stop receiving its instructions.",
+  "@skillDeleteBody": {
+    "description": "skillDeleteBody",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleSearchHint": "Search by name or content",
+  "@ruleSearchHint": {
+    "description": "ruleSearchHint"
+  },
+  "ruleFilterAll": "All",
+  "@ruleFilterAll": {
+    "description": "ruleFilterAll"
+  },
+  "ruleFilterWithHook": "With hook",
+  "@ruleFilterWithHook": {
+    "description": "ruleFilterWithHook"
+  },
+  "ruleFilterLocked": "Locked",
+  "@ruleFilterLocked": {
+    "description": "ruleFilterLocked"
+  },
+  "ruleAgentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
+  "@ruleAgentCount": {
+    "description": "ruleAgentCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleHook": "hook",
+  "@ruleHook": {
+    "description": "ruleHook"
+  },
+  "ruleEnforcedByLabel": "Enforced by",
+  "@ruleEnforcedByLabel": {
+    "description": "ruleEnforcedByLabel"
+  },
+  "ruleEnforcedByHook": "✓ hook {name}",
+  "@ruleEnforcedByHook": {
+    "description": "ruleEnforcedByHook",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleHookWhere": "({event} on {matcher})",
+  "@ruleHookWhere": {
+    "description": "ruleHookWhere",
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "matcher": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleHeldByLabel": "Assigned to",
+  "@ruleHeldByLabel": {
+    "description": "ruleHeldByLabel"
+  },
+  "ruleDeleteTitle": "Delete rule",
+  "@ruleDeleteTitle": {
+    "description": "ruleDeleteTitle"
+  },
+  "ruleDeleteBody": "The rule «{name}» will be deleted. Agents that had it assigned will stop receiving its instructions.",
+  "@ruleDeleteBody": {
+    "description": "ruleDeleteBody",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hookSearchHint": "Search by name, event or command",
+  "@hookSearchHint": {
+    "description": "hookSearchHint"
+  },
+  "hookFilterActive": "Active",
+  "@hookFilterActive": {
+    "description": "hookFilterActive"
+  },
+  "hookFilterPaused": "Paused",
+  "@hookFilterPaused": {
+    "description": "hookFilterPaused"
+  },
+  "hookFilterGlobal": "Global",
+  "@hookFilterGlobal": {
+    "description": "hookFilterGlobal"
+  },
+  "hookOnMatcher": "on {matcher}",
+  "@hookOnMatcher": {
+    "description": "hookOnMatcher",
+    "placeholders": {
+      "matcher": {
+        "type": "String"
+      }
+    }
+  },
+  "hookOnlyClaude": "Claude only",
+  "@hookOnlyClaude": {
+    "description": "hookOnlyClaude"
+  },
+  "hookPaused": "paused",
+  "@hookPaused": {
+    "description": "hookPaused"
+  },
+  "hookEnforces": "enforces {rules}",
+  "@hookEnforces": {
+    "description": "hookEnforces",
+    "placeholders": {
+      "rules": {
+        "type": "String"
+      }
+    }
+  },
+  "hookAgentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
+  "@hookAgentCount": {
+    "description": "hookAgentCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hookProjectCount": "{count, plural, =1{1 project} other{{count} projects}}",
+  "@hookProjectCount": {
+    "description": "hookProjectCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hookAgentsAndProjects": "{agents} and {projects}",
+  "@hookAgentsAndProjects": {
+    "description": "hookAgentsAndProjects",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      },
+      "projects": {
+        "type": "String"
+      }
+    }
+  },
+  "hookUnassigned": "unassigned",
+  "@hookUnassigned": {
+    "description": "hookUnassigned"
+  },
+  "hookEventLabel": "Event",
+  "@hookEventLabel": {
+    "description": "hookEventLabel"
+  },
+  "hookCommandLabel": "Command",
+  "@hookCommandLabel": {
+    "description": "hookCommandLabel"
+  },
+  "hookEnforcesLabel": "Enforces",
+  "@hookEnforcesLabel": {
+    "description": "hookEnforcesLabel"
+  },
+  "hookScopeLabel": "Scope",
+  "@hookScopeLabel": {
+    "description": "hookScopeLabel"
+  },
+  "hookEventWhen": "{event}, when the tool matches {matcher}",
+  "@hookEventWhen": {
+    "description": "hookEventWhen",
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "matcher": {
+        "type": "String"
+      }
+    }
+  },
+  "hookRunsTool": "the tool {name}",
+  "@hookRunsTool": {
+    "description": "hookRunsTool",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hookScopeGlobal": "global (every agent)",
+  "@hookScopeGlobal": {
+    "description": "hookScopeGlobal"
+  },
+  "hookPause": "Pause",
+  "@hookPause": {
+    "description": "hookPause"
+  },
+  "hookResume": "Enable",
+  "@hookResume": {
+    "description": "hookResume"
+  },
+  "hookDeleteTitle": "Delete hook",
+  "@hookDeleteTitle": {
+    "description": "hookDeleteTitle"
+  },
+  "hookDeleteBodyUnassigned": "The hook «{name}» will be deleted. Nobody has it assigned.",
+  "@hookDeleteBodyUnassigned": {
+    "description": "hookDeleteBodyUnassigned",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hookDeleteBodyAssigned": "The hook «{name}» will be deleted and removed from {attached}. What it was stopping can happen again.",
+  "@hookDeleteBodyAssigned": {
+    "description": "hookDeleteBodyAssigned",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "attached": {
+        "type": "String"
+      }
+    }
+  },
+  "toolSearchHint": "Search by name or description",
+  "@toolSearchHint": {
+    "description": "toolSearchHint"
+  },
+  "toolFilterAll": "All",
+  "@toolFilterAll": {
+    "description": "toolFilterAll"
+  },
+  "toolFilterLocked": "Locked",
+  "@toolFilterLocked": {
+    "description": "toolFilterLocked"
+  },
+  "toolRuntimeLabel": "Runtime",
+  "@toolRuntimeLabel": {
+    "description": "toolRuntimeLabel"
+  },
+  "toolCodeLabel": "Code",
+  "@toolCodeLabel": {
+    "description": "toolCodeLabel"
+  },
+  "toolSecretsLabel": "Secrets",
+  "@toolSecretsLabel": {
+    "description": "toolSecretsLabel"
+  },
+  "toolUsedByLabel": "Used by",
+  "@toolUsedByLabel": {
+    "description": "toolUsedByLabel"
+  },
+  "toolInHooksLabel": "In hooks",
+  "@toolInHooksLabel": {
+    "description": "toolInHooksLabel"
+  },
+  "toolDeleteTitle": "Delete tool",
+  "@toolDeleteTitle": {
+    "description": "toolDeleteTitle"
+  },
+  "toolDeleteBody": "The tool «{name}» will be deleted. Agents that had it assigned will no longer be able to run it.",
+  "@toolDeleteBody": {
+    "description": "toolDeleteBody",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleHookEvent": "({event})",
+  "@ruleHookEvent": {
+    "description": "ruleHookEvent",
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleEmptyBody": "Create the first one with +.",
+  "@ruleEmptyBody": {
+    "description": "ruleEmptyBody"
+  },
+  "toolEmptyBody": "Create the first one with +.",
+  "@toolEmptyBody": {
+    "description": "toolEmptyBody"
+  },
+  "elapsedNow": "just now",
+  "@elapsedNow": {
+    "description": "elapsedNow"
+  },
+  "elapsedMinutes": "{count} min ago",
+  "@elapsedMinutes": {
+    "description": "elapsedMinutes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "elapsedHours": "{count} h ago",
+  "@elapsedHours": {
+    "description": "elapsedHours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "elapsedDays": "{count} d ago",
+  "@elapsedDays": {
+    "description": "elapsedDays",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpSearchHint": "Search integrations",
+  "@mcpSearchHint": {
+    "description": "mcpSearchHint"
+  },
+  "mcpFilterAll": "All",
+  "@mcpFilterAll": {
+    "description": "mcpFilterAll"
+  },
+  "mcpFilterInstalled": "Installed",
+  "@mcpFilterInstalled": {
+    "description": "mcpFilterInstalled"
+  },
+  "mcpFilterAvailable": "Available",
+  "@mcpFilterAvailable": {
+    "description": "mcpFilterAvailable"
+  },
+  "mcpFilterFailing": "Failing",
+  "@mcpFilterFailing": {
+    "description": "mcpFilterFailing"
+  },
+  "mcpCatalogDisclaimer": "Catalog entries are a convenience, not a promise: third-party server commands and URLs change without notice. Each one links its official docs and everything stays editable; if one is outdated, paste the server's own config and that one wins.",
+  "@mcpCatalogDisclaimer": {
+    "description": "mcpCatalogDisclaimer"
+  },
+  "mcpPasteConfig": "Paste config",
+  "@mcpPasteConfig": {
+    "description": "mcpPasteConfig"
+  },
+  "mcpRegisterByHand": "Register by hand",
+  "@mcpRegisterByHand": {
+    "description": "mcpRegisterByHand"
+  },
+  "mcpGroupInstalled": "Installed · {count}",
+  "@mcpGroupInstalled": {
+    "description": "mcpGroupInstalled",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpGroupAvailable": "Available · {category}",
+  "@mcpGroupAvailable": {
+    "description": "mcpGroupAvailable",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpNothingInstalled": "None yet. Pick one below, or paste the config published by the server you want to use.",
+  "@mcpNothingInstalled": {
+    "description": "mcpNothingInstalled"
+  },
+  "mcpUsers": "{count, plural, =0{not assigned to any agent} =1{1 agent} other{{count} agents}}",
+  "@mcpUsers": {
+    "description": "mcpUsers",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpProbing": "testing…",
+  "@mcpProbing": {
+    "description": "mcpProbing"
+  },
+  "mcpProbeNever": "not tested",
+  "@mcpProbeNever": {
+    "description": "mcpProbeNever"
+  },
+  "mcpProbeOk": "answered {ago}",
+  "@mcpProbeOk": {
+    "description": "mcpProbeOk",
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpProbeFailed": "not responding: {error}",
+  "@mcpProbeFailed": {
+    "description": "mcpProbeFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpProbeOkDetail": "responds · {count, plural, =1{1 tool} other{{count} tools}} · {ago}",
+  "@mcpProbeOkDetail": {
+    "description": "mcpProbeOkDetail",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpTransportLabel": "Transport",
+  "@mcpTransportLabel": {
+    "description": "mcpTransportLabel"
+  },
+  "mcpStatusLabel": "Status",
+  "@mcpStatusLabel": {
+    "description": "mcpStatusLabel"
+  },
+  "mcpToolsLabel": "Tools",
+  "@mcpToolsLabel": {
+    "description": "mcpToolsLabel"
+  },
+  "mcpUsedByLabel": "Used by",
+  "@mcpUsedByLabel": {
+    "description": "mcpUsedByLabel"
+  },
+  "mcpCredentialsLabel": "Credentials",
+  "@mcpCredentialsLabel": {
+    "description": "mcpCredentialsLabel"
+  },
+  "mcpConfigLabel": "Configuration",
+  "@mcpConfigLabel": {
+    "description": "mcpConfigLabel"
+  },
+  "mcpDocsLabel": "Documentation",
+  "@mcpDocsLabel": {
+    "description": "mcpDocsLabel"
+  },
+  "mcpAuthNone": "no credential",
+  "@mcpAuthNone": {
+    "description": "mcpAuthNone"
+  },
+  "mcpAuthToken": "token",
+  "@mcpAuthToken": {
+    "description": "mcpAuthToken"
+  },
+  "mcpAuthOauth": "OAuth",
+  "@mcpAuthOauth": {
+    "description": "mcpAuthOauth"
+  },
+  "mcpAuthFile": "authorize",
+  "@mcpAuthFile": {
+    "description": "mcpAuthFile"
+  },
+  "mcpCategoryWork": "Work and team",
+  "@mcpCategoryWork": {
+    "description": "mcpCategoryWork"
+  },
+  "mcpCategoryData": "Data and cloud",
+  "@mcpCategoryData": {
+    "description": "mcpCategoryData"
+  },
+  "mcpCategoryCode": "Code and docs",
+  "@mcpCategoryCode": {
+    "description": "mcpCategoryCode"
+  },
+  "mcpCategoryBrowser": "Browser and design",
+  "@mcpCategoryBrowser": {
+    "description": "mcpCategoryBrowser"
+  },
+  "secretsSearchHint": "Search secrets",
+  "@secretsSearchHint": {
+    "description": "secretsSearchHint"
+  },
+  "secretsFilterPending": "Pending",
+  "@secretsFilterPending": {
+    "description": "secretsFilterPending"
+  },
+  "secretsFilterProviders": "LLM providers",
+  "@secretsFilterProviders": {
+    "description": "secretsFilterProviders"
+  },
+  "secretsGroupProviders": "LLM providers",
+  "@secretsGroupProviders": {
+    "description": "secretsGroupProviders"
+  },
+  "secretsGroupOthers": "Others",
+  "@secretsGroupOthers": {
+    "description": "secretsGroupOthers"
+  },
+  "secretsCount": "{shown} of {total}{pending, plural, =0{} =1{ · 1 pending} other{ · {pending} pending}}",
+  "@secretsCount": {
+    "description": "secretsCount",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "secretsPending": "pending",
+  "@secretsPending": {
+    "description": "secretsPending"
+  },
+  "secretsPendingHint": "No value: not injected until you load it",
+  "@secretsPendingHint": {
+    "description": "secretsPendingHint"
+  },
+  "secretsLoaded": "loaded",
+  "@secretsLoaded": {
+    "description": "secretsLoaded"
+  },
+  "secretsLoadValue": "Load value",
+  "@secretsLoadValue": {
+    "description": "secretsLoadValue"
+  },
+  "projectsSearchHint": "Search projects",
+  "@projectsSearchHint": {
+    "description": "projectsSearchHint"
+  },
+  "projectsFilterRunning": "With a running session",
+  "@projectsFilterRunning": {
+    "description": "projectsFilterRunning"
+  },
+  "projectsEmptyBody": "Create the first one with +.",
+  "@projectsEmptyBody": {
+    "description": "projectsEmptyBody"
+  },
+  "projectsReadOnly": "read only",
+  "@projectsReadOnly": {
+    "description": "projectsReadOnly"
+  },
+  "projectsAgents": "{count, plural, =1{1 agent} other{{count} agents}}",
+  "@projectsAgents": {
+    "description": "projectsAgents",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectsSessions": "{count, plural, =1{1 session} other{{count} sessions}}",
+  "@projectsSessions": {
+    "description": "projectsSessions",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectsRunning": "session running",
+  "@projectsRunning": {
+    "description": "projectsRunning"
+  },
+  "projectsPathLabel": "Path",
+  "@projectsPathLabel": {
+    "description": "projectsPathLabel"
+  },
+  "projectsRepoLabel": "Repo",
+  "@projectsRepoLabel": {
+    "description": "projectsRepoLabel"
+  },
+  "projectsWorkflowsLabel": "Workflows",
+  "@projectsWorkflowsLabel": {
+    "description": "projectsWorkflowsLabel"
+  },
+  "projectsHooksLabel": "Hooks",
+  "@projectsHooksLabel": {
+    "description": "projectsHooksLabel"
+  },
+  "projectsKnowledgeLabel": "Knowledge bases",
+  "@projectsKnowledgeLabel": {
+    "description": "projectsKnowledgeLabel"
+  },
+  "boardsSearchHint": "Search boards",
+  "@boardsSearchHint": {
+    "description": "boardsSearchHint"
+  },
+  "boardsFilterFailing": "Failing",
+  "@boardsFilterFailing": {
+    "description": "boardsFilterFailing"
+  },
+  "boardsGroup": "#{project} · {count}",
+  "@boardsGroup": {
+    "description": "boardsGroup",
+    "placeholders": {
+      "project": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardsRunsCommands": "Runs commands on your machine, not just HTTP",
+  "@boardsRunsCommands": {
+    "description": "boardsRunsCommands"
+  },
+  "boardsFields": "{count, plural, =1{1 field} other{{count} fields}}",
+  "@boardsFields": {
+    "description": "boardsFields",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardsActions": "{count, plural, =1{1 action} other{{count} actions}}",
+  "@boardsActions": {
+    "description": "boardsActions",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardsNoRuns": "no runs",
+  "@boardsNoRuns": {
+    "description": "boardsNoRuns"
+  },
+  "boardsLastRun": "last run",
+  "@boardsLastRun": {
+    "description": "boardsLastRun"
+  },
+  "boardsRunOk": "OK",
+  "@boardsRunOk": {
+    "description": "boardsRunOk"
+  },
+  "boardsRunFailed": "failed",
+  "@boardsRunFailed": {
+    "description": "boardsRunFailed"
+  },
+  "boardsFieldsLabel": "Fields",
+  "@boardsFieldsLabel": {
+    "description": "boardsFieldsLabel"
+  },
+  "boardsActionsLabel": "Actions",
+  "@boardsActionsLabel": {
+    "description": "boardsActionsLabel"
+  },
+  "boardsRunsLabel": "Recent runs",
+  "@boardsRunsLabel": {
+    "description": "boardsRunsLabel"
+  },
+  "boardsRunsSummary": "{total, plural, =0{no runs} =1{1} other{{total}}}{failed, plural, =0{} =1{ · 1 failed} other{ · {failed} failed}}",
+  "@boardsRunsSummary": {
+    "description": "boardsRunsSummary",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "requirementsSearchHint": "Search requirements",
+  "@requirementsSearchHint": {
+    "description": "requirementsSearchHint"
+  },
+  "requirementsFilterOpen": "Open",
+  "@requirementsFilterOpen": {
+    "description": "requirementsFilterOpen"
+  },
+  "requirementsFilterAnswered": "Answered",
+  "@requirementsFilterAnswered": {
+    "description": "requirementsFilterAnswered"
+  },
+  "requirementsFilterClosed": "Closed",
+  "@requirementsFilterClosed": {
+    "description": "requirementsFilterClosed"
+  },
+  "requirementsEmptyTitle": "No requirements yet",
+  "@requirementsEmptyTitle": {
+    "description": "requirementsEmptyTitle"
+  },
+  "requirementsRoute": "{from} → {to}",
+  "@requirementsRoute": {
+    "description": "requirementsRoute",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "requirementsDeletedProject": "(deleted project)",
+  "@requirementsDeletedProject": {
+    "description": "requirementsDeletedProject"
+  },
+  "requirementsFromLabel": "From",
+  "@requirementsFromLabel": {
+    "description": "requirementsFromLabel"
+  },
+  "requirementsToLabel": "To",
+  "@requirementsToLabel": {
+    "description": "requirementsToLabel"
+  },
+  "requirementsContextLabel": "Context",
+  "@requirementsContextLabel": {
+    "description": "requirementsContextLabel"
+  },
+  "requirementsThreadLabel": "Thread",
+  "@requirementsThreadLabel": {
+    "description": "requirementsThreadLabel"
+  },
+  "requirementsTaskLabel": "Task",
+  "@requirementsTaskLabel": {
+    "description": "requirementsTaskLabel"
+  },
+  "requirementsOpenThread": "Open thread",
+  "@requirementsOpenThread": {
+    "description": "requirementsOpenThread"
+  },
+  "requirementsNoThread": "no messages yet",
+  "@requirementsNoThread": {
+    "description": "requirementsNoThread"
+  },
+  "requirementsThreadSummary": "{count, plural, =1{1 message} other{{count} messages}} · last one {ago}",
+  "@requirementsThreadSummary": {
+    "description": "requirementsThreadSummary",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "requirementsStatusOpen": "open",
+  "@requirementsStatusOpen": {
+    "description": "requirementsStatusOpen"
+  },
+  "requirementsStatusTaken": "taken",
+  "@requirementsStatusTaken": {
+    "description": "requirementsStatusTaken"
+  },
+  "requirementsStatusInProgress": "in progress",
+  "@requirementsStatusInProgress": {
+    "description": "requirementsStatusInProgress"
+  },
+  "requirementsStatusAnswered": "answered",
+  "@requirementsStatusAnswered": {
+    "description": "requirementsStatusAnswered"
+  },
+  "requirementsStatusClosed": "closed",
+  "@requirementsStatusClosed": {
+    "description": "requirementsStatusClosed"
+  },
+  "requirementsStatusCancelled": "cancelled",
+  "@requirementsStatusCancelled": {
+    "description": "requirementsStatusCancelled"
+  },
+  "requirementsStatusExternal": "external",
+  "@requirementsStatusExternal": {
+    "description": "requirementsStatusExternal"
+  },
+  "locksSearchHint": "Search locked items",
+  "@locksSearchHint": {
+    "description": "locksSearchHint"
+  },
+  "locksFilterSystem": "System",
+  "@locksFilterSystem": {
+    "description": "locksFilterSystem"
+  },
+  "locksIntro": "{count, plural, =0{Nothing locked yet. A lock does not stop you: it stops the tools — an agent that wants to change or delete a locked item has to ask your permission first, saying what it will change and why.} =1{There is 1 locked item. An agent that wants to change or delete it has to ask your permission first, saying what it will change and why.} other{There are {count} locked items. An agent that wants to change or delete them has to ask your permission first, saying what it will change and why.}}",
+  "@locksIntro": {
+    "description": "locksIntro",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locksGroup": "{kind} · {count}",
+  "@locksGroup": {
+    "description": "locksGroup",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locksLockedAgo": "locked {ago}",
+  "@locksLockedAgo": {
+    "description": "locksLockedAgo",
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "locksSystemMeta": "fixed: it is what makes locking or unlocking through a tool also ask your permission",
+  "@locksSystemMeta": {
+    "description": "locksSystemMeta"
+  },
+  "locksKindSkill": "Skills",
+  "@locksKindSkill": {
+    "description": "locksKindSkill"
+  },
+  "locksKindRule": "Rules",
+  "@locksKindRule": {
+    "description": "locksKindRule"
+  },
+  "locksKindTool": "Tools",
+  "@locksKindTool": {
+    "description": "locksKindTool"
+  },
+  "locksKindAgent": "Agents",
+  "@locksKindAgent": {
+    "description": "locksKindAgent"
+  },
+  "locksKindWorkflow": "Workflows",
+  "@locksKindWorkflow": {
+    "description": "locksKindWorkflow"
+  },
+  "locksKindProject": "Projects",
+  "@locksKindProject": {
+    "description": "locksKindProject"
+  },
+  "locksKindHook": "Hooks",
+  "@locksKindHook": {
+    "description": "locksKindHook"
+  },
+  "locksKindMcpServer": "MCP integrations",
+  "@locksKindMcpServer": {
+    "description": "locksKindMcpServer"
+  },
+  "locksKindKnowledgeBase": "Knowledge bases",
+  "@locksKindKnowledgeBase": {
+    "description": "locksKindKnowledgeBase"
+  },
+  "locksKindBoard": "Boards",
+  "@locksKindBoard": {
+    "description": "locksKindBoard"
+  },
+  "locksKindSecret": "Secrets",
+  "@locksKindSecret": {
+    "description": "locksKindSecret"
+  },
+  "locksKindRegistry": "Lock registry",
+  "@locksKindRegistry": {
+    "description": "locksKindRegistry"
+  },
+  "knowledgeSearchHint": "Search the bases",
+  "@knowledgeSearchHint": {
+    "description": "knowledgeSearchHint"
+  },
+  "knowledgeSyncAll": "Update all bases",
+  "@knowledgeSyncAll": {
+    "description": "knowledgeSyncAll"
+  },
+  "knowledgeEditBase": "Edit base",
+  "@knowledgeEditBase": {
+    "description": "knowledgeEditBase"
+  },
+  "knowledgeSyncGit": "Update (git pull)",
+  "@knowledgeSyncGit": {
+    "description": "knowledgeSyncGit"
+  },
+  "knowledgeRescan": "Rescan the folder",
+  "@knowledgeRescan": {
+    "description": "knowledgeRescan"
+  },
+  "knowledgeSourceGit": "Git repo",
+  "@knowledgeSourceGit": {
+    "description": "knowledgeSourceGit"
+  },
+  "knowledgeSourceLocal": "Local folder",
+  "@knowledgeSourceLocal": {
+    "description": "knowledgeSourceLocal"
+  },
+  "knowledgeDocs": "{count, plural, =1{1 doc} other{{count} docs}}",
+  "@knowledgeDocs": {
+    "description": "knowledgeDocs",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "knowledgeEmpty": "No knowledge bases yet. Create one with +: a folder you already have on disk, or a git repo.",
+  "@knowledgeEmpty": {
+    "description": "knowledgeEmpty"
+  },
+  "knowledgeNoResultsBody": "Searches base names and document paths. Clear the search to see the whole tree.",
+  "@knowledgeNoResultsBody": {
+    "description": "knowledgeNoResultsBody"
+  },
+  "knowledgePickDocument": "Pick a document from the tree. These are your bases:",
+  "@knowledgePickDocument": {
+    "description": "knowledgePickDocument"
+  },
+  "settingsSectionGeneral": "General",
+  "@settingsSectionGeneral": {
+    "description": "settingsSectionGeneral"
+  },
+  "settingsSectionJobsApi": "Jobs API",
+  "@settingsSectionJobsApi": {
+    "description": "settingsSectionJobsApi"
+  },
+  "settingsSectionChatGpt": "ChatGPT",
+  "@settingsSectionChatGpt": {
+    "description": "settingsSectionChatGpt"
+  },
+  "settingsSectionLocks": "Locked",
+  "@settingsSectionLocks": {
+    "description": "settingsSectionLocks"
+  },
+  "settingsBadgeNoWorker": "no worker",
+  "@settingsBadgeNoWorker": {
+    "description": "settingsBadgeNoWorker"
+  },
+  "settingsChatTextSizeHelp": "Only the conversation threads.",
+  "@settingsChatTextSizeHelp": {
+    "description": "settingsChatTextSizeHelp"
+  },
+  "settingsStatusLabel": "Status",
+  "@settingsStatusLabel": {
+    "description": "settingsStatusLabel"
+  },
+  "settingsTokenLabel": "Token",
+  "@settingsTokenLabel": {
+    "description": "settingsTokenLabel"
+  },
+  "settingsJobsApiRunning": "running",
+  "@settingsJobsApiRunning": {
+    "description": "settingsJobsApiRunning"
+  },
+  "settingsJobsApiStopped": "stopped",
+  "@settingsJobsApiStopped": {
+    "description": "settingsJobsApiStopped"
+  },
+  "settingsRegenerate": "Regenerate",
+  "@settingsRegenerate": {
+    "description": "settingsRegenerate"
+  },
+  "settingsLockedCount": "{count, plural, =0 {Nothing locked} =1 {1 locked item} other {{count} locked items}}",
+  "@settingsLockedCount": {
+    "description": "settingsLockedCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAboutCommunity": "Discord community",
+  "@settingsAboutCommunity": {
+    "description": "settingsAboutCommunity"
+  },
+  "settingsAboutWebsite": "Website",
+  "@settingsAboutWebsite": {
+    "description": "settingsAboutWebsite"
+  },
+  "settingsChatGptOff": "off",
+  "@settingsChatGptOff": {
+    "description": "settingsChatGptOff"
+  },
+  "settingsChatGptReady": "ready",
+  "@settingsChatGptReady": {
+    "description": "settingsChatGptReady"
+  },
+  "settingsChatGptReadyHelp": "Copy the block and paste it into ChatGPT desktop's MCP settings.",
+  "@settingsChatGptReadyHelp": {
+    "description": "settingsChatGptReadyHelp"
+  },
+  "settingsGptMcpMachine": "Machine",
+  "@settingsGptMcpMachine": {
+    "description": "settingsGptMcpMachine"
+  },
+  "settingsGptMcpConnection": "ChatGPT connection",
+  "@settingsGptMcpConnection": {
+    "description": "settingsGptMcpConnection"
+  },
+  "backupAgeNow": "just now",
+  "@backupAgeNow": {
+    "description": "backupAgeNow"
+  },
+  "backupAgeMinutes": "{count, plural, =1 {1 minute ago} other {{count} minutes ago}}",
+  "@backupAgeMinutes": {
+    "description": "backupAgeMinutes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupAgeHours": "{count, plural, =1 {1 hour ago} other {{count} hours ago}}",
+  "@backupAgeHours": {
+    "description": "backupAgeHours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupAgeDays": "{count, plural, =1 {1 day ago} other {{count} days ago}}",
+  "@backupAgeDays": {
+    "description": "backupAgeDays",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupLastAt": "Last backup {age}",
+  "@backupLastAt": {
+    "description": "backupLastAt",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNoneYet": "No backup yet",
+  "@backupNoneYet": {
+    "description": "backupNoneYet"
+  },
+  "backupRepoSize": "the repo takes {size}",
+  "@backupRepoSize": {
+    "description": "backupRepoSize",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWhereLocal": "only on this machine",
+  "@backupWhereLocal": {
+    "description": "backupWhereLocal"
+  },
+  "backupWhereUnpushed": "not pushed to the remote",
+  "@backupWhereUnpushed": {
+    "description": "backupWhereUnpushed"
+  },
+  "backupWhereRemote": "pushed to the remote",
+  "@backupWhereRemote": {
+    "description": "backupWhereRemote"
+  },
+  "backupAutoNote": "Catalog changes are pushed on their own a little later; everything else when you press «Back up now». Each backup replaces the previous one.",
+  "@backupAutoNote": {
+    "description": "backupAutoNote"
+  },
+  "backupNeedsAttention": "check",
+  "@backupNeedsAttention": {
+    "description": "backupNeedsAttention"
+  },
+  "backupUpToDate": "up to date",
+  "@backupUpToDate": {
+    "description": "backupUpToDate"
+  },
+  "backupNow": "Back up now",
+  "@backupNow": {
+    "description": "backupNow"
+  },
+  "backupFolderLabel": "Vault folder",
+  "@backupFolderLabel": {
+    "description": "backupFolderLabel"
+  },
+  "backupRepoLabel": "Repo",
+  "@backupRepoLabel": {
+    "description": "backupRepoLabel"
+  },
+  "backupRepoHint": "git@github.com:user/keel-vault.git",
+  "@backupRepoHint": {
+    "description": "backupRepoHint"
+  },
+  "backupChange": "Change",
+  "@backupChange": {
+    "description": "backupChange"
+  },
+  "backupUseThisFolder": "Use this folder",
+  "@backupUseThisFolder": {
+    "description": "backupUseThisFolder"
+  },
+  "backupWhatGoesInLabel": "What goes in",
+  "@backupWhatGoesInLabel": {
+    "description": "backupWhatGoesInLabel"
+  },
+  "backupWhatGoesIn": "skills, rules, hooks, tools, workflows, MCPs, agents, projects, knowledge bases and settings",
+  "@backupWhatGoesIn": {
+    "description": "backupWhatGoesIn"
+  },
+  "backupWhatNeverGoesLabel": "What never goes",
+  "@backupWhatNeverGoesLabel": {
+    "description": "backupWhatNeverGoesLabel"
+  },
+  "backupWhatNeverGoes": "chat threads, sessions and secret values (only their names travel)",
+  "@backupWhatNeverGoes": {
+    "description": "backupWhatNeverGoes"
+  },
+  "backupEmptyTitle": "No vault folder yet",
+  "@backupEmptyTitle": {
+    "description": "backupEmptyTitle"
+  },
+  "backupEmptyBody": "Choose a folder for the vault —for example ~/keel-knowledge-bases, where your knowledge bases already live— or clone the repo of a vault you already have.",
+  "@backupEmptyBody": {
+    "description": "backupEmptyBody"
+  },
+  "backupNotConfigured": "no vault",
+  "@backupNotConfigured": {
+    "description": "backupNotConfigured"
+  },
+  "backupChooseFolder": "Choose folder…",
+  "@backupChooseFolder": {
+    "description": "backupChooseFolder"
+  },
+  "backupRestoreTitle": "Restore",
+  "@backupRestoreTitle": {
+    "description": "backupRestoreTitle"
+  },
+  "backupRestoreHelp": "From this machine's vault, from a cloned repo or from a file. Nothing is applied until you confirm.",
+  "@backupRestoreHelp": {
+    "description": "backupRestoreHelp"
+  },
+  "backupRestoreFromVault": "From the vault",
+  "@backupRestoreFromVault": {
+    "description": "backupRestoreFromVault"
+  },
+  "backupRestoreFromRepo": "Clone a repo…",
+  "@backupRestoreFromRepo": {
+    "description": "backupRestoreFromRepo"
+  },
+  "backupRestoreFromFile": "From a file…",
+  "@backupRestoreFromFile": {
+    "description": "backupRestoreFromFile"
+  },
+  "backupFileTitle": "Backup to a file",
+  "@backupFileTitle": {
+    "description": "backupFileTitle"
+  },
+  "backupFileHelp": "One portable file with what you choose, to carry to another machine of yours. It is the only path that carries secret VALUES, and only if you ask for them.",
+  "@backupFileHelp": {
+    "description": "backupFileHelp"
+  },
+  "backupPreviewTitle": "What it brings and what it overwrites",
+  "@backupPreviewTitle": {
+    "description": "backupPreviewTitle"
+  },
+  "backupSectionNothingOverwritten": "{count} · nothing overwritten",
+  "@backupSectionNothingOverwritten": {
+    "description": "backupSectionNothingOverwritten",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupSectionOverwrites": "{count} · {overwritten, plural, =1 {1 overwrites yours} other {{overwritten} overwrite yours}}: {names}",
+  "@backupSectionOverwrites": {
+    "description": "backupSectionOverwrites",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "overwritten": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "backupOverwriteWarning": "What is marked in red replaces what you have on this machine. A local secret that already has a value is never overwritten.",
+  "@backupOverwriteWarning": {
+    "description": "backupOverwriteWarning"
+  },
+  "backupRestoreMarked": "Restore what is marked",
+  "@backupRestoreMarked": {
+    "description": "backupRestoreMarked"
+  },
+  "backupNotBrought": "not brought",
+  "@backupNotBrought": {
+    "description": "backupNotBrought"
+  },
+  "backupSectionTools": "Tools",
+  "@backupSectionTools": {
+    "description": "backupSectionTools"
+  },
+  "backupSectionRequirements": "Requirements",
+  "@backupSectionRequirements": {
+    "description": "backupSectionRequirements"
+  },
+  "backupSectionLayaForms": "Laya forms",
+  "@backupSectionLayaForms": {
+    "description": "backupSectionLayaForms"
+  },
+  "backupSectionLocks": "Locks",
+  "@backupSectionLocks": {
+    "description": "backupSectionLocks"
+  },
+  "backupExportIntro": "One file with what you choose. References travel by name; working paths and sessions never travel.",
+  "@backupExportIntro": {
+    "description": "backupExportIntro"
+  },
+  "backupExportWhat": "What travels",
+  "@backupExportWhat": {
+    "description": "backupExportWhat"
+  },
+  "backupExportSecretsHelp": "The file carries them in plain text. Only to move them to another machine of yours: never share it.",
+  "@backupExportSecretsHelp": {
+    "description": "backupExportSecretsHelp"
+  },
+  "backupImportIntro": "Choose a backup file: before anything is applied you see what it brings and what it would overwrite.",
+  "@backupImportIntro": {
+    "description": "backupImportIntro"
+  },
+  "backupFileLabel": "File",
+  "@backupFileLabel": {
+    "description": "backupFileLabel"
+  },
+  "backupNoFileChosen": "None chosen",
+  "@backupNoFileChosen": {
+    "description": "backupNoFileChosen"
+  },
+  "backupChooseFile": "Choose file…",
+  "@backupChooseFile": {
+    "description": "backupChooseFile"
+  },
+  "backupFileKnowledgeDocsNote": "Knowledge documents: {summary}. They go with the Knowledge bases section.",
+  "@backupFileKnowledgeDocsNote": {
+    "description": "backupFileKnowledgeDocsNote",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "backupFileSecretsLine": "{count} · {withValue} with a value · creates the missing ones and fills only the pending ones",
+  "@backupFileSecretsLine": {
+    "description": "backupFileSecretsLine",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "withValue": {
+        "type": "int"
+      }
+    }
+  },
+  "backupVaultRestoreIntro": "Reads the {fileName} in the vault folder. Nothing is applied until you confirm.",
+  "@backupVaultRestoreIntro": {
+    "description": "backupVaultRestoreIntro",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "backupVaultFileLabel": "Vault backup",
+  "@backupVaultFileLabel": {
+    "description": "backupVaultFileLabel"
+  },
+  "backupVaultKnowledgeDocsNote": "Knowledge documents in the zip: {summary}. They go with the Knowledge bases section; bases that live inside the vault already came with the repo.",
+  "@backupVaultKnowledgeDocsNote": {
+    "description": "backupVaultKnowledgeDocsNote",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "backupVaultSecretsNote": "The {count} secrets the backup records are created WITHOUT a value: values never travel in the vault. They stay pending.",
+  "@backupVaultSecretsNote": {
+    "description": "backupVaultSecretsNote",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupCloneIntro": "Brings the vault repo into an empty folder, adopts it as this machine's vault and shows you what the backup brings.",
+  "@backupCloneIntro": {
+    "description": "backupCloneIntro"
+  },
+  "backupDestinationLabel": "Destination folder",
+  "@backupDestinationLabel": {
+    "description": "backupDestinationLabel"
+  },
+  "backupNoFolderChosen": "None chosen",
+  "@backupNoFolderChosen": {
+    "description": "backupNoFolderChosen"
+  },
+  "backupWelcomeTitle": "This system is empty",
+  "@backupWelcomeTitle": {
+    "description": "backupWelcomeTitle"
+  },
+  "backupWelcomeBody": "If you had Keel on another machine, your vault brings everything back: skills, rules, tools, workflows, MCPs, agents, projects, knowledge bases and settings. Chat threads do not come back, and secrets come back by name, without their values.",
+  "@backupWelcomeBody": {
+    "description": "backupWelcomeBody"
+  },
+  "backupWelcomeAdoptNote": "If that folder already has the {fileName} because you cloned the repo by hand, it is adopted as is and nothing is cloned.",
+  "@backupWelcomeAdoptNote": {
+    "description": "backupWelcomeAdoptNote",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWelcomeBring": "Bring everything and start",
+  "@backupWelcomeBring": {
+    "description": "backupWelcomeBring"
+  },
+  "backupWelcomeSkip": "Start from scratch",
+  "@backupWelcomeSkip": {
+    "description": "backupWelcomeSkip"
+  },
+  "backupWelcomeEnter": "Done, enter",
+  "@backupWelcomeEnter": {
+    "description": "backupWelcomeEnter"
+  },
+  "remoteConnected": "connected",
+  "@remoteConnected": {
+    "description": "remoteConnected"
+  },
+  "remoteDisconnected": "disconnected",
+  "@remoteDisconnected": {
+    "description": "remoteDisconnected"
+  },
+  "remoteSessionEnded": "session ended",
+  "@remoteSessionEnded": {
+    "description": "remoteSessionEnded"
+  },
+  "remoteSignedOutTitle": "Not connected to your Keel API",
+  "@remoteSignedOutTitle": {
+    "description": "remoteSignedOutTitle"
+  },
+  "remoteSessionEndedTitle": "Your session ended",
+  "@remoteSessionEndedTitle": {
+    "description": "remoteSessionEndedTitle"
+  },
+  "remoteDeviceLabel": "This machine",
+  "@remoteDeviceLabel": {
+    "description": "remoteDeviceLabel"
+  },
+  "remoteNodeIdLabel": "Node",
+  "@remoteNodeIdLabel": {
+    "description": "remoteNodeIdLabel"
+  },
+  "remoteLastPollLabel": "Last poll",
+  "@remoteLastPollLabel": {
+    "description": "remoteLastPollLabel"
+  },
+  "remoteLastReportLabel": "Last report",
+  "@remoteLastReportLabel": {
+    "description": "remoteLastReportLabel"
+  },
+  "remoteTasksTakenLabel": "Tasks taken",
+  "@remoteTasksTakenLabel": {
+    "description": "remoteTasksTakenLabel"
+  },
+  "remoteKeelAiLabel": "Keel AI",
+  "@remoteKeelAiLabel": {
+    "description": "remoteKeelAiLabel"
+  },
+  "remoteKeelAiOn": "active: chat with it from the Keel app",
+  "@remoteKeelAiOn": {
+    "description": "remoteKeelAiOn"
+  },
+  "remoteKeelAiOff": "not running on this PC",
+  "@remoteKeelAiOff": {
+    "description": "remoteKeelAiOff"
+  },
+  "remoteProjectsLabel": "Projects",
+  "@remoteProjectsLabel": {
+    "description": "remoteProjectsLabel"
+  },
+  "pendingRequestWaitingLabel": "WAITING ON YOU",
+  "@pendingRequestWaitingLabel": {
+    "description": "pendingRequestWaitingLabel"
+  },
+  "pendingRequestSeeFull": "View full",
+  "@pendingRequestSeeFull": {
+    "description": "pendingRequestSeeFull"
+  },
+  "sessionDecisionTitle": "@{handle} · {title}",
+  "@sessionDecisionTitle": {
+    "description": "sessionDecisionTitle",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDecisionGrantOnce": "Just this once",
+  "@sessionDecisionGrantOnce": {
+    "description": "sessionDecisionGrantOnce"
+  },
+  "sessionDecisionGrantSession": "This session",
+  "@sessionDecisionGrantSession": {
+    "description": "sessionDecisionGrantSession"
+  },
+  "sessionDecisionGrantProfile": "This agent here",
+  "@sessionDecisionGrantProfile": {
+    "description": "sessionDecisionGrantProfile"
+  },
+  "sessionDecisionGrantApp": "Always",
+  "@sessionDecisionGrantApp": {
+    "description": "sessionDecisionGrantApp"
+  },
+  "sessionDecisionAnswerHint": "Your answer",
+  "@sessionDecisionAnswerHint": {
+    "description": "sessionDecisionAnswerHint"
+  },
+  "sessionDecisionAnswerSubmit": "Reply",
+  "@sessionDecisionAnswerSubmit": {
+    "description": "sessionDecisionAnswerSubmit"
+  },
+  "permissionGrantFullDisk": "Grant full disk access",
+  "@permissionGrantFullDisk": {
+    "description": "permissionGrantFullDisk"
+  },
+  "permissionGrantTool": "Allow {tool}",
+  "@permissionGrantTool": {
+    "description": "permissionGrantTool",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionCatalogTitle": "Change to a locked item",
+  "@permissionCatalogTitle": {
+    "description": "permissionCatalogTitle"
+  },
+  "permissionCatalogItem": "Item: {kind} · {name}",
+  "@permissionCatalogItem": {
+    "description": "permissionCatalogItem",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionCatalogIntent": "Intent: {intent}",
+  "@permissionCatalogIntent": {
+    "description": "permissionCatalogIntent",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionCatalogReason": "Reason: {reason}",
+  "@permissionCatalogReason": {
+    "description": "permissionCatalogReason",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionCatalogRequestedBy": "Requested by: {requester}",
+  "@permissionCatalogRequestedBy": {
+    "description": "permissionCatalogRequestedBy",
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      }
+    }
+  },
+  "keelSectionTitle": "Keel",
+  "@keelSectionTitle": {
+    "description": "keelSectionTitle"
+  },
+  "keelSectionApprovals": "Approvals",
+  "@keelSectionApprovals": {
+    "description": "keelSectionApprovals"
+  },
+  "keelSectionHistory": "History",
+  "@keelSectionHistory": {
+    "description": "keelSectionHistory"
+  },
+  "keelSectionConnection": "Connection",
+  "@keelSectionConnection": {
+    "description": "keelSectionConnection"
+  },
+  "keelSectionThisMachine": "This machine",
+  "@keelSectionThisMachine": {
+    "description": "keelSectionThisMachine"
+  },
+  "keelSectionMachines": "Machines",
+  "@keelSectionMachines": {
+    "description": "keelSectionMachines"
+  },
+  "keelSectionRemoteSessions": "Remote sessions",
+  "@keelSectionRemoteSessions": {
+    "description": "keelSectionRemoteSessions"
+  },
+  "keelSectionTasks": "Tasks",
+  "@keelSectionTasks": {
+    "description": "keelSectionTasks"
+  },
+  "keelSectionServerChat": "Server chat",
+  "@keelSectionServerChat": {
+    "description": "keelSectionServerChat"
+  },
+  "keelSectionApprovalRules": "Approval rules",
+  "@keelSectionApprovalRules": {
+    "description": "keelSectionApprovalRules"
+  },
+  "keelSectionNodeActive": "active node",
+  "@keelSectionNodeActive": {
+    "description": "keelSectionNodeActive"
+  },
+  "keelSectionPill": "{state} · {host}",
+  "@keelSectionPill": {
+    "description": "keelSectionPill",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsIntro": "What your machines are waiting for you to decide. A decision here applies as it does from the web or the app, and leaves all three.",
+  "@approvalsIntro": {
+    "description": "approvalsIntro"
+  },
+  "approvalsSignInForOthers": "Sign in under «Connection» to also see your other machines' approvals.",
+  "@approvalsSignInForOthers": {
+    "description": "approvalsSignInForOthers"
+  },
+  "approvalsFilterPending": "Pending",
+  "@approvalsFilterPending": {
+    "description": "approvalsFilterPending"
+  },
+  "approvalsFilterPermissions": "Permissions",
+  "@approvalsFilterPermissions": {
+    "description": "approvalsFilterPermissions"
+  },
+  "approvalsFilterSteps": "Steps",
+  "@approvalsFilterSteps": {
+    "description": "approvalsFilterSteps"
+  },
+  "approvalsFilterGpt": "GPT",
+  "@approvalsFilterGpt": {
+    "description": "approvalsFilterGpt"
+  },
+  "approvalsCount": "{count, plural, =0{nothing pending} =1{1 pending} other{{count} pending}}",
+  "@approvalsCount": {
+    "description": "approvalsCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsEmpty": "Nothing is waiting for your decision.",
+  "@approvalsEmpty": {
+    "description": "approvalsEmpty"
+  },
+  "approvalsThisMachineGroup": "This machine · {machine}",
+  "@approvalsThisMachineGroup": {
+    "description": "approvalsThisMachineGroup",
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsCategoryPermission": "Permission",
+  "@approvalsCategoryPermission": {
+    "description": "approvalsCategoryPermission"
+  },
+  "approvalsCategoryStep": "Step approval",
+  "@approvalsCategoryStep": {
+    "description": "approvalsCategoryStep"
+  },
+  "approvalsCategoryGpt": "GPT",
+  "@approvalsCategoryGpt": {
+    "description": "approvalsCategoryGpt"
+  },
+  "approvalsCategoryOther": "Approval",
+  "@approvalsCategoryOther": {
+    "description": "approvalsCategoryOther"
+  },
+  "approvalsLocalHeadline": "{kind} · #{project}: {title}",
+  "@approvalsLocalHeadline": {
+    "description": "approvalsLocalHeadline",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "project": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsGptHeadline": "GPT asks for access to {path}",
+  "@approvalsGptHeadline": {
+    "description": "approvalsGptHeadline",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsMetaSession": "session «{title}»",
+  "@approvalsMetaSession": {
+    "description": "approvalsMetaSession",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsOpenSession": "Open the session",
+  "@approvalsOpenSession": {
+    "description": "approvalsOpenSession"
+  },
+  "approvalsOtherMachineHint": "another machine: approve or deny only",
+  "@approvalsOtherMachineHint": {
+    "description": "approvalsOtherMachineHint"
+  },
+  "approvalsActionDeny": "Deny",
+  "@approvalsActionDeny": {
+    "description": "approvalsActionDeny"
+  },
+  "approvalsActionApprove": "Approve",
+  "@approvalsActionApprove": {
+    "description": "approvalsActionApprove"
+  },
+  "approvalsActionOnce": "Approve once",
+  "@approvalsActionOnce": {
+    "description": "approvalsActionOnce"
+  },
+  "approvalsActionSession": "Always in this session",
+  "@approvalsActionSession": {
+    "description": "approvalsActionSession"
+  },
+  "approvalsActionAgent": "This agent here",
+  "@approvalsActionAgent": {
+    "description": "approvalsActionAgent"
+  },
+  "approvalsActionAlways": "Always",
+  "@approvalsActionAlways": {
+    "description": "approvalsActionAlways"
+  },
+  "approvalsActionRead": "Read only",
+  "@approvalsActionRead": {
+    "description": "approvalsActionRead"
+  },
+  "approvalsActionReadWrite": "Read and write",
+  "@approvalsActionReadWrite": {
+    "description": "approvalsActionReadWrite"
+  },
+  "approvalsHistoryIntro": "What was already decided on your machines: how it ended, who decided and when.",
+  "@approvalsHistoryIntro": {
+    "description": "approvalsHistoryIntro"
+  },
+  "approvalsHistoryEmpty": "Nothing decided yet.",
+  "@approvalsHistoryEmpty": {
+    "description": "approvalsHistoryEmpty"
+  },
+  "approvalsHistoryDecidedBy": "decided by {who}",
+  "@approvalsHistoryDecidedBy": {
+    "description": "approvalsHistoryDecidedBy",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsHistoryOnMachine": "answered on the machine",
+  "@approvalsHistoryOnMachine": {
+    "description": "approvalsHistoryOnMachine"
+  },
+  "approvalStatusPending": "pending",
+  "@approvalStatusPending": {
+    "description": "approvalStatusPending"
+  },
+  "approvalStatusDeciding": "applying",
+  "@approvalStatusDeciding": {
+    "description": "approvalStatusDeciding"
+  },
+  "approvalStatusApproved": "approved",
+  "@approvalStatusApproved": {
+    "description": "approvalStatusApproved"
+  },
+  "approvalStatusDenied": "denied",
+  "@approvalStatusDenied": {
+    "description": "approvalStatusDenied"
+  },
+  "approvalStatusFailed": "failed",
+  "@approvalStatusFailed": {
+    "description": "approvalStatusFailed"
+  },
+  "approvalStatusResolvedElsewhere": "resolved on the machine",
+  "@approvalStatusResolvedElsewhere": {
+    "description": "approvalStatusResolvedElsewhere"
+  },
+  "approvalsToastView": "View",
+  "@approvalsToastView": {
+    "description": "approvalsToastView"
+  },
+  "approvalsToastDismiss": "Close",
+  "@approvalsToastDismiss": {
+    "description": "approvalsToastDismiss"
+  },
+  "approvalsNotificationTitle": "Keel · {kind} in #{project}",
+  "@approvalsNotificationTitle": {
+    "description": "approvalsNotificationTitle",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsNotificationTitleMachine": "Keel · {kind} on {machine}",
+  "@approvalsNotificationTitleMachine": {
+    "description": "approvalsNotificationTitleMachine",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "dockToolKeel": "Keel approvals",
+  "@dockToolKeel": {
+    "description": "dockToolKeel"
+  },
+  "approvalRulesIntro": "This machine's sessions with «Accept all» turned on from the Keel app: their permissions are approved on their own while they stay open.",
+  "@approvalRulesIntro": {
+    "description": "approvalRulesIntro"
+  },
+  "approvalRulesEmpty": "No session on this machine has «Accept all» turned on.",
+  "@approvalRulesEmpty": {
+    "description": "approvalRulesEmpty"
+  },
+  "approvalRulesNodeOff": "«Accept all» lives on the node, and this machine is not connected as a node. Connect it under «This machine».",
+  "@approvalRulesNodeOff": {
+    "description": "approvalRulesNodeOff"
+  },
+  "threadChangesTitle": "Changes in this step",
+  "@threadChangesTitle": {
+    "description": "threadChangesTitle"
+  },
+  "threadChangesFileCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@threadChangesFileCount": {
+    "description": "threadChangesFileCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadDiffFolded": "… {count, plural, =1{1 unchanged line} other{{count} unchanged lines}} · show",
+  "@threadDiffFolded": {
+    "description": "threadDiffFolded",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadImpactTitle": "Where it lands",
+  "@threadImpactTitle": {
+    "description": "threadImpactTitle"
+  },
+  "threadImpactSubtitle": "from the changed file to what uses it and to the tests",
+  "@threadImpactSubtitle": {
+    "description": "threadImpactSubtitle"
+  },
+  "threadImpactSource": "from the step's searches and tests",
+  "@threadImpactSource": {
+    "description": "threadImpactSource"
+  },
+  "threadImpactChanged": "changed · {detail}",
+  "@threadImpactChanged": {
+    "description": "threadImpactChanged",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "threadImpactChangedPlain": "changed",
+  "@threadImpactChangedPlain": {
+    "description": "threadImpactChangedPlain"
+  },
+  "threadImpactTestDetail": "{label} · {detail}",
+  "@threadImpactTestDetail": {
+    "description": "threadImpactTestDetail",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "threadImpactLegendChanged": "changed / passes",
+  "@threadImpactLegendChanged": {
+    "description": "threadImpactLegendChanged"
+  },
+  "threadImpactLegendFails": "fails",
+  "@threadImpactLegendFails": {
+    "description": "threadImpactLegendFails"
+  },
+  "threadImpactLegendUses": "uses it, unchanged",
+  "@threadImpactLegendUses": {
+    "description": "threadImpactLegendUses"
+  },
+  "threadImpactLegendFailPath": "— — the red line is where the failure comes in",
+  "@threadImpactLegendFailPath": {
+    "description": "threadImpactLegendFailPath"
+  },
+  "threadCoverageTitle": "Change coverage",
+  "@threadCoverageTitle": {
+    "description": "threadCoverageTitle"
+  },
+  "threadCoverageResolved": "{resolved} of {total, plural, =1{1 area resolved} other{{total} areas resolved}}",
+  "@threadCoverageResolved": {
+    "description": "threadCoverageResolved",
+    "placeholders": {
+      "resolved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "threadCoverageNotApplicable": "{count} not applicable",
+  "@threadCoverageNotApplicable": {
+    "description": "threadCoverageNotApplicable",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadCoverageAreaModel": "Model",
+  "@threadCoverageAreaModel": {
+    "description": "threadCoverageAreaModel"
+  },
+  "threadCoverageAreaSerialization": "Serialization",
+  "@threadCoverageAreaSerialization": {
+    "description": "threadCoverageAreaSerialization"
+  },
+  "threadCoverageAreaPersistence": "Persistence",
+  "@threadCoverageAreaPersistence": {
+    "description": "threadCoverageAreaPersistence"
+  },
+  "threadCoverageAreaDataMigration": "Data migration",
+  "@threadCoverageAreaDataMigration": {
+    "description": "threadCoverageAreaDataMigration"
+  },
+  "threadCoverageAreaCallers": "Callers",
+  "@threadCoverageAreaCallers": {
+    "description": "threadCoverageAreaCallers"
+  },
+  "threadCoverageAreaCompatibility": "Compatibility",
+  "@threadCoverageAreaCompatibility": {
+    "description": "threadCoverageAreaCompatibility"
+  },
+  "threadCoverageAreaTests": "Tests",
+  "@threadCoverageAreaTests": {
+    "description": "threadCoverageAreaTests"
+  },
+  "threadCoverageAreaUi": "UI",
+  "@threadCoverageAreaUi": {
+    "description": "threadCoverageAreaUi"
+  },
+  "threadCoverageStatusSatisfied": "✓ resolved",
+  "@threadCoverageStatusSatisfied": {
+    "description": "threadCoverageStatusSatisfied"
+  },
+  "threadCoverageStatusPending": "○ pending",
+  "@threadCoverageStatusPending": {
+    "description": "threadCoverageStatusPending"
+  },
+  "threadCoverageStatusNotApplicable": "— not applicable",
+  "@threadCoverageStatusNotApplicable": {
+    "description": "threadCoverageStatusNotApplicable"
+  },
+  "threadUsageTitle": "Session usage",
+  "@threadUsageTitle": {
+    "description": "threadUsageTitle"
+  },
+  "threadUsageSubtitle": "context and time per agent",
+  "@threadUsageSubtitle": {
+    "description": "threadUsageSubtitle"
+  },
+  "threadUsageShareTime": "{percent} % · {duration}",
+  "@threadUsageShareTime": {
+    "description": "threadUsageShareTime",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "threadUsageSubagents": "↳ {label}",
+  "@threadUsageSubagents": {
+    "description": "threadUsageSubagents",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "threadDurationSeconds": "{count} s",
+  "@threadDurationSeconds": {
+    "description": "threadDurationSeconds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadDurationHoursMinutes": "{hours} h {minutes} min",
+  "@threadDurationHoursMinutes": {
+    "description": "threadDurationHoursMinutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "threadTokensCount": "{count} tok",
+  "@threadTokensCount": {
+    "description": "threadTokensCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadTokensThousands": "{count} k tok",
+  "@threadTokensThousands": {
+    "description": "threadTokensThousands",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadTokensMillions": "{count} M tok",
+  "@threadTokensMillions": {
+    "description": "threadTokensMillions",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "threadVerdictByline": " · {author} · {time}",
+  "@threadVerdictByline": {
+    "description": "threadVerdictByline",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "threadVerdictCheckOk": "✓ {label}",
+  "@threadVerdictCheckOk": {
+    "description": "threadVerdictCheckOk",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "threadVerdictCheckFailed": "✗ {label}",
+  "@threadVerdictCheckFailed": {
+    "description": "threadVerdictCheckFailed",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "threadVerdictCheckPending": "○ {label}",
+  "@threadVerdictCheckPending": {
+    "description": "threadVerdictCheckPending",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "threadVerdictNext": "Continue",
+  "@threadVerdictNext": {
+    "description": "threadVerdictNext"
+  },
+  "threadVerdictEvidence": "See evidence",
+  "@threadVerdictEvidence": {
+    "description": "threadVerdictEvidence"
+  },
+  "mermaidRenderFailed": "Could not draw the diagram ({error})",
+  "@mermaidRenderFailed": {
+    "description": "mermaidRenderFailed",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "reportFenceAgent": "Agent",
+  "@reportFenceAgent": {
+    "description": "reportFenceAgent"
+  },
+  "reportFenceDone": "Work completed",
+  "@reportFenceDone": {
+    "description": "reportFenceDone"
+  },
+  "reportFenceStation": "Project",
+  "@reportFenceStation": {
+    "description": "reportFenceStation"
+  },
+  "reportFencePlan": "Plan",
+  "@reportFencePlan": {
+    "description": "reportFencePlan"
+  },
+  "reportFenceProject": "Project",
+  "@reportFenceProject": {
+    "description": "reportFenceProject"
+  },
+  "reportFenceRule": "Rule",
+  "@reportFenceRule": {
+    "description": "reportFenceRule"
+  },
+  "reportFenceSkill": "Skill",
+  "@reportFenceSkill": {
+    "description": "reportFenceSkill"
+  },
+  "reportFenceWorkflow": "Workflow",
+  "@reportFenceWorkflow": {
+    "description": "reportFenceWorkflow"
+  },
+  "reportFieldEmpty": "Not set",
+  "@reportFieldEmpty": {
+    "description": "reportFieldEmpty"
+  },
+  "reportFieldAgents": "Agents",
+  "@reportFieldAgents": {
+    "description": "reportFieldAgents"
+  },
+  "reportFieldCapabilities": "Capabilities",
+  "@reportFieldCapabilities": {
+    "description": "reportFieldCapabilities"
+  },
+  "reportFieldFolder": "Working directory",
+  "@reportFieldFolder": {
+    "description": "reportFieldFolder"
+  },
+  "reportFieldKnowledge": "Knowledge",
+  "@reportFieldKnowledge": {
+    "description": "reportFieldKnowledge"
+  },
+  "reportFieldContent": "Content",
+  "@reportFieldContent": {
+    "description": "reportFieldContent"
+  },
+  "reportFieldWhen": "When it applies",
+  "@reportFieldWhen": {
+    "description": "reportFieldWhen"
+  },
+  "reportFieldGates": "Quality gates",
+  "@reportFieldGates": {
+    "description": "reportFieldGates"
+  },
+  "reportFieldGlobal": "Global",
+  "@reportFieldGlobal": {
+    "description": "reportFieldGlobal"
+  },
+  "reportFieldHandle": "Handle",
+  "@reportFieldHandle": {
+    "description": "reportFieldHandle"
+  },
+  "reportFieldInstructions": "Instructions",
+  "@reportFieldInstructions": {
+    "description": "reportFieldInstructions"
+  },
+  "reportFieldMcps": "MCPs",
+  "@reportFieldMcps": {
+    "description": "reportFieldMcps"
+  },
+  "reportFieldName": "Name",
+  "@reportFieldName": {
+    "description": "reportFieldName"
+  },
+  "reportFieldPurpose": "Purpose",
+  "@reportFieldPurpose": {
+    "description": "reportFieldPurpose"
+  },
+  "reportFieldPoints": "Points",
+  "@reportFieldPoints": {
+    "description": "reportFieldPoints"
+  },
+  "reportFieldRules": "Rules",
+  "@reportFieldRules": {
+    "description": "reportFieldRules"
+  },
+  "reportFieldOwner": "Owner",
+  "@reportFieldOwner": {
+    "description": "reportFieldOwner"
+  },
+  "reportFieldRole": "Role",
+  "@reportFieldRole": {
+    "description": "reportFieldRole"
+  },
+  "reportFieldSkills": "Skills",
+  "@reportFieldSkills": {
+    "description": "reportFieldSkills"
+  },
+  "reportFieldType": "Type",
+  "@reportFieldType": {
+    "description": "reportFieldType"
+  },
+  "reportFieldTools": "Tools",
+  "@reportFieldTools": {
+    "description": "reportFieldTools"
+  },
+  "reportFieldWorkflows": "Workflows",
+  "@reportFieldWorkflows": {
+    "description": "reportFieldWorkflows"
+  },
+  "reportFieldHooks": "Hooks",
+  "@reportFieldHooks": {
+    "description": "reportFieldHooks"
+  },
+  "reportFieldMaintained": "Maintained",
+  "@reportFieldMaintained": {
+    "description": "reportFieldMaintained"
+  },
+  "reportFieldProvider": "Provider",
+  "@reportFieldProvider": {
+    "description": "reportFieldProvider"
+  },
+  "reportFieldModel": "Model",
+  "@reportFieldModel": {
+    "description": "reportFieldModel"
+  },
+  "reportFieldEffort": "Effort",
+  "@reportFieldEffort": {
+    "description": "reportFieldEffort"
+  },
+  "reportFieldBuilder": "Builder",
+  "@reportFieldBuilder": {
+    "description": "reportFieldBuilder"
+  },
+  "reportFieldBuildsRoadmap": "Builds roadmap",
+  "@reportFieldBuildsRoadmap": {
+    "description": "reportFieldBuildsRoadmap"
+  },
+  "threadTabThread": "Thread",
+  "@threadTabThread": {
+    "description": "threadTabThread"
+  },
+  "threadTabChanges": "Changes",
+  "@threadTabChanges": {
+    "description": "threadTabChanges"
+  },
+  "threadTabTools": "Tools",
+  "@threadTabTools": {
+    "description": "threadTabTools"
+  },
+  "threadTabUsage": "Usage",
+  "@threadTabUsage": {
+    "description": "threadTabUsage"
+  },
+  "threadTabCount": "{label} · {count}",
+  "@threadTabCount": {
+    "description": "threadTabCount",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadHeaderWorkflow": "workflow {name}",
+  "@threadHeaderWorkflow": {
+    "description": "threadHeaderWorkflow",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "threadHeaderStep": "step {current} of {total}",
+  "@threadHeaderStep": {
+    "description": "threadHeaderStep",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "threadContextTooltip": "Context: {used} of {total} tokens",
+  "@threadContextTooltip": {
+    "description": "threadContextTooltip",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "threadCrewOwner": "owner",
+  "@threadCrewOwner": {
+    "description": "threadCrewOwner"
+  },
+  "threadCrewFilter": "Show only {name}",
+  "@threadCrewFilter": {
+    "description": "threadCrewFilter",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "threadStepDone": "✓ {duration}",
+  "@threadStepDone": {
+    "description": "threadStepDone",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "threadStepRunning": "● running · {duration}",
+  "@threadStepRunning": {
+    "description": "threadStepRunning",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "threadStepPending": "pending",
+  "@threadStepPending": {
+    "description": "threadStepPending"
+  },
+  "threadStepFailed": "✗ failed · {duration}",
+  "@threadStepFailed": {
+    "description": "threadStepFailed",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "threadToolCount": "{count, plural, =1{1 tool} other{{count} tools}}",
+  "@threadToolCount": {
+    "description": "threadToolCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadSubagentCount": "{count, plural, =1{1 subagent} other{{count} subagents}}",
+  "@threadSubagentCount": {
+    "description": "threadSubagentCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadToolsMore": "{count, plural, =1{+1 more tool} other{+{count} more tools}}",
+  "@threadToolsMore": {
+    "description": "threadToolsMore",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadToolsShowAll": "show all {count}",
+  "@threadToolsShowAll": {
+    "description": "threadToolsShowAll",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadToolsFold": "collapse",
+  "@threadToolsFold": {
+    "description": "threadToolsFold"
+  },
+  "threadToolTagMcp": "MCP",
+  "@threadToolTagMcp": {
+    "description": "threadToolTagMcp"
+  },
+  "threadToolTagSkill": "skill",
+  "@threadToolTagSkill": {
+    "description": "threadToolTagSkill"
+  },
+  "threadToolRunning": "…",
+  "@threadToolRunning": {
+    "description": "threadToolRunning"
+  },
+  "threadToolOk": "✓ {summary}",
+  "@threadToolOk": {
+    "description": "threadToolOk",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "threadToolOkPlain": "✓",
+  "@threadToolOkPlain": {
+    "description": "threadToolOkPlain"
+  },
+  "threadToolError": "✗ {summary}",
+  "@threadToolError": {
+    "description": "threadToolError",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "threadToolErrorPlain": "✗",
+  "@threadToolErrorPlain": {
+    "description": "threadToolErrorPlain"
+  },
+  "threadToolMillis": "{count} ms",
+  "@threadToolMillis": {
+    "description": "threadToolMillis",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadToolSeconds": "{value} s",
+  "@threadToolSeconds": {
+    "description": "threadToolSeconds",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "threadToolCategoryInternal": "Built-in",
+  "@threadToolCategoryInternal": {
+    "description": "threadToolCategoryInternal"
+  },
+  "threadToolCategorySkill": "Skills",
+  "@threadToolCategorySkill": {
+    "description": "threadToolCategorySkill"
+  },
+  "threadToolCategoryMcp": "MCP",
+  "@threadToolCategoryMcp": {
+    "description": "threadToolCategoryMcp"
+  },
+  "threadToolCategoryKeel": "Keel",
+  "@threadToolCategoryKeel": {
+    "description": "threadToolCategoryKeel"
+  },
+  "threadToolPanelName": "Tool",
+  "@threadToolPanelName": {
+    "description": "threadToolPanelName"
+  },
+  "threadToolPanelTarget": "Target",
+  "@threadToolPanelTarget": {
+    "description": "threadToolPanelTarget"
+  },
+  "threadToolPanelResult": "Result",
+  "@threadToolPanelResult": {
+    "description": "threadToolPanelResult"
+  },
+  "threadToolPanelNoResult": "No result reported.",
+  "@threadToolPanelNoResult": {
+    "description": "threadToolPanelNoResult"
+  },
+  "threadToolPanelStatus": "Status",
+  "@threadToolPanelStatus": {
+    "description": "threadToolPanelStatus"
+  },
+  "threadToolPanelDuration": "Duration",
+  "@threadToolPanelDuration": {
+    "description": "threadToolPanelDuration"
+  },
+  "threadToolPanelStarted": "Started",
+  "@threadToolPanelStarted": {
+    "description": "threadToolPanelStarted"
+  },
+  "threadToolStatusRunning": "running",
+  "@threadToolStatusRunning": {
+    "description": "threadToolStatusRunning"
+  },
+  "threadToolStatusOk": "succeeded",
+  "@threadToolStatusOk": {
+    "description": "threadToolStatusOk"
+  },
+  "threadToolStatusError": "failed",
+  "@threadToolStatusError": {
+    "description": "threadToolStatusError"
+  },
+  "threadSubagentTitle": "Subagent {type}",
+  "@threadSubagentTitle": {
+    "description": "threadSubagentTitle",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "threadSubagentParallel": "in parallel",
+  "@threadSubagentParallel": {
+    "description": "threadSubagentParallel"
+  },
+  "threadSubagentAsk": "“{ask}”",
+  "@threadSubagentAsk": {
+    "description": "threadSubagentAsk",
+    "placeholders": {
+      "ask": {
+        "type": "String"
+      }
+    }
+  },
+  "threadSubagentShowTools": "{count, plural, =1{▸ show its tool} other{▸ show its {count} tools}}",
+  "@threadSubagentShowTools": {
+    "description": "threadSubagentShowTools",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadSubagentShowAll": "▸ show all",
+  "@threadSubagentShowAll": {
+    "description": "threadSubagentShowAll"
+  },
+  "threadSubagentFold": "▾ collapse",
+  "@threadSubagentFold": {
+    "description": "threadSubagentFold"
+  },
+  "threadMessageChangesTitle": "Changes in this message",
+  "@threadMessageChangesTitle": {
+    "description": "threadMessageChangesTitle"
+  },
+  "threadSessionChangesTitle": "Session changes",
+  "@threadSessionChangesTitle": {
+    "description": "threadSessionChangesTitle"
+  },
+  "threadChangesEmpty": "This session has not changed any files yet.",
+  "@threadChangesEmpty": {
+    "description": "threadChangesEmpty"
+  },
+  "threadToolsEmpty": "No tools used yet.",
+  "@threadToolsEmpty": {
+    "description": "threadToolsEmpty"
+  },
+  "threadUsageEmpty": "No usage measured yet.",
+  "@threadUsageEmpty": {
+    "description": "threadUsageEmpty"
+  },
+  "threadVerdictNextTo": "Continue: {step}",
+  "@threadVerdictNextTo": {
+    "description": "threadVerdictNextTo",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "automodeNewWatcher": "New watcher",
+  "@automodeNewWatcher": {
+    "description": "automodeNewWatcher"
+  },
+  "markdownTableRows": "{count, plural, =1 {1 row} other {{count} rows}}",
+  "@markdownTableRows": {
+    "description": "markdownTableRows",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verificationTitle": "Verification",
+  "@verificationTitle": {
+    "description": "verificationTitle"
+  },
+  "verificationSummaryOk": "{count} done",
+  "@verificationSummaryOk": {
+    "description": "verificationSummaryOk",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verificationSummaryFailed": "{count} failed",
+  "@verificationSummaryFailed": {
+    "description": "verificationSummaryFailed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verificationSummaryPending": "{count} pending",
+  "@verificationSummaryPending": {
+    "description": "verificationSummaryPending",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verificationSummaryNotDone": "{count} not done",
+  "@verificationSummaryNotDone": {
+    "description": "verificationSummaryNotDone",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verificationPillOk": "passes",
+  "@verificationPillOk": {
+    "description": "verificationPillOk"
+  },
+  "verificationPillFailed": "fails",
+  "@verificationPillFailed": {
+    "description": "verificationPillFailed"
+  },
+  "verificationPillPending": "pending",
+  "@verificationPillPending": {
+    "description": "verificationPillPending"
+  },
+  "verificationPillNotDone": "not done",
+  "@verificationPillNotDone": {
+    "description": "verificationPillNotDone"
+  },
+  "counterfactualsTitle": "Counterfactuals",
+  "@counterfactualsTitle": {
+    "description": "counterfactualsTitle"
+  },
+  "counterfactualsCount": "{count, plural, =1 {1 change} other {{count} changes}}",
+  "@counterfactualsCount": {
+    "description": "counterfactualsCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "counterfactualsAllRestored": "all restored",
+  "@counterfactualsAllRestored": {
+    "description": "counterfactualsAllRestored"
+  },
+  "counterfactualsNotRestored": "{count} not restored",
+  "@counterfactualsNotRestored": {
+    "description": "counterfactualsNotRestored",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "counterfactualBreaks": "breaks",
+  "@counterfactualBreaks": {
+    "description": "counterfactualBreaks"
+  },
+  "counterfactualWhy": "why",
+  "@counterfactualWhy": {
+    "description": "counterfactualWhy"
+  },
+  "counterfactualUncaught": "no test catches it",
+  "@counterfactualUncaught": {
+    "description": "counterfactualUncaught"
+  },
+  "testRunRunningTitle": "Running tests",
+  "@testRunRunningTitle": {
+    "description": "testRunRunningTitle"
+  },
+  "testRunPassedCount": "{count} passing",
+  "@testRunPassedCount": {
+    "description": "testRunPassedCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunFailedCount": "{count} failing",
+  "@testRunFailedCount": {
+    "description": "testRunFailedCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunRunningCount": "{count} running",
+  "@testRunRunningCount": {
+    "description": "testRunRunningCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunQueuedCount": "{count} queued",
+  "@testRunQueuedCount": {
+    "description": "testRunQueuedCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunSkippedCount": "{count} skipped",
+  "@testRunSkippedCount": {
+    "description": "testRunSkippedCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunFailedOfTotal": "{count, plural, =1 {failing} other {failing}} of {total}",
+  "@testRunFailedOfTotal": {
+    "description": "testRunFailedOfTotal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunPassedWord": "{count, plural, =1 {passing} other {passing}}",
+  "@testRunPassedWord": {
+    "description": "testRunPassedWord",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunFilterAll": "All",
+  "@testRunFilterAll": {
+    "description": "testRunFilterAll"
+  },
+  "testRunFilterFailed": "Failing {count}",
+  "@testRunFilterFailed": {
+    "description": "testRunFilterFailed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunFilterPassed": "Passing {count}",
+  "@testRunFilterPassed": {
+    "description": "testRunFilterPassed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunMoreFiles": "+ {count} more files · failing ones open on their own",
+  "@testRunMoreFiles": {
+    "description": "testRunMoreFiles",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunMoreTests": "+ {count} more tests",
+  "@testRunMoreTests": {
+    "description": "testRunMoreTests",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunTestRunning": "running",
+  "@testRunTestRunning": {
+    "description": "testRunTestRunning"
+  },
+  "testRunCopyFailure": "Copy the failure",
+  "@testRunCopyFailure": {
+    "description": "testRunCopyFailure"
+  },
+  "testRunCopied": "Copied",
+  "@testRunCopied": {
+    "description": "testRunCopied"
+  },
+  "testRunEmpty": "Waiting for the first tests…",
+  "@testRunEmpty": {
+    "description": "testRunEmpty"
+  },
+  "testRunFilterEmpty": "No tests match this filter",
+  "@testRunFilterEmpty": {
+    "description": "testRunFilterEmpty"
+  },
+  "testRunDurationMs": "{count} ms",
+  "@testRunDurationMs": {
+    "description": "testRunDurationMs",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testRunDurationSeconds": "{seconds} s",
+  "@testRunDurationSeconds": {
+    "description": "testRunDurationSeconds",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "testRunFileProgress": "{done} / {total}",
+  "@testRunFileProgress": {
+    "description": "testRunFileProgress",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "threadImpactMoreFiles": "{count, plural, =1{+1 more file} other{+{count} more files}}",
+  "@threadImpactMoreFiles": {
+    "description": "threadImpactMoreFiles",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadImpactUsesReads": "reads it · unchanged",
+  "@threadImpactUsesReads": {
+    "description": "threadImpactUsesReads"
+  },
+  "threadAskLine": "ask",
+  "@threadAskLine": {
+    "description": "threadAskLine"
+  },
+  "threadAskLineNumber": "line {number}",
+  "@threadAskLineNumber": {
+    "description": "threadAskLineNumber",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadAskLineSend": "Ask",
+  "@threadAskLineSend": {
+    "description": "threadAskLineSend"
+  },
+  "planTaskVersion": " · v{version}",
+  "@planTaskVersion": {
+    "description": "planTaskVersion",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "planStatusDone": "done",
+  "@planStatusDone": {
+    "description": "planStatusDone"
+  },
+  "planStatusRunning": "running",
+  "@planStatusRunning": {
+    "description": "planStatusRunning"
+  },
+  "planStatusPending": "pending",
+  "@planStatusPending": {
+    "description": "planStatusPending"
+  },
+  "planStatusFailed": "failed",
+  "@planStatusFailed": {
+    "description": "planStatusFailed"
+  },
+  "planStatusDiscarded": "discarded",
+  "@planStatusDiscarded": {
+    "description": "planStatusDiscarded"
+  },
+  "planDetailTicket": "Ticket",
+  "@planDetailTicket": {
+    "description": "planDetailTicket"
+  },
+  "planDetailOwner": "Owner",
+  "@planDetailOwner": {
+    "description": "planDetailOwner"
+  },
+  "planDetailStep": "Flow step",
+  "@planDetailStep": {
+    "description": "planDetailStep"
+  },
+  "planDetailStarted": "Started",
+  "@planDetailStarted": {
+    "description": "planDetailStarted"
+  },
+  "planDetailUses": "Uses",
+  "@planDetailUses": {
+    "description": "planDetailUses"
+  },
+  "planDetailLastSaid": "Last thing it said",
+  "@planDetailLastSaid": {
+    "description": "planDetailLastSaid"
+  },
+  "planDetailStepOf": "{current} of {total}",
+  "@planDetailStepOf": {
+    "description": "planDetailStepOf",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "planTicketOpenLinear": "open in Linear ↗",
+  "@planTicketOpenLinear": {
+    "description": "planTicketOpenLinear"
+  },
+  "planTicketOpenGithub": "open in GitHub ↗",
+  "@planTicketOpenGithub": {
+    "description": "planTicketOpenGithub"
+  },
+  "planClosedComplete": "plan complete",
+  "@planClosedComplete": {
+    "description": "planClosedComplete"
+  },
+  "planClosedDiscarded": "{count, plural, =1{plan closed · 1 discarded} other{plan closed · {count} discarded}}",
+  "@planClosedDiscarded": {
+    "description": "planClosedDiscarded",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planActionMenu": "⋯ discard",
+  "@planActionMenu": {
+    "description": "planActionMenu"
+  },
+  "planActionDiscard": "Discard this task",
+  "@planActionDiscard": {
+    "description": "planActionDiscard"
+  },
+  "planActionComplete": "✓ Mark as complete",
+  "@planActionComplete": {
+    "description": "planActionComplete"
+  },
+  "planActionGoToStep": "Go to the step in the thread",
+  "@planActionGoToStep": {
+    "description": "planActionGoToStep"
+  },
+  "testRunRowRunning": "● running · {clock}",
+  "@testRunRowRunning": {
+    "description": "testRunRowRunning",
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "testRunRowFailed": "✗ {count, plural, =1 {1 failing} other {{count} failing}} · {clock}",
+  "@testRunRowFailed": {
+    "description": "testRunRowFailed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "testRunRowPassed": "✓ {count, plural, =1 {1 passes} other {{count} pass}} · {clock}",
+  "@testRunRowPassed": {
+    "description": "testRunRowPassed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "referencePeekLine": "line {line}",
+  "@referencePeekLine": {
+    "description": "referencePeekLine",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "referencePeekLines": "lines {from}–{to}",
+  "@referencePeekLines": {
+    "description": "referencePeekLines",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "referencePeekRepo": "in the #{name} repo",
+  "@referencePeekRepo": {
+    "description": "referencePeekRepo",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "referencePeekAsItIsNow": "as it is now",
+  "@referencePeekAsItIsNow": {
+    "description": "referencePeekAsItIsNow"
+  },
+  "referencePeekSessionChange": "this session's change on this line: {change}",
+  "@referencePeekSessionChange": {
+    "description": "referencePeekSessionChange",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "referencePeekMessageChange": "this message's change on this line: {change}",
+  "@referencePeekMessageChange": {
+    "description": "referencePeekMessageChange",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "referencePeekChangeNone": "none",
+  "@referencePeekChangeNone": {
+    "description": "referencePeekChangeNone"
+  },
+  "referencePeekChangeAdded": "added it",
+  "@referencePeekChangeAdded": {
+    "description": "referencePeekChangeAdded"
+  },
+  "referencePeekChangeChanged": "changed it",
+  "@referencePeekChangeChanged": {
+    "description": "referencePeekChangeChanged"
+  },
+  "referencePeekCopy": "⧉ copy",
+  "@referencePeekCopy": {
+    "description": "referencePeekCopy"
+  },
+  "referencePeekCopied": "✓ copied",
+  "@referencePeekCopied": {
+    "description": "referencePeekCopied"
+  },
+  "referencePeekWholeFile": "whole file",
+  "@referencePeekWholeFile": {
+    "description": "referencePeekWholeFile"
+  },
+  "referencePeekClose": "Close",
+  "@referencePeekClose": {
+    "description": "referencePeekClose"
+  },
+  "referencePeekLinesBefore": "{count, plural, =1 {1 line before} other {{count} lines before}} · show",
+  "@referencePeekLinesBefore": {
+    "description": "referencePeekLinesBefore",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "referencePeekLinesAfter": "{count, plural, =1 {1 line after} other {{count} lines after}} · show",
+  "@referencePeekLinesAfter": {
+    "description": "referencePeekLinesAfter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "referencePeekMatches": "{count} matches · pick one",
+  "@referencePeekMatches": {
+    "description": "referencePeekMatches",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "referencePeekEntries": "{count, plural, =1 {1 item} other {{count} items}}",
+  "@referencePeekEntries": {
+    "description": "referencePeekEntries",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closingReadyTitle": "{title} · ready for review",
+  "@closingReadyTitle": {
+    "description": "closingReadyTitle",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "closingNoGoTitle": "{title} · NO-GO · not delivered",
+  "@closingNoGoTitle": {
+    "description": "closingNoGoTitle",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "closingBlockedTitle": "{title} · blocked · not delivered",
+  "@closingBlockedTitle": {
+    "description": "closingBlockedTitle",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "closingAgents": "{count, plural, =1 {1 agent} other {{count} agents}}",
+  "@closingAgents": {
+    "description": "closingAgents",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closingPullRequest": "PR #{number}",
+  "@closingPullRequest": {
+    "description": "closingPullRequest",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "closingNoPullRequest": "no PR",
+  "@closingNoPullRequest": {
+    "description": "closingNoPullRequest"
+  },
+  "closingStoppedAt": "stopped at «{step}»",
+  "@closingStoppedAt": {
+    "description": "closingStoppedAt",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "closingConfidence": "confidence",
+  "@closingConfidence": {
+    "description": "closingConfidence"
+  },
+  "closingOpenPr": "Open PR",
+  "@closingOpenPr": {
+    "description": "closingOpenPr"
+  },
+  "closingRetry": "Implement again",
+  "@closingRetry": {
+    "description": "closingRetry"
+  },
+  "closingCopySummary": "⧉ copy summary",
+  "@closingCopySummary": {
+    "description": "closingCopySummary"
+  },
+  "closingCopied": "✓ copied",
+  "@closingCopied": {
+    "description": "closingCopied"
+  },
+  "closingDoneTitle": "WHAT WAS DONE AND WHY",
+  "@closingDoneTitle": {
+    "description": "closingDoneTitle"
+  },
+  "closingKeptTitle": "WHAT DID LAND",
+  "@closingKeptTitle": {
+    "description": "closingKeptTitle"
+  },
+  "closingNotDoneTitle": "WHAT WASN'T AND WHY",
+  "@closingNotDoneTitle": {
+    "description": "closingNotDoneTitle"
+  },
+  "closingNotDoneBlockedTitle": "WHAT WASN'T DONE AND WHY",
+  "@closingNotDoneBlockedTitle": {
+    "description": "closingNotDoneBlockedTitle"
+  },
+  "closingBlockersTitle": "WHAT STOPPED IT",
+  "@closingBlockersTitle": {
+    "description": "closingBlockersTitle"
+  },
+  "closingTestsTitle": "TESTS",
+  "@closingTestsTitle": {
+    "description": "closingTestsTitle"
+  },
+  "closingConfidenceTitle": "CONFIDENCE · HOW IT'S COMPUTED",
+  "@closingConfidenceTitle": {
+    "description": "closingConfidenceTitle"
+  },
+  "closingConfidenceNote": "Every factor that applies weighs the same; what wasn't tested lowers the confidence instead of being ignored.",
+  "@closingConfidenceNote": {
+    "description": "closingConfidenceNote"
+  },
+  "closingTouchedTitle": "WHERE IT TOUCHED",
+  "@closingTouchedTitle": {
+    "description": "closingTouchedTitle"
+  },
+  "closingTouchedBrokeTitle": "WHERE IT TOUCHED · AND WHERE IT BROKE",
+  "@closingTouchedBrokeTitle": {
+    "description": "closingTouchedBrokeTitle"
+  },
+  "closingContextTitle": "WHAT WAS TAKEN INTO ACCOUNT",
+  "@closingContextTitle": {
+    "description": "closingContextTitle"
+  },
+  "closingFactorTests": "Tests of the change",
+  "@closingFactorTests": {
+    "description": "closingFactorTests"
+  },
+  "closingFactorCoverage": "Area coverage",
+  "@closingFactorCoverage": {
+    "description": "closingFactorCoverage"
+  },
+  "closingFactorAudit": "Audit",
+  "@closingFactorAudit": {
+    "description": "closingFactorAudit"
+  },
+  "closingFactorMutations": "Mutations",
+  "@closingFactorMutations": {
+    "description": "closingFactorMutations"
+  },
+  "closingFactorDevice": "On device",
+  "@closingFactorDevice": {
+    "description": "closingFactorDevice"
+  },
+  "closingDelivery": "Delivery (PR)",
+  "@closingDelivery": {
+    "description": "closingDelivery"
+  },
+  "closingDeliveryNoGo": "the audit said NO-GO; no PR is opened",
+  "@closingDeliveryNoGo": {
+    "description": "closingDeliveryNoGo"
+  },
+  "closingDeliveryBlocked": "the case got blocked; no PR is opened",
+  "@closingDeliveryBlocked": {
+    "description": "closingDeliveryBlocked"
+  },
+  "closingFailedTests": "{count, plural, =1 {1 test fails} other {{count} tests fail}}",
+  "@closingFailedTests": {
+    "description": "closingFailedTests",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closingTodo": "→ what to do: {todo}",
+  "@closingTodo": {
+    "description": "closingTodo",
+    "placeholders": {
+      "todo": {
+        "type": "String"
+      }
+    }
+  },
+  "closingKpiFailing": "failing of {total}",
+  "@closingKpiFailing": {
+    "description": "closingKpiFailing",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "closingKpiPassing": "all pass",
+  "@closingKpiPassing": {
+    "description": "closingKpiPassing"
+  },
+  "closingKpiMutations": "mutations caught",
+  "@closingKpiMutations": {
+    "description": "closingKpiMutations"
+  },
+  "closingTestedBehaviours": "What they test: {list}.",
+  "@closingTestedBehaviours": {
+    "description": "closingTestedBehaviours",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "closingTouchProduction": "{count, plural, =1 {1 production file} other {{count} production files}}",
+  "@closingTouchProduction": {
+    "description": "closingTouchProduction",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closingTouchTests": "{count} test",
+  "@closingTouchTests": {
+    "description": "closingTouchTests",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closingTouchOutOfScope": "outside the ticket: {files}",
+  "@closingTouchOutOfScope": {
+    "description": "closingTouchOutOfScope",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "closingFailPathLegend": "the red line is where the failure comes in",
+  "@closingFailPathLegend": {
+    "description": "closingFailPathLegend"
+  },
+  "closingContextAgents": "Agents",
+  "@closingContextAgents": {
+    "description": "closingContextAgents"
+  },
+  "closingContextSkills": "Skills",
+  "@closingContextSkills": {
+    "description": "closingContextSkills"
+  },
+  "closingContextRules": "Rules",
+  "@closingContextRules": {
+    "description": "closingContextRules"
+  },
+  "closingContextDocuments": "Documentation",
+  "@closingContextDocuments": {
+    "description": "closingContextDocuments"
+  },
+  "closingContextTools": "Tools",
+  "@closingContextTools": {
+    "description": "closingContextTools"
+  },
+  "closingSubagents": "{count, plural, =1 {1 subagent} other {{count} subagents}}",
+  "@closingSubagents": {
+    "description": "closingSubagents",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closingKnowledgeBase": "knowledge base: {name}",
+  "@closingKnowledgeBase": {
+    "description": "closingKnowledgeBase",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "closingToolMcp": "MCP",
+  "@closingToolMcp": {
+    "description": "closingToolMcp"
+  },
+  "closingToolKeel": "Keel",
+  "@closingToolKeel": {
+    "description": "closingToolKeel"
   }
 }

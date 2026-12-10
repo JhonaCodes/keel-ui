@@ -44,6 +44,28 @@ extension KeelAccountStateText on KeelAccountState {
     KeelConnection.connected => t.keelApiRailTooltipConnected(host, username),
     KeelConnection.ended => t.keelApiRailTooltipEnded,
   };
+
+  /// The account card's headline: who is signed in, or that nobody is.
+  String headline(AppLocalizations t) => switch (connection) {
+    KeelConnection.connected => t.keelApiSignedInAs(username),
+    KeelConnection.off => t.remoteSignedOutTitle,
+    KeelConnection.ended => t.remoteSessionEndedTitle,
+  };
+
+  /// This machine's name on the server, when it has one.
+  String? get deviceName => switch (device?.name) {
+    final String name when name.isNotEmpty => name,
+    _ => null,
+  };
+}
+
+extension KeelConnectionText on KeelConnection {
+  /// `conectado`, `desconectado`, `sesión terminada`.
+  String pillLabel(AppLocalizations t) => switch (this) {
+    KeelConnection.connected => t.remoteConnected,
+    KeelConnection.off => t.remoteDisconnected,
+    KeelConnection.ended => t.remoteSessionEnded,
+  };
 }
 
 extension RemoteTaskStatusText on RemoteTaskStatus {
@@ -66,6 +88,13 @@ extension RemoteTaskText on RemoteTask {
 
   /// The step the node is on, while it still works.
   String? get liveStep => isTerminal ? null : result?.step;
+
+  /// Whether the row has something to show when opened: the step, the
+  /// report or the error.
+  bool get hasPeek => liveStep != null || report != null || errorText != null;
+
+  /// The node's error, when there is one in words.
+  String? get errorText => (result?.hasError ?? false) ? result?.error : null;
 
   /// `En curso · hp-server · keel-api · 18:42`.
   String detailLine(AppLocalizations t, DateTime now) => <String?>[
@@ -130,6 +159,12 @@ extension RemoteTaskEventText on RemoteTaskEvent {
 }
 
 extension KeelNodeText on KeelNode {
+  /// Keel AI answers on servers that are online.
+  bool get offersChat => isServer && online;
+
+  /// `hp-server · keel-server`, as the node picker offers it.
+  String get choiceLabel => '$displayName · $displayKind';
+
   /// `keel-server · en línea`, or with when it was last seen.
   String statusLine(AppLocalizations t, DateTime now) => <String?>[
     displayKind,
@@ -206,17 +241,21 @@ extension DesktopNodeProblemText on DesktopNodeProblem {
 }
 
 extension DesktopNodeStateText on DesktopNodeState {
-  /// `Última consulta de tareas: HTTP 200 · 18:42`.
-  String pollLine(AppLocalizations t, DateTime now) =>
-      t.keelThisPcLastPoll(_callText(lastPoll, t, now));
+  /// `HTTP 200 · 18:42`, or that it has not asked yet.
+  String pollText(AppLocalizations t, DateTime now) =>
+      _callText(lastPoll, t, now);
 
-  /// `Último reporte de estado: HTTP 200 · 18:42`.
-  String reportLine(AppLocalizations t, DateTime now) =>
-      t.keelThisPcLastReport(_callText(lastReport, t, now));
+  /// `HTTP 200 · 18:42`, or that it has not reported yet.
+  String reportText(AppLocalizations t, DateTime now) =>
+      _callText(lastReport, t, now);
 
   /// Whether the Keel app can chat with Keel AI on this PC.
-  String keelAiLine(AppLocalizations t) =>
-      keelAi ? t.keelThisPcKeelAiOn : t.keelThisPcKeelAiOff;
+  String keelAiText(AppLocalizations t) =>
+      keelAi ? t.remoteKeelAiOn : t.remoteKeelAiOff;
+
+  /// «Desconectar» shows while it can be pressed and while it runs.
+  bool get offersDisconnect =>
+      canDisconnect || status == DesktopNodeStatus.disconnecting;
 
   static String _callText(
     DesktopNodeCall? call,

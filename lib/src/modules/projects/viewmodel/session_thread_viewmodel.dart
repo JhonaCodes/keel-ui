@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:reactive_notifier/reactive_notifier.dart';
 
+import 'package:keel_core/core/services/file_edit_collector.dart';
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
+import 'package:keel_core/modules/agents/model/file_editor_window_arguments.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
+import 'package:keel_core/modules/agents/model/message_block.dart';
 import 'package:keel_core/modules/agents/model/permission_request.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/resolution_case.dart';
@@ -9,82 +14,28 @@ import 'package:keel_core/modules/projects/model/resolution_finding.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/modules/projects/model/session_decision.dart';
 import 'package:keel_core/modules/projects/model/session_live_turn.dart';
-import 'package:keel_core/modules/projects/model/session_subagent.dart';
 import 'package:keel_core/modules/projects/model/thread_entry.dart';
+import 'package:keel_core/modules/projects/model/work_node.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
 import 'package:keel_core/modules/workflows/model/workflow_evaluation.dart';
 import 'package:keel_core/shared/shared.dart';
+import 'package:keel_core/modules/projects/model/session_tab.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
-
-/// Una línea del hilo de una sesión, lista para dibujar.
-sealed class SessionThreadItem {
-  const SessionThreadItem();
-}
-
-/// Donde el trabajo cambió de manos: «back to the owner».
-class SessionThreadHandoff extends SessionThreadItem {
-  const SessionThreadHandoff(this.label);
-
-  final String label;
-}
-
-/// Un subagente, intercalado por hora de arranque.
-class SessionThreadSubagent extends SessionThreadItem {
-  const SessionThreadSubagent({
-    required this.subagent,
-    required this.parentHandle,
-  });
-
-  final SessionSubagent subagent;
-  final String parentHandle;
-}
-
-/// Un mensaje, con su autor y su paso ya resueltos.
-class SessionThreadMessage extends SessionThreadItem {
-  const SessionThreadMessage({
-    required this.message,
-    required this.author,
-    required this.askedBy,
-    required this.memberIndex,
-    required this.askedByIndex,
-    this.nodeId,
-    this.nodeTitle,
-    this.canRetry = false,
-  });
-
-  final ChatMessage message;
-
-  /// Contra todos los perfiles registrados y no solo los miembros: un
-  /// mensaje sigue nombrando a su autor aunque lo hayan sacado del proyecto.
-  final AgentProfile? author;
-  final AgentProfile? askedBy;
-  final int memberIndex;
-  final int askedByIndex;
-  final String? nodeId;
-
-  /// El título de la capacidad, no el id crudo: «Auditar», no «code-audit».
-  final String? nodeTitle;
-
-  /// Un error del motor sobre un nodo, con la sesión parada y el caso
-  /// abierto: se puede reintentar el paso desde el hilo.
-  final bool canRetry;
-}
-
-/// El hilo entero de una sesión.
-class SessionThread {
-  const SessionThread({
-    required this.items,
-    required this.nodes,
-    required this.filter,
-  });
-
-  /// Del más nuevo al más viejo, como los pide la lista invertida.
-  final List<SessionThreadItem> items;
-
-  /// Los pasos que aparecen en el hilo, para filtrar por paso.
-  final List<({String id, String title})> nodes;
-  final ThreadFilter filter;
-}
+import 'package:keel_ui/src/modules/projects/model/closing/session_closing_summary.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/session_timeline.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_row.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_view.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/session_tools_entry.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/thread_crew_entry.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/thread_step.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/thread_step_item.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/timeline_rail.dart';
+import 'package:keel_ui/src/core/services/app_window_service.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/session_closing_reader.dart';
+import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
+import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 
 /// El turno abierto, resuelto contra los miembros de la sesión.
 class SessionLiveTurnView {
@@ -217,17 +168,61 @@ class SessionWorkflowChipView {
   final String? name;
 }
 
-/// Los filtros del hilo, por sesión.
+/// Qué muestra el cuerpo del canal: el hilo, una de sus vistas de reporte,
+/// el mapa o el panel de keel-e2e. Hilo, Cambios, Herramientas y Uso son el
+/// mismo canal ([SessionTab.chat]) visto de cuatro formas.
+enum SessionThreadTab { thread, changes, tools, usage, map, e2e }
+
+/// Los filtros y la pestaña del hilo, por sesión.
 class SessionThreadState {
-  const SessionThreadState({this.filters = const {}});
+  const SessionThreadState({
+    this.filters = const {},
+    this.tabs = const {},
+    this.focusedSteps = const {},
+  });
 
   final Map<String, ThreadFilter> filters;
+
+  /// La vista del canal elegida en cada sesión, entre las cuatro de
+  /// [SessionTab.chat].
+  final Map<String, SessionThreadTab> tabs;
+
+  /// El paso ([ThreadStep.key]) al que el hilo tiene que llevar y resaltar
+  /// en cada sesión: lo pide «Ir al paso en el hilo» del plan, y se borra
+  /// cuando el hilo ya lo mostró.
+  final Map<String, String> focusedSteps;
 
   ThreadFilter filterOf(String sessionId) =>
       filters[sessionId] ?? const ThreadFilter();
 
+  SessionThreadTab channelTabOf(String sessionId) =>
+      tabs[sessionId] ?? SessionThreadTab.thread;
+
+  String? focusedStepOf(String sessionId) => focusedSteps[sessionId];
+
   SessionThreadState withFilter(String sessionId, ThreadFilter filter) =>
-      SessionThreadState(filters: {...filters, sessionId: filter});
+      copyWith(filters: {...filters, sessionId: filter});
+
+  SessionThreadState withTab(String sessionId, SessionThreadTab tab) =>
+      copyWith(tabs: {...tabs, sessionId: tab});
+
+  SessionThreadState withFocus(String sessionId, String? stepKey) => copyWith(
+    focusedSteps: {
+      for (final entry in focusedSteps.entries)
+        if (entry.key != sessionId) entry.key: entry.value,
+      sessionId: ?stepKey,
+    },
+  );
+
+  SessionThreadState copyWith({
+    Map<String, ThreadFilter>? filters,
+    Map<String, SessionThreadTab>? tabs,
+    Map<String, String>? focusedSteps,
+  }) => SessionThreadState(
+    filters: filters ?? this.filters,
+    tabs: tabs ?? this.tabs,
+    focusedSteps: focusedSteps ?? this.focusedSteps,
+  );
 }
 
 /// Todo lo que el canal de una sesión necesita resuelto para dibujarse: el
@@ -236,6 +231,9 @@ class SessionThreadState {
 /// dibujan lo que esto les da.
 class SessionThreadViewModel extends ViewModel<SessionThreadState> {
   SessionThreadViewModel() : super(const SessionThreadState());
+
+  final _activity = ThreadActivityReader();
+  final _closing = SessionClosingReader();
 
   @override
   void init() {}
@@ -282,88 +280,818 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
   void _setFilter(String sessionId, ThreadFilter filter) =>
       transformState((state) => state.withFilter(sessionId, filter));
 
-  /// El hilo de [session], filtrado como lo dejó el usuario.
-  SessionThread threadOf({
+  /// La pestaña que se ve. El mapa y E2E los decide el proyecto
+  /// ([SessionTab]), porque el flujo salta solo a E2E; dentro del canal, la
+  /// vista que se eligió en esta sesión.
+  SessionThreadTab tabOf(String sessionId, SessionTab projectTab) =>
+      switch (projectTab) {
+        SessionTab.map => SessionThreadTab.map,
+        SessionTab.e2e => SessionThreadTab.e2e,
+        SessionTab.chat => data.channelTabOf(sessionId),
+      };
+
+  void selectTab(String projectId, String sessionId, SessionThreadTab tab) {
+    ProjectsService.instance.notifier.setTab(projectId, switch (tab) {
+      SessionThreadTab.map => SessionTab.map,
+      SessionThreadTab.e2e => SessionTab.e2e,
+      SessionThreadTab.thread ||
+      SessionThreadTab.changes ||
+      SessionThreadTab.tools ||
+      SessionThreadTab.usage => SessionTab.chat,
+    });
+    switch (tab) {
+      case SessionThreadTab.map || SessionThreadTab.e2e:
+        return;
+      case SessionThreadTab.thread ||
+          SessionThreadTab.changes ||
+          SessionThreadTab.tools ||
+          SessionThreadTab.usage:
+        transformState((state) => state.withTab(sessionId, tab));
+    }
+  }
+
+  /// Lleva el hilo de la sesión al paso [stepKey] y lo resalta: abre la
+  /// sesión, elige la pestaña «Hilo» y deja pedido el paso para que la lista
+  /// lo muestre.
+  void focusStep(String projectId, String sessionId, String stepKey) {
+    WorkspaceService.instance.notifier.openSession(projectId, sessionId);
+    selectTab(projectId, sessionId, SessionThreadTab.thread);
+    transformState((state) => state.withFocus(sessionId, stepKey));
+  }
+
+  /// El hilo ya mostró el paso pedido: se borra para que pedirlo de nuevo
+  /// vuelva a llevar a él.
+  void clearFocus(String sessionId) =>
+      transformState((state) => state.withFocus(sessionId, null));
+
+  /// Lo que la tarjeta de cambios de una sesión puede hacer con un archivo:
+  /// la pregunta sobre una línea y la edición a mano van al miembro que lo
+  /// cambió por última vez en la sesión abierta, y «Abrir» lo abre en la
+  /// ventana del editor con ese mismo destino.
+  FileChangeActions fileActionsOf(String projectId) {
+    final projects = ProjectsService.instance.notifier;
+    return FileChangeActions(
+      workingDirectory: projects.workingDirectoryOf(projectId),
+      onAskAboutLine:
+          ({
+            required filePath,
+            required lineNumber,
+            required lineContent,
+            required question,
+          }) => projects.askAboutLine(
+            projectId,
+            profileId: _editorOf(projectId, filePath),
+            filePath: filePath,
+            lineNumber: lineNumber,
+            lineContent: lineContent,
+            question: question,
+          ),
+      onManualEditSaved:
+          ({
+            required filePath,
+            required beforeContent,
+            required afterContent,
+          }) => projects.recordManualEdit(
+            projectId,
+            profileId: _editorOf(projectId, filePath),
+            filePath: filePath,
+          ),
+      onOpenInWindow: (edit) => unawaited(
+        openAppWindow(
+          FileEditorWindowArguments(
+            fileEdit: edit,
+            agentId: '',
+            projectId: projectId,
+            profileId: _editorOf(projectId, edit.path),
+            localeCode: SettingsService.instance.notifier.data.language,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Quién cambió [filePath] por última vez en la sesión abierta de
+  /// [projectId]; si nadie (o ya no es miembro), el dueño del caso, o el
+  /// primer miembro. Vacío si la sesión no tiene miembros.
+  String _editorOf(String projectId, String filePath) {
+    final projects = ProjectsService.instance.notifier;
+    final project = projects.data.projects
+        .where((candidate) => candidate.id == projectId)
+        .firstOrNull;
+    final session = project?.activeSession;
+    if (project == null || session == null) return '';
+    final members = projects.membersOf(project, session: session);
+    final memberIds = {for (final member in members) member.id};
+    final root = projects.workingDirectoryOf(projectId);
+    final editor = session.messages.reversed
+        .where(
+          (message) =>
+              message.role == ChatRole.assistant &&
+              memberIds.contains(message.authorProfileId) &&
+              message.fileEdits.any(
+                (edit) =>
+                    FileEditCollector.resolvePath(edit.path, root) == filePath,
+              ),
+        )
+        .firstOrNull
+        ?.authorProfileId;
+    return editor ??
+        memberForRole(members, session.resolutionCase?.ownerRole ?? '')?.id ??
+        members.firstOrNull?.id ??
+        '';
+  }
+
+  /// La sesión lista para dibujar: el encabezado, el equipo, las filas de
+  /// la línea de tiempo filtradas como las dejó el usuario (del más nuevo al
+  /// más viejo, para la lista invertida) y la pestaña «Herramientas».
+  SessionTimelineView timelineViewOf({
     required Session session,
     required Workflow? workflow,
     required List<AgentProfile> members,
     required List<AgentProfile> allProfiles,
-    required ThreadLabels labels,
-    required String unknownAuthor,
   }) {
-    final filter = data.filterOf(session.id);
-    final entries = buildThreadEntries(
-      messages: session.messages,
+    final timeline = timelineOf(
+      session: session,
       workflow: workflow,
-      subagents: session.subagents,
-      filter: filter,
-      labels: labels,
+      members: members,
+      allProfiles: allProfiles,
     );
-    final memberIds = [for (final member in members) member.id];
-    final retryable =
-        !session.isRunning &&
-        session.resolutionCase != null &&
-        session.resolutionCase!.status != ResolutionCaseStatus.completed;
-    final nodeIds = <String>{
-      for (final message in session.messages)
-        if (message.workNodeId case final nodeId?) nodeId,
-    };
+    final filter = data.filterOf(session.id);
+    final resolution = session.resolutionCase;
+    final caseNodes = resolution?.nodes ?? const <WorkNode>[];
+    final ownerId = memberForRole(members, resolution?.ownerRole ?? '')?.id;
+    final firstOpen = caseNodes.indexWhere(
+      (node) => node.status != WorkNodeStatus.done,
+    );
+    final messages = session.messages;
+    final startedAt = messages.firstOrNull?.timestamp;
+    final endedAt = session.isRunning
+        ? DateTime.now()
+        : messages.lastOrNull?.timestamp.add(
+            Duration(milliseconds: messages.lastOrNull?.durationMs ?? 0),
+          );
 
-    return SessionThread(
+    return SessionTimelineView(
+      timeline: timeline,
+      rows: _rowsOf(
+        timeline: timeline,
+        session: session,
+        workflow: workflow,
+        members: members,
+        allProfiles: allProfiles,
+        filter: filter,
+      ).reversed.toList(),
+      crew: [
+        for (final badge in timeline.crew)
+          ThreadCrewEntry(
+            badge: badge,
+            isOwner: badge.profileId == ownerId,
+            isSelected: filter.authorIds.contains(badge.profileId),
+          ),
+      ],
+      toolEntries: _toolEntriesOf(timeline),
       filter: filter,
-      nodes: [
-        for (final nodeId in nodeIds)
-          (id: nodeId, title: nodeTitleFor(workflow, nodeId)),
-      ],
-      items: [
-        for (final entry in entries.reversed)
-          switch (entry) {
-            ThreadHandoff(label: final label) => SessionThreadHandoff(label),
-            ThreadSubagent(subagent: final subagent) => SessionThreadSubagent(
-              subagent: subagent,
-              parentHandle:
-                  _profileById(allProfiles, subagent.parentProfileId)?.name ??
-                  unknownAuthor,
-            ),
-            ThreadMessage(message: final message) => _messageItem(
-              message: message,
-              workflow: workflow,
-              memberIds: memberIds,
-              allProfiles: allProfiles,
-              retryable: retryable,
-            ),
-          },
-      ],
+      filterNodes: {
+        for (final step in timeline.steps)
+          if (!step.isFree) (id: step.workNodeId, title: step.title),
+      }.toList(),
+      workflowName: workflow?.name ?? '',
+      stepCount: caseNodes.length,
+      stepNumber: firstOpen < 0 ? caseNodes.length : firstOpen + 1,
+      durationMs: switch ((startedAt, endedAt)) {
+        (final DateTime from, final DateTime to) =>
+          to.difference(from).inMilliseconds.clamp(0, 1 << 52),
+        _ => 0,
+      },
     );
   }
 
-  SessionThreadMessage _messageItem({
-    required ChatMessage message,
+  /// Las filas de la línea de tiempo, de la más vieja a la más nueva. La
+  /// línea del riel sigue de una fila a la de abajo solo si las dos están
+  /// dentro de un paso.
+  List<SessionTimelineRow> _rowsOf({
+    required SessionTimeline timeline,
+    required Session session,
+    required Workflow? workflow,
+    required List<AgentProfile> members,
+    required List<AgentProfile> allProfiles,
+    required ThreadFilter filter,
+  }) {
+    final memberIds = [for (final member in members) member.id];
+    final resolution = session.resolutionCase;
+    final retryable =
+        !session.isRunning &&
+        (resolution?.status ?? ResolutionCaseStatus.completed) !=
+            ResolutionCaseStatus.completed;
+    final lastRunKey = timeline.steps
+        .where(
+          (step) => !step.isFree && step.status != ThreadStepStatus.pending,
+        )
+        .lastOrNull
+        ?.key;
+    final nextNode = resolution?.nodes
+        .where((node) => node.status == WorkNodeStatus.pending)
+        .firstOrNull;
+    final context = (
+      session: session,
+      memberIds: memberIds,
+      allProfiles: allProfiles,
+      filter: filter,
+      retryable: retryable,
+      canContinue:
+          !session.isRunning &&
+          resolution?.status == ResolutionCaseStatus.active,
+      lastRunKey: lastRunKey,
+      nextTitle: nextNode == null
+          ? ''
+          : stepTitleOf(workflow, nextNode.id, nextNode),
+    );
+    final attached = {
+      for (final step in timeline.steps)
+        for (final subagent in step.subagents) subagent.id,
+    };
+    // Un subagente que no cae en ningún paso (abierto antes del primer
+    // mensaje, o desde un nodo que ya no está) igual se ve: suelto, en su
+    // hora.
+    final orphans = [
+      for (final subagent in session.subagents)
+        if (!attached.contains(subagent.id) && filter.admitsSubagent(subagent))
+          subagent,
+    ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+    final drafts = <SessionTimelineRow>[];
+    void addOrphansBefore(DateTime? at) {
+      while (orphans.isNotEmpty &&
+          (at == null || orphans.first.startedAt.isBefore(at))) {
+        final orphan = orphans.removeAt(0);
+        drafts.add(
+          TimelineSubagentRow(
+            key: 'subagent:${orphan.id}',
+            rail: TimelineRail.none.copyWith(endsStep: true),
+            view: _activity.subagentViewOf(
+              orphan,
+              parentPaletteIndex: authorPaletteIndex(
+                orphan.parentProfileId,
+                memberIds,
+              ),
+              siblings: session.subagents,
+              now: DateTime.now(),
+            ),
+          ),
+        );
+      }
+    }
+
+    for (final step in timeline.steps) {
+      if (step.startedAt case final startedAt?) addOrphansBefore(startedAt);
+      if (_isStepVisible(step, filter)) {
+        drafts.addAll(_stepRowsOf(step, context));
+      }
+    }
+    addOrphansBefore(null);
+    return [
+      for (final (index, row) in drafts.indexed)
+        _withContinues(
+          row,
+          row.rail.isRailed &&
+              (drafts.elementAtOrNull(index + 1)?.rail.isRailed ?? false),
+        ),
+    ];
+  }
+
+  /// Con un filtro por paso, solo esos pasos (la conversación suelta queda:
+  /// es lo que se pidió). Con un filtro por autor, un paso sin nada de los
+  /// elegidos se va entero, cabeza incluida.
+  static bool _isStepVisible(ThreadStep step, ThreadFilter filter) {
+    if (step.isFree) return true;
+    if (filter.nodeIds.isNotEmpty &&
+        !filter.nodeIds.contains(step.workNodeId)) {
+      return false;
+    }
+    if (filter.authorIds.isEmpty) return true;
+    return filter.authorIds.contains(step.owner?.profileId) ||
+        step.messages.any(
+          (message) =>
+              message.role == ChatRole.assistant && filter.admits(message),
+        );
+  }
+
+  List<SessionTimelineRow> _stepRowsOf(
+    ThreadStep step,
+    ({
+      Session session,
+      List<String> memberIds,
+      List<AgentProfile> allProfiles,
+      ThreadFilter filter,
+      bool retryable,
+      bool canContinue,
+      String? lastRunKey,
+      String nextTitle,
+    })
+    context,
+  ) {
+    final body = step.isFree ? TimelineRail.none : const TimelineRail();
+    final foldKey = step.toolRows.length > ThreadActivityReader.foldAbove
+        ? 'step:${context.session.id}:${step.key}'
+        : '';
+    final subagentIds = {for (final subagent in step.subagents) subagent.id};
+    final pendingSubagents = [
+      for (final subagent in step.subagents)
+        if (context.filter.admitsSubagent(subagent)) subagent,
+    ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+    final verdict = step.verdict;
+    final rows = <SessionTimelineRow>[
+      if (!step.isFree)
+        TimelineStepHeadRow(
+          key: TimelineStepHeadRow.keyOf(step.key),
+          rail: TimelineRail(dot: step.status),
+          step: step,
+          foldKey: foldKey,
+        ),
+    ];
+
+    void flushSubagentsBefore(DateTime? at) {
+      while (pendingSubagents.isNotEmpty &&
+          (at == null || !pendingSubagents.first.startedAt.isAfter(at))) {
+        final next = pendingSubagents.removeAt(0);
+        rows.add(
+          TimelineSubagentRow(
+            key: 'subagent:${next.id}',
+            rail: body,
+            view: _activity.subagentViewOf(
+              next,
+              parentPaletteIndex: authorPaletteIndex(
+                next.parentProfileId,
+                context.memberIds,
+              ),
+              siblings: step.subagents,
+              now: DateTime.now(),
+            ),
+          ),
+        );
+      }
+    }
+
+    for (final message in step.messages) {
+      if (!context.filter.admits(message)) continue;
+      flushSubagentsBefore(message.timestamp);
+      rows.add(switch (message.role) {
+        ChatRole.system => TimelineNoticeRow(
+          key: 'notice:${message.id}',
+          rail: body,
+          message: message,
+        ),
+        ChatRole.user ||
+        ChatRole.assistant ||
+        ChatRole.error ||
+        ChatRole.blocked => _messageRowOf(
+          message,
+          step: step,
+          rail: body,
+          foldKey: foldKey,
+          hiddenCallIds: subagentIds,
+          context: context,
+        ),
+      });
+    }
+    flushSubagentsBefore(null);
+
+    if (step.touchesCode) {
+      rows.add(
+        TimelineReportsRow(
+          key: 'reports:${step.key}',
+          rail: body,
+          changes: step.fileChanges,
+          impact: step.impactGraph,
+        ),
+      );
+    }
+    if (verdict != null) {
+      rows.add(
+        TimelineVerdictRow(
+          key: 'verdict:${step.key}',
+          rail: body,
+          verdict: verdict,
+          outcomeSource: _activity.outcomeSourceOf(
+            step.messages
+                    .where((message) => message.timestamp == verdict.at)
+                    .firstOrNull
+                    ?.text ??
+                '',
+          ),
+          canContinue: context.canContinue && step.key == context.lastRunKey,
+          nextTitle: context.nextTitle,
+        ),
+      );
+    }
+    if (rows.lastOrNull case final last?) {
+      rows[rows.length - 1] = _withRail(
+        last,
+        last.rail.copyWith(endsStep: true),
+      );
+    }
+    return rows;
+  }
+
+  TimelineMessageRow _messageRowOf(
+    ChatMessage message, {
+    required ThreadStep step,
+    required TimelineRail rail,
+    required String foldKey,
+    required Set<String> hiddenCallIds,
+    required ({
+      Session session,
+      List<String> memberIds,
+      List<AgentProfile> allProfiles,
+      ThreadFilter filter,
+      bool retryable,
+      bool canContinue,
+      String? lastRunKey,
+      String nextTitle,
+    })
+    context,
+  }) {
+    final author = _badgeOf(
+      context.allProfiles,
+      message.authorProfileId,
+      context.memberIds,
+    );
+    final askedBy = _badgeOf(
+      context.allProfiles,
+      message.consultOfProfileId,
+      context.memberIds,
+    );
+    final failed =
+        message.role == ChatRole.error || message.role == ChatRole.blocked;
+    return TimelineMessageRow(
+      key: 'message:${message.id}',
+      rail: rail,
+      message: message,
+      parts: _activity.partsOf(
+        message,
+        foldKey: foldKey,
+        hiddenCallIds: hiddenCallIds,
+        withoutVerdict: step.verdict?.at == message.timestamp,
+      ),
+      author: author,
+      askedBy: askedBy,
+      showByline:
+          step.isFree ||
+          askedBy != null ||
+          author?.profileId != step.owner?.profileId,
+      nodeTitle: step.isFree ? null : step.title,
+      canRetry: context.retryable && !step.isFree && failed,
+    );
+  }
+
+  static SessionTimelineRow _withContinues(
+    SessionTimelineRow row,
+    bool continues,
+  ) => _withRail(row, row.rail.copyWith(continues: continues));
+
+  static SessionTimelineRow _withRail(
+    SessionTimelineRow row,
+    TimelineRail rail,
+  ) => switch (row) {
+    TimelineStepHeadRow() => row.copyWith(rail: rail),
+    TimelineMessageRow() => row.copyWith(rail: rail),
+    TimelineSubagentRow() => row.copyWith(rail: rail),
+    TimelineReportsRow() => row.copyWith(rail: rail),
+    TimelineVerdictRow() => row.copyWith(rail: rail),
+    TimelineNoticeRow() => row.copyWith(rail: rail),
+  };
+
+  /// La pestaña «Herramientas»: un grupo por categoría (internas, skills,
+  /// MCP, Keel) con sus totales y sus llamadas en orden.
+  List<SessionToolsEntry> _toolEntriesOf(SessionTimeline timeline) {
+    final rows = [for (final step in timeline.steps) ...step.toolRows];
+    return [
+      for (final category in ThreadToolCategory.values)
+        if (rows.where((row) => row.category == category).toList()
+            case final grouped when grouped.isNotEmpty) ...[
+          SessionToolsGroupHead(
+            category: category,
+            count: grouped.length,
+            totals: _activity.totalsOf(grouped),
+          ),
+          ...grouped.map(SessionToolsCall.new),
+        ],
+    ];
+  }
+
+  /// La sesión como línea de tiempo por paso: cada paso con su dueño, su
+  /// texto y sus herramientas en orden, sus subagentes, sus cambios, dónde
+  /// impacta y su veredicto; y el equipo, el uso y los cambios de toda la
+  /// sesión. Ver [SessionTimeline].
+  SessionTimeline timelineOf({
+    required Session session,
+    required Workflow? workflow,
+    required List<AgentProfile> members,
+    required List<AgentProfile> allProfiles,
+  }) {
+    final memberIds = [for (final member in members) member.id];
+    final caseNodes = session.resolutionCase?.nodes ?? const <WorkNode>[];
+    final segments = _stepSegmentsOf(session.messages);
+    final lastSegmentOfNode = {
+      for (final (index, segment) in segments.indexed) segment.nodeId: index,
+    };
+    final now = DateTime.now();
+
+    final steps = [
+      for (final (index, segment) in segments.indexed)
+        _stepOf(
+          segment: segment,
+          nextStart: segments
+              .elementAtOrNull(index + 1)
+              ?.messages
+              .first
+              .timestamp,
+          node: caseNodes
+              .where((node) => node.id == segment.nodeId)
+              .firstOrNull,
+          isLatestRunOfNode: lastSegmentOfNode[segment.nodeId] == index,
+          isLastSegment: index == segments.length - 1,
+          session: session,
+          workflow: workflow,
+          memberIds: memberIds,
+          allProfiles: allProfiles,
+          now: now,
+        ),
+      for (final node in caseNodes)
+        if (node.status == WorkNodeStatus.pending &&
+            !lastSegmentOfNode.containsKey(node.id))
+          ThreadStep(
+            workNodeId: node.id,
+            title: stepTitleOf(workflow, node.id, node),
+            status: ThreadStepStatus.pending,
+            owner: _badgeOf(allProfiles, node.ownerProfileId, memberIds),
+          ),
+    ];
+
+    final allRows = [for (final step in steps) ...step.toolRows];
+    return SessionTimeline(
+      steps: steps,
+      crew: [
+        for (final member in members) _activity.badgeOf(member, memberIds),
+      ],
+      usage: _usageRowsOf(session, allProfiles, memberIds, now),
+      subagentCount: session.subagents.length,
+      toolTotals: _activity.totalsOf(allRows),
+      toolCallCount: allRows.length,
+      fileChanges: _activity.fileChangesOf([
+        for (final message in session.messages) ...message.fileEdits,
+      ]),
+    );
+  }
+
+  /// Los mensajes cortados en tramos consecutivos del mismo nodo. Un mensaje
+  /// sin nodo (el pedido del usuario) arma su propio tramo con id vacío,
+  /// salvo que lo hayas escrito con un paso corriendo y lo que sigue sea de
+  /// ese mismo paso: entonces es parte del paso y no lo parte en dos.
+  static List<({String nodeId, List<ChatMessage> messages})> _stepSegmentsOf(
+    List<ChatMessage> messages,
+  ) {
+    final segments = <({String nodeId, List<ChatMessage> messages})>[];
+    for (final (index, message) in messages.indexed) {
+      final current = segments.lastOrNull;
+      final nodeId =
+          message.workNodeId ??
+          _carriedNodeOf(messages, index, current?.nodeId ?? '');
+      if (current != null && current.nodeId == nodeId) {
+        current.messages.add(message);
+      } else {
+        segments.add((nodeId: nodeId, messages: [message]));
+      }
+    }
+    return segments;
+  }
+
+  /// El nodo abierto, para un mensaje tuyo sin nodo cuyo siguiente mensaje
+  /// de un agente sigue en ese nodo; vacío si no.
+  static String _carriedNodeOf(
+    List<ChatMessage> messages,
+    int index,
+    String openNodeId,
+  ) {
+    if (openNodeId.isEmpty || messages[index].role != ChatRole.user) return '';
+    final next = messages
+        .skip(index + 1)
+        .where((message) => message.role != ChatRole.user)
+        .firstOrNull;
+    return next?.workNodeId == openNodeId ? openNodeId : '';
+  }
+
+  ThreadStep _stepOf({
+    required ({String nodeId, List<ChatMessage> messages}) segment,
+    required DateTime? nextStart,
+    required WorkNode? node,
+    required bool isLatestRunOfNode,
+    required bool isLastSegment,
+    required Session session,
     required Workflow? workflow,
     required List<String> memberIds,
     required List<AgentProfile> allProfiles,
-    required bool retryable,
+    required DateTime now,
   }) {
-    final author = _profileById(allProfiles, message.authorProfileId);
-    final askedBy = _profileById(allProfiles, message.consultOfProfileId);
-    final nodeId = message.workNodeId;
-    return SessionThreadMessage(
-      message: message,
-      author: author,
-      askedBy: askedBy,
-      memberIndex: author == null
-          ? 0
-          : authorPaletteIndex(author.id, memberIds),
-      askedByIndex: askedBy == null
-          ? 0
-          : authorPaletteIndex(askedBy.id, memberIds),
-      nodeId: nodeId,
-      nodeTitle: nodeId == null ? null : nodeTitleFor(workflow, nodeId),
-      canRetry:
-          retryable &&
-          nodeId != null &&
-          (message.role == ChatRole.error || message.role == ChatRole.blocked),
+    final messages = segment.messages;
+    final nodeId = segment.nodeId;
+    final title = stepTitleOf(workflow, nodeId, node);
+    final status = _stepStatusOf(
+      node: isLatestRunOfNode ? node : null,
+      lastRole: messages.last.role,
+      isOpen: isLatestRunOfNode && isLastSegment && session.isRunning,
+      hasNode: isLatestRunOfNode && node != null,
     );
+    final ownerId =
+        messages
+            .where((message) => message.role == ChatRole.assistant)
+            .map((message) => message.authorProfileId)
+            .nonNulls
+            .firstOrNull ??
+        node?.ownerProfileId;
+    final owner = _badgeOf(allProfiles, ownerId, memberIds);
+
+    final items = <ThreadStepItem>[];
+    final rows = <ThreadToolRow>[];
+    for (final message in messages) {
+      if (message.role == ChatRole.system) continue;
+      final author = _badgeOf(allProfiles, message.authorProfileId, memberIds);
+      for (final block in message.blocks) {
+        switch (block) {
+          case MessageTextBlock(text: final text) when text.trim().isNotEmpty:
+            items.add(
+              ThreadStepText(
+                messageId: message.id,
+                role: message.role,
+                text: text,
+                at: message.timestamp,
+                author: author,
+              ),
+            );
+          case MessageToolBlock():
+            final row = _activity.rowOf(block);
+            rows.add(row);
+            items.add(ThreadStepTool(messageId: message.id, row: row));
+          case MessageTextBlock() || MessageFileEditBlock():
+            break;
+        }
+      }
+    }
+
+    final startedAt = messages.first.timestamp;
+    final endedAt = status == ThreadStepStatus.running
+        ? now
+        : messages
+              .map(
+                (message) => message.timestamp.add(
+                  Duration(milliseconds: message.durationMs ?? 0),
+                ),
+              )
+              .reduce((a, b) => a.isAfter(b) ? a : b);
+    final changes = _activity.fileChangesOf([
+      for (final message in messages) ...message.fileEdits,
+    ]);
+
+    return ThreadStep(
+      workNodeId: nodeId,
+      title: title,
+      status: status,
+      owner: owner,
+      startedAt: startedAt,
+      durationMs: endedAt
+          .difference(startedAt)
+          .inMilliseconds
+          .clamp(0, 1 << 52),
+      items: items,
+      toolRows: rows,
+      toolTotals: _activity.totalsOf(rows),
+      subagents: [
+        for (final subagent in session.subagents)
+          if ((subagent.parentWorkNodeId ?? '') == nodeId &&
+              !subagent.startedAt.isBefore(startedAt) &&
+              (nextStart == null || subagent.startedAt.isBefore(nextStart)))
+            subagent,
+      ],
+      fileChanges: changes,
+      impactGraph: _activity.impactOf(rows: rows, changes: changes),
+      verdict: _activity.verdictOf(
+        messages: messages,
+        title: title,
+        authorName: owner?.name ?? '',
+      ),
+      notices: [
+        for (final message in messages)
+          if (message.role == ChatRole.system) message,
+      ],
+      messages: messages,
+    );
+  }
+
+  /// Cómo quedó un paso. El tramo más reciente de un nodo del caso dice lo
+  /// que dice el nodo; un tramo anterior del mismo nodo (antes de una vuelta
+  /// de revisión) ya terminó; sin caso, corre si es el último tramo de una
+  /// sesión que corre, y falló si cerró con un error.
+  static ThreadStepStatus _stepStatusOf({
+    required WorkNode? node,
+    required ChatRole lastRole,
+    required bool isOpen,
+    required bool hasNode,
+  }) {
+    final endedInError =
+        lastRole == ChatRole.error || lastRole == ChatRole.blocked;
+    return switch ((node?.status, hasNode, isOpen, endedInError)) {
+      (WorkNodeStatus.done, true, _, _) => ThreadStepStatus.done,
+      (WorkNodeStatus.blocked, true, _, _) => ThreadStepStatus.failed,
+      (WorkNodeStatus.pending, true, _, _) => ThreadStepStatus.pending,
+      (WorkNodeStatus.running || WorkNodeStatus.paused, true, _, _) =>
+        ThreadStepStatus.running,
+      (_, _, true, _) => ThreadStepStatus.running,
+      (_, _, false, true) => ThreadStepStatus.failed,
+      (_, _, false, false) => ThreadStepStatus.done,
+    };
+  }
+
+  /// El título de un paso: el de su capacidad en el workflow, o el del nodo
+  /// si el workflow ya no lo tiene. Vacío para la conversación suelta.
+  static String stepTitleOf(Workflow? workflow, String nodeId, WorkNode? node) {
+    if (nodeId.isEmpty) return '';
+    final title = nodeTitleFor(workflow, nodeId);
+    final nodeTitle = node?.title ?? '';
+    return title == nodeId && nodeTitle.isNotEmpty ? nodeTitle : title;
+  }
+
+  ThreadAgentBadge? _badgeOf(
+    List<AgentProfile> profiles,
+    String? profileId,
+    List<String> memberIds,
+  ) {
+    final profile = _profileById(profiles, profileId);
+    return profile == null ? null : _activity.badgeOf(profile, memberIds);
+  }
+
+  /// Una fila por agente que gastó, de más a menos, y una de subagentes si
+  /// hubo. La parte de cada uno es de los tokens de la sesión; si ningún
+  /// turno los reportó, del tiempo.
+  List<AgentUsageRow> _usageRowsOf(
+    Session session,
+    List<AgentProfile> allProfiles,
+    List<String> memberIds,
+    DateTime now,
+  ) {
+    final usage = session.usage;
+    final measured = [
+      for (final profileId in {
+        ...usage.byProfileId.keys,
+        ...usage.cumulativeByProfileId.keys,
+      })
+        (
+          profileId: profileId,
+          tokens:
+              usage.byProfileId[profileId]?.tokens.totalTokens ??
+              usage.cumulativeByProfileId[profileId]?.totalTokens ??
+              0,
+          durationMs: usage.byProfileId[profileId]?.durationMs ?? 0,
+        ),
+    ];
+    final subagentMs = session.subagents.fold(
+      0,
+      (sum, subagent) =>
+          sum +
+          (subagent.finishedAt ?? now)
+              .difference(subagent.startedAt)
+              .inMilliseconds,
+    );
+    final totalTokens = measured.fold(0, (sum, row) => sum + row.tokens);
+    final totalMs =
+        measured.fold(0, (sum, row) => sum + row.durationMs) + subagentMs;
+    double shareOf(int tokens, int durationMs) =>
+        switch ((totalTokens, totalMs)) {
+          (> 0, _) => tokens / totalTokens,
+          (_, > 0) => durationMs / totalMs,
+          _ => 0,
+        };
+
+    return [
+      ...[
+        for (final row in measured)
+          AgentUsageRow(
+            profileId: row.profileId,
+            label:
+                _profileById(allProfiles, row.profileId)?.name ?? row.profileId,
+            share: shareOf(row.tokens, row.durationMs),
+            durationMs: row.durationMs,
+            tokens: row.tokens,
+            paletteIndex: authorPaletteIndex(row.profileId, memberIds),
+          ),
+      ]..sort((a, b) => b.share.compareTo(a.share)),
+      if (session.subagents.isNotEmpty)
+        AgentUsageRow(
+          label: '',
+          share: shareOf(0, subagentMs),
+          durationMs: subagentMs,
+          tokens: 0,
+          isSubagents: true,
+        ),
+    ];
   }
 
   static AgentProfile? _profileById(List<AgentProfile> profiles, String? id) {
@@ -427,6 +1155,23 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
       reasoning: reasoning == null || reasoning.isEmpty ? null : reasoning,
     );
   }
+
+  /// La tarjeta de cierre de [session], si terminó: verde lista para
+  /// revisar, roja si se frenó. Null mientras corre o si no cerró nada.
+  SessionClosingSummary? closingOf({
+    required Project project,
+    required Session session,
+    required Workflow? workflow,
+    required List<AgentProfile> members,
+    required SessionTimelineView view,
+  }) => _closing.summaryOf(
+    session: session,
+    project: project,
+    workflow: workflow,
+    members: members,
+    timeline: view.timeline,
+    durationMs: view.durationMs,
+  );
 
   SessionHeaderView headerOf(Project project, Session? session) {
     if (session == null) {

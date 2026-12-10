@@ -4,7 +4,11 @@ import 'package:keel_core/integrations/chat_references/chat_references.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_core/modules/agents/model/file_edit.dart';
+import 'package:keel_core/modules/agents/model/file_editor_window_arguments.dart';
+import 'package:keel_ui/src/core/services/app_window_service.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
+import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
 
 /// Every intent the chat UI ([ChatView] and its bubbles) can fire, abstracted
 /// from WHERE the real [AgentsViewModel] lives. In the main window that's the
@@ -35,6 +39,53 @@ abstract class ChatActions {
     if (last == null) return;
     sendMessage(agentId, last.text, imagePaths: last.imagePaths);
   }
+
+  /// Lo que la tarjeta de cambios de un mensaje puede hacer con un archivo:
+  /// la pregunta sobre una línea y la edición a mano vuelven a [agentId], y
+  /// «Abrir» lo abre en la ventana del editor con el mismo destino. Se arma
+  /// sobre [askAboutLine] y [recordManualEdit], así que la implementación
+  /// local y el puente de Keel AI lo heredan sin escribir nada.
+  FileChangeActions fileChangeActionsOf(
+    String agentId, {
+    required String? workingDirectory,
+  }) => FileChangeActions(
+    workingDirectory: workingDirectory,
+    onAskAboutLine:
+        ({
+          required filePath,
+          required lineNumber,
+          required lineContent,
+          required question,
+        }) => askAboutLine(
+          agentId,
+          filePath: filePath,
+          lineNumber: lineNumber,
+          lineContent: lineContent,
+          question: question,
+        ),
+    onManualEditSaved:
+        ({
+          required filePath,
+          required beforeContent,
+          required afterContent,
+        }) async => recordManualEdit(
+          agentId,
+          FileEdit(
+            path: filePath,
+            beforeContent: beforeContent,
+            afterContent: afterContent,
+          ),
+        ),
+    onOpenInWindow: (edit) => unawaited(
+      openAppWindow(
+        FileEditorWindowArguments(
+          fileEdit: edit,
+          agentId: agentId,
+          localeCode: SettingsService.instance.notifier.data.language,
+        ),
+      ),
+    ),
+  );
 
   /// Sends what is queued right now, without waiting for a turn to end —
   /// the escape hatch after stopping an agent mid-turn.

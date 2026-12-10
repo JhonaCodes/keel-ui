@@ -13,6 +13,9 @@ class SettingsViewModel extends StoreMirrorViewModel<AppSettings> {
 
   void setVaultPath(String path) => SettingsStore.instance.setVaultPath(path);
 
+  /// Si ya se eligió una carpeta para el vault.
+  bool get hasVaultFolder => data.vaultPath.trim().isNotEmpty;
+
   void setVaultRepoUrl(String url) =>
       SettingsStore.instance.setVaultRepoUrl(url);
 
@@ -37,9 +40,29 @@ class SettingsViewModel extends StoreMirrorViewModel<AppSettings> {
   void setChatFontScale(double scale) =>
       SettingsStore.instance.setChatFontScale(scale);
 
+  /// El rango del tamaño del chat: de 80 % a 140 %, de a 5 %.
+  static const chatFontScaleMin = 0.8;
+  static const chatFontScaleMax = 1.4;
+  static const chatFontScaleSteps = 12;
+
+  static const spanishLanguage = 'es_CO';
+  static const englishLanguage = 'en';
+
+  /// El idioma que muestra el selector: cualquier variante de español cae
+  /// en [spanishLanguage]; lo demás, en [englishLanguage].
+  String get languageChoice =>
+      data.language.startsWith('es') ? spanishLanguage : englishLanguage;
+
   /// `'en'`, `'es_CO'`, o `''` para seguir el idioma del sistema.
   void setLanguage(String language) =>
       SettingsStore.instance.setLanguage(language);
+
+  /// Lo que elige el selector de idioma; sin elección no cambia nada.
+  void chooseLanguage(String? language) {
+    if (language case final chosen?) setLanguage(chosen);
+  }
+
+  bool isExtraToolEnabled(String tool) => data.extraAllowedTools.contains(tool);
 
   void applyRestored(AppSettings restored) =>
       SettingsStore.instance.applyRestored(restored);

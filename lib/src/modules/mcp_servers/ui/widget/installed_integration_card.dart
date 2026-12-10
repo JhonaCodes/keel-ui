@@ -1,38 +1,28 @@
 import 'package:flutter/material.dart';
 
-import 'package:keel_ui/l10n/generated/app_localizations.dart';
-import 'package:keel_core/integrations/mcp_catalog/mcp_catalog.dart';
 import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
-import 'package:keel_ui/src/modules/catalog_locks/ui/widget/catalog_lock_button.dart';
-import 'package:keel_ui/src/modules/catalog_locks/viewmodel/catalog_locks_viewmodel.dart';
-import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_viewmodel.dart';
 import 'package:keel_core/modules/mcp_servers/model/mcp_probe_result.dart';
 import 'package:keel_core/modules/mcp_servers/model/mcp_server_config.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_row.dart';
+import 'package:keel_ui/src/core/ui/confirm_card.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_elapsed_presentation.dart';
+import 'package:keel_ui/src/modules/catalog_locks/ui/widget/catalog_lock_button.dart';
 import 'package:keel_ui/src/modules/mcp_servers/ui/screen/mcp_server_form_screen.dart';
-import 'package:keel_ui/src/modules/mcp_servers/ui/widget/integration_glyph.dart';
-import 'package:keel_ui/src/modules/mcp_servers/ui/widget/probe_status.dart';
 import 'package:keel_ui/src/modules/mcp_servers/viewmodel/mcp_servers_viewmodel.dart';
 import 'package:keel_ui/src/modules/secrets/ui/widget/pending_secrets_badge.dart';
-import 'package:keel_ui/src/core/ui/confirm_card.dart';
-import 'package:keel_ui/src/core/ui/app_theme.dart';
 
-/// Una integración registrada, con lo que hace falta para saber si sirve:
-/// cómo se conecta, si levanta, si le falta una clave y quién la usa.
+/// Una integración registrada, en una línea: punto de estado, «transporte ·
+/// destino · agentes · cómo respondió». Abierta, cómo se conecta, qué
+/// contestó, quién la usa y qué credenciales pide.
 ///
-/// Ese último dato es el que convierte la tarjeta en algo accionable: un MCP
-/// registrado y asignado a nadie no le llega a ningún turno, y hasta ahora
-/// eso no se veía en ninguna pantalla.
+/// Quién la usa es el dato que la vuelve accionable: un MCP registrado y
+/// asignado a nadie no le llega a ningún turno.
 class InstalledIntegrationCard extends StatelessWidget {
-  const InstalledIntegrationCard({
-    super.key,
-    required this.server,
-    required this.probe,
-    required this.probing,
-  });
+  const InstalledIntegrationCard({super.key, required this.server});
 
   final McpServerConfig server;
-  final McpProbeResult? probe;
-  final bool probing;
 
   Future<void> _confirmAndDelete(BuildContext context) async {
     final t = AppLocalizations.of(context);
@@ -49,138 +39,158 @@ class InstalledIntegrationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final entry = mcpCatalogEntryFor(server.catalogId);
-    final isLocked = CatalogLocksService.instance.notifier.isLocked(
-      CatalogLockKind.mcpServer,
-      server.name,
-    );
-
-    final users = AgentProfilesService.instance.notifier.data.profiles
-        .where((profile) => profile.mcpServers.contains(server.name))
-        .length;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        border: Border.all(color: scheme.outlineVariant),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+    final t = AppLocalizations.of(context);
+    final viewmodel = McpServersService.instance.notifier;
+    final locked = viewmodel.isLocked(server);
+    final probing = viewmodel.isProbing(server);
+    final probe = viewmodel.probeOf(server);
+    final users = viewmodel.usersOf(server);
+    return CatalogRow(
+      listKey: McpServersViewModel.listKey,
+      id: server.id,
+      name: server.name,
+      leading: CatalogStatusDot(tone: probing ? .brass : probe.toTone()),
+      tag: server.secretNames.isEmpty
+          ? null
+          : PendingSecretsBadge(secretNames: server.secretNames),
+      meta: TextSpan(
         children: [
-          if (entry != null)
-            IntegrationGlyph.forEntry(entry)
-          else
-            IntegrationGlyph.forName(server.name),
-          const SizedBox(width: 11),
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        server.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _Chip(server.transport.label),
-                    const SizedBox(width: 8),
-                    PendingSecretsBadge(secretNames: server.secretNames),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  users == 0
-                      ? '${server.detail} · sin asignar a ningún agente'
-                      : '${server.detail} · $users '
-                            '${users == 1 ? 'agente' : 'agentes'}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: AppFonts.mono,
-                    fontSize: 10.5,
-                    color: scheme.outline,
-                  ),
-                ),
-              ],
-            ),
+          TextSpan(
+            text: [
+              server.transport.alias,
+              server.toShortDetail(),
+              t.mcpUsers(users.length),
+            ].join(' · '),
           ),
-          const SizedBox(width: 12),
-          // Flexible y no un ancho máximo: el panel se achica con la ventana,
-          // y un bloque de 260 fijos al lado de tres botones desbordaba la
-          // fila antes de que el nombre tuviera oportunidad de encogerse.
-          Expanded(
-            flex: 2,
-            child: ProbeStatus(result: probe, probing: probing),
-          ),
-          const SizedBox(width: 8),
-          TextButton(
-            onPressed: probing || isLocked
-                ? null
-                : () => McpServersService.instance.notifier.probeServer(
-                    server.id,
-                  ),
-            child: const Text('Probar'),
-          ),
-          CatalogLockButton(
-            kind: CatalogLockKind.mcpServer,
-            name: server.name,
-            size: 18,
-            compact: true,
-          ),
-          IconButton(
-            tooltip: 'Editar',
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            onPressed: isLocked
-                ? null
-                : () => openMcpServerFormScreen(context, initial: server),
-          ),
-          IconButton(
-            tooltip: 'Eliminar',
-            icon: const Icon(Icons.delete_outline, size: 18),
-            onPressed: isLocked ? null : () => _confirmAndDelete(context),
+          const TextSpan(text: ' · '),
+          TextSpan(
+            text: probing ? t.mcpProbing : probe.toStatusLabel(t),
+            style: probing ? CatalogMetaStyle.soft : probe.toMetaStyle(),
           ),
         ],
+      ),
+      actions: [
+        CatalogTextAction(
+          label: t.buttonTest,
+          onPressed: probing || locked
+              ? null
+              : () => viewmodel.probeServer(server.id),
+        ),
+        CatalogLockButton(
+          kind: CatalogLockKind.mcpServer,
+          name: server.name,
+          size: 16,
+          compact: true,
+        ),
+        CatalogIconAction(
+          icon: Icons.edit_outlined,
+          tooltip: t.buttonEdit,
+          onPressed: locked
+              ? null
+              : () => openMcpServerFormScreen(context, initial: server),
+        ),
+        CatalogIconAction(
+          icon: Icons.delete_outline,
+          tooltip: t.buttonDelete,
+          danger: true,
+          onPressed: locked ? null : () => _confirmAndDelete(context),
+        ),
+      ],
+      body: _InstalledIntegrationDetail(
+        server: server,
+        probe: probe,
+        probing: probing,
+        users: users,
       ),
     );
   }
 }
 
-/// El detalle del transporte, en el idioma de chip que usa el resto.
-class _Chip extends StatelessWidget {
-  const _Chip(this.label);
+class _InstalledIntegrationDetail extends StatelessWidget {
+  const _InstalledIntegrationDetail({
+    required this.server,
+    required this.probe,
+    required this.probing,
+    required this.users,
+  });
 
-  final String label;
+  final McpServerConfig server;
+  final McpProbeResult? probe;
+  final bool probing;
+  final List<String> users;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        border: Border.all(color: scheme.outlineVariant),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontFamily: AppFonts.mono,
-          fontSize: 10,
-          color: scheme.onSurfaceVariant,
+    final t = AppLocalizations.of(context);
+    final tools = probe?.tools ?? const <String>[];
+    return CatalogDetailGrid(
+      entries: [
+        (t.mcpTransportLabel, CatalogCodeBlock(server.toTransportLine())),
+        (
+          t.mcpStatusLabel,
+          Text(
+            probing ? t.mcpProbing : probe.toStatusDetail(t),
+            style: const TextStyle(
+              fontSize: 12,
+            ).merge(probing ? CatalogMetaStyle.soft : probe.toMetaStyle()),
+          ),
         ),
-      ),
+        if (tools.isNotEmpty) (t.mcpToolsLabel, CatalogChips(names: tools)),
+        (
+          t.mcpUsedByLabel,
+          users.isEmpty
+              ? CatalogDetailText(t.mcpUsers(0), soft: true)
+              : CatalogChips(names: users),
+        ),
+        if (server.secretNames.isNotEmpty)
+          (t.mcpCredentialsLabel, CatalogChips(names: server.secretNames)),
+      ],
     );
   }
+}
+
+extension McpServerConfigPresentation on McpServerConfig {
+  /// El destino corto de la línea de datos: el comando de un servidor local
+  /// o el host de uno remoto.
+  String toShortDetail() => switch (transport) {
+    McpTransport.stdio => command,
+    McpTransport.http || McpTransport.sse => switch (Uri.tryParse(url)?.host) {
+      final String host when host.isNotEmpty => host,
+      _ => url,
+    },
+  };
+
+  /// «http · https://mcp.linear.app/mcp», «stdio · npx -y rea-mcp».
+  String toTransportLine() => '${transport.alias} · $detail';
+}
+
+extension McpProbePresentation on McpProbeResult? {
+  CatalogTone toTone() => switch (this) {
+    null => .faint,
+    McpProbeResult(ok: true) => .green,
+    _ => .red,
+  };
+
+  TextStyle toMetaStyle() => switch (this) {
+    null => CatalogMetaStyle.soft,
+    McpProbeResult(ok: true) => CatalogMetaStyle.ok,
+    _ => CatalogMetaStyle.error,
+  };
+
+  /// La línea corta: «respondió hace 2 min», «no responde: …», «sin probar».
+  String toStatusLabel(AppLocalizations t) => switch (this) {
+    null => t.mcpProbeNever,
+    McpProbeResult(ok: true, :final at) => t.mcpProbeOk(at.toElapsed(t)),
+    McpProbeResult(:final error) => t.mcpProbeFailed(error),
+  };
+
+  /// La del detalle: «responde · 62 tools · hace 2 min».
+  String toStatusDetail(AppLocalizations t) => switch (this) {
+    null => t.mcpProbeNever,
+    McpProbeResult(ok: true, :final tools, :final at) => t.mcpProbeOkDetail(
+      tools.length,
+      at.toElapsed(t),
+    ),
+    McpProbeResult(:final error) => t.mcpProbeFailed(error),
+  };
 }

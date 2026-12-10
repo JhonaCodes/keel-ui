@@ -491,13 +491,13 @@ class _Legend extends StatelessWidget {
     final on = filter.contains(state);
     return InkWell(
       onTap: () => ProjectStatusService.instance.notifier.toggleFilter(state),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(AppRadius.control),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
           color: on ? AppColors.raise : null,
           border: Border.all(color: on ? color : AppColors.rule),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadius.control),
         ),
         child: Row(
           mainAxisSize: .min,

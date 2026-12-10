@@ -10,7 +10,7 @@ import 'package:keel_ui/l10n/generated/app_localizations_en.dart';
 import 'package:keel_ui/l10n/generated/app_localizations_es.dart';
 
 import 'package:keel_core/integrations/task_runner/task_runner.dart';
-import 'package:keel_core/core/services/file_edit_collector.dart';
+import 'package:keel_core/core/services/turn_file_changes.dart';
 import 'package:keel_ui/src/integrations/assistant_mcp/assistant_mcp_server.dart';
 import 'package:keel_ui/src/integrations/prompt_insights/prompt_insights.dart';
 import 'package:keel_core/integrations/machine/machine.dart';
@@ -23,9 +23,12 @@ import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/agents/model/agent_tool_activity.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
+import 'package:keel_core/modules/agents/service/test_run/test_command.dart';
+import 'package:keel_core/modules/agents/service/test_run/test_run_watcher.dart';
 import 'package:keel_core/modules/agents/service/remote_conversation_history.dart';
 import 'package:keel_core/modules/agents/model/file_edit.dart';
 import 'package:keel_core/modules/agents/model/line_diff.dart';
+import 'package:keel_core/modules/agents/model/message_block.dart';
 import 'package:keel_core/modules/agents/model/permission_request.dart';
 import 'package:keel_core/modules/agents/model/plan_decision.dart';
 import 'package:keel_core/modules/agents/model/queued_message.dart';
@@ -989,9 +992,13 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     TaskRun run, {
     required bool isKeelAi,
   }) async {
-    // El mismo colector que usa un proyecto: resuelve contra el directorio
-    // del turno las rutas relativas que reporta la CLI.
-    final fileEdits = FileEditCollector(
+    // Lo mismo que usa un proyecto: el colector resuelve contra el
+    // directorio del turno las rutas relativas que reporta la CLI, y la foto
+    // de git encuentra al cerrar lo que se cambió por otra vía. La foto se
+    // toma acá y no antes de largar el proceso: un turno espontáneo no pasa
+    // por [sendMessage], y el modelo tarda segundos en su primera
+    // herramienta mientras que el `git status` tarda milisegundos.
+    final fileEdits = TurnFileChanges(
       workingDirectory: looseAgentWorkingDirectory,
     );
     final assistantTextBuffer = StringBuffer();
@@ -1005,13 +1012,20 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     // anotaría un turno que murió antes de gastar un solo token.
     var turnMeasured = false;
     var providerEngaged = false;
+    // Si el turno se cayó: decide cómo quedan las llamadas sin resultado.
+    var turnFailed = false;
     final streamTimestamp = DateTime.now();
+    // Las corridas de tests que se siguen en vivo, por id de la llamada
+    // `Bash` que las lanzó (ver [TestRunWatcher]).
+    final liveTestRuns = <String, TestRunWatcher>{};
     // `finally`, porque un turno que revienta igual tiene que devolver el
     // chat. Sin esto, un error del stream dejaba `isStreaming` en true para
     // siempre: todo lo que escribieras después se encolaba en silencio y la
     // única salida era reiniciar. Es la misma razón que ya documenta
     // `_runMemberTurn` del lado de proyectos.
     try {
+      await fileEdits.begin();
+      await TestRunWatcher.prepareDirectory(looseAgentWorkingDirectory);
       await for (final event in run.events) {
         if (_stoppedRuns.remove(run)) {
           wasStopped = true;
@@ -1053,14 +1067,64 @@ class AgentsViewModel extends ViewModel<AgentsState> {
               ),
             );
 
-          case TaskToolUse(name: final name, input: final input):
+          case TaskToolUse(name: final name, input: final input, id: final id):
             toolSinceText = true;
             _setCurrentActivity(
               agentId,
               AgentToolActivity.fromToolUse(name, input),
             );
-            final filePath = FileEditCollector.filePathFor(name, input);
-            if (filePath != null) await fileEdits.noteBeforeEdit(filePath);
+            // La llamada queda en el mensaje, en orden con el texto.
+            _appendStreamingAssistantMessage(
+              agentId,
+              ChatMessage.fromBlocks(
+                role: ChatRole.assistant,
+                blocks: [
+                  MessageToolBlock.started(
+                    id: id,
+                    name: name,
+                    input: input,
+                    startedAt: DateTime.now(),
+                  ),
+                ],
+                timestamp: streamTimestamp,
+              ),
+            );
+            if (name == 'Bash' && id.isNotEmpty) {
+              final watcher = TestRunWatcher.start(
+                id: id,
+                command: input?['command'] as String? ?? '',
+                workingDirectory: looseAgentWorkingDirectory,
+                startedAt: DateTime.now(),
+                onUpdate: (testRun) => _updateStreamingAssistantMessage(
+                  agentId,
+                  streamTimestamp,
+                  (message) => message.updatingTestRun(id, testRun),
+                ),
+              );
+              if (watcher != null) liveTestRuns[id] = watcher;
+            }
+            await fileEdits.noteToolUse(name, input);
+
+          case TaskToolResult(
+            toolUseId: final toolUseId,
+            isError: final isError,
+            summary: final summary,
+            testRun: final testRunFromOutput,
+          ):
+            // Lo seguido en vivo trae duraciones y pilas enteras: manda
+            // sobre lo que se pudo leer de la salida.
+            final liveTestRun = await liveTestRuns.remove(toolUseId)?.finish();
+            _updateStreamingAssistantMessage(
+              agentId,
+              streamTimestamp,
+              (message) => message.resolvingToolCall(
+                toolUseId,
+                isError: isError,
+                summary: summary,
+                at: DateTime.now(),
+                testRun: liveTestRun ?? testRunFromOutput,
+              ),
+            );
 
           // El chat 1:1 no tiene mapa donde poner un subagente, pero sí puede
           // decir qué está haciendo: la tira pasa a hablar de ÉL en vez de
@@ -1121,6 +1185,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
 
           case final TaskTurnCompleted turn:
             turnMeasured = true;
+            if (turn.isError) turnFailed = true;
             final costUsd = turn.costUsd;
             final durationMs = turn.durationMs;
             unawaited(
@@ -1165,6 +1230,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
             _unconfirmedSteers[run]?.remove(text);
 
           case TaskFailure(message: final message):
+            turnFailed = true;
             _appendMessage(
               agentId,
               ChatMessage(
@@ -1184,6 +1250,32 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       // Se consume acá, donde el turno termina de verdad, tome el camino que
       // tome.
       if (_stoppedRuns.remove(run)) wasStopped = true;
+      for (final watcher in liveTestRuns.values) {
+        watcher.cancel();
+      }
+
+      // Lo que el turno cambió y nadie mostró, y las llamadas cuyo
+      // resultado no llegó: el mensaje del turno se cierra completo.
+      final lateEdits = await fileEdits.finish();
+      if (lateEdits.isNotEmpty) {
+        _appendStreamingAssistantMessage(
+          agentId,
+          ChatMessage(
+            role: ChatRole.assistant,
+            text: '',
+            timestamp: streamTimestamp,
+            fileEdits: lateEdits,
+          ),
+        );
+      }
+      _updateStreamingAssistantMessage(
+        agentId,
+        streamTimestamp,
+        (message) => message.settlingToolCalls(
+          turnSucceeded: !turnFailed && !wasStopped,
+          at: DateTime.now(),
+        ),
+      );
 
       // Un turno PARADO o que revienta nunca llega al evento `result`, así
       // que no dejaba fila: los tokens ya se gastaron y para la app el turno
@@ -1836,6 +1928,8 @@ class AgentsViewModel extends ViewModel<AgentsState> {
               item.content,
           if (available.isNotEmpty) available,
           if (usesGithubMcp) kGithubMcpPrompt,
+          kReportBlocksPrompt,
+          testReportPrompt(looseAgentWorkingDirectory.testReportDirectory),
         ].join('\n\n'),
         knowledge: [
           for (final item in context)
@@ -1850,6 +1944,8 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       kOnDemandContextInstructions,
       'CONTEXT_MANIFEST_JSON: $manifest',
       if (usesGithubMcp) kGithubMcpPrompt,
+      kReportBlocksPrompt,
+      testReportPrompt(looseAgentWorkingDirectory.testReportDirectory),
     ].join('\n\n');
   }
 
@@ -2014,9 +2110,30 @@ class AgentsViewModel extends ViewModel<AgentsState> {
         messages[index] = messages[index].appendingChunk(
           text: chunk.text,
           fileEdits: chunk.fileEdits,
+          toolCalls: chunk.toolCalls,
           reasoning: chunk.reasoning,
         );
       }
+      return agent.copyWith(messages: messages);
+    });
+  }
+
+  /// Reescribe el mensaje que el turno de [timestamp] va armando. Si todavía
+  /// no existe, no hace nada.
+  void _updateStreamingAssistantMessage(
+    String agentId,
+    DateTime timestamp,
+    ChatMessage Function(ChatMessage message) update,
+  ) {
+    _updateAgent(agentId, (agent) {
+      final index = agent.messages.lastIndexWhere(
+        (message) =>
+            message.role == ChatRole.assistant &&
+            message.timestamp == timestamp,
+      );
+      if (index == -1) return agent;
+      final messages = [...agent.messages];
+      messages[index] = update(messages[index]);
       return agent.copyWith(messages: messages);
     });
   }

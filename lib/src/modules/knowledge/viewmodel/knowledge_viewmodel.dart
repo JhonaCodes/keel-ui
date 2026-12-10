@@ -4,6 +4,7 @@ import 'package:keel_core/modules/knowledge/model/knowledge_base.dart';
 import 'package:keel_core/modules/knowledge/model/knowledge_state.dart';
 import 'package:keel_core/modules/knowledge/service/knowledge_store.dart';
 import 'package:keel_ui/src/core/services/store_mirror_view_model.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_list_viewmodel.dart';
 
 export 'package:keel_core/modules/knowledge/model/knowledge_state.dart';
 
@@ -71,6 +72,64 @@ class KnowledgeViewModel extends StoreMirrorViewModel<KnowledgeState> {
 
   KnowledgeIndex? indexOf(String baseId) =>
       KnowledgeStore.instance.indexOf(baseId);
+
+  // ── el árbol y su búsqueda ──────────────────────────────────────────
+
+  /// La clave en [CatalogListService] donde vive la búsqueda del árbol.
+  static const listKey = 'knowledge';
+
+  /// Hay algo escrito en el buscador: el árbol muestra solo lo que coincide,
+  /// con todo desplegado.
+  bool get isSearching => _needle.isNotEmpty;
+
+  /// Las bases que deja ver la búsqueda: las que coinciden por nombre o
+  /// descripción y las que tienen documentos que coinciden.
+  List<KnowledgeBase> get visibleBases => [
+    for (final base in data.bases)
+      if (!isSearching ||
+          '${base.name} ${base.description}'.toLowerCase().contains(_needle) ||
+          visibleNodesOf(base).isNotEmpty)
+        base,
+  ];
+
+  /// El árbol de [base] que deja ver la búsqueda: entero sin búsqueda; con
+  /// ella, solo los documentos cuya ruta coincide y las carpetas que los
+  /// contienen.
+  List<KnowledgeNode> visibleNodesOf(KnowledgeBase base) {
+    final nodes = data.indexes[base.id]?.nodes ?? const <KnowledgeNode>[];
+    return isSearching ? _matching(nodes) : nodes;
+  }
+
+  int documentCountOf(KnowledgeBase base) =>
+      data.indexes[base.id]?.documentCount ?? 0;
+
+  /// Por qué la base no se pudo indexar, o vacío.
+  String problemOf(KnowledgeBase base) => data.indexes[base.id]?.problem ?? '';
+
+  String get _needle => CatalogListService.instance.notifier
+      .viewOf(listKey)
+      .query
+      .trim()
+      .toLowerCase();
+
+  List<KnowledgeNode> _matching(List<KnowledgeNode> nodes) => [
+    for (final node in nodes) ?_matchOf(node),
+  ];
+
+  KnowledgeNode? _matchOf(KnowledgeNode node) => switch (node) {
+    KnowledgeNode(isDirectory: false, :final relativePath) =>
+      relativePath.toLowerCase().contains(_needle) ? node : null,
+    KnowledgeNode(:final name, :final relativePath, :final children) =>
+      switch (_matching(children)) {
+        final matched when matched.isNotEmpty => KnowledgeNode(
+          name: name,
+          relativePath: relativePath,
+          isDirectory: true,
+          children: matched,
+        ),
+        _ => null,
+      },
+  };
 
   // ── índice ──────────────────────────────────────────────────────────
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_core/integrations/plan_usage/plan_usage.dart';
@@ -212,10 +213,11 @@ class _InUseTag extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
+      // Es un estado: pastilla (ver [AppRadius]).
+      padding: const EdgeInsets.symmetric(horizontal: 7),
       decoration: BoxDecoration(
         color: scheme.primary,
-        borderRadius: BorderRadius.circular(_UsageMetrics.logoRadius),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         AppLocalizations.of(context).usageInUse,

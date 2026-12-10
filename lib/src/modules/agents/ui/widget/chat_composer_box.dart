@@ -290,7 +290,7 @@ class _ChatComposerChipState extends State<ChatComposerChip> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: hot ? AppColors.raise : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppRadius.control),
             border: Border.all(
               color: widget.outlined ? AppColors.rule : Colors.transparent,
             ),

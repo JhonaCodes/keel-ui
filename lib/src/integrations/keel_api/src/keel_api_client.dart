@@ -73,6 +73,11 @@ class KeelApiClient {
   }) async =>
       (await send('POST', path, body: body, signed: signed)).flatMap(_asObject);
 
+  Future<Result<Map<String, dynamic>, KeelApiFailure>> putObject(
+    String path, {
+    Object? body,
+  }) async => (await send('PUT', path, body: body)).flatMap(_asObject);
+
   Future<Result<Map<String, dynamic>, KeelApiFailure>> deleteObject(
     String path,
   ) async => (await send('DELETE', path)).flatMap(_asObject);

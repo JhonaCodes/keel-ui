@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/src/core/ui/app_theme.dart';
-import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_actions.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_body.dart';
@@ -15,49 +14,45 @@ import 'package:keel_ui/src/modules/agents/ui/widget/reasoning_panel.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/chat_thread_viewmodel.dart';
 import 'package:keel_ui/src/modules/settings/model/app_settings.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
-import 'package:keel_ui/src/modules/projects/model/member_color.dart';
 import 'package:keel_core/modules/projects/model/session_message_reference.dart';
-import 'package:keel_ui/src/modules/projects/ui/widget/turn_author_avatar.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_row.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
+import 'package:keel_ui/src/shared/num_extension.dart';
 
-/// Un mensaje del hilo de una sesión, en el lenguaje del chat: cada turno de
-/// un agente es «avatar · nombre · paso · hora» y debajo el texto limpio,
-/// sin caja, con «Thought for N s» si hubo razonamiento, la píldora de
-/// cierre del paso y las acciones discretas. Lo tuyo va en burbuja a la
-/// derecha.
+/// Un mensaje del hilo de una sesión, dentro de su paso: el texto limpio,
+/// sin caja, con sus herramientas en su lugar y «Thought for N s» si hubo
+/// razonamiento. El dueño del paso ya está dicho en la cabeza del paso, así
+/// que su mensaje no repite quién habla; el de otro (una consulta, la
+/// conversación fuera de un paso) lleva «sigla · nombre · hora». Lo tuyo va
+/// en burbuja a la derecha. Copiar y copiar referencia aparecen al pasar el
+/// puntero.
 class SessionMessageBubble extends StatelessWidget {
   const SessionMessageBubble({
     super.key,
-    required this.message,
+    required this.row,
     required this.projectId,
     required this.sessionId,
-    required this.author,
-    required this.nodeTitle,
-    required this.askedBy,
-    required this.memberIndex,
-    required this.askedByIndex,
   });
 
-  final ChatMessage message;
+  final TimelineMessageRow row;
   final String projectId;
 
   /// La sesión a la que pertenece este mensaje. Hace falta para armar la
   /// referencia que copia el botón: un id de mensaje derivado de un hilo
   /// histórico solo es único adentro de su sesión.
   final String sessionId;
-  final AgentProfile? author;
 
-  /// El título del paso del workflow al que pertenece el turno («Auditar»).
-  final String? nodeTitle;
-  final AgentProfile? askedBy;
-  final int memberIndex;
-  final int askedByIndex;
+  ChatMessage get message => row.message;
 
   SessionMessageReference get _reference => SessionMessageReference(
     projectId: projectId,
     sessionId: sessionId,
     messageId: message.id,
   );
+
+  /// El texto del hilo: un punto menos que el del chat, como en el diseño.
+  static const fontSize = 13.0;
 
   @override
   Widget build(BuildContext context) {
@@ -82,20 +77,60 @@ class _Content extends StatelessWidget {
     return switch (message.role) {
       // La distinción entre una falla y un cierre bloqueado es el motivo
       // por el que la nota existe: no se toca.
-      ChatRole.error || ChatRole.blocked => ChatNoticeBubble(
-        role: message.role,
-        text: message.text,
-        fontSize: 13 * fontScale,
-        reference: bubble._reference,
-      ),
+      ChatRole.error ||
+      ChatRole.blocked => _FailedTurn(bubble: bubble, fontScale: fontScale),
       ChatRole.user => _MineBubble(bubble: bubble, fontScale: fontScale),
       // Sin autor no es el turno de un miembro: es una nota que escribió la
       // app (el plan de la sesión, un aviso del motor).
-      ChatRole.assistant || ChatRole.system when bubble.author == null =>
+      ChatRole.assistant || ChatRole.system when bubble.row.author == null =>
         _AppNote(bubble: bubble, fontScale: fontScale),
       ChatRole.assistant ||
       ChatRole.system => _AgentTurn(bubble: bubble, fontScale: fontScale),
     };
+  }
+}
+
+/// Un turno que falló o cerró bloqueado y, si su paso se puede reintentar
+/// con la sesión parada, el botón para hacerlo.
+class _FailedTurn extends StatelessWidget {
+  const _FailedTurn({required this.bubble, required this.fontScale});
+
+  final SessionMessageBubble bubble;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final row = bubble.row;
+    final message = bubble.message;
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        ChatNoticeBubble(
+          role: message.role,
+          text: message.text,
+          fontSize: 13 * fontScale,
+          reference: bubble._reference,
+        ),
+        if ((row.canRetry, message.workNodeId) case (true, final nodeId?))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: TextButton.icon(
+              onPressed: () => ProjectsService.instance.notifier.retryWorkNode(
+                bubble.projectId,
+                bubble.sessionId,
+                nodeId,
+              ),
+              style: TextButton.styleFrom(
+                shape: AppRadius.control.smoothBorder(),
+              ),
+              icon: const Icon(Icons.replay_rounded, size: 16),
+              label: Text(t.chatRetryStep(row.nodeTitle ?? nodeId)),
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -112,12 +147,12 @@ class _MineBubble extends StatelessWidget {
     final message = bubble.message;
 
     return Align(
-      alignment: Alignment.centerRight,
+      alignment: .centerRight,
       child: FractionallySizedBox(
         widthFactor: 0.78,
-        alignment: Alignment.centerRight,
+        alignment: .centerRight,
         child: Align(
-          alignment: Alignment.centerRight,
+          alignment: .centerRight,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: const BoxDecoration(
@@ -133,8 +168,8 @@ class _MineBubble extends StatelessWidget {
               ),
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: .start,
+              mainAxisSize: .min,
               children: [
                 if (message.viaKeelAi) _OnBehalfLine(at: message.timestamp),
                 _Body(
@@ -161,12 +196,12 @@ class _AppNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: .centerLeft,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: AppColors.panel,
-          borderRadius: BorderRadius.circular(10),
+          shape: 10.smoothBorder(),
         ),
         child: _Body(
           bubble: bubble,
@@ -179,9 +214,10 @@ class _AppNote extends StatelessWidget {
   }
 }
 
-/// El turno de un miembro: encabezado, razonamiento plegado, texto limpio y
-/// acciones. La respuesta a una consulta (`@handle`) va sangrada, colgada de
-/// una línea en el color de quien preguntó.
+/// El turno de un miembro: quién (si no es el dueño del paso), razonamiento
+/// plegado, texto y herramientas, y las acciones al pasar el puntero. La
+/// respuesta a una consulta (`@handle`) va sangrada, colgada de una línea en
+/// el color de quien preguntó.
 class _AgentTurn extends StatelessWidget {
   const _AgentTurn({required this.bubble, required this.fontScale});
 
@@ -191,28 +227,31 @@ class _AgentTurn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = bubble.message;
+    final row = bubble.row;
     final view = ChatThreadService.instance.notifier.messageViewOf(message);
-    final isConsult = bubble.askedBy != null;
+    final askedBy = row.askedBy;
 
-    return Padding(
-      padding: EdgeInsets.only(left: isConsult ? 28 : 0),
+    return _HoverActions(
+      actions: [
+        ChatCopyButton(text: message.text),
+        _CopyLinkAction(reference: bubble._reference),
+      ],
       child: Container(
-        padding: EdgeInsets.only(left: isConsult ? 12 : 0),
+        margin: EdgeInsets.only(left: askedBy == null ? 0 : 16),
+        padding: EdgeInsets.only(left: askedBy == null ? 0 : 12),
         decoration: BoxDecoration(
-          border: isConsult
-              ? Border(
-                  left: BorderSide(
-                    color: memberColorFor(bubble.askedByIndex),
-                    width: 2,
-                  ),
-                )
-              : null,
+          border: switch (askedBy) {
+            final ThreadAgentBadge asker => Border(
+              left: BorderSide(color: asker.color, width: 2),
+            ),
+            null => null,
+          },
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           spacing: 6,
           children: [
-            _ByLine(bubble: bubble),
+            if (row.showByline) _ByLine(row: row),
             if (view.reasoning case final reasoning?)
               ReasoningPanel(
                 text: reasoning,
@@ -224,12 +263,6 @@ class _AgentTurn extends StatelessWidget {
               fontScale: fontScale,
               foreground: AppColors.ink,
             ),
-            ChatMessageActions(
-              children: [
-                ChatCopyButton(text: message.text),
-                _CopyLinkAction(reference: bubble._reference),
-              ],
-            ),
           ],
         ),
       ),
@@ -237,48 +270,80 @@ class _AgentTurn extends StatelessWidget {
   }
 }
 
-/// «avatar · nombre · paso · hora»: quién habla, en qué paso del flujo y
-/// cuándo.
-class _ByLine extends StatelessWidget {
-  const _ByLine({required this.bubble});
+/// Copiar y copiar referencia, arriba a la derecha del turno, solo con el
+/// puntero encima: están para cuando se las busca y no ocupan una línea por
+/// mensaje en un paso de veinte turnos.
+class _HoverActions extends StatefulWidget {
+  const _HoverActions({required this.actions, required this.child});
 
-  final SessionMessageBubble bubble;
+  final List<Widget> actions;
+  final Widget child;
+
+  @override
+  State<_HoverActions> createState() => _HoverActionsState();
+}
+
+class _HoverActionsState extends State<_HoverActions> {
+  bool _hovering = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _hovering = true),
+    onExit: (_) => setState(() => _hovering = false),
+    child: Stack(
+      clipBehavior: .none,
+      children: [
+        widget.child,
+        if (_hovering)
+          Positioned(
+            top: -4,
+            right: 0,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: AppColors.bg,
+                shape: AppRadius.control.smoothBorder(
+                  side: const BorderSide(color: AppColors.rule),
+                ),
+              ),
+              child: ChatMessageActions(children: widget.actions),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// «sigla · nombre · consulta de X · hora»: quién habla cuando no es el
+/// dueño del paso.
+class _ByLine extends StatelessWidget {
+  const _ByLine({required this.row});
+
+  final TimelineMessageRow row;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final author = bubble.author;
-    final askedBy = bubble.askedBy;
-    final nodeTitle = bubble.nodeTitle;
+    final author = row.author;
     if (author == null) return const SizedBox.shrink();
 
     return Wrap(
       spacing: 8,
       runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
+      crossAxisAlignment: .center,
       children: [
-        TurnAuthorAvatar(
-          color: memberColorFor(bubble.memberIndex),
-          name: author.name,
-          isKeelAi: author.name == kKeelAiHandle,
-        ),
+        AgentBadge(badge: author),
         Text(
           author.name,
           style: const TextStyle(
             fontSize: 12.5,
-            fontWeight: FontWeight.w600,
+            fontWeight: .w600,
             color: AppColors.ink,
           ),
         ),
-        if (askedBy != null)
-          _StepChip(
-            label: t.threadConsultOf(askedBy.name),
-            color: memberColorFor(bubble.askedByIndex),
-          )
-        else if (nodeTitle != null)
-          _StepChip(label: nodeTitle),
+        if (row.askedBy case final askedBy?)
+          _StepChip(label: t.threadConsultOf(askedBy.name)),
         Text(
-          _clockOf(bubble.message.timestamp),
+          _clockOf(row.message.timestamp),
           style: const TextStyle(
             fontSize: 11,
             color: AppColors.inkSoft,
@@ -290,12 +355,11 @@ class _ByLine extends StatelessWidget {
   }
 }
 
-/// El paso del flujo (o la consulta) como ficha redonda sobre el panel.
+/// La consulta como pastilla sobre el panel.
 class _StepChip extends StatelessWidget {
-  const _StepChip({required this.label, this.color = AppColors.inkSoft});
+  const _StepChip({required this.label});
 
   final String label;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -303,20 +367,24 @@ class _StepChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
       decoration: BoxDecoration(
         color: AppColors.panel,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text(label, style: TextStyle(fontSize: 11.5, color: color)),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+      ),
     );
   }
 }
 
-/// El cuerpo del mensaje, con las ediciones de archivo en su lugar.
+/// El cuerpo del mensaje: texto y herramientas en su lugar. Los archivos
+/// que cambió van a «Cambios de este paso», al cierre del paso.
 class _Body extends StatelessWidget {
   const _Body({
     required this.bubble,
     required this.fontScale,
     required this.foreground,
-    this.fontSize = 14,
+    this.fontSize = SessionMessageBubble.fontSize,
   });
 
   final SessionMessageBubble bubble;
@@ -325,41 +393,13 @@ class _Body extends StatelessWidget {
   final double fontSize;
 
   @override
-  Widget build(BuildContext context) {
-    final projects = ProjectsService.instance.notifier;
-
-    return ChatMessageBody(
-      message: bubble.message,
-      foreground: foreground,
-      fontScale: fontScale,
-      fontSize: fontSize,
-      workingDirectory: projects.workingDirectoryOf(bubble.projectId),
-      onAskAboutLine:
-          ({
-            required filePath,
-            required lineNumber,
-            required lineContent,
-            required question,
-          }) => projects.askAboutLine(
-            bubble.projectId,
-            profileId: bubble.author?.id ?? '',
-            filePath: filePath,
-            lineNumber: lineNumber,
-            lineContent: lineContent,
-            question: question,
-          ),
-      onManualEditSaved:
-          ({
-            required filePath,
-            required beforeContent,
-            required afterContent,
-          }) => projects.recordManualEdit(
-            bubble.projectId,
-            profileId: bubble.author?.id ?? '',
-            filePath: filePath,
-          ),
-    );
-  }
+  Widget build(BuildContext context) => ChatMessageBody(
+    message: bubble.message,
+    parts: bubble.row.parts,
+    foreground: foreground,
+    fontScale: fontScale,
+    fontSize: fontSize,
+  );
 }
 
 String _clockOf(DateTime at) {

@@ -8,18 +8,58 @@ class CatalogBackupState {
   final String? loadedPath;
   final BackupPreview? preview;
 
+  /// Las secciones que el usuario desmarcó para exportar. Se guarda lo que
+  /// sale y no lo que entra para que «todo» sea el punto de partida.
+  final Set<BackupSection> excludedFromExport;
+
+  /// Si el archivo exportado lleva los VALORES de los secrets. Nunca por
+  /// defecto.
+  final bool exportsSecrets;
+
+  /// Las secciones del archivo cargado que se van a aplicar. Al cargar un
+  /// archivo arrancan marcadas todas las que trae.
+  final Set<BackupSection> importSections;
+
+  /// Si se aplican los secrets del archivo cargado.
+  final bool importsSecrets;
+
   const CatalogBackupState({
     this.busy = false,
     this.log = '',
     this.loadedPath,
     this.preview,
+    this.excludedFromExport = const {},
+    this.exportsSecrets = false,
+    this.importSections = const {},
+    this.importsSecrets = false,
   });
+
+  /// Lo que va a viajar en el próximo export.
+  Set<BackupSection> get exportSections => {
+    for (final section in BackupSection.values)
+      if (!excludedFromExport.contains(section)) section,
+  };
+
+  bool isExportMarked(BackupSection section) =>
+      !excludedFromExport.contains(section);
+
+  bool get canExport => !busy && exportSections.isNotEmpty;
+
+  bool get canApplyImport =>
+      !busy && (importSections.isNotEmpty || importsSecrets);
+
+  /// El nombre del archivo cargado, sin la carpeta.
+  String? get loadedFileName => loadedPath?.split('/').last;
 
   CatalogBackupState copyWith({
     bool? busy,
     String? log,
     String? loadedPath,
     BackupPreview? preview,
+    Set<BackupSection>? excludedFromExport,
+    bool? exportsSecrets,
+    Set<BackupSection>? importSections,
+    bool? importsSecrets,
     bool clearLoaded = false,
   }) {
     return CatalogBackupState(
@@ -27,8 +67,19 @@ class CatalogBackupState {
       log: log ?? this.log,
       loadedPath: clearLoaded ? null : (loadedPath ?? this.loadedPath),
       preview: clearLoaded ? null : (preview ?? this.preview),
+      excludedFromExport: excludedFromExport ?? this.excludedFromExport,
+      exportsSecrets: exportsSecrets ?? this.exportsSecrets,
+      importSections: clearLoaded
+          ? const {}
+          : (importSections ?? this.importSections),
+      importsSecrets: clearLoaded
+          ? false
+          : (importsSecrets ?? this.importsSecrets),
     );
   }
+
+  static bool _sameSections(Set<BackupSection> a, Set<BackupSection> b) =>
+      a.length == b.length && a.containsAll(b);
 
   @override
   bool operator ==(Object other) =>
@@ -38,10 +89,23 @@ class CatalogBackupState {
           busy == other.busy &&
           log == other.log &&
           loadedPath == other.loadedPath &&
-          preview == other.preview;
+          preview == other.preview &&
+          _sameSections(excludedFromExport, other.excludedFromExport) &&
+          exportsSecrets == other.exportsSecrets &&
+          _sameSections(importSections, other.importSections) &&
+          importsSecrets == other.importsSecrets;
 
   @override
-  int get hashCode => Object.hash(busy, log, loadedPath, preview);
+  int get hashCode => Object.hash(
+    busy,
+    log,
+    loadedPath,
+    preview,
+    Object.hashAllUnordered(excludedFromExport),
+    exportsSecrets,
+    Object.hashAllUnordered(importSections),
+    importsSecrets,
+  );
 
   @override
   String toString() => 'CatalogBackupState(busy: $busy, loaded: $loadedPath)';
@@ -63,6 +127,42 @@ class CatalogBackupViewModel extends ViewModel<CatalogBackupState> {
   void init() {
     updateSilently(const CatalogBackupState());
   }
+
+  // ── selección ───────────────────────────────────────────────────────
+
+  void markExportSection(BackupSection section, bool marked) => updateState(
+    data.copyWith(
+      excludedFromExport: marked
+          ? ({...data.excludedFromExport}..remove(section))
+          : {...data.excludedFromExport, section},
+    ),
+  );
+
+  void setExportsSecrets(bool exports) =>
+      updateState(data.copyWith(exportsSecrets: exports));
+
+  void markImportSection(BackupSection section, bool marked) => updateState(
+    data.copyWith(
+      importSections: marked
+          ? {...data.importSections, section}
+          : ({...data.importSections}..remove(section)),
+    ),
+  );
+
+  void setImportsSecrets(bool imports) =>
+      updateState(data.copyWith(importsSecrets: imports));
+
+  /// Exporta lo marcado en [CatalogBackupState].
+  Future<void> exportMarked() => exportBackup(
+    sections: data.exportSections,
+    includeSecrets: data.exportsSecrets,
+  );
+
+  /// Aplica lo marcado del archivo cargado.
+  Future<void> applyMarked() => applyLoaded(
+    sections: data.importSections,
+    includeSecrets: data.importsSecrets,
+  );
 
   /// Un documento de saber más grande que esto no viaja: el respaldo es de
   /// catálogo y conocimiento, no de binarios.
@@ -208,11 +308,14 @@ class CatalogBackupViewModel extends ViewModel<CatalogBackupState> {
         return;
       }
       _loaded = parsed;
+      final preview = _previewOf(parsed);
       updateState(
         data.copyWith(
           busy: false,
           loadedPath: file.path,
-          preview: _previewOf(parsed),
+          preview: preview,
+          importSections: {...preview.sectionsPresent},
+          importsSecrets: false,
         ),
       );
     } catch (error) {

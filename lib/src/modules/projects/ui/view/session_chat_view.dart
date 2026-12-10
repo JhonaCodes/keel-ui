@@ -12,28 +12,31 @@ import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_viewmodel.dart';
 import 'package:keel_core/modules/agents/service/chat_attachment_store.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_attachment_strip.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_column.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_composer_box.dart';
-import 'package:keel_ui/src/modules/agents/ui/widget/fade_in_entrance.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/permission_request_banner.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/plan_mode_toggle.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/plan_ready_banner.dart';
-import 'package:keel_ui/src/modules/projects/model/member_color.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/modules/projects/model/session_queued_message.dart';
 import 'package:keel_core/modules/projects/model/session_tab.dart';
 import 'package:keel_ui/src/modules/projects/ui/view/session_e2e_view.dart';
 import 'package:keel_core/integrations/chat_references/chat_references.dart';
-import 'package:keel_core/modules/projects/model/thread_entry.dart';
 import 'package:keel_ui/src/modules/projects/ui/view/session_map_view.dart';
-import 'package:keel_ui/src/modules/projects/ui/widget/session_subagent_card.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_decision_card.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_agent_picker.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_live_turn_strip.dart';
-import 'package:keel_ui/src/modules/projects/ui/widget/session_message_bubble.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_view.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/session_crew_bar.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/session_report_tabs.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/session_thread_tabs.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/session_timeline_list.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/thread/thread_timeline_presentation.dart';
+import 'package:keel_ui/src/shared/num_extension.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/queued_message_editor_dialog.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/queued_messages_panel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
@@ -86,9 +89,6 @@ class SessionChatView extends StatelessWidget {
                   final Session open => projects.workflowOf(open),
                   _ => projects.defaultWorkflowOf(project),
                 };
-                final tab = projects
-                    .tabOf(project.id)
-                    .effective(SessionTab.available);
                 return _ProjectChannel(
                   project: project,
                   members: projects.membersOf(
@@ -97,9 +97,9 @@ class SessionChatView extends StatelessWidget {
                   ),
                   allProfiles: profilesState.profiles,
                   workflow: workflow,
-                  tab: tab,
-                  availableTabs: SessionTab.available,
-                  onTabChanged: (next) => projects.setTab(project.id, next),
+                  projectTab: projects
+                      .tabOf(project.id)
+                      .effective(SessionTab.available),
                 );
               },
             );
@@ -116,18 +116,58 @@ class _ProjectChannel extends StatelessWidget {
     required this.members,
     required this.allProfiles,
     required this.workflow,
-    required this.tab,
-    required this.availableTabs,
-    required this.onTabChanged,
+    required this.projectTab,
   });
 
   final Project project;
   final List<AgentProfile> members;
   final List<AgentProfile> allProfiles;
   final Workflow? workflow;
-  final SessionTab tab;
-  final List<SessionTab> availableTabs;
-  final ValueChanged<SessionTab> onTabChanged;
+
+  /// Canal, mapa o E2E: lo decide el proyecto (el flujo salta solo a E2E).
+  final SessionTab projectTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = project.activeSession;
+    return ReactiveViewModelBuilder<SessionThreadViewModel, SessionThreadState>(
+      viewmodel: SessionThreadService.instance.notifier,
+      build: (state, threads, keep) => _ChannelLayout(
+        project: project,
+        members: members,
+        workflow: workflow,
+        projectTab: projectTab,
+        tab: threads.tabOf(session?.id ?? '', projectTab),
+        view: switch (session) {
+          final Session open => threads.timelineViewOf(
+            session: open,
+            workflow: workflow,
+            members: members,
+            allProfiles: allProfiles,
+          ),
+          null => null,
+        },
+      ),
+    );
+  }
+}
+
+class _ChannelLayout extends StatelessWidget {
+  const _ChannelLayout({
+    required this.project,
+    required this.members,
+    required this.workflow,
+    required this.projectTab,
+    required this.tab,
+    required this.view,
+  });
+
+  final Project project;
+  final List<AgentProfile> members;
+  final Workflow? workflow;
+  final SessionTab projectTab;
+  final SessionThreadTab tab;
+  final SessionTimelineView? view;
 
   @override
   Widget build(BuildContext context) {
@@ -137,345 +177,182 @@ class _ProjectChannel extends StatelessWidget {
       members,
       unknownAuthor: 'agente',
     );
-    final chat = tab == SessionTab.chat;
+    final chat = projectTab == SessionTab.chat;
 
-    return Row(
+    return Column(
       children: [
+        _ChannelHeader(
+          project: project,
+          session: session,
+          workflow: workflow,
+          tab: tab,
+          view: view,
+        ),
+        if (project.workingDirectory.trim().isEmpty)
+          _MissingFolderBanner(projectId: project.id),
         Expanded(
-          child: Column(
-            children: [
-              _ChannelHeader(
-                project: project,
-                session: session,
-                members: members,
-                workflow: workflow,
-                tab: tab,
-                availableTabs: availableTabs,
-                onTabChanged: onTabChanged,
-              ),
-              if (project.workingDirectory.trim().isEmpty)
-                _MissingFolderBanner(projectId: project.id),
-              Expanded(
-                child: switch (tab) {
-                  SessionTab.chat => _ThreadList(
-                    projectId: project.id,
-                    session: session,
-                    members: members,
-                    allProfiles: allProfiles,
-                    workflow: workflow,
-                  ),
-                  SessionTab.map => SessionMapView(
-                    project: project,
-                    session: session,
-                    members: members,
-                    workflow: workflow,
-                  ),
-                  SessionTab.e2e => SessionE2eView(
-                    project: project,
-                    session: session,
-                  ),
-                },
-              ),
-              if (channel.liveTurn case final turn? when chat)
-                ChatColumnBox(child: SessionLiveTurnStrip(turn: turn)),
-              // Lo que un agente te pidió y sin lo cual su nodo no sigue.
-              // Va antes que el permiso post-hoc y que el plan: es un turno
-              // suspendido esperándote de verdad.
-              if ((session, channel.decision) case (
-                final Session open,
-                final decision?,
-              ) when chat)
-                SessionDecisionCard(
-                  key: ValueKey(decision.id),
-                  decision: decision,
-                  memberHandle: channel.decisionHandle ?? '',
-                  onAnswer: (answer) =>
-                      ProjectsService.instance.notifier.answerSessionDecision(
-                        project.id,
-                        open.id,
-                        decision.id,
-                        answer: answer,
-                      ),
-                  onApprove: () =>
-                      ProjectsService.instance.notifier.answerSessionDecision(
-                        project.id,
-                        open.id,
-                        decision.id,
-                        approve: true,
-                      ),
-                  onReject: () =>
-                      ProjectsService.instance.notifier.answerSessionDecision(
-                        project.id,
-                        open.id,
-                        decision.id,
-                        approve: false,
-                      ),
-                  onPermission: (grant, scope) =>
-                      ProjectsService.instance.notifier.answerSessionDecision(
-                        project.id,
-                        open.id,
-                        decision.id,
-                        approve: grant,
-                        scope: scope,
-                      ),
-                ),
-              if ((session, channel.permission) case (
-                final Session open,
-                final request?,
-              ) when chat)
-                PermissionRequestBanner(
-                  request: request,
-                  onRespond: (grant) => ProjectsService.instance.notifier
-                      .respondToSessionPermission(
-                        project.id,
-                        open.id,
-                        grant: grant,
-                      ),
-                  onDismiss: () => ProjectsService.instance.notifier
-                      .dismissSessionPermission(project.id, open.id),
-                ),
-              // Una tarjeta a la vez: el permiso es un turno suspendido
-              // esperándote, así que le gana a la decisión sobre un plan.
-              if (chat && session != null && channel.showPlanBanner)
-                PlanReadyBanner(
-                  onImplement: () => ProjectsService.instance.notifier
-                      .implementSessionPlan(project.id, session.id),
-                  onKeepPlanning: () => ProjectsService.instance.notifier
-                      .keepPlanningSession(project.id, session.id),
-                ),
-              // A finding remains visible at the point where the user can
-              // provide a decision or missing context to the case owner.
-              if (channel.finding case final finding? when chat)
-                _FindingBar(finding: finding),
-              // Sin barra de progreso sobre el compositor: que el flujo
-              // corre lo dice la línea en vivo del turno, arriba.
-              if (chat)
-                _Composer(project: project, session: session, members: members),
-            ],
+          child: _ChannelBody(
+            project: project,
+            members: members,
+            workflow: workflow,
+            tab: tab,
+            view: view,
           ),
         ),
-        // El estado del flujo vive en la columna derecha de la ventana
-        // (vista «Flow» de la barra de herramientas), no dentro de la sesión.
+        if (channel.liveTurn case final turn? when chat)
+          ChatColumnBox(child: SessionLiveTurnStrip(turn: turn)),
+        // Lo que un agente te pidió y sin lo cual su nodo no sigue. Va antes
+        // que el permiso post-hoc y que el plan: es un turno suspendido
+        // esperándote de verdad.
+        if ((session, channel.decision) case (
+          final Session open,
+          final decision?,
+        ) when chat)
+          SessionDecisionCard(
+            key: ValueKey(decision.id),
+            decision: decision,
+            memberHandle: channel.decisionHandle ?? '',
+            onAnswer: (answer) =>
+                ProjectsService.instance.notifier.answerSessionDecision(
+                  project.id,
+                  open.id,
+                  decision.id,
+                  answer: answer,
+                ),
+            onApprove: () =>
+                ProjectsService.instance.notifier.answerSessionDecision(
+                  project.id,
+                  open.id,
+                  decision.id,
+                  approve: true,
+                ),
+            onReject: () =>
+                ProjectsService.instance.notifier.answerSessionDecision(
+                  project.id,
+                  open.id,
+                  decision.id,
+                  approve: false,
+                ),
+            onPermission: (grant, scope) =>
+                ProjectsService.instance.notifier.answerSessionDecision(
+                  project.id,
+                  open.id,
+                  decision.id,
+                  approve: grant,
+                  scope: scope,
+                ),
+          ),
+        if ((session, channel.permission) case (
+          final Session open,
+          final request?,
+        ) when chat)
+          PermissionRequestBanner(
+            request: request,
+            onRespond: (grant) => ProjectsService.instance.notifier
+                .respondToSessionPermission(project.id, open.id, grant: grant),
+            onDismiss: () => ProjectsService.instance.notifier
+                .dismissSessionPermission(project.id, open.id),
+          ),
+        // Una tarjeta a la vez: el permiso es un turno suspendido
+        // esperándote, así que le gana a la decisión sobre un plan.
+        if (chat && session != null && channel.showPlanBanner)
+          PlanReadyBanner(
+            onImplement: () => ProjectsService.instance.notifier
+                .implementSessionPlan(project.id, session.id),
+            onKeepPlanning: () => ProjectsService.instance.notifier
+                .keepPlanningSession(project.id, session.id),
+          ),
+        // A finding remains visible at the point where the user can provide
+        // a decision or missing context to the case owner.
+        if (channel.finding case final finding? when chat)
+          _FindingBar(finding: finding),
+        // Sin barra de progreso sobre el compositor: que el flujo corre lo
+        // dice la línea en vivo del turno, arriba.
+        if (chat)
+          _Composer(project: project, session: session, members: members),
       ],
     );
   }
 }
 
-/// The thread itself: messages interleaved with the hand-off dividers that
-/// explain why the speaker changed, in the centred reading column. El hilo
-/// llega armado y filtrado desde [SessionThreadViewModel].
-class _ThreadList extends StatelessWidget {
-  const _ThreadList({
-    required this.projectId,
-    required this.session,
+/// Lo que muestra la pestaña abierta: la línea de tiempo, los cambios, las
+/// herramientas o el uso de la sesión, el mapa o el panel de E2E.
+class _ChannelBody extends StatelessWidget {
+  const _ChannelBody({
+    required this.project,
     required this.members,
-    required this.allProfiles,
     required this.workflow,
+    required this.tab,
+    required this.view,
   });
 
-  final String projectId;
-  final Session? session;
+  final Project project;
   final List<AgentProfile> members;
-  final List<AgentProfile> allProfiles;
   final Workflow? workflow;
+  final SessionThreadTab tab;
+  final SessionTimelineView? view;
 
   @override
   Widget build(BuildContext context) {
-    final open = session;
-    if (open == null) return _EmptyChannel(projectId: projectId);
-
-    final t = AppLocalizations.of(context);
-
-    return ReactiveViewModelBuilder<SessionThreadViewModel, SessionThreadState>(
-      viewmodel: SessionThreadService.instance.notifier,
-      build: (state, threads, keep) {
-        final thread = threads.threadOf(
-          session: open,
-          workflow: workflow,
-          members: members,
-          allProfiles: allProfiles,
-          unknownAuthor: 'agente',
-          labels: ThreadLabels(
-            adaptiveResolution: t.threadAdaptiveResolution,
-            backToOwner: t.threadBackToOwner,
-            nextNode: t.threadNextNode,
-          ),
-        );
-        return Column(
-          children: [
-            _SessionAgentChips(
-              projectId: projectId,
-              sessionId: open.id,
-              thread: thread,
-              members: members,
-              hasSubagents: open.subagents.isNotEmpty,
-            ),
-            Expanded(
-              child: SelectionArea(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => ListView.separated(
-                    reverse: true,
-                    // La columna de lectura va en el padding y no en un
-                    // Center: así la rueda desplaza el hilo desde cualquier
-                    // punto.
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ChatColumn.sideInset(constraints.maxWidth),
-                      vertical: 22,
-                    ),
-                    itemCount: thread.items.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 22),
-                    itemBuilder: (context, index) =>
-                        switch (thread.items[index]) {
-                          SessionThreadHandoff(label: final label) =>
-                            _HandoffDivider(label: label),
-                          SessionThreadSubagent(
-                            subagent: final subagent,
-                            parentHandle: final parentHandle,
-                          ) =>
-                            SessionSubagentCard(
-                              key: ValueKey('subagent:${subagent.id}'),
-                              subagent: subagent,
-                              parentHandle: parentHandle,
-                            ),
-                          final SessionThreadMessage item => _ThreadBubble(
-                            key: ValueKey(
-                              item.message.timestamp.microsecondsSinceEpoch,
-                            ),
-                            projectId: projectId,
-                            sessionId: open.id,
-                            item: item,
-                          ),
-                        },
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// La fila de agentes de la sesión bajo el encabezado: fichas redondas con
-/// el punto de color de cada miembro. Tocar una acota el hilo a ese agente;
-/// el resto de los filtros (por paso, sistema, subagentes) vive en el menú
-/// del final, junto a sumar agentes a la sesión.
-class _SessionAgentChips extends StatelessWidget {
-  const _SessionAgentChips({
-    required this.projectId,
-    required this.sessionId,
-    required this.thread,
-    required this.members,
-    required this.hasSubagents,
-  });
-
-  final String projectId;
-  final String sessionId;
-  final SessionThread thread;
-  final List<AgentProfile> members;
-  final bool hasSubagents;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final threads = SessionThreadService.instance.notifier;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 8, 12, 8),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.rule)),
+    final session = project.activeSession;
+    return switch ((tab, session, view)) {
+      (SessionThreadTab.map, _, _) => SessionMapView(
+        project: project,
+        session: session,
+        members: members,
+        workflow: workflow,
       ),
-      child: Row(
-        spacing: 4,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                spacing: 6,
-                children: [
-                  for (final (index, member) in members.indexed)
-                    _AgentChip(
-                      name: member.name,
-                      color: memberColorFor(index),
-                      selected: thread.filter.authorIds.contains(member.id),
-                      onTap: () => threads.toggleAuthor(sessionId, member.id),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          _ThreadFilterMenu(
-            sessionId: sessionId,
-            thread: thread,
-            hasSubagents: hasSubagents,
-          ),
-          IconButton(
-            tooltip: t.labelSessionAgents,
-            visualDensity: VisualDensity.compact,
-            iconSize: 16,
-            color: AppColors.inkSoft,
-            icon: const Icon(Icons.person_add_alt_outlined),
-            onPressed: () => openSessionAgentPicker(
-              context,
-              projectId: projectId,
-              sessionId: sessionId,
-            ),
-          ),
-        ],
+      (SessionThreadTab.e2e, _, _) => SessionE2eView(
+        project: project,
+        session: session,
       ),
-    );
-  }
-}
-
-/// Un agente de la sesión: punto de color y nombre en una ficha redonda.
-/// Elegido, la ficha se aclara y el nombre pasa a tinta plena.
-class _AgentChip extends StatelessWidget {
-  const _AgentChip({
-    required this.name,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String name;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.raise : AppColors.panel,
-      shape: const StadiumBorder(),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              Text(
-                name,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: selected ? AppColors.ink : AppColors.inkSoft,
-                ),
-              ),
-            ],
+      (
+        SessionThreadTab.thread,
+        final Session open,
+        final SessionTimelineView view,
+      ) =>
+        SessionTimelineList(
+          projectId: project.id,
+          sessionId: open.id,
+          rows: view.rows,
+          focusedStepKey: SessionThreadService.instance.notifier.data
+              .focusedStepOf(open.id),
+          closing: SessionThreadService.instance.notifier.closingOf(
+            project: project,
+            session: open,
+            workflow: workflow,
+            members: members,
+            view: view,
+          ),
+          references: CodeReferenceContext(
+            workingDirectory: project.workingDirectory,
+            repoLabel: project.name,
+            changes: view.timeline.fileChanges,
           ),
         ),
-      ),
-    );
+      (SessionThreadTab.changes, _, final SessionTimelineView view) =>
+        SessionChangesTab(projectId: project.id, view: view),
+      (SessionThreadTab.tools, _, final SessionTimelineView view) =>
+        SessionToolsTab(view: view),
+      (
+        SessionThreadTab.usage,
+        final Session open,
+        final SessionTimelineView view,
+      ) =>
+        SessionUsageTab(
+          view: view,
+          coverage: open.resolutionCase?.coverage ?? const [],
+        ),
+      (
+        SessionThreadTab.thread ||
+            SessionThreadTab.changes ||
+            SessionThreadTab.tools ||
+            SessionThreadTab.usage,
+        _,
+        _,
+      ) =>
+        _EmptyChannel(projectId: project.id),
+    };
   }
 }
 
@@ -484,28 +361,29 @@ class _AgentChip extends StatelessWidget {
 class _ThreadFilterMenu extends StatelessWidget {
   const _ThreadFilterMenu({
     required this.sessionId,
-    required this.thread,
+    required this.view,
     required this.hasSubagents,
   });
 
   final String sessionId;
-  final SessionThread thread;
+  final SessionTimelineView view;
   final bool hasSubagents;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final threads = SessionThreadService.instance.notifier;
-    final filter = thread.filter;
+    final filter = view.filter;
 
     return MenuAnchor(
       menuChildren: [
-        for (final node in thread.nodes)
-          CheckboxMenuButton(
+        ...view.filterNodes.map(
+          (node) => CheckboxMenuButton(
             value: filter.nodeIds.contains(node.id),
             onChanged: (_) => threads.toggleNode(sessionId, node.id),
             child: Text(node.title),
           ),
+        ),
         CheckboxMenuButton(
           value: filter.showSystem,
           onChanged: (selected) =>
@@ -527,84 +405,13 @@ class _ThreadFilterMenu extends StatelessWidget {
       ],
       builder: (context, controller, _) => IconButton(
         tooltip: t.chatFilterThread,
-        visualDensity: VisualDensity.compact,
+        visualDensity: .compact,
         iconSize: 16,
         color: filter.isDefault ? AppColors.inkSoft : AppColors.brass,
         icon: const Icon(Icons.tune),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
       ),
-    );
-  }
-}
-
-/// Un mensaje del hilo y, si su paso falló con la sesión parada, el botón
-/// para reintentarlo.
-class _ThreadBubble extends StatelessWidget {
-  const _ThreadBubble({
-    super.key,
-    required this.projectId,
-    required this.sessionId,
-    required this.item,
-  });
-
-  final String projectId;
-  final String sessionId;
-  final SessionThreadMessage item;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-
-    return FadeInEntrance(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SessionMessageBubble(
-            message: item.message,
-            projectId: projectId,
-            sessionId: sessionId,
-            author: item.author,
-            nodeTitle: item.nodeTitle,
-            askedBy: item.askedBy,
-            memberIndex: item.memberIndex,
-            askedByIndex: item.askedByIndex,
-          ),
-          if ((item.canRetry, item.nodeId) case (true, final nodeId?))
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: TextButton.icon(
-                onPressed: () => ProjectsService.instance.notifier
-                    .retryWorkNode(projectId, sessionId, nodeId),
-                icon: const Icon(Icons.replay_rounded, size: 16),
-                label: Text(t.chatRetryStep(item.nodeTitle ?? nodeId)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Donde el trabajo cambió de manos: «back to the owner» entre dos líneas,
-/// para que se lea como puntuación del hilo y no como otro mensaje.
-class _HandoffDivider extends StatelessWidget {
-  const _HandoffDivider({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: 10,
-      children: [
-        const Expanded(child: Divider(height: 1, color: AppColors.rule)),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
-        ),
-        const Expanded(child: Divider(height: 1, color: AppColors.rule)),
-      ],
     );
   }
 }
@@ -880,27 +687,97 @@ class _ComposerState extends State<_Composer> {
   }
 }
 
-/// El encabezado de la sesión: «# proyecto» con el título de la sesión
-/// debajo y, a la derecha, el contexto usado, el PR, el workflow mientras se
-/// puede elegir y las pestañas Chat / Map / E2E.
+/// El encabezado de la sesión: «# proyecto · título» con «workflow X · paso
+/// N de M · duración» debajo y, a la derecha, el contexto usado, el PR y el
+/// workflow mientras se puede elegir; debajo el equipo (que acota el hilo)
+/// y las pestañas Hilo · Cambios · Herramientas · Uso · Mapa · E2E.
 class _ChannelHeader extends StatelessWidget {
   const _ChannelHeader({
     required this.project,
     required this.session,
-    required this.members,
     required this.workflow,
     required this.tab,
-    required this.availableTabs,
-    required this.onTabChanged,
+    required this.view,
   });
 
   final Project project;
   final Session? session;
-  final List<AgentProfile> members;
   final Workflow? workflow;
-  final SessionTab tab;
-  final List<SessionTab> availableTabs;
-  final ValueChanged<SessionTab> onTabChanged;
+  final SessionThreadTab tab;
+  final SessionTimelineView? view;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = session;
+    final threads = SessionThreadService.instance.notifier;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.rule)),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        spacing: 10,
+        children: [
+          _HeaderTitleRow(
+            project: project,
+            session: open,
+            workflow: workflow,
+            view: view,
+          ),
+          if ((open, view) case (
+            final Session open,
+            final SessionTimelineView view,
+          ))
+            SessionCrewBar(
+              crew: view.crew,
+              onToggle: (profileId) => threads.toggleAuthor(open.id, profileId),
+              trailing: [
+                _ThreadFilterMenu(
+                  sessionId: open.id,
+                  view: view,
+                  hasSubagents: open.subagents.isNotEmpty,
+                ),
+                IconButton(
+                  tooltip: AppLocalizations.of(context).labelSessionAgents,
+                  visualDensity: .compact,
+                  iconSize: 16,
+                  color: AppColors.inkSoft,
+                  icon: const Icon(Icons.person_add_alt_outlined),
+                  onPressed: () => openSessionAgentPicker(
+                    context,
+                    projectId: project.id,
+                    sessionId: open.id,
+                  ),
+                ),
+              ],
+            ),
+          SessionThreadTabs(
+            tab: tab,
+            view: view,
+            e2eStatus: const _E2eStatusDot(),
+            onSelected: (next) =>
+                threads.selectTab(project.id, open?.id ?? '', next),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderTitleRow extends StatelessWidget {
+  const _HeaderTitleRow({
+    required this.project,
+    required this.session,
+    required this.workflow,
+    required this.view,
+  });
+
+  final Project project;
+  final Session? session;
+  final Workflow? workflow;
+  final SessionTimelineView? view;
 
   @override
   Widget build(BuildContext context) {
@@ -910,94 +787,110 @@ class _ChannelHeader extends StatelessWidget {
       project,
       open,
     );
+    final meta = view?.toMetaLine(t) ?? '';
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 9),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.rule)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+    return Row(
+      spacing: 10,
+      children: [
+        Expanded(
+          flex: 3,
+          child: _TitleAndMeta(project: project, header: header, meta: meta),
+        ),
+        // Todo lo de la derecha, junto y encogible: en un panel angosto el
+        // grupo entero se achica en vez de salirse.
+        Flexible(
+          child: FittedBox(
+            fit: .scaleDown,
+            alignment: .centerRight,
+            child: Row(
+              mainAxisSize: .min,
+              spacing: 8,
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      const TextSpan(
-                        text: '# ',
-                        style: TextStyle(color: AppColors.brass),
-                      ),
-                      TextSpan(text: project.name),
-                    ],
+                if (header.contextPercent case final percent?)
+                  Tooltip(
+                    message: switch ((
+                      header.contextUsed,
+                      header.contextTotal,
+                    )) {
+                      (final String used, final String total) =>
+                        t.threadContextTooltip(used, total),
+                      _ => '',
+                    },
+                    child: _HeaderPill(label: t.labelContextUsage(percent)),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
+                if (header.pullRequest case final pr?) _PullRequestChip(pr: pr),
+                if (open != null)
+                  _WorkflowChip(
+                    project: project,
+                    session: open,
+                    workflow: workflow,
                   ),
-                ),
-                Text(
-                  header.subtitle ?? t.labelNoOpenSession,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.inkSoft,
-                  ),
-                ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          // Todo lo de la derecha, junto y encogible: en un panel angosto el
-          // grupo entero se achica en vez de salirse, y el título de la
-          // izquierda sigue cortándose primero.
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  if (header.contextPercent case final percent?)
-                    Tooltip(
-                      message: switch ((
-                        header.contextUsed,
-                        header.contextTotal,
-                      )) {
-                        (final String used, final String total) =>
-                          'Contexto: $used de $total tokens',
-                        _ => '',
-                      },
-                      child: _HeaderPill(label: t.labelContextUsage(percent)),
-                    ),
-                  if (header.pullRequest case final pr?)
-                    _PullRequestChip(pr: pr),
-                  if (open != null)
-                    _WorkflowChip(
-                      project: project,
-                      session: open,
-                      workflow: workflow,
-                    ),
-                  _SessionTabs(
-                    tab: tab,
-                    availableTabs: availableTabs,
-                    onTabChanged: onTabChanged,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+/// «# proyecto · título» en una línea y, debajo, más tenue, «workflow X ·
+/// paso N de M · duración» en la suya. Al lado del título la línea de estado
+/// se cortaba («paso…») apenas el título era largo; cada una en su renglón,
+/// las dos se leen enteras al ancho normal.
+class _TitleAndMeta extends StatelessWidget {
+  const _TitleAndMeta({
+    required this.project,
+    required this.header,
+    required this.meta,
+  });
+
+  final Project project;
+  final SessionHeaderView header;
+  final String meta;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .start,
+    mainAxisSize: .min,
+    spacing: 2,
+    children: [
+      Text.rich(
+        TextSpan(
+          children: [
+            const TextSpan(
+              text: '# ',
+              style: TextStyle(color: AppColors.brass),
+            ),
+            TextSpan(text: project.name),
+            const TextSpan(
+              text: ' · ',
+              style: TextStyle(color: AppColors.inkFaint),
+            ),
+            TextSpan(
+              text:
+                  header.subtitle ??
+                  AppLocalizations.of(context).labelNoOpenSession,
+            ),
+          ],
+        ),
+        maxLines: 1,
+        overflow: .ellipsis,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: .w600,
+          color: AppColors.ink,
+        ),
+      ),
+      if (meta.isNotEmpty)
+        Text(
+          meta,
+          maxLines: 1,
+          overflow: .ellipsis,
+          style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+        ),
+    ],
+  );
 }
 
 /// Una píldora del encabezado: borde fino, texto chico.
@@ -1013,7 +906,7 @@ class _HeaderPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.rule),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(label, style: TextStyle(fontSize: 11.5, color: color)),
     );
@@ -1034,97 +927,8 @@ class _PullRequestChip extends StatelessWidget {
       message: 'Abrir ${pr.url}',
       child: InkWell(
         onTap: () => openExternalUrl(pr.url),
-        borderRadius: BorderRadius.circular(999),
+        customBorder: AppRadius.control.smoothBorder(),
         child: _HeaderPill(label: 'PR #${pr.number}', color: AppColors.added),
-      ),
-    );
-  }
-}
-
-/// Chat / Map / E2E como control segmentado: la pestaña abierta sobre el
-/// fondo elevado, las otras en tinta suave.
-class _SessionTabs extends StatelessWidget {
-  const _SessionTabs({
-    required this.tab,
-    required this.availableTabs,
-    required this.onTabChanged,
-  });
-
-  final SessionTab tab;
-  final List<SessionTab> availableTabs;
-  final ValueChanged<SessionTab> onTabChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: AppColors.panel,
-        border: Border.all(color: AppColors.rule),
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final value in availableTabs)
-            _SessionTabItem(
-              label: switch (value) {
-                SessionTab.chat => t.labelChat,
-                SessionTab.map => t.labelMap,
-                SessionTab.e2e => t.labelE2e,
-              },
-              selected: value == tab,
-              showE2eStatus: value == SessionTab.e2e,
-              onTap: () => onTabChanged(value),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SessionTabItem extends StatelessWidget {
-  const _SessionTabItem({
-    required this.label,
-    required this.selected,
-    required this.showE2eStatus,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-
-  /// La pestaña E2E lleva el punto de estado del motor.
-  final bool showE2eStatus;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.raise : Colors.transparent,
-      borderRadius: BorderRadius.circular(7),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(7),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 5,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: selected ? AppColors.ink : AppColors.inkSoft,
-                ),
-              ),
-              if (showE2eStatus) const _E2eStatusDot(),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1371,14 +1175,14 @@ class _WorkflowChip extends StatelessWidget {
           : 'La sesión ya arrancó con «$name»: el workflow queda fijo',
       child: InkWell(
         onTap: chip.canChange ? () => _pick(context) : null,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.control),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(
             border: Border.all(
               color: chip.missing ? scheme.error : AppColors.rule,
             ),
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppRadius.control),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

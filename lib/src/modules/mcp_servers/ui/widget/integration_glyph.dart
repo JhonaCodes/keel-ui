@@ -4,12 +4,15 @@ import 'package:keel_core/integrations/mcp_catalog/mcp_catalog.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 
-/// Dos letras sobre un color de la paleta, en vez del logo del servicio.
+/// Dos letras sobre un color de la paleta: la marca de un servicio que no
+/// tiene logo conocido.
 ///
-/// Es una decisión, no una limitación: un logo habría que bajarlo o
-/// empaquetarlo, se desactualiza cuando la marca cambia, y una app que
-/// promete no salir a la red por su cuenta no debería hacerlo para dibujar
-/// un ícono.
+/// Los logos que sí se conocen vienen empaquetados en la app, sin red: son
+/// los de `simple_icons` (CC0, una fuente de íconos dentro del bundle), y los
+/// usa el ícono de una herramienta MCP en el hilo (`ToolIcon`). La regla de
+/// fondo no cambió —una app que promete no salir a la red por su cuenta no lo
+/// hace para dibujar un ícono—; lo que cambió es que el logo ya no exige
+/// bajarlo. Un servicio que no está en esa fuente cae acá.
 class IntegrationGlyph extends StatelessWidget {
   const IntegrationGlyph({
     super.key,

@@ -3617,6 +3617,2690 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get automodeAllOpenStates => 'Todos los abiertos';
+
+  @override
+  String get automodeEdit => 'Editar';
+
+  @override
+  String get automodeLabelsMatchAll =>
+      'Debe tener todos los labels (si no, alcanza con uno)';
+
+  @override
+  String get catalogFilterAll => 'Todos';
+
+  @override
+  String get catalogFilterE2e => 'Con e2e';
+
+  @override
+  String get catalogFilterLocked => 'Bloqueados';
+
+  @override
+  String catalogCount(int shown, int total) {
+    return '$shown de $total';
+  }
+
+  @override
+  String catalogSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasos',
+      one: '1 paso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogSkills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skills',
+      one: '1 skill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogResponsible => 'Responsable';
+
+  @override
+  String get catalogStepsLabel => 'Pasos';
+
+  @override
+  String get catalogSkillsLabel => 'Skills';
+
+  @override
+  String get catalogRulesLabel => 'Reglas';
+
+  @override
+  String get catalogGatesLabel => 'Compuertas';
+
+  @override
+  String catalogNoResultsTitle(String query) {
+    return 'Nada coincide con «$query»';
+  }
+
+  @override
+  String get catalogNoResultsBody =>
+      'Busca en el nombre, la descripción y lo que tiene asignado. Borra la búsqueda o cambia el filtro.';
+
+  @override
+  String get catalogEmptyBody => 'Crea el primero con +, o importa un paquete.';
+
+  @override
+  String get catalogLock => 'Bloquear';
+
+  @override
+  String get catalogUnlock => 'Desbloquear';
+
+  @override
+  String get catalogSearchWorkflows => 'Buscar por nombre, skill o descripción';
+
+  @override
+  String get workflowAnyMember => 'cualquier miembro';
+
+  @override
+  String get workflowDeleteTitle => 'Eliminar workflow';
+
+  @override
+  String workflowDeleteBody(String name) {
+    return 'Se eliminará el workflow «$name» y se limpiarán sus asignaciones, default, overrides y referencias de sesión en todos los proyectos. El historial y los casos ya materializados se conservan.';
+  }
+
+  @override
+  String get workflowKindGeneral => 'General';
+
+  @override
+  String get workflowKindBug => 'Bug';
+
+  @override
+  String get workflowKindRoadmap => 'Formato de tareas';
+
+  @override
+  String get workflowGateAnalysis => 'Análisis limpio';
+
+  @override
+  String get workflowGateFocusedTests => 'Tests enfocados';
+
+  @override
+  String get workflowGateCompatibility => 'Compatibilidad';
+
+  @override
+  String get workflowGateRegression => 'Regresión';
+
+  @override
+  String get agentSearchHint => 'Buscar por nombre, rol, skill o regla';
+
+  @override
+  String agentRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reglas',
+      one: '1 regla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agentRoleLabel => 'Rol';
+
+  @override
+  String get agentModelLabel => 'Modelo';
+
+  @override
+  String agentModelEffort(String model, String effort) {
+    return '$model · esfuerzo $effort';
+  }
+
+  @override
+  String get skillSearchHint => 'Buscar por nombre o descripción';
+
+  @override
+  String get skillFilterAll => 'Todas';
+
+  @override
+  String get skillFilterGlobal => 'Globales';
+
+  @override
+  String get skillFilterUnused => 'Sin uso';
+
+  @override
+  String get skillFilterLocked => 'Bloqueadas';
+
+  @override
+  String skillAgentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skillWorkflowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workflows',
+      one: '1 workflow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillUnused => 'sin uso';
+
+  @override
+  String get skillGlobalTooltip => 'Global: la reciben todos los agentes';
+
+  @override
+  String get skillUsedByLabel => 'La usan';
+
+  @override
+  String get skillInWorkflowsLabel => 'En workflows';
+
+  @override
+  String get skillDeleteTitle => 'Eliminar skill';
+
+  @override
+  String skillDeleteBody(String name) {
+    return 'Se eliminará la skill «$name». Los agentes que la tenían asignada dejarán de recibir sus instrucciones.';
+  }
+
+  @override
+  String get ruleSearchHint => 'Buscar por nombre o contenido';
+
+  @override
+  String get ruleFilterAll => 'Todas';
+
+  @override
+  String get ruleFilterWithHook => 'Con hook';
+
+  @override
+  String get ruleFilterLocked => 'Bloqueadas';
+
+  @override
+  String ruleAgentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleHook => 'hook';
+
+  @override
+  String get ruleEnforcedByLabel => 'La cumple';
+
+  @override
+  String ruleEnforcedByHook(String name) {
+    return '✓ hook $name';
+  }
+
+  @override
+  String ruleHookWhere(String event, String matcher) {
+    return '($event en $matcher)';
+  }
+
+  @override
+  String get ruleHeldByLabel => 'La tienen';
+
+  @override
+  String get ruleDeleteTitle => 'Eliminar regla';
+
+  @override
+  String ruleDeleteBody(String name) {
+    return 'Se eliminará la regla «$name». Los agentes que la tenían asignada dejarán de recibir sus instrucciones.';
+  }
+
+  @override
+  String get hookSearchHint => 'Buscar por nombre, evento o comando';
+
+  @override
+  String get hookFilterActive => 'Activos';
+
+  @override
+  String get hookFilterPaused => 'Pausados';
+
+  @override
+  String get hookFilterGlobal => 'Globales';
+
+  @override
+  String hookOnMatcher(String matcher) {
+    return 'en $matcher';
+  }
+
+  @override
+  String get hookOnlyClaude => 'solo Claude';
+
+  @override
+  String get hookPaused => 'pausado';
+
+  @override
+  String hookEnforces(String rules) {
+    return 'cumple $rules';
+  }
+
+  @override
+  String hookAgentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hookProjectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count proyectos',
+      one: '1 proyecto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hookAgentsAndProjects(String agents, String projects) {
+    return '$agents y $projects';
+  }
+
+  @override
+  String get hookUnassigned => 'sin asignar';
+
+  @override
+  String get hookEventLabel => 'Evento';
+
+  @override
+  String get hookCommandLabel => 'Comando';
+
+  @override
+  String get hookEnforcesLabel => 'Hace cumplir';
+
+  @override
+  String get hookScopeLabel => 'Alcance';
+
+  @override
+  String hookEventWhen(String event, String matcher) {
+    return '$event, cuando la tool coincide con $matcher';
+  }
+
+  @override
+  String hookRunsTool(String name) {
+    return 'la tool $name';
+  }
+
+  @override
+  String get hookScopeGlobal => 'global (todos los agentes)';
+
+  @override
+  String get hookPause => 'Pausar';
+
+  @override
+  String get hookResume => 'Activar';
+
+  @override
+  String get hookDeleteTitle => 'Eliminar hook';
+
+  @override
+  String hookDeleteBodyUnassigned(String name) {
+    return 'Se eliminará el hook «$name». No lo tiene asignado nadie.';
+  }
+
+  @override
+  String hookDeleteBodyAssigned(String name, String attached) {
+    return 'Se eliminará el hook «$name» y se quitará de $attached. Eso que dejaba de pasar, vuelve a poder pasar.';
+  }
+
+  @override
+  String get toolSearchHint => 'Buscar por nombre o descripción';
+
+  @override
+  String get toolFilterAll => 'Todas';
+
+  @override
+  String get toolFilterLocked => 'Bloqueadas';
+
+  @override
+  String get toolRuntimeLabel => 'Runtime';
+
+  @override
+  String get toolCodeLabel => 'Código';
+
+  @override
+  String get toolSecretsLabel => 'Secrets';
+
+  @override
+  String get toolUsedByLabel => 'La usan';
+
+  @override
+  String get toolInHooksLabel => 'En hooks';
+
+  @override
+  String get toolDeleteTitle => 'Eliminar tool';
+
+  @override
+  String toolDeleteBody(String name) {
+    return 'Se eliminará la tool «$name». Los agentes que la tenían asignada dejarán de poder ejecutarla.';
+  }
+
+  @override
+  String ruleHookEvent(String event) {
+    return '($event)';
+  }
+
+  @override
+  String get ruleEmptyBody => 'Crea la primera con +.';
+
+  @override
+  String get toolEmptyBody => 'Crea la primera con +.';
+
+  @override
+  String get elapsedNow => 'recién';
+
+  @override
+  String elapsedMinutes(int count) {
+    return 'hace $count min';
+  }
+
+  @override
+  String elapsedHours(int count) {
+    return 'hace $count h';
+  }
+
+  @override
+  String elapsedDays(int count) {
+    return 'hace $count d';
+  }
+
+  @override
+  String get mcpSearchHint => 'Buscar integraciones';
+
+  @override
+  String get mcpFilterAll => 'Todas';
+
+  @override
+  String get mcpFilterInstalled => 'Instaladas';
+
+  @override
+  String get mcpFilterAvailable => 'Disponibles';
+
+  @override
+  String get mcpFilterFailing => 'Con error';
+
+  @override
+  String get mcpCatalogDisclaimer =>
+      'Las fichas del catálogo son una comodidad, no una promesa: los comandos y las URLs de los servidores de terceros cambian sin avisar. Cada una lleva su documentación oficial y todo queda editable; si quedó vieja, pega la configuración del servidor y esa gana.';
+
+  @override
+  String get mcpPasteConfig => 'Pegar config';
+
+  @override
+  String get mcpRegisterByHand => 'Registrar a mano';
+
+  @override
+  String mcpGroupInstalled(int count) {
+    return 'Instaladas · $count';
+  }
+
+  @override
+  String mcpGroupAvailable(String category) {
+    return 'Disponibles · $category';
+  }
+
+  @override
+  String get mcpNothingInstalled =>
+      'Todavía ninguna. Elige una de abajo, o pega la configuración que publique el servidor que quieras usar.';
+
+  @override
+  String mcpUsers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+      zero: 'sin asignar a ningún agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcpProbing => 'probando…';
+
+  @override
+  String get mcpProbeNever => 'sin probar';
+
+  @override
+  String mcpProbeOk(String ago) {
+    return 'respondió $ago';
+  }
+
+  @override
+  String mcpProbeFailed(String error) {
+    return 'no responde: $error';
+  }
+
+  @override
+  String mcpProbeOkDetail(int count, String ago) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tools',
+      one: '1 tool',
+    );
+    return 'responde · $_temp0 · $ago';
+  }
+
+  @override
+  String get mcpTransportLabel => 'Transporte';
+
+  @override
+  String get mcpStatusLabel => 'Estado';
+
+  @override
+  String get mcpToolsLabel => 'Tools';
+
+  @override
+  String get mcpUsedByLabel => 'La usan';
+
+  @override
+  String get mcpCredentialsLabel => 'Credenciales';
+
+  @override
+  String get mcpConfigLabel => 'Configuración';
+
+  @override
+  String get mcpDocsLabel => 'Documentación';
+
+  @override
+  String get mcpAuthNone => 'sin credencial';
+
+  @override
+  String get mcpAuthToken => 'token';
+
+  @override
+  String get mcpAuthOauth => 'OAuth';
+
+  @override
+  String get mcpAuthFile => 'autorizar';
+
+  @override
+  String get mcpCategoryWork => 'Trabajo y equipo';
+
+  @override
+  String get mcpCategoryData => 'Datos y nube';
+
+  @override
+  String get mcpCategoryCode => 'Código y documentación';
+
+  @override
+  String get mcpCategoryBrowser => 'Navegador y diseño';
+
+  @override
+  String get secretsSearchHint => 'Buscar secrets';
+
+  @override
+  String get secretsFilterPending => 'Pendientes';
+
+  @override
+  String get secretsFilterProviders => 'Proveedores LLM';
+
+  @override
+  String get secretsGroupProviders => 'Proveedores LLM';
+
+  @override
+  String get secretsGroupOthers => 'Otros';
+
+  @override
+  String secretsCount(int shown, int total, int pending) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pending,
+      locale: localeName,
+      other: ' · $pending pendientes',
+      one: ' · 1 pendiente',
+      zero: '',
+    );
+    return '$shown de $total$_temp0';
+  }
+
+  @override
+  String get secretsPending => 'pendiente';
+
+  @override
+  String get secretsPendingHint =>
+      'Sin valor: no se inyecta hasta que lo cargues';
+
+  @override
+  String get secretsLoaded => 'cargado';
+
+  @override
+  String get secretsLoadValue => 'Cargar valor';
+
+  @override
+  String get projectsSearchHint => 'Buscar proyectos';
+
+  @override
+  String get projectsFilterRunning => 'Con sesión en curso';
+
+  @override
+  String get projectsEmptyBody => 'Crea el primero con +.';
+
+  @override
+  String get projectsReadOnly => 'solo lectura';
+
+  @override
+  String projectsAgents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sesiones',
+      one: '1 sesión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectsRunning => 'sesión en curso';
+
+  @override
+  String get projectsPathLabel => 'Ruta';
+
+  @override
+  String get projectsRepoLabel => 'Repo';
+
+  @override
+  String get projectsWorkflowsLabel => 'Workflows';
+
+  @override
+  String get projectsHooksLabel => 'Hooks';
+
+  @override
+  String get projectsKnowledgeLabel => 'Bases de saber';
+
+  @override
+  String get boardsSearchHint => 'Buscar tableros';
+
+  @override
+  String get boardsFilterFailing => 'Con error';
+
+  @override
+  String boardsGroup(String project, int count) {
+    return '#$project · $count';
+  }
+
+  @override
+  String get boardsRunsCommands => 'Corre comandos en tu máquina, no solo HTTP';
+
+  @override
+  String boardsFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count campos',
+      one: '1 campo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardsActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acciones',
+      one: '1 acción',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardsNoRuns => 'sin corridas';
+
+  @override
+  String get boardsLastRun => 'última corrida';
+
+  @override
+  String get boardsRunOk => 'OK';
+
+  @override
+  String get boardsRunFailed => 'con error';
+
+  @override
+  String get boardsFieldsLabel => 'Campos';
+
+  @override
+  String get boardsActionsLabel => 'Acciones';
+
+  @override
+  String get boardsRunsLabel => 'Últimas corridas';
+
+  @override
+  String boardsRunsSummary(int total, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '1',
+      zero: 'sin corridas',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other: ' · $failed con error',
+      one: ' · 1 con error',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get requirementsSearchHint => 'Buscar requerimientos';
+
+  @override
+  String get requirementsFilterOpen => 'Abiertos';
+
+  @override
+  String get requirementsFilterAnswered => 'Respondidos';
+
+  @override
+  String get requirementsFilterClosed => 'Cerrados';
+
+  @override
+  String get requirementsEmptyTitle => 'Todavía no hay requerimientos';
+
+  @override
+  String requirementsRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get requirementsDeletedProject => '(proyecto eliminado)';
+
+  @override
+  String get requirementsFromLabel => 'Pide';
+
+  @override
+  String get requirementsToLabel => 'A';
+
+  @override
+  String get requirementsContextLabel => 'Contexto';
+
+  @override
+  String get requirementsThreadLabel => 'Hilo';
+
+  @override
+  String get requirementsTaskLabel => 'Tarea';
+
+  @override
+  String get requirementsOpenThread => 'Ver el hilo';
+
+  @override
+  String get requirementsNoThread => 'sin mensajes todavía';
+
+  @override
+  String requirementsThreadSummary(int count, String ago) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensajes',
+      one: '1 mensaje',
+    );
+    return '$_temp0 · el último $ago';
+  }
+
+  @override
+  String get requirementsStatusOpen => 'abierto';
+
+  @override
+  String get requirementsStatusTaken => 'tomado';
+
+  @override
+  String get requirementsStatusInProgress => 'en curso';
+
+  @override
+  String get requirementsStatusAnswered => 'respondido';
+
+  @override
+  String get requirementsStatusClosed => 'cerrado';
+
+  @override
+  String get requirementsStatusCancelled => 'cancelado';
+
+  @override
+  String get requirementsStatusExternal => 'externo';
+
+  @override
+  String get locksSearchHint => 'Buscar bloqueados';
+
+  @override
+  String get locksFilterSystem => 'Del sistema';
+
+  @override
+  String locksIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hay $count elementos bloqueados. Un agente que quiera cambiarlos o borrarlos tiene que pedirte permiso primero, diciendo qué va a cambiar y por qué.',
+      one:
+          'Hay 1 elemento bloqueado. Un agente que quiera cambiarlo o borrarlo tiene que pedirte permiso primero, diciendo qué va a cambiar y por qué.',
+      zero:
+          'No bloqueaste nada todavía. Un candado no te frena a ti: frena a las tools — un agente que quiera cambiar o borrar un ítem bloqueado tiene que pedirte permiso primero, diciendo qué va a cambiar y por qué.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String locksGroup(String kind, int count) {
+    return '$kind · $count';
+  }
+
+  @override
+  String locksLockedAgo(String ago) {
+    return 'bloqueado $ago';
+  }
+
+  @override
+  String get locksSystemMeta =>
+      'fijo: es lo que hace que poner o sacar un candado con una tool también pida tu permiso';
+
+  @override
+  String get locksKindSkill => 'Skills';
+
+  @override
+  String get locksKindRule => 'Reglas';
+
+  @override
+  String get locksKindTool => 'Tools';
+
+  @override
+  String get locksKindAgent => 'Agentes';
+
+  @override
+  String get locksKindWorkflow => 'Workflows';
+
+  @override
+  String get locksKindProject => 'Proyectos';
+
+  @override
+  String get locksKindHook => 'Hooks';
+
+  @override
+  String get locksKindMcpServer => 'Integraciones MCP';
+
+  @override
+  String get locksKindKnowledgeBase => 'Bases de saber';
+
+  @override
+  String get locksKindBoard => 'Tableros';
+
+  @override
+  String get locksKindSecret => 'Secrets';
+
+  @override
+  String get locksKindRegistry => 'Registro de candados';
+
+  @override
+  String get knowledgeSearchHint => 'Buscar en las bases';
+
+  @override
+  String get knowledgeSyncAll => 'Actualizar todas las bases';
+
+  @override
+  String get knowledgeEditBase => 'Editar base';
+
+  @override
+  String get knowledgeSyncGit => 'Actualizar (git pull)';
+
+  @override
+  String get knowledgeRescan => 'Releer la carpeta';
+
+  @override
+  String get knowledgeSourceGit => 'Repo git';
+
+  @override
+  String get knowledgeSourceLocal => 'Carpeta local';
+
+  @override
+  String knowledgeDocs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count docs',
+      one: '1 doc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get knowledgeEmpty =>
+      'Todavía no hay bases de saber. Crea una con el botón +: una carpeta que ya tengas en el disco, o un repo git.';
+
+  @override
+  String get knowledgeNoResultsBody =>
+      'Busca en el nombre de las bases y en la ruta de sus documentos. Borra la búsqueda para ver el árbol entero.';
+
+  @override
+  String get knowledgePickDocument =>
+      'Elige un documento del árbol. Estas son tus bases:';
+
+  @override
+  String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSectionJobsApi => 'API de trabajos';
+
+  @override
+  String get settingsSectionChatGpt => 'ChatGPT';
+
+  @override
+  String get settingsSectionLocks => 'Bloqueados';
+
+  @override
+  String get settingsBadgeNoWorker => 'sin worker';
+
+  @override
+  String get settingsChatTextSizeHelp => 'Solo los hilos de conversación.';
+
+  @override
+  String get settingsStatusLabel => 'Estado';
+
+  @override
+  String get settingsTokenLabel => 'Token';
+
+  @override
+  String get settingsJobsApiRunning => 'corriendo';
+
+  @override
+  String get settingsJobsApiStopped => 'apagada';
+
+  @override
+  String get settingsRegenerate => 'Regenerar';
+
+  @override
+  String settingsLockedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos bloqueados',
+      one: '1 elemento bloqueado',
+      zero: 'Nada bloqueado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAboutCommunity => 'Comunidad en Discord';
+
+  @override
+  String get settingsAboutWebsite => 'Sitio web';
+
+  @override
+  String get settingsChatGptOff => 'apagado';
+
+  @override
+  String get settingsChatGptReady => 'listo';
+
+  @override
+  String get settingsChatGptReadyHelp =>
+      'Copia el bloque y pégalo en la configuración de MCP de ChatGPT desktop.';
+
+  @override
+  String get settingsGptMcpMachine => 'Máquina';
+
+  @override
+  String get settingsGptMcpConnection => 'Conexión con ChatGPT';
+
+  @override
+  String get backupAgeNow => 'hace un momento';
+
+  @override
+  String backupAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count minutos',
+      one: 'hace 1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count horas',
+      one: 'hace 1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupAgeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count días',
+      one: 'hace 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupLastAt(String age) {
+    return 'Último respaldo $age';
+  }
+
+  @override
+  String get backupNoneYet => 'Todavía no hay ningún respaldo';
+
+  @override
+  String backupRepoSize(String size) {
+    return 'el repo ocupa $size';
+  }
+
+  @override
+  String get backupWhereLocal => 'solo en esta máquina';
+
+  @override
+  String get backupWhereUnpushed => 'sin subir al remoto';
+
+  @override
+  String get backupWhereRemote => 'subido al remoto';
+
+  @override
+  String get backupAutoNote =>
+      'Los cambios del catálogo se suben solos un rato después; lo demás, cuando aprietas «Respaldar ahora». Cada respaldo reemplaza al anterior.';
+
+  @override
+  String get backupNeedsAttention => 'revisar';
+
+  @override
+  String get backupUpToDate => 'al día';
+
+  @override
+  String get backupNow => 'Respaldar ahora';
+
+  @override
+  String get backupFolderLabel => 'Carpeta del vault';
+
+  @override
+  String get backupRepoLabel => 'Repo';
+
+  @override
+  String get backupRepoHint => 'git@github.com:usuario/keel-vault.git';
+
+  @override
+  String get backupChange => 'Cambiar';
+
+  @override
+  String get backupUseThisFolder => 'Usar esta carpeta';
+
+  @override
+  String get backupWhatGoesInLabel => 'Qué entra';
+
+  @override
+  String get backupWhatGoesIn =>
+      'skills, reglas, hooks, tools, workflows, MCPs, agentes, proyectos, bases de saber y ajustes';
+
+  @override
+  String get backupWhatNeverGoesLabel => 'Qué no entra';
+
+  @override
+  String get backupWhatNeverGoes =>
+      'hilos de chat, sesiones y los valores de los secrets (solo viajan sus nombres)';
+
+  @override
+  String get backupEmptyTitle => 'Todavía no hay carpeta de vault';
+
+  @override
+  String get backupEmptyBody =>
+      'Elige una carpeta para el vault —por ejemplo ~/keel-knowledge-bases, donde ya viven tus bases de saber— o clona el repo de un vault que ya tengas.';
+
+  @override
+  String get backupNotConfigured => 'sin vault';
+
+  @override
+  String get backupChooseFolder => 'Elegir carpeta…';
+
+  @override
+  String get backupRestoreTitle => 'Restaurar';
+
+  @override
+  String get backupRestoreHelp =>
+      'Desde el vault de esta máquina, desde un repo clonado o desde un archivo. Nada se aplica hasta que lo confirmes.';
+
+  @override
+  String get backupRestoreFromVault => 'Desde el vault';
+
+  @override
+  String get backupRestoreFromRepo => 'Clonar un repo…';
+
+  @override
+  String get backupRestoreFromFile => 'Desde un archivo…';
+
+  @override
+  String get backupFileTitle => 'Respaldo en un archivo';
+
+  @override
+  String get backupFileHelp =>
+      'Un solo archivo portable con lo que elijas, para llevarlo a otra máquina tuya. Es el único camino que lleva los VALORES de los secrets, y solo si los pides.';
+
+  @override
+  String get backupPreviewTitle => 'Qué trae y qué pisa';
+
+  @override
+  String backupSectionNothingOverwritten(int count) {
+    return '$count · nada se pisa';
+  }
+
+  @override
+  String backupSectionOverwrites(int count, int overwritten, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      overwritten,
+      locale: localeName,
+      other: '$overwritten pisan lo tuyo',
+      one: '1 pisa lo tuyo',
+    );
+    return '$count · $_temp0: $names';
+  }
+
+  @override
+  String get backupOverwriteWarning =>
+      'Lo marcado en rojo reemplaza lo que tienes en esta máquina. Un secret local que ya tiene valor nunca se pisa.';
+
+  @override
+  String get backupRestoreMarked => 'Restaurar lo marcado';
+
+  @override
+  String get backupNotBrought => 'no se trae';
+
+  @override
+  String get backupSectionTools => 'Tools';
+
+  @override
+  String get backupSectionRequirements => 'Requerimientos';
+
+  @override
+  String get backupSectionLayaForms => 'Formularios de Laya';
+
+  @override
+  String get backupSectionLocks => 'Candados';
+
+  @override
+  String get backupExportIntro =>
+      'Un solo archivo con lo que elijas. Las referencias van por nombre; las rutas de trabajo y las sesiones nunca viajan.';
+
+  @override
+  String get backupExportWhat => 'Qué viaja';
+
+  @override
+  String get backupExportSecretsHelp =>
+      'El archivo los lleva en texto plano. Solo para llevarlos a otra máquina tuya: nunca lo compartas.';
+
+  @override
+  String get backupImportIntro =>
+      'Elige un archivo de respaldo: antes de aplicar nada se muestra qué trae y qué pisaría.';
+
+  @override
+  String get backupFileLabel => 'Archivo';
+
+  @override
+  String get backupNoFileChosen => 'Ninguno elegido';
+
+  @override
+  String get backupChooseFile => 'Elegir archivo…';
+
+  @override
+  String backupFileKnowledgeDocsNote(String summary) {
+    return 'Documentos de saber: $summary. Van con la sección Bases de saber.';
+  }
+
+  @override
+  String backupFileSecretsLine(int count, int withValue) {
+    return '$count · $withValue con valor · crea los que falten y completa solo los pendientes';
+  }
+
+  @override
+  String backupVaultRestoreIntro(String fileName) {
+    return 'Lee el $fileName que hay en la carpeta del vault. Nada se aplica hasta que lo confirmes.';
+  }
+
+  @override
+  String get backupVaultFileLabel => 'Respaldo del vault';
+
+  @override
+  String backupVaultKnowledgeDocsNote(String summary) {
+    return 'Documentos de saber en el zip: $summary. Van con la sección Bases de saber; las bases que viven dentro del vault ya llegaron con el repo.';
+  }
+
+  @override
+  String backupVaultSecretsNote(int count) {
+    return 'Se crean los $count secrets que registra el respaldo, SIN valor: los valores nunca viajan en el vault. Quedan pendientes de completar.';
+  }
+
+  @override
+  String get backupCloneIntro =>
+      'Trae el repo del vault a una carpeta vacía, la adopta como vault de esta máquina y te muestra qué trae el respaldo.';
+
+  @override
+  String get backupDestinationLabel => 'Carpeta destino';
+
+  @override
+  String get backupNoFolderChosen => 'Ninguna elegida';
+
+  @override
+  String get backupWelcomeTitle => 'Este sistema está vacío';
+
+  @override
+  String get backupWelcomeBody =>
+      'Si ya tenías Keel en otra máquina, tu vault trae todo de vuelta: skills, reglas, tools, workflows, MCPs, agentes, proyectos, bases de saber y ajustes. Los hilos de chat no vuelven, y los secrets vuelven por nombre, sin sus valores.';
+
+  @override
+  String backupWelcomeAdoptNote(String fileName) {
+    return 'Si esa carpeta ya tiene el $fileName porque clonaste el repo a mano, se adopta tal cual y no se clona nada.';
+  }
+
+  @override
+  String get backupWelcomeBring => 'Traer todo y empezar';
+
+  @override
+  String get backupWelcomeSkip => 'Empezar de cero';
+
+  @override
+  String get backupWelcomeEnter => 'Listo, entrar';
+
+  @override
+  String get remoteConnected => 'conectado';
+
+  @override
+  String get remoteDisconnected => 'desconectado';
+
+  @override
+  String get remoteSessionEnded => 'sesión terminada';
+
+  @override
+  String get remoteSignedOutTitle => 'Sin conectar a tu Keel API';
+
+  @override
+  String get remoteSessionEndedTitle => 'Tu sesión terminó';
+
+  @override
+  String get remoteDeviceLabel => 'Esta máquina';
+
+  @override
+  String get remoteNodeIdLabel => 'Nodo';
+
+  @override
+  String get remoteLastPollLabel => 'Última consulta';
+
+  @override
+  String get remoteLastReportLabel => 'Último reporte';
+
+  @override
+  String get remoteTasksTakenLabel => 'Tareas tomadas';
+
+  @override
+  String get remoteKeelAiLabel => 'Keel AI';
+
+  @override
+  String get remoteKeelAiOn => 'activo: chatea con él desde la app de Keel';
+
+  @override
+  String get remoteKeelAiOff => 'no está corriendo en esta PC';
+
+  @override
+  String get remoteProjectsLabel => 'Proyectos';
+
+  @override
+  String get pendingRequestWaitingLabel => 'ESPERÁNDOTE';
+
+  @override
+  String get pendingRequestSeeFull => 'Ver completo';
+
+  @override
+  String sessionDecisionTitle(String handle, String title) {
+    return '@$handle · $title';
+  }
+
+  @override
+  String get sessionDecisionGrantOnce => 'Solo esta vez';
+
+  @override
+  String get sessionDecisionGrantSession => 'Esta sesión';
+
+  @override
+  String get sessionDecisionGrantProfile => 'Este agente acá';
+
+  @override
+  String get sessionDecisionGrantApp => 'Siempre';
+
+  @override
+  String get sessionDecisionAnswerHint => 'Tu respuesta';
+
+  @override
+  String get sessionDecisionAnswerSubmit => 'Responder';
+
+  @override
+  String get permissionGrantFullDisk => 'Dar acceso a todo el disco';
+
+  @override
+  String permissionGrantTool(String tool) {
+    return 'Permitir $tool';
+  }
+
+  @override
+  String get permissionCatalogTitle => 'Cambio sobre un elemento bloqueado';
+
+  @override
+  String permissionCatalogItem(String kind, String name) {
+    return 'Elemento: $kind · $name';
+  }
+
+  @override
+  String permissionCatalogIntent(String intent) {
+    return 'Intención: $intent';
+  }
+
+  @override
+  String permissionCatalogReason(String reason) {
+    return 'Motivo: $reason';
+  }
+
+  @override
+  String permissionCatalogRequestedBy(String requester) {
+    return 'Solicitado por: $requester';
+  }
+
+  @override
+  String get keelSectionTitle => 'Keel';
+
+  @override
+  String get keelSectionApprovals => 'Aprobaciones';
+
+  @override
+  String get keelSectionHistory => 'Historial';
+
+  @override
+  String get keelSectionConnection => 'Conexión';
+
+  @override
+  String get keelSectionThisMachine => 'Esta máquina';
+
+  @override
+  String get keelSectionMachines => 'Máquinas';
+
+  @override
+  String get keelSectionRemoteSessions => 'Sesiones remotas';
+
+  @override
+  String get keelSectionTasks => 'Tareas';
+
+  @override
+  String get keelSectionServerChat => 'Chat con el servidor';
+
+  @override
+  String get keelSectionApprovalRules => 'Reglas de aprobación';
+
+  @override
+  String get keelSectionNodeActive => 'nodo activo';
+
+  @override
+  String keelSectionPill(String state, String host) {
+    return '$state · $host';
+  }
+
+  @override
+  String get approvalsIntro =>
+      'Lo que tus máquinas esperan que decidas. Lo que decides acá se aplica igual que desde la web o la app, y desaparece de las tres.';
+
+  @override
+  String get approvalsSignInForOthers =>
+      'Inicia sesión en «Conexión» para ver también las de tus otras máquinas.';
+
+  @override
+  String get approvalsFilterPending => 'Pendientes';
+
+  @override
+  String get approvalsFilterPermissions => 'Permisos';
+
+  @override
+  String get approvalsFilterSteps => 'Pasos';
+
+  @override
+  String get approvalsFilterGpt => 'GPT';
+
+  @override
+  String approvalsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+      zero: 'nada pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approvalsEmpty => 'Nada espera tu decisión.';
+
+  @override
+  String approvalsThisMachineGroup(String machine) {
+    return 'Esta máquina · $machine';
+  }
+
+  @override
+  String get approvalsCategoryPermission => 'Permiso';
+
+  @override
+  String get approvalsCategoryStep => 'Aprobación de paso';
+
+  @override
+  String get approvalsCategoryGpt => 'GPT';
+
+  @override
+  String get approvalsCategoryOther => 'Aprobación';
+
+  @override
+  String approvalsLocalHeadline(String kind, String project, String title) {
+    return '$kind · #$project: $title';
+  }
+
+  @override
+  String approvalsGptHeadline(String path) {
+    return 'GPT pide acceso a $path';
+  }
+
+  @override
+  String approvalsMetaSession(String title) {
+    return 'sesión «$title»';
+  }
+
+  @override
+  String get approvalsOpenSession => 'Abrir la sesión';
+
+  @override
+  String get approvalsOtherMachineHint =>
+      'otra máquina: solo aprobar o denegar';
+
+  @override
+  String get approvalsActionDeny => 'Denegar';
+
+  @override
+  String get approvalsActionApprove => 'Aprobar';
+
+  @override
+  String get approvalsActionOnce => 'Aprobar esta vez';
+
+  @override
+  String get approvalsActionSession => 'Siempre en esta sesión';
+
+  @override
+  String get approvalsActionAgent => 'Este agente acá';
+
+  @override
+  String get approvalsActionAlways => 'Siempre';
+
+  @override
+  String get approvalsActionRead => 'Solo lectura';
+
+  @override
+  String get approvalsActionReadWrite => 'Lectura y escritura';
+
+  @override
+  String get approvalsHistoryIntro =>
+      'Lo que ya se decidió en tus máquinas: cómo terminó, quién lo decidió y cuándo.';
+
+  @override
+  String get approvalsHistoryEmpty => 'Todavía no hay nada decidido.';
+
+  @override
+  String approvalsHistoryDecidedBy(String who) {
+    return 'decidió $who';
+  }
+
+  @override
+  String get approvalsHistoryOnMachine => 'se respondió en la máquina';
+
+  @override
+  String get approvalStatusPending => 'pendiente';
+
+  @override
+  String get approvalStatusDeciding => 'aplicando';
+
+  @override
+  String get approvalStatusApproved => 'aprobada';
+
+  @override
+  String get approvalStatusDenied => 'denegada';
+
+  @override
+  String get approvalStatusFailed => 'falló';
+
+  @override
+  String get approvalStatusResolvedElsewhere => 'resuelta en la máquina';
+
+  @override
+  String get approvalsToastView => 'Ver';
+
+  @override
+  String get approvalsToastDismiss => 'Cerrar';
+
+  @override
+  String approvalsNotificationTitle(String kind, String project) {
+    return 'Keel · $kind en #$project';
+  }
+
+  @override
+  String approvalsNotificationTitleMachine(String kind, String machine) {
+    return 'Keel · $kind en $machine';
+  }
+
+  @override
+  String get dockToolKeel => 'Aprobaciones de Keel';
+
+  @override
+  String get approvalRulesIntro =>
+      'Las sesiones de esta máquina con «Aceptar todo» encendido desde la app de Keel: sus permisos se aprueban solos mientras siguen abiertas.';
+
+  @override
+  String get approvalRulesEmpty =>
+      'Ninguna sesión de esta máquina tiene «Aceptar todo» encendido.';
+
+  @override
+  String get approvalRulesNodeOff =>
+      '«Aceptar todo» vive en el nodo, y esta máquina no está conectada como nodo. Conéctala en «Esta máquina».';
+
+  @override
+  String get threadChangesTitle => 'Cambios de este paso';
+
+  @override
+  String threadChangesFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadDiffFolded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count líneas sin cambios',
+      one: '1 línea sin cambios',
+    );
+    return '… $_temp0 · mostrar';
+  }
+
+  @override
+  String get threadImpactTitle => 'Dónde impacta';
+
+  @override
+  String get threadImpactSubtitle =>
+      'del archivo cambiado a quien lo usa y a los tests';
+
+  @override
+  String get threadImpactSource => 'desde las búsquedas y los tests del paso';
+
+  @override
+  String threadImpactChanged(String detail) {
+    return 'cambiado · $detail';
+  }
+
+  @override
+  String get threadImpactChangedPlain => 'cambiado';
+
+  @override
+  String threadImpactTestDetail(String label, String detail) {
+    return '$label · $detail';
+  }
+
+  @override
+  String get threadImpactLegendChanged => 'cambiado / pasa';
+
+  @override
+  String get threadImpactLegendFails => 'falla';
+
+  @override
+  String get threadImpactLegendUses => 'lo usa, sin cambios';
+
+  @override
+  String get threadImpactLegendFailPath =>
+      '— — la línea roja es por dónde llega la falla';
+
+  @override
+  String get threadCoverageTitle => 'Cobertura del cambio';
+
+  @override
+  String threadCoverageResolved(int resolved, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total áreas resueltas',
+      one: '1 área resuelta',
+    );
+    return '$resolved de $_temp0';
+  }
+
+  @override
+  String threadCoverageNotApplicable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count no aplican',
+      one: '1 no aplica',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadCoverageAreaModel => 'Modelo';
+
+  @override
+  String get threadCoverageAreaSerialization => 'Serialización';
+
+  @override
+  String get threadCoverageAreaPersistence => 'Persistencia';
+
+  @override
+  String get threadCoverageAreaDataMigration => 'Migración de datos';
+
+  @override
+  String get threadCoverageAreaCallers => 'Quien lo usa';
+
+  @override
+  String get threadCoverageAreaCompatibility => 'Compatibilidad';
+
+  @override
+  String get threadCoverageAreaTests => 'Tests';
+
+  @override
+  String get threadCoverageAreaUi => 'UI';
+
+  @override
+  String get threadCoverageStatusSatisfied => '✓ resuelto';
+
+  @override
+  String get threadCoverageStatusPending => '○ pendiente';
+
+  @override
+  String get threadCoverageStatusNotApplicable => '— no aplica';
+
+  @override
+  String get threadUsageTitle => 'Uso de la sesión';
+
+  @override
+  String get threadUsageSubtitle => 'contexto y tiempo por agente';
+
+  @override
+  String threadUsageShareTime(int percent, String duration) {
+    return '$percent % · $duration';
+  }
+
+  @override
+  String threadUsageSubagents(String label) {
+    return '↳ $label';
+  }
+
+  @override
+  String threadDurationSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String threadDurationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String threadTokensCount(int count) {
+    return '$count tok';
+  }
+
+  @override
+  String threadTokensThousands(int count) {
+    return '$count k tok';
+  }
+
+  @override
+  String threadTokensMillions(String count) {
+    return '$count M tok';
+  }
+
+  @override
+  String threadVerdictByline(String author, String time) {
+    return ' · $author · $time';
+  }
+
+  @override
+  String threadVerdictCheckOk(String label) {
+    return '✓ $label';
+  }
+
+  @override
+  String threadVerdictCheckFailed(String label) {
+    return '✗ $label';
+  }
+
+  @override
+  String threadVerdictCheckPending(String label) {
+    return '○ $label';
+  }
+
+  @override
+  String get threadVerdictNext => 'Seguir';
+
+  @override
+  String get threadVerdictEvidence => 'Ver evidencia';
+
+  @override
+  String mermaidRenderFailed(String error) {
+    return 'No se pudo dibujar el diagrama ($error)';
+  }
+
+  @override
+  String get reportFenceAgent => 'Agente';
+
+  @override
+  String get reportFenceDone => 'Trabajo completado';
+
+  @override
+  String get reportFenceStation => 'Proyecto';
+
+  @override
+  String get reportFencePlan => 'Plan';
+
+  @override
+  String get reportFenceProject => 'Proyecto';
+
+  @override
+  String get reportFenceRule => 'Regla';
+
+  @override
+  String get reportFenceSkill => 'Skill';
+
+  @override
+  String get reportFenceWorkflow => 'Workflow';
+
+  @override
+  String get reportFieldEmpty => 'Sin definir';
+
+  @override
+  String get reportFieldAgents => 'Agentes';
+
+  @override
+  String get reportFieldCapabilities => 'Capacidades';
+
+  @override
+  String get reportFieldFolder => 'Directorio de trabajo';
+
+  @override
+  String get reportFieldKnowledge => 'Conocimiento';
+
+  @override
+  String get reportFieldContent => 'Contenido';
+
+  @override
+  String get reportFieldWhen => 'Cuándo se aplica';
+
+  @override
+  String get reportFieldGates => 'Gates de calidad';
+
+  @override
+  String get reportFieldGlobal => 'Global';
+
+  @override
+  String get reportFieldHandle => 'Handle';
+
+  @override
+  String get reportFieldInstructions => 'Instrucciones';
+
+  @override
+  String get reportFieldMcps => 'MCPs';
+
+  @override
+  String get reportFieldName => 'Nombre';
+
+  @override
+  String get reportFieldPurpose => 'Propósito';
+
+  @override
+  String get reportFieldPoints => 'Puntos';
+
+  @override
+  String get reportFieldRules => 'Reglas';
+
+  @override
+  String get reportFieldOwner => 'Responsable';
+
+  @override
+  String get reportFieldRole => 'Rol';
+
+  @override
+  String get reportFieldSkills => 'Skills';
+
+  @override
+  String get reportFieldType => 'Tipo';
+
+  @override
+  String get reportFieldTools => 'Herramientas';
+
+  @override
+  String get reportFieldWorkflows => 'Workflows';
+
+  @override
+  String get reportFieldHooks => 'Hooks';
+
+  @override
+  String get reportFieldMaintained => 'Mantenido';
+
+  @override
+  String get reportFieldProvider => 'Proveedor';
+
+  @override
+  String get reportFieldModel => 'Modelo';
+
+  @override
+  String get reportFieldEffort => 'Esfuerzo';
+
+  @override
+  String get reportFieldBuilder => 'Constructor';
+
+  @override
+  String get reportFieldBuildsRoadmap => 'Construye roadmap';
+
+  @override
+  String get threadTabThread => 'Hilo';
+
+  @override
+  String get threadTabChanges => 'Cambios';
+
+  @override
+  String get threadTabTools => 'Herramientas';
+
+  @override
+  String get threadTabUsage => 'Uso';
+
+  @override
+  String threadTabCount(String label, int count) {
+    return '$label · $count';
+  }
+
+  @override
+  String threadHeaderWorkflow(String name) {
+    return 'workflow $name';
+  }
+
+  @override
+  String threadHeaderStep(int current, int total) {
+    return 'paso $current de $total';
+  }
+
+  @override
+  String threadContextTooltip(String used, String total) {
+    return 'Contexto: $used de $total tokens';
+  }
+
+  @override
+  String get threadCrewOwner => 'dueño';
+
+  @override
+  String threadCrewFilter(String name) {
+    return 'Mostrar solo lo de $name';
+  }
+
+  @override
+  String threadStepDone(String duration) {
+    return '✓ $duration';
+  }
+
+  @override
+  String threadStepRunning(String duration) {
+    return '● en curso · $duration';
+  }
+
+  @override
+  String get threadStepPending => 'pendiente';
+
+  @override
+  String threadStepFailed(String duration) {
+    return '✗ falló · $duration';
+  }
+
+  @override
+  String threadToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count herramientas',
+      one: '1 herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadSubagentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subagentes',
+      one: '1 subagente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadToolsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count herramientas más',
+      one: '+1 herramienta más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadToolsShowAll(int count) {
+    return 'ver las $count';
+  }
+
+  @override
+  String get threadToolsFold => 'plegar';
+
+  @override
+  String get threadToolTagMcp => 'MCP';
+
+  @override
+  String get threadToolTagSkill => 'skill';
+
+  @override
+  String get threadToolRunning => '…';
+
+  @override
+  String threadToolOk(String summary) {
+    return '✓ $summary';
+  }
+
+  @override
+  String get threadToolOkPlain => '✓';
+
+  @override
+  String threadToolError(String summary) {
+    return '✗ $summary';
+  }
+
+  @override
+  String get threadToolErrorPlain => '✗';
+
+  @override
+  String threadToolMillis(int count) {
+    return '$count ms';
+  }
+
+  @override
+  String threadToolSeconds(String value) {
+    return '$value s';
+  }
+
+  @override
+  String get threadToolCategoryInternal => 'Internas';
+
+  @override
+  String get threadToolCategorySkill => 'Skills';
+
+  @override
+  String get threadToolCategoryMcp => 'MCP';
+
+  @override
+  String get threadToolCategoryKeel => 'Keel';
+
+  @override
+  String get threadToolPanelName => 'Herramienta';
+
+  @override
+  String get threadToolPanelTarget => 'Sobre qué';
+
+  @override
+  String get threadToolPanelResult => 'Resultado';
+
+  @override
+  String get threadToolPanelNoResult => 'Sin resultado reportado.';
+
+  @override
+  String get threadToolPanelStatus => 'Estado';
+
+  @override
+  String get threadToolPanelDuration => 'Duración';
+
+  @override
+  String get threadToolPanelStarted => 'Empezó';
+
+  @override
+  String get threadToolStatusRunning => 'corriendo';
+
+  @override
+  String get threadToolStatusOk => 'terminó bien';
+
+  @override
+  String get threadToolStatusError => 'falló';
+
+  @override
+  String threadSubagentTitle(String type) {
+    return 'Subagente $type';
+  }
+
+  @override
+  String get threadSubagentParallel => 'en paralelo';
+
+  @override
+  String threadSubagentAsk(String ask) {
+    return '«$ask»';
+  }
+
+  @override
+  String threadSubagentShowTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '▸ ver sus $count herramientas',
+      one: '▸ ver su herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadSubagentShowAll => '▸ ver todo';
+
+  @override
+  String get threadSubagentFold => '▾ plegar';
+
+  @override
+  String get threadMessageChangesTitle => 'Cambios de este mensaje';
+
+  @override
+  String get threadSessionChangesTitle => 'Cambios de la sesión';
+
+  @override
+  String get threadChangesEmpty => 'Esta sesión todavía no cambió archivos.';
+
+  @override
+  String get threadToolsEmpty => 'Todavía no se usó ninguna herramienta.';
+
+  @override
+  String get threadUsageEmpty => 'Todavía no hay uso medido.';
+
+  @override
+  String threadVerdictNextTo(String step) {
+    return 'Seguir: $step';
+  }
+
+  @override
+  String get automodeNewWatcher => 'Nueva escucha';
+
+  @override
+  String markdownTableRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filas',
+      one: '1 fila',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get verificationTitle => 'Verificación';
+
+  @override
+  String verificationSummaryOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hechas',
+      one: '1 hecha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verificationSummaryFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fallaron',
+      one: '1 falló',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verificationSummaryPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verificationSummaryNotDone(int count) {
+    return '$count sin hacer';
+  }
+
+  @override
+  String get verificationPillOk => 'pasa';
+
+  @override
+  String get verificationPillFailed => 'falla';
+
+  @override
+  String get verificationPillPending => 'pendiente';
+
+  @override
+  String get verificationPillNotDone => 'sin hacer';
+
+  @override
+  String get counterfactualsTitle => 'Contrafactuales';
+
+  @override
+  String counterfactualsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get counterfactualsAllRestored => 'todos restaurados';
+
+  @override
+  String counterfactualsNotRestored(int count) {
+    return '$count sin restaurar';
+  }
+
+  @override
+  String get counterfactualBreaks => 'rompe';
+
+  @override
+  String get counterfactualWhy => 'por qué';
+
+  @override
+  String get counterfactualUncaught => 'ningún test lo detecta';
+
+  @override
+  String get testRunRunningTitle => 'Corriendo tests';
+
+  @override
+  String testRunPassedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasan',
+      one: '1 pasa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testRunFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fallan',
+      one: '1 falla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testRunRunningCount(int count) {
+    return '$count corriendo';
+  }
+
+  @override
+  String testRunQueuedCount(int count) {
+    return '$count en cola';
+  }
+
+  @override
+  String testRunSkippedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omitidos',
+      one: '1 omitido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testRunFailedOfTotal(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'fallan',
+      one: 'falla',
+    );
+    return '$_temp0 de $total';
+  }
+
+  @override
+  String testRunPassedWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'pasan',
+      one: 'pasa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get testRunFilterAll => 'Todos';
+
+  @override
+  String testRunFilterFailed(int count) {
+    return 'Fallan $count';
+  }
+
+  @override
+  String testRunFilterPassed(int count) {
+    return 'Pasan $count';
+  }
+
+  @override
+  String testRunMoreFiles(int count) {
+    return '+ $count archivos más · se abren solos los que fallan';
+  }
+
+  @override
+  String testRunMoreTests(int count) {
+    return '+ $count tests más';
+  }
+
+  @override
+  String get testRunTestRunning => 'corriendo';
+
+  @override
+  String get testRunCopyFailure => 'Copiar el fallo';
+
+  @override
+  String get testRunCopied => 'Copiado';
+
+  @override
+  String get testRunEmpty => 'Esperando los primeros tests…';
+
+  @override
+  String get testRunFilterEmpty => 'Ningún test con este filtro';
+
+  @override
+  String testRunDurationMs(int count) {
+    return '$count ms';
+  }
+
+  @override
+  String testRunDurationSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String testRunFileProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String threadImpactMoreFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count archivos más',
+      one: '+1 archivo más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadImpactUsesReads => 'lo lee · sin cambios';
+
+  @override
+  String get threadAskLine => 'preguntar';
+
+  @override
+  String threadAskLineNumber(int number) {
+    return 'línea $number';
+  }
+
+  @override
+  String get threadAskLineSend => 'Preguntar';
+
+  @override
+  String planTaskVersion(int version) {
+    return ' · v$version';
+  }
+
+  @override
+  String get planStatusDone => 'hecha';
+
+  @override
+  String get planStatusRunning => 'en curso';
+
+  @override
+  String get planStatusPending => 'pendiente';
+
+  @override
+  String get planStatusFailed => 'falló';
+
+  @override
+  String get planStatusDiscarded => 'descartada';
+
+  @override
+  String get planDetailTicket => 'Ticket';
+
+  @override
+  String get planDetailOwner => 'Responsable';
+
+  @override
+  String get planDetailStep => 'Paso del flujo';
+
+  @override
+  String get planDetailStarted => 'Empezó';
+
+  @override
+  String get planDetailUses => 'Usa';
+
+  @override
+  String get planDetailLastSaid => 'Lo último que dijo';
+
+  @override
+  String planDetailStepOf(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get planTicketOpenLinear => 'abrir en Linear ↗';
+
+  @override
+  String get planTicketOpenGithub => 'abrir en GitHub ↗';
+
+  @override
+  String get planClosedComplete => 'plan completo';
+
+  @override
+  String planClosedDiscarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'plan cerrado · $count descartadas',
+      one: 'plan cerrado · 1 descartada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planActionMenu => '⋯ descartar';
+
+  @override
+  String get planActionDiscard => 'Descartar esta tarea';
+
+  @override
+  String get planActionComplete => '✓ Marcar como completa';
+
+  @override
+  String get planActionGoToStep => 'Ir al paso en el hilo';
+
+  @override
+  String testRunRowRunning(String clock) {
+    return '● corriendo · $clock';
+  }
+
+  @override
+  String testRunRowFailed(int count, String clock) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fallan',
+      one: '1 falla',
+    );
+    return '✗ $_temp0 · $clock';
+  }
+
+  @override
+  String testRunRowPassed(int count, String clock) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasan',
+      one: '1 pasa',
+    );
+    return '✓ $_temp0 · $clock';
+  }
+
+  @override
+  String referencePeekLine(int line) {
+    return 'línea $line';
+  }
+
+  @override
+  String referencePeekLines(int from, int to) {
+    return 'líneas $from–$to';
+  }
+
+  @override
+  String referencePeekRepo(String name) {
+    return 'en el repo de #$name';
+  }
+
+  @override
+  String get referencePeekAsItIsNow => 'como está ahora';
+
+  @override
+  String referencePeekSessionChange(String change) {
+    return 'el cambio de esta sesión en esta línea: $change';
+  }
+
+  @override
+  String referencePeekMessageChange(String change) {
+    return 'el cambio de este mensaje en esta línea: $change';
+  }
+
+  @override
+  String get referencePeekChangeNone => 'ninguno';
+
+  @override
+  String get referencePeekChangeAdded => 'la agregó';
+
+  @override
+  String get referencePeekChangeChanged => 'la cambió';
+
+  @override
+  String get referencePeekCopy => '⧉ copiar';
+
+  @override
+  String get referencePeekCopied => '✓ copiado';
+
+  @override
+  String get referencePeekWholeFile => 'todo el archivo';
+
+  @override
+  String get referencePeekClose => 'Cerrar';
+
+  @override
+  String referencePeekLinesBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count líneas antes',
+      one: '1 línea antes',
+    );
+    return '$_temp0 · mostrar';
+  }
+
+  @override
+  String referencePeekLinesAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count líneas después',
+      one: '1 línea después',
+    );
+    return '$_temp0 · mostrar';
+  }
+
+  @override
+  String referencePeekMatches(int count) {
+    return '$count coincidencias · elige una';
+  }
+
+  @override
+  String referencePeekEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingReadyTitle(String title) {
+    return '$title · listo para revisar';
+  }
+
+  @override
+  String closingNoGoTitle(String title) {
+    return '$title · NO-GO · sin entregar';
+  }
+
+  @override
+  String closingBlockedTitle(String title) {
+    return '$title · bloqueada · sin entregar';
+  }
+
+  @override
+  String closingAgents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingPullRequest(int number) {
+    return 'PR #$number';
+  }
+
+  @override
+  String get closingNoPullRequest => 'sin PR';
+
+  @override
+  String closingStoppedAt(String step) {
+    return 'se frenó en «$step»';
+  }
+
+  @override
+  String get closingConfidence => 'confianza';
+
+  @override
+  String get closingOpenPr => 'Abrir PR';
+
+  @override
+  String get closingRetry => 'Volver a implementar';
+
+  @override
+  String get closingCopySummary => '⧉ copiar resumen';
+
+  @override
+  String get closingCopied => '✓ copiado';
+
+  @override
+  String get closingDoneTitle => 'QUÉ SE HIZO Y POR QUÉ';
+
+  @override
+  String get closingKeptTitle => 'LO QUE SÍ QUEDÓ';
+
+  @override
+  String get closingNotDoneTitle => 'QUÉ NO Y POR QUÉ';
+
+  @override
+  String get closingNotDoneBlockedTitle => 'QUÉ NO SE HIZO Y POR QUÉ';
+
+  @override
+  String get closingBlockersTitle => 'QUÉ LO FRENÓ';
+
+  @override
+  String get closingTestsTitle => 'TESTS';
+
+  @override
+  String get closingConfidenceTitle => 'CONFIANZA · CÓMO SE CALCULA';
+
+  @override
+  String get closingConfidenceNote =>
+      'Cada factor pesa lo mismo entre los que aplican; lo que no se probó baja la confianza en vez de ignorarse.';
+
+  @override
+  String get closingTouchedTitle => 'DÓNDE TOCÓ';
+
+  @override
+  String get closingTouchedBrokeTitle => 'DÓNDE TOCÓ · Y DÓNDE SE ROMPIÓ';
+
+  @override
+  String get closingContextTitle => 'LO QUE SE TUVO EN CUENTA';
+
+  @override
+  String get closingFactorTests => 'Tests del cambio';
+
+  @override
+  String get closingFactorCoverage => 'Cobertura de áreas';
+
+  @override
+  String get closingFactorAudit => 'Auditoría';
+
+  @override
+  String get closingFactorMutations => 'Mutaciones';
+
+  @override
+  String get closingFactorDevice => 'En dispositivo';
+
+  @override
+  String get closingDelivery => 'Entrega (PR)';
+
+  @override
+  String get closingDeliveryNoGo => 'la auditoría dio NO-GO; no se abre PR';
+
+  @override
+  String get closingDeliveryBlocked => 'el caso quedó bloqueado; no se abre PR';
+
+  @override
+  String closingFailedTests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tests fallan',
+      one: '1 test falla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingTodo(String todo) {
+    return '→ qué hacer: $todo';
+  }
+
+  @override
+  String closingKpiFailing(int total) {
+    return 'fallan de $total';
+  }
+
+  @override
+  String get closingKpiPassing => 'todos pasan';
+
+  @override
+  String get closingKpiMutations => 'mutaciones detectadas';
+
+  @override
+  String closingTestedBehaviours(String list) {
+    return 'Qué prueban: $list.';
+  }
+
+  @override
+  String closingTouchProduction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos de producción',
+      one: '1 archivo de producción',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingTouchTests(int count) {
+    return '$count de test';
+  }
+
+  @override
+  String closingTouchOutOfScope(String files) {
+    return 'fuera del ticket: $files';
+  }
+
+  @override
+  String get closingFailPathLegend =>
+      'la línea roja es por dónde llega la falla';
+
+  @override
+  String get closingContextAgents => 'Agentes';
+
+  @override
+  String get closingContextSkills => 'Skills';
+
+  @override
+  String get closingContextRules => 'Reglas';
+
+  @override
+  String get closingContextDocuments => 'Documentación';
+
+  @override
+  String get closingContextTools => 'Herramientas';
+
+  @override
+  String closingSubagents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subagentes',
+      one: '1 subagente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingKnowledgeBase(String name) {
+    return 'base de saber: $name';
+  }
+
+  @override
+  String get closingToolMcp => 'MCP';
+
+  @override
+  String get closingToolKeel => 'Keel';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -7232,4 +9916,2688 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get automodeAllOpenStates => 'Todos los abiertos';
+
+  @override
+  String get automodeEdit => 'Editar';
+
+  @override
+  String get automodeLabelsMatchAll =>
+      'Debe tener todos los labels (si no, alcanza con uno)';
+
+  @override
+  String get catalogFilterAll => 'Todos';
+
+  @override
+  String get catalogFilterE2e => 'Con e2e';
+
+  @override
+  String get catalogFilterLocked => 'Bloqueados';
+
+  @override
+  String catalogCount(int shown, int total) {
+    return '$shown de $total';
+  }
+
+  @override
+  String catalogSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasos',
+      one: '1 paso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogSkills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skills',
+      one: '1 skill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogResponsible => 'Responsable';
+
+  @override
+  String get catalogStepsLabel => 'Pasos';
+
+  @override
+  String get catalogSkillsLabel => 'Skills';
+
+  @override
+  String get catalogRulesLabel => 'Reglas';
+
+  @override
+  String get catalogGatesLabel => 'Compuertas';
+
+  @override
+  String catalogNoResultsTitle(String query) {
+    return 'Nada coincide con «$query»';
+  }
+
+  @override
+  String get catalogNoResultsBody =>
+      'Busca en el nombre, la descripción y lo que tiene asignado. Borra la búsqueda o cambia el filtro.';
+
+  @override
+  String get catalogEmptyBody => 'Crea el primero con +, o importa un paquete.';
+
+  @override
+  String get catalogLock => 'Bloquear';
+
+  @override
+  String get catalogUnlock => 'Desbloquear';
+
+  @override
+  String get catalogSearchWorkflows => 'Buscar por nombre, skill o descripción';
+
+  @override
+  String get workflowAnyMember => 'cualquier miembro';
+
+  @override
+  String get workflowDeleteTitle => 'Eliminar workflow';
+
+  @override
+  String workflowDeleteBody(String name) {
+    return 'Se eliminará el workflow «$name» y se limpiarán sus asignaciones, default, overrides y referencias de sesión en todos los proyectos. El historial y los casos ya materializados se conservan.';
+  }
+
+  @override
+  String get workflowKindGeneral => 'General';
+
+  @override
+  String get workflowKindBug => 'Bug';
+
+  @override
+  String get workflowKindRoadmap => 'Formato de tareas';
+
+  @override
+  String get workflowGateAnalysis => 'Análisis limpio';
+
+  @override
+  String get workflowGateFocusedTests => 'Tests enfocados';
+
+  @override
+  String get workflowGateCompatibility => 'Compatibilidad';
+
+  @override
+  String get workflowGateRegression => 'Regresión';
+
+  @override
+  String get agentSearchHint => 'Buscar por nombre, rol, skill o regla';
+
+  @override
+  String agentRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reglas',
+      one: '1 regla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agentRoleLabel => 'Rol';
+
+  @override
+  String get agentModelLabel => 'Modelo';
+
+  @override
+  String agentModelEffort(String model, String effort) {
+    return '$model · esfuerzo $effort';
+  }
+
+  @override
+  String get skillSearchHint => 'Buscar por nombre o descripción';
+
+  @override
+  String get skillFilterAll => 'Todas';
+
+  @override
+  String get skillFilterGlobal => 'Globales';
+
+  @override
+  String get skillFilterUnused => 'Sin uso';
+
+  @override
+  String get skillFilterLocked => 'Bloqueadas';
+
+  @override
+  String skillAgentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skillWorkflowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workflows',
+      one: '1 workflow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillUnused => 'sin uso';
+
+  @override
+  String get skillGlobalTooltip => 'Global: la reciben todos los agentes';
+
+  @override
+  String get skillUsedByLabel => 'La usan';
+
+  @override
+  String get skillInWorkflowsLabel => 'En workflows';
+
+  @override
+  String get skillDeleteTitle => 'Eliminar skill';
+
+  @override
+  String skillDeleteBody(String name) {
+    return 'Se eliminará la skill «$name». Los agentes que la tenían asignada dejarán de recibir sus instrucciones.';
+  }
+
+  @override
+  String get ruleSearchHint => 'Buscar por nombre o contenido';
+
+  @override
+  String get ruleFilterAll => 'Todas';
+
+  @override
+  String get ruleFilterWithHook => 'Con hook';
+
+  @override
+  String get ruleFilterLocked => 'Bloqueadas';
+
+  @override
+  String ruleAgentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleHook => 'hook';
+
+  @override
+  String get ruleEnforcedByLabel => 'La cumple';
+
+  @override
+  String ruleEnforcedByHook(String name) {
+    return '✓ hook $name';
+  }
+
+  @override
+  String ruleHookWhere(String event, String matcher) {
+    return '($event en $matcher)';
+  }
+
+  @override
+  String get ruleHeldByLabel => 'La tienen';
+
+  @override
+  String get ruleDeleteTitle => 'Eliminar regla';
+
+  @override
+  String ruleDeleteBody(String name) {
+    return 'Se eliminará la regla «$name». Los agentes que la tenían asignada dejarán de recibir sus instrucciones.';
+  }
+
+  @override
+  String get hookSearchHint => 'Buscar por nombre, evento o comando';
+
+  @override
+  String get hookFilterActive => 'Activos';
+
+  @override
+  String get hookFilterPaused => 'Pausados';
+
+  @override
+  String get hookFilterGlobal => 'Globales';
+
+  @override
+  String hookOnMatcher(String matcher) {
+    return 'en $matcher';
+  }
+
+  @override
+  String get hookOnlyClaude => 'solo Claude';
+
+  @override
+  String get hookPaused => 'pausado';
+
+  @override
+  String hookEnforces(String rules) {
+    return 'cumple $rules';
+  }
+
+  @override
+  String hookAgentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hookProjectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count proyectos',
+      one: '1 proyecto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hookAgentsAndProjects(String agents, String projects) {
+    return '$agents y $projects';
+  }
+
+  @override
+  String get hookUnassigned => 'sin asignar';
+
+  @override
+  String get hookEventLabel => 'Evento';
+
+  @override
+  String get hookCommandLabel => 'Comando';
+
+  @override
+  String get hookEnforcesLabel => 'Hace cumplir';
+
+  @override
+  String get hookScopeLabel => 'Alcance';
+
+  @override
+  String hookEventWhen(String event, String matcher) {
+    return '$event, cuando la tool coincide con $matcher';
+  }
+
+  @override
+  String hookRunsTool(String name) {
+    return 'la tool $name';
+  }
+
+  @override
+  String get hookScopeGlobal => 'global (todos los agentes)';
+
+  @override
+  String get hookPause => 'Pausar';
+
+  @override
+  String get hookResume => 'Activar';
+
+  @override
+  String get hookDeleteTitle => 'Eliminar hook';
+
+  @override
+  String hookDeleteBodyUnassigned(String name) {
+    return 'Se eliminará el hook «$name». No lo tiene asignado nadie.';
+  }
+
+  @override
+  String hookDeleteBodyAssigned(String name, String attached) {
+    return 'Se eliminará el hook «$name» y se quitará de $attached. Eso que dejaba de pasar, vuelve a poder pasar.';
+  }
+
+  @override
+  String get toolSearchHint => 'Buscar por nombre o descripción';
+
+  @override
+  String get toolFilterAll => 'Todas';
+
+  @override
+  String get toolFilterLocked => 'Bloqueadas';
+
+  @override
+  String get toolRuntimeLabel => 'Runtime';
+
+  @override
+  String get toolCodeLabel => 'Código';
+
+  @override
+  String get toolSecretsLabel => 'Secrets';
+
+  @override
+  String get toolUsedByLabel => 'La usan';
+
+  @override
+  String get toolInHooksLabel => 'En hooks';
+
+  @override
+  String get toolDeleteTitle => 'Eliminar tool';
+
+  @override
+  String toolDeleteBody(String name) {
+    return 'Se eliminará la tool «$name». Los agentes que la tenían asignada dejarán de poder ejecutarla.';
+  }
+
+  @override
+  String ruleHookEvent(String event) {
+    return '($event)';
+  }
+
+  @override
+  String get ruleEmptyBody => 'Crea la primera con +.';
+
+  @override
+  String get toolEmptyBody => 'Crea la primera con +.';
+
+  @override
+  String get elapsedNow => 'recién';
+
+  @override
+  String elapsedMinutes(int count) {
+    return 'hace $count min';
+  }
+
+  @override
+  String elapsedHours(int count) {
+    return 'hace $count h';
+  }
+
+  @override
+  String elapsedDays(int count) {
+    return 'hace $count d';
+  }
+
+  @override
+  String get mcpSearchHint => 'Buscar integraciones';
+
+  @override
+  String get mcpFilterAll => 'Todas';
+
+  @override
+  String get mcpFilterInstalled => 'Instaladas';
+
+  @override
+  String get mcpFilterAvailable => 'Disponibles';
+
+  @override
+  String get mcpFilterFailing => 'Con error';
+
+  @override
+  String get mcpCatalogDisclaimer =>
+      'Las fichas del catálogo son una comodidad, no una promesa: los comandos y las URLs de los servidores de terceros cambian sin avisar. Cada una lleva su documentación oficial y todo queda editable; si quedó vieja, pega la configuración del servidor y esa gana.';
+
+  @override
+  String get mcpPasteConfig => 'Pegar config';
+
+  @override
+  String get mcpRegisterByHand => 'Registrar a mano';
+
+  @override
+  String mcpGroupInstalled(int count) {
+    return 'Instaladas · $count';
+  }
+
+  @override
+  String mcpGroupAvailable(String category) {
+    return 'Disponibles · $category';
+  }
+
+  @override
+  String get mcpNothingInstalled =>
+      'Todavía ninguna. Elige una de abajo, o pega la configuración que publique el servidor que quieras usar.';
+
+  @override
+  String mcpUsers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+      zero: 'sin asignar a ningún agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mcpProbing => 'probando…';
+
+  @override
+  String get mcpProbeNever => 'sin probar';
+
+  @override
+  String mcpProbeOk(String ago) {
+    return 'respondió $ago';
+  }
+
+  @override
+  String mcpProbeFailed(String error) {
+    return 'no responde: $error';
+  }
+
+  @override
+  String mcpProbeOkDetail(int count, String ago) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tools',
+      one: '1 tool',
+    );
+    return 'responde · $_temp0 · $ago';
+  }
+
+  @override
+  String get mcpTransportLabel => 'Transporte';
+
+  @override
+  String get mcpStatusLabel => 'Estado';
+
+  @override
+  String get mcpToolsLabel => 'Tools';
+
+  @override
+  String get mcpUsedByLabel => 'La usan';
+
+  @override
+  String get mcpCredentialsLabel => 'Credenciales';
+
+  @override
+  String get mcpConfigLabel => 'Configuración';
+
+  @override
+  String get mcpDocsLabel => 'Documentación';
+
+  @override
+  String get mcpAuthNone => 'sin credencial';
+
+  @override
+  String get mcpAuthToken => 'token';
+
+  @override
+  String get mcpAuthOauth => 'OAuth';
+
+  @override
+  String get mcpAuthFile => 'autorizar';
+
+  @override
+  String get mcpCategoryWork => 'Trabajo y equipo';
+
+  @override
+  String get mcpCategoryData => 'Datos y nube';
+
+  @override
+  String get mcpCategoryCode => 'Código y documentación';
+
+  @override
+  String get mcpCategoryBrowser => 'Navegador y diseño';
+
+  @override
+  String get secretsSearchHint => 'Buscar secrets';
+
+  @override
+  String get secretsFilterPending => 'Pendientes';
+
+  @override
+  String get secretsFilterProviders => 'Proveedores LLM';
+
+  @override
+  String get secretsGroupProviders => 'Proveedores LLM';
+
+  @override
+  String get secretsGroupOthers => 'Otros';
+
+  @override
+  String secretsCount(int shown, int total, int pending) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pending,
+      locale: localeName,
+      other: ' · $pending pendientes',
+      one: ' · 1 pendiente',
+      zero: '',
+    );
+    return '$shown de $total$_temp0';
+  }
+
+  @override
+  String get secretsPending => 'pendiente';
+
+  @override
+  String get secretsPendingHint =>
+      'Sin valor: no se inyecta hasta que lo cargues';
+
+  @override
+  String get secretsLoaded => 'cargado';
+
+  @override
+  String get secretsLoadValue => 'Cargar valor';
+
+  @override
+  String get projectsSearchHint => 'Buscar proyectos';
+
+  @override
+  String get projectsFilterRunning => 'Con sesión en curso';
+
+  @override
+  String get projectsEmptyBody => 'Crea el primero con +.';
+
+  @override
+  String get projectsReadOnly => 'solo lectura';
+
+  @override
+  String projectsAgents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectsSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sesiones',
+      one: '1 sesión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectsRunning => 'sesión en curso';
+
+  @override
+  String get projectsPathLabel => 'Ruta';
+
+  @override
+  String get projectsRepoLabel => 'Repo';
+
+  @override
+  String get projectsWorkflowsLabel => 'Workflows';
+
+  @override
+  String get projectsHooksLabel => 'Hooks';
+
+  @override
+  String get projectsKnowledgeLabel => 'Bases de saber';
+
+  @override
+  String get boardsSearchHint => 'Buscar tableros';
+
+  @override
+  String get boardsFilterFailing => 'Con error';
+
+  @override
+  String boardsGroup(String project, int count) {
+    return '#$project · $count';
+  }
+
+  @override
+  String get boardsRunsCommands => 'Corre comandos en tu máquina, no solo HTTP';
+
+  @override
+  String boardsFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count campos',
+      one: '1 campo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardsActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acciones',
+      one: '1 acción',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardsNoRuns => 'sin corridas';
+
+  @override
+  String get boardsLastRun => 'última corrida';
+
+  @override
+  String get boardsRunOk => 'OK';
+
+  @override
+  String get boardsRunFailed => 'con error';
+
+  @override
+  String get boardsFieldsLabel => 'Campos';
+
+  @override
+  String get boardsActionsLabel => 'Acciones';
+
+  @override
+  String get boardsRunsLabel => 'Últimas corridas';
+
+  @override
+  String boardsRunsSummary(int total, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '1',
+      zero: 'sin corridas',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other: ' · $failed con error',
+      one: ' · 1 con error',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get requirementsSearchHint => 'Buscar requerimientos';
+
+  @override
+  String get requirementsFilterOpen => 'Abiertos';
+
+  @override
+  String get requirementsFilterAnswered => 'Respondidos';
+
+  @override
+  String get requirementsFilterClosed => 'Cerrados';
+
+  @override
+  String get requirementsEmptyTitle => 'Todavía no hay requerimientos';
+
+  @override
+  String requirementsRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get requirementsDeletedProject => '(proyecto eliminado)';
+
+  @override
+  String get requirementsFromLabel => 'Pide';
+
+  @override
+  String get requirementsToLabel => 'A';
+
+  @override
+  String get requirementsContextLabel => 'Contexto';
+
+  @override
+  String get requirementsThreadLabel => 'Hilo';
+
+  @override
+  String get requirementsTaskLabel => 'Tarea';
+
+  @override
+  String get requirementsOpenThread => 'Ver el hilo';
+
+  @override
+  String get requirementsNoThread => 'sin mensajes todavía';
+
+  @override
+  String requirementsThreadSummary(int count, String ago) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensajes',
+      one: '1 mensaje',
+    );
+    return '$_temp0 · el último $ago';
+  }
+
+  @override
+  String get requirementsStatusOpen => 'abierto';
+
+  @override
+  String get requirementsStatusTaken => 'tomado';
+
+  @override
+  String get requirementsStatusInProgress => 'en curso';
+
+  @override
+  String get requirementsStatusAnswered => 'respondido';
+
+  @override
+  String get requirementsStatusClosed => 'cerrado';
+
+  @override
+  String get requirementsStatusCancelled => 'cancelado';
+
+  @override
+  String get requirementsStatusExternal => 'externo';
+
+  @override
+  String get locksSearchHint => 'Buscar bloqueados';
+
+  @override
+  String get locksFilterSystem => 'Del sistema';
+
+  @override
+  String locksIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hay $count elementos bloqueados. Un agente que quiera cambiarlos o borrarlos tiene que pedirte permiso primero, diciendo qué va a cambiar y por qué.',
+      one:
+          'Hay 1 elemento bloqueado. Un agente que quiera cambiarlo o borrarlo tiene que pedirte permiso primero, diciendo qué va a cambiar y por qué.',
+      zero:
+          'No bloqueaste nada todavía. Un candado no te frena a ti: frena a las tools — un agente que quiera cambiar o borrar un ítem bloqueado tiene que pedirte permiso primero, diciendo qué va a cambiar y por qué.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String locksGroup(String kind, int count) {
+    return '$kind · $count';
+  }
+
+  @override
+  String locksLockedAgo(String ago) {
+    return 'bloqueado $ago';
+  }
+
+  @override
+  String get locksSystemMeta =>
+      'fijo: es lo que hace que poner o sacar un candado con una tool también pida tu permiso';
+
+  @override
+  String get locksKindSkill => 'Skills';
+
+  @override
+  String get locksKindRule => 'Reglas';
+
+  @override
+  String get locksKindTool => 'Tools';
+
+  @override
+  String get locksKindAgent => 'Agentes';
+
+  @override
+  String get locksKindWorkflow => 'Workflows';
+
+  @override
+  String get locksKindProject => 'Proyectos';
+
+  @override
+  String get locksKindHook => 'Hooks';
+
+  @override
+  String get locksKindMcpServer => 'Integraciones MCP';
+
+  @override
+  String get locksKindKnowledgeBase => 'Bases de saber';
+
+  @override
+  String get locksKindBoard => 'Tableros';
+
+  @override
+  String get locksKindSecret => 'Secrets';
+
+  @override
+  String get locksKindRegistry => 'Registro de candados';
+
+  @override
+  String get knowledgeSearchHint => 'Buscar en las bases';
+
+  @override
+  String get knowledgeSyncAll => 'Actualizar todas las bases';
+
+  @override
+  String get knowledgeEditBase => 'Editar base';
+
+  @override
+  String get knowledgeSyncGit => 'Actualizar (git pull)';
+
+  @override
+  String get knowledgeRescan => 'Releer la carpeta';
+
+  @override
+  String get knowledgeSourceGit => 'Repo git';
+
+  @override
+  String get knowledgeSourceLocal => 'Carpeta local';
+
+  @override
+  String knowledgeDocs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count docs',
+      one: '1 doc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get knowledgeEmpty =>
+      'Todavía no hay bases de saber. Crea una con el botón +: una carpeta que ya tengas en el disco, o un repo git.';
+
+  @override
+  String get knowledgeNoResultsBody =>
+      'Busca en el nombre de las bases y en la ruta de sus documentos. Borra la búsqueda para ver el árbol entero.';
+
+  @override
+  String get knowledgePickDocument =>
+      'Elige un documento del árbol. Estas son tus bases:';
+
+  @override
+  String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSectionJobsApi => 'API de trabajos';
+
+  @override
+  String get settingsSectionChatGpt => 'ChatGPT';
+
+  @override
+  String get settingsSectionLocks => 'Bloqueados';
+
+  @override
+  String get settingsBadgeNoWorker => 'sin worker';
+
+  @override
+  String get settingsChatTextSizeHelp => 'Solo los hilos de conversación.';
+
+  @override
+  String get settingsStatusLabel => 'Estado';
+
+  @override
+  String get settingsTokenLabel => 'Token';
+
+  @override
+  String get settingsJobsApiRunning => 'corriendo';
+
+  @override
+  String get settingsJobsApiStopped => 'apagada';
+
+  @override
+  String get settingsRegenerate => 'Regenerar';
+
+  @override
+  String settingsLockedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos bloqueados',
+      one: '1 elemento bloqueado',
+      zero: 'Nada bloqueado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAboutCommunity => 'Comunidad en Discord';
+
+  @override
+  String get settingsAboutWebsite => 'Sitio web';
+
+  @override
+  String get settingsChatGptOff => 'apagado';
+
+  @override
+  String get settingsChatGptReady => 'listo';
+
+  @override
+  String get settingsChatGptReadyHelp =>
+      'Copia el bloque y pégalo en la configuración de MCP de ChatGPT desktop.';
+
+  @override
+  String get settingsGptMcpMachine => 'Máquina';
+
+  @override
+  String get settingsGptMcpConnection => 'Conexión con ChatGPT';
+
+  @override
+  String get backupAgeNow => 'hace un momento';
+
+  @override
+  String backupAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count minutos',
+      one: 'hace 1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count horas',
+      one: 'hace 1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupAgeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count días',
+      one: 'hace 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupLastAt(String age) {
+    return 'Último respaldo $age';
+  }
+
+  @override
+  String get backupNoneYet => 'Todavía no hay ningún respaldo';
+
+  @override
+  String backupRepoSize(String size) {
+    return 'el repo ocupa $size';
+  }
+
+  @override
+  String get backupWhereLocal => 'solo en esta máquina';
+
+  @override
+  String get backupWhereUnpushed => 'sin subir al remoto';
+
+  @override
+  String get backupWhereRemote => 'subido al remoto';
+
+  @override
+  String get backupAutoNote =>
+      'Los cambios del catálogo se suben solos un rato después; lo demás, cuando aprietas «Respaldar ahora». Cada respaldo reemplaza al anterior.';
+
+  @override
+  String get backupNeedsAttention => 'revisar';
+
+  @override
+  String get backupUpToDate => 'al día';
+
+  @override
+  String get backupNow => 'Respaldar ahora';
+
+  @override
+  String get backupFolderLabel => 'Carpeta del vault';
+
+  @override
+  String get backupRepoLabel => 'Repo';
+
+  @override
+  String get backupRepoHint => 'git@github.com:usuario/keel-vault.git';
+
+  @override
+  String get backupChange => 'Cambiar';
+
+  @override
+  String get backupUseThisFolder => 'Usar esta carpeta';
+
+  @override
+  String get backupWhatGoesInLabel => 'Qué entra';
+
+  @override
+  String get backupWhatGoesIn =>
+      'skills, reglas, hooks, tools, workflows, MCPs, agentes, proyectos, bases de saber y ajustes';
+
+  @override
+  String get backupWhatNeverGoesLabel => 'Qué no entra';
+
+  @override
+  String get backupWhatNeverGoes =>
+      'hilos de chat, sesiones y los valores de los secrets (solo viajan sus nombres)';
+
+  @override
+  String get backupEmptyTitle => 'Todavía no hay carpeta de vault';
+
+  @override
+  String get backupEmptyBody =>
+      'Elige una carpeta para el vault —por ejemplo ~/keel-knowledge-bases, donde ya viven tus bases de saber— o clona el repo de un vault que ya tengas.';
+
+  @override
+  String get backupNotConfigured => 'sin vault';
+
+  @override
+  String get backupChooseFolder => 'Elegir carpeta…';
+
+  @override
+  String get backupRestoreTitle => 'Restaurar';
+
+  @override
+  String get backupRestoreHelp =>
+      'Desde el vault de esta máquina, desde un repo clonado o desde un archivo. Nada se aplica hasta que lo confirmes.';
+
+  @override
+  String get backupRestoreFromVault => 'Desde el vault';
+
+  @override
+  String get backupRestoreFromRepo => 'Clonar un repo…';
+
+  @override
+  String get backupRestoreFromFile => 'Desde un archivo…';
+
+  @override
+  String get backupFileTitle => 'Respaldo en un archivo';
+
+  @override
+  String get backupFileHelp =>
+      'Un solo archivo portable con lo que elijas, para llevarlo a otra máquina tuya. Es el único camino que lleva los VALORES de los secrets, y solo si los pides.';
+
+  @override
+  String get backupPreviewTitle => 'Qué trae y qué pisa';
+
+  @override
+  String backupSectionNothingOverwritten(int count) {
+    return '$count · nada se pisa';
+  }
+
+  @override
+  String backupSectionOverwrites(int count, int overwritten, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      overwritten,
+      locale: localeName,
+      other: '$overwritten pisan lo tuyo',
+      one: '1 pisa lo tuyo',
+    );
+    return '$count · $_temp0: $names';
+  }
+
+  @override
+  String get backupOverwriteWarning =>
+      'Lo marcado en rojo reemplaza lo que tienes en esta máquina. Un secret local que ya tiene valor nunca se pisa.';
+
+  @override
+  String get backupRestoreMarked => 'Restaurar lo marcado';
+
+  @override
+  String get backupNotBrought => 'no se trae';
+
+  @override
+  String get backupSectionTools => 'Tools';
+
+  @override
+  String get backupSectionRequirements => 'Requerimientos';
+
+  @override
+  String get backupSectionLayaForms => 'Formularios de Laya';
+
+  @override
+  String get backupSectionLocks => 'Candados';
+
+  @override
+  String get backupExportIntro =>
+      'Un solo archivo con lo que elijas. Las referencias van por nombre; las rutas de trabajo y las sesiones nunca viajan.';
+
+  @override
+  String get backupExportWhat => 'Qué viaja';
+
+  @override
+  String get backupExportSecretsHelp =>
+      'El archivo los lleva en texto plano. Solo para llevarlos a otra máquina tuya: nunca lo compartas.';
+
+  @override
+  String get backupImportIntro =>
+      'Elige un archivo de respaldo: antes de aplicar nada se muestra qué trae y qué pisaría.';
+
+  @override
+  String get backupFileLabel => 'Archivo';
+
+  @override
+  String get backupNoFileChosen => 'Ninguno elegido';
+
+  @override
+  String get backupChooseFile => 'Elegir archivo…';
+
+  @override
+  String backupFileKnowledgeDocsNote(String summary) {
+    return 'Documentos de saber: $summary. Van con la sección Bases de saber.';
+  }
+
+  @override
+  String backupFileSecretsLine(int count, int withValue) {
+    return '$count · $withValue con valor · crea los que falten y completa solo los pendientes';
+  }
+
+  @override
+  String backupVaultRestoreIntro(String fileName) {
+    return 'Lee el $fileName que hay en la carpeta del vault. Nada se aplica hasta que lo confirmes.';
+  }
+
+  @override
+  String get backupVaultFileLabel => 'Respaldo del vault';
+
+  @override
+  String backupVaultKnowledgeDocsNote(String summary) {
+    return 'Documentos de saber en el zip: $summary. Van con la sección Bases de saber; las bases que viven dentro del vault ya llegaron con el repo.';
+  }
+
+  @override
+  String backupVaultSecretsNote(int count) {
+    return 'Se crean los $count secrets que registra el respaldo, SIN valor: los valores nunca viajan en el vault. Quedan pendientes de completar.';
+  }
+
+  @override
+  String get backupCloneIntro =>
+      'Trae el repo del vault a una carpeta vacía, la adopta como vault de esta máquina y te muestra qué trae el respaldo.';
+
+  @override
+  String get backupDestinationLabel => 'Carpeta destino';
+
+  @override
+  String get backupNoFolderChosen => 'Ninguna elegida';
+
+  @override
+  String get backupWelcomeTitle => 'Este sistema está vacío';
+
+  @override
+  String get backupWelcomeBody =>
+      'Si ya tenías Keel en otra máquina, tu vault trae todo de vuelta: skills, reglas, tools, workflows, MCPs, agentes, proyectos, bases de saber y ajustes. Los hilos de chat no vuelven, y los secrets vuelven por nombre, sin sus valores.';
+
+  @override
+  String backupWelcomeAdoptNote(String fileName) {
+    return 'Si esa carpeta ya tiene el $fileName porque clonaste el repo a mano, se adopta tal cual y no se clona nada.';
+  }
+
+  @override
+  String get backupWelcomeBring => 'Traer todo y empezar';
+
+  @override
+  String get backupWelcomeSkip => 'Empezar de cero';
+
+  @override
+  String get backupWelcomeEnter => 'Listo, entrar';
+
+  @override
+  String get remoteConnected => 'conectado';
+
+  @override
+  String get remoteDisconnected => 'desconectado';
+
+  @override
+  String get remoteSessionEnded => 'sesión terminada';
+
+  @override
+  String get remoteSignedOutTitle => 'Sin conectar a tu Keel API';
+
+  @override
+  String get remoteSessionEndedTitle => 'Tu sesión terminó';
+
+  @override
+  String get remoteDeviceLabel => 'Esta máquina';
+
+  @override
+  String get remoteNodeIdLabel => 'Nodo';
+
+  @override
+  String get remoteLastPollLabel => 'Última consulta';
+
+  @override
+  String get remoteLastReportLabel => 'Último reporte';
+
+  @override
+  String get remoteTasksTakenLabel => 'Tareas tomadas';
+
+  @override
+  String get remoteKeelAiLabel => 'Keel AI';
+
+  @override
+  String get remoteKeelAiOn => 'activo: chatea con él desde la app de Keel';
+
+  @override
+  String get remoteKeelAiOff => 'no está corriendo en esta PC';
+
+  @override
+  String get remoteProjectsLabel => 'Proyectos';
+
+  @override
+  String get pendingRequestWaitingLabel => 'ESPERÁNDOTE';
+
+  @override
+  String get pendingRequestSeeFull => 'Ver completo';
+
+  @override
+  String sessionDecisionTitle(String handle, String title) {
+    return '@$handle · $title';
+  }
+
+  @override
+  String get sessionDecisionGrantOnce => 'Solo esta vez';
+
+  @override
+  String get sessionDecisionGrantSession => 'Esta sesión';
+
+  @override
+  String get sessionDecisionGrantProfile => 'Este agente acá';
+
+  @override
+  String get sessionDecisionGrantApp => 'Siempre';
+
+  @override
+  String get sessionDecisionAnswerHint => 'Tu respuesta';
+
+  @override
+  String get sessionDecisionAnswerSubmit => 'Responder';
+
+  @override
+  String get permissionGrantFullDisk => 'Dar acceso a todo el disco';
+
+  @override
+  String permissionGrantTool(String tool) {
+    return 'Permitir $tool';
+  }
+
+  @override
+  String get permissionCatalogTitle => 'Cambio sobre un elemento bloqueado';
+
+  @override
+  String permissionCatalogItem(String kind, String name) {
+    return 'Elemento: $kind · $name';
+  }
+
+  @override
+  String permissionCatalogIntent(String intent) {
+    return 'Intención: $intent';
+  }
+
+  @override
+  String permissionCatalogReason(String reason) {
+    return 'Motivo: $reason';
+  }
+
+  @override
+  String permissionCatalogRequestedBy(String requester) {
+    return 'Solicitado por: $requester';
+  }
+
+  @override
+  String get keelSectionTitle => 'Keel';
+
+  @override
+  String get keelSectionApprovals => 'Aprobaciones';
+
+  @override
+  String get keelSectionHistory => 'Historial';
+
+  @override
+  String get keelSectionConnection => 'Conexión';
+
+  @override
+  String get keelSectionThisMachine => 'Esta máquina';
+
+  @override
+  String get keelSectionMachines => 'Máquinas';
+
+  @override
+  String get keelSectionRemoteSessions => 'Sesiones remotas';
+
+  @override
+  String get keelSectionTasks => 'Tareas';
+
+  @override
+  String get keelSectionServerChat => 'Chat con el servidor';
+
+  @override
+  String get keelSectionApprovalRules => 'Reglas de aprobación';
+
+  @override
+  String get keelSectionNodeActive => 'nodo activo';
+
+  @override
+  String keelSectionPill(String state, String host) {
+    return '$state · $host';
+  }
+
+  @override
+  String get approvalsIntro =>
+      'Lo que tus máquinas esperan que decidas. Lo que decides acá se aplica igual que desde la web o la app, y desaparece de las tres.';
+
+  @override
+  String get approvalsSignInForOthers =>
+      'Inicia sesión en «Conexión» para ver también las de tus otras máquinas.';
+
+  @override
+  String get approvalsFilterPending => 'Pendientes';
+
+  @override
+  String get approvalsFilterPermissions => 'Permisos';
+
+  @override
+  String get approvalsFilterSteps => 'Pasos';
+
+  @override
+  String get approvalsFilterGpt => 'GPT';
+
+  @override
+  String approvalsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+      zero: 'nada pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approvalsEmpty => 'Nada espera tu decisión.';
+
+  @override
+  String approvalsThisMachineGroup(String machine) {
+    return 'Esta máquina · $machine';
+  }
+
+  @override
+  String get approvalsCategoryPermission => 'Permiso';
+
+  @override
+  String get approvalsCategoryStep => 'Aprobación de paso';
+
+  @override
+  String get approvalsCategoryGpt => 'GPT';
+
+  @override
+  String get approvalsCategoryOther => 'Aprobación';
+
+  @override
+  String approvalsLocalHeadline(String kind, String project, String title) {
+    return '$kind · #$project: $title';
+  }
+
+  @override
+  String approvalsGptHeadline(String path) {
+    return 'GPT pide acceso a $path';
+  }
+
+  @override
+  String approvalsMetaSession(String title) {
+    return 'sesión «$title»';
+  }
+
+  @override
+  String get approvalsOpenSession => 'Abrir la sesión';
+
+  @override
+  String get approvalsOtherMachineHint =>
+      'otra máquina: solo aprobar o denegar';
+
+  @override
+  String get approvalsActionDeny => 'Denegar';
+
+  @override
+  String get approvalsActionApprove => 'Aprobar';
+
+  @override
+  String get approvalsActionOnce => 'Aprobar esta vez';
+
+  @override
+  String get approvalsActionSession => 'Siempre en esta sesión';
+
+  @override
+  String get approvalsActionAgent => 'Este agente acá';
+
+  @override
+  String get approvalsActionAlways => 'Siempre';
+
+  @override
+  String get approvalsActionRead => 'Solo lectura';
+
+  @override
+  String get approvalsActionReadWrite => 'Lectura y escritura';
+
+  @override
+  String get approvalsHistoryIntro =>
+      'Lo que ya se decidió en tus máquinas: cómo terminó, quién lo decidió y cuándo.';
+
+  @override
+  String get approvalsHistoryEmpty => 'Todavía no hay nada decidido.';
+
+  @override
+  String approvalsHistoryDecidedBy(String who) {
+    return 'decidió $who';
+  }
+
+  @override
+  String get approvalsHistoryOnMachine => 'se respondió en la máquina';
+
+  @override
+  String get approvalStatusPending => 'pendiente';
+
+  @override
+  String get approvalStatusDeciding => 'aplicando';
+
+  @override
+  String get approvalStatusApproved => 'aprobada';
+
+  @override
+  String get approvalStatusDenied => 'denegada';
+
+  @override
+  String get approvalStatusFailed => 'falló';
+
+  @override
+  String get approvalStatusResolvedElsewhere => 'resuelta en la máquina';
+
+  @override
+  String get approvalsToastView => 'Ver';
+
+  @override
+  String get approvalsToastDismiss => 'Cerrar';
+
+  @override
+  String approvalsNotificationTitle(String kind, String project) {
+    return 'Keel · $kind en #$project';
+  }
+
+  @override
+  String approvalsNotificationTitleMachine(String kind, String machine) {
+    return 'Keel · $kind en $machine';
+  }
+
+  @override
+  String get dockToolKeel => 'Aprobaciones de Keel';
+
+  @override
+  String get approvalRulesIntro =>
+      'Las sesiones de esta máquina con «Aceptar todo» encendido desde la app de Keel: sus permisos se aprueban solos mientras siguen abiertas.';
+
+  @override
+  String get approvalRulesEmpty =>
+      'Ninguna sesión de esta máquina tiene «Aceptar todo» encendido.';
+
+  @override
+  String get approvalRulesNodeOff =>
+      '«Aceptar todo» vive en el nodo, y esta máquina no está conectada como nodo. Conéctala en «Esta máquina».';
+
+  @override
+  String get threadChangesTitle => 'Cambios de este paso';
+
+  @override
+  String threadChangesFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadDiffFolded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count líneas sin cambios',
+      one: '1 línea sin cambios',
+    );
+    return '… $_temp0 · mostrar';
+  }
+
+  @override
+  String get threadImpactTitle => 'Dónde impacta';
+
+  @override
+  String get threadImpactSubtitle =>
+      'del archivo cambiado a quien lo usa y a los tests';
+
+  @override
+  String get threadImpactSource => 'desde las búsquedas y los tests del paso';
+
+  @override
+  String threadImpactChanged(String detail) {
+    return 'cambiado · $detail';
+  }
+
+  @override
+  String get threadImpactChangedPlain => 'cambiado';
+
+  @override
+  String threadImpactTestDetail(String label, String detail) {
+    return '$label · $detail';
+  }
+
+  @override
+  String get threadImpactLegendChanged => 'cambiado / pasa';
+
+  @override
+  String get threadImpactLegendFails => 'falla';
+
+  @override
+  String get threadImpactLegendUses => 'lo usa, sin cambios';
+
+  @override
+  String get threadImpactLegendFailPath =>
+      '— — la línea roja es por dónde llega la falla';
+
+  @override
+  String get threadCoverageTitle => 'Cobertura del cambio';
+
+  @override
+  String threadCoverageResolved(int resolved, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total áreas resueltas',
+      one: '1 área resuelta',
+    );
+    return '$resolved de $_temp0';
+  }
+
+  @override
+  String threadCoverageNotApplicable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count no aplican',
+      one: '1 no aplica',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadCoverageAreaModel => 'Modelo';
+
+  @override
+  String get threadCoverageAreaSerialization => 'Serialización';
+
+  @override
+  String get threadCoverageAreaPersistence => 'Persistencia';
+
+  @override
+  String get threadCoverageAreaDataMigration => 'Migración de datos';
+
+  @override
+  String get threadCoverageAreaCallers => 'Quien lo usa';
+
+  @override
+  String get threadCoverageAreaCompatibility => 'Compatibilidad';
+
+  @override
+  String get threadCoverageAreaTests => 'Tests';
+
+  @override
+  String get threadCoverageAreaUi => 'UI';
+
+  @override
+  String get threadCoverageStatusSatisfied => '✓ resuelto';
+
+  @override
+  String get threadCoverageStatusPending => '○ pendiente';
+
+  @override
+  String get threadCoverageStatusNotApplicable => '— no aplica';
+
+  @override
+  String get threadUsageTitle => 'Uso de la sesión';
+
+  @override
+  String get threadUsageSubtitle => 'contexto y tiempo por agente';
+
+  @override
+  String threadUsageShareTime(int percent, String duration) {
+    return '$percent % · $duration';
+  }
+
+  @override
+  String threadUsageSubagents(String label) {
+    return '↳ $label';
+  }
+
+  @override
+  String threadDurationSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String threadDurationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String threadTokensCount(int count) {
+    return '$count tok';
+  }
+
+  @override
+  String threadTokensThousands(int count) {
+    return '$count k tok';
+  }
+
+  @override
+  String threadTokensMillions(String count) {
+    return '$count M tok';
+  }
+
+  @override
+  String threadVerdictByline(String author, String time) {
+    return ' · $author · $time';
+  }
+
+  @override
+  String threadVerdictCheckOk(String label) {
+    return '✓ $label';
+  }
+
+  @override
+  String threadVerdictCheckFailed(String label) {
+    return '✗ $label';
+  }
+
+  @override
+  String threadVerdictCheckPending(String label) {
+    return '○ $label';
+  }
+
+  @override
+  String get threadVerdictNext => 'Seguir';
+
+  @override
+  String get threadVerdictEvidence => 'Ver evidencia';
+
+  @override
+  String mermaidRenderFailed(String error) {
+    return 'No se pudo dibujar el diagrama ($error)';
+  }
+
+  @override
+  String get reportFenceAgent => 'Agente';
+
+  @override
+  String get reportFenceDone => 'Trabajo completado';
+
+  @override
+  String get reportFenceStation => 'Proyecto';
+
+  @override
+  String get reportFencePlan => 'Plan';
+
+  @override
+  String get reportFenceProject => 'Proyecto';
+
+  @override
+  String get reportFenceRule => 'Regla';
+
+  @override
+  String get reportFenceSkill => 'Skill';
+
+  @override
+  String get reportFenceWorkflow => 'Workflow';
+
+  @override
+  String get reportFieldEmpty => 'Sin definir';
+
+  @override
+  String get reportFieldAgents => 'Agentes';
+
+  @override
+  String get reportFieldCapabilities => 'Capacidades';
+
+  @override
+  String get reportFieldFolder => 'Directorio de trabajo';
+
+  @override
+  String get reportFieldKnowledge => 'Conocimiento';
+
+  @override
+  String get reportFieldContent => 'Contenido';
+
+  @override
+  String get reportFieldWhen => 'Cuándo se aplica';
+
+  @override
+  String get reportFieldGates => 'Gates de calidad';
+
+  @override
+  String get reportFieldGlobal => 'Global';
+
+  @override
+  String get reportFieldHandle => 'Handle';
+
+  @override
+  String get reportFieldInstructions => 'Instrucciones';
+
+  @override
+  String get reportFieldMcps => 'MCPs';
+
+  @override
+  String get reportFieldName => 'Nombre';
+
+  @override
+  String get reportFieldPurpose => 'Propósito';
+
+  @override
+  String get reportFieldPoints => 'Puntos';
+
+  @override
+  String get reportFieldRules => 'Reglas';
+
+  @override
+  String get reportFieldOwner => 'Responsable';
+
+  @override
+  String get reportFieldRole => 'Rol';
+
+  @override
+  String get reportFieldSkills => 'Skills';
+
+  @override
+  String get reportFieldType => 'Tipo';
+
+  @override
+  String get reportFieldTools => 'Herramientas';
+
+  @override
+  String get reportFieldWorkflows => 'Workflows';
+
+  @override
+  String get reportFieldHooks => 'Hooks';
+
+  @override
+  String get reportFieldMaintained => 'Mantenido';
+
+  @override
+  String get reportFieldProvider => 'Proveedor';
+
+  @override
+  String get reportFieldModel => 'Modelo';
+
+  @override
+  String get reportFieldEffort => 'Esfuerzo';
+
+  @override
+  String get reportFieldBuilder => 'Constructor';
+
+  @override
+  String get reportFieldBuildsRoadmap => 'Construye roadmap';
+
+  @override
+  String get threadTabThread => 'Hilo';
+
+  @override
+  String get threadTabChanges => 'Cambios';
+
+  @override
+  String get threadTabTools => 'Herramientas';
+
+  @override
+  String get threadTabUsage => 'Uso';
+
+  @override
+  String threadTabCount(String label, int count) {
+    return '$label · $count';
+  }
+
+  @override
+  String threadHeaderWorkflow(String name) {
+    return 'workflow $name';
+  }
+
+  @override
+  String threadHeaderStep(int current, int total) {
+    return 'paso $current de $total';
+  }
+
+  @override
+  String threadContextTooltip(String used, String total) {
+    return 'Contexto: $used de $total tokens';
+  }
+
+  @override
+  String get threadCrewOwner => 'dueño';
+
+  @override
+  String threadCrewFilter(String name) {
+    return 'Mostrar solo lo de $name';
+  }
+
+  @override
+  String threadStepDone(String duration) {
+    return '✓ $duration';
+  }
+
+  @override
+  String threadStepRunning(String duration) {
+    return '● en curso · $duration';
+  }
+
+  @override
+  String get threadStepPending => 'pendiente';
+
+  @override
+  String threadStepFailed(String duration) {
+    return '✗ falló · $duration';
+  }
+
+  @override
+  String threadToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count herramientas',
+      one: '1 herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadSubagentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subagentes',
+      one: '1 subagente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadToolsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count herramientas más',
+      one: '+1 herramienta más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadToolsShowAll(int count) {
+    return 'ver las $count';
+  }
+
+  @override
+  String get threadToolsFold => 'plegar';
+
+  @override
+  String get threadToolTagMcp => 'MCP';
+
+  @override
+  String get threadToolTagSkill => 'skill';
+
+  @override
+  String get threadToolRunning => '…';
+
+  @override
+  String threadToolOk(String summary) {
+    return '✓ $summary';
+  }
+
+  @override
+  String get threadToolOkPlain => '✓';
+
+  @override
+  String threadToolError(String summary) {
+    return '✗ $summary';
+  }
+
+  @override
+  String get threadToolErrorPlain => '✗';
+
+  @override
+  String threadToolMillis(int count) {
+    return '$count ms';
+  }
+
+  @override
+  String threadToolSeconds(String value) {
+    return '$value s';
+  }
+
+  @override
+  String get threadToolCategoryInternal => 'Internas';
+
+  @override
+  String get threadToolCategorySkill => 'Skills';
+
+  @override
+  String get threadToolCategoryMcp => 'MCP';
+
+  @override
+  String get threadToolCategoryKeel => 'Keel';
+
+  @override
+  String get threadToolPanelName => 'Herramienta';
+
+  @override
+  String get threadToolPanelTarget => 'Sobre qué';
+
+  @override
+  String get threadToolPanelResult => 'Resultado';
+
+  @override
+  String get threadToolPanelNoResult => 'Sin resultado reportado.';
+
+  @override
+  String get threadToolPanelStatus => 'Estado';
+
+  @override
+  String get threadToolPanelDuration => 'Duración';
+
+  @override
+  String get threadToolPanelStarted => 'Empezó';
+
+  @override
+  String get threadToolStatusRunning => 'corriendo';
+
+  @override
+  String get threadToolStatusOk => 'terminó bien';
+
+  @override
+  String get threadToolStatusError => 'falló';
+
+  @override
+  String threadSubagentTitle(String type) {
+    return 'Subagente $type';
+  }
+
+  @override
+  String get threadSubagentParallel => 'en paralelo';
+
+  @override
+  String threadSubagentAsk(String ask) {
+    return '«$ask»';
+  }
+
+  @override
+  String threadSubagentShowTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '▸ ver sus $count herramientas',
+      one: '▸ ver su herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadSubagentShowAll => '▸ ver todo';
+
+  @override
+  String get threadSubagentFold => '▾ plegar';
+
+  @override
+  String get threadMessageChangesTitle => 'Cambios de este mensaje';
+
+  @override
+  String get threadSessionChangesTitle => 'Cambios de la sesión';
+
+  @override
+  String get threadChangesEmpty => 'Esta sesión todavía no cambió archivos.';
+
+  @override
+  String get threadToolsEmpty => 'Todavía no se usó ninguna herramienta.';
+
+  @override
+  String get threadUsageEmpty => 'Todavía no hay uso medido.';
+
+  @override
+  String threadVerdictNextTo(String step) {
+    return 'Seguir: $step';
+  }
+
+  @override
+  String get automodeNewWatcher => 'Nueva escucha';
+
+  @override
+  String markdownTableRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filas',
+      one: '1 fila',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get verificationTitle => 'Verificación';
+
+  @override
+  String verificationSummaryOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hechas',
+      one: '1 hecha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verificationSummaryFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fallaron',
+      one: '1 falló',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verificationSummaryPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verificationSummaryNotDone(int count) {
+    return '$count sin hacer';
+  }
+
+  @override
+  String get verificationPillOk => 'pasa';
+
+  @override
+  String get verificationPillFailed => 'falla';
+
+  @override
+  String get verificationPillPending => 'pendiente';
+
+  @override
+  String get verificationPillNotDone => 'sin hacer';
+
+  @override
+  String get counterfactualsTitle => 'Contrafactuales';
+
+  @override
+  String counterfactualsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get counterfactualsAllRestored => 'todos restaurados';
+
+  @override
+  String counterfactualsNotRestored(int count) {
+    return '$count sin restaurar';
+  }
+
+  @override
+  String get counterfactualBreaks => 'rompe';
+
+  @override
+  String get counterfactualWhy => 'por qué';
+
+  @override
+  String get counterfactualUncaught => 'ningún test lo detecta';
+
+  @override
+  String get testRunRunningTitle => 'Corriendo tests';
+
+  @override
+  String testRunPassedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasan',
+      one: '1 pasa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testRunFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fallan',
+      one: '1 falla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testRunRunningCount(int count) {
+    return '$count corriendo';
+  }
+
+  @override
+  String testRunQueuedCount(int count) {
+    return '$count en cola';
+  }
+
+  @override
+  String testRunSkippedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omitidos',
+      one: '1 omitido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testRunFailedOfTotal(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'fallan',
+      one: 'falla',
+    );
+    return '$_temp0 de $total';
+  }
+
+  @override
+  String testRunPassedWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'pasan',
+      one: 'pasa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get testRunFilterAll => 'Todos';
+
+  @override
+  String testRunFilterFailed(int count) {
+    return 'Fallan $count';
+  }
+
+  @override
+  String testRunFilterPassed(int count) {
+    return 'Pasan $count';
+  }
+
+  @override
+  String testRunMoreFiles(int count) {
+    return '+ $count archivos más · se abren solos los que fallan';
+  }
+
+  @override
+  String testRunMoreTests(int count) {
+    return '+ $count tests más';
+  }
+
+  @override
+  String get testRunTestRunning => 'corriendo';
+
+  @override
+  String get testRunCopyFailure => 'Copiar el fallo';
+
+  @override
+  String get testRunCopied => 'Copiado';
+
+  @override
+  String get testRunEmpty => 'Esperando los primeros tests…';
+
+  @override
+  String get testRunFilterEmpty => 'Ningún test con este filtro';
+
+  @override
+  String testRunDurationMs(int count) {
+    return '$count ms';
+  }
+
+  @override
+  String testRunDurationSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String testRunFileProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String threadImpactMoreFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count archivos más',
+      one: '+1 archivo más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadImpactUsesReads => 'lo lee · sin cambios';
+
+  @override
+  String get threadAskLine => 'preguntar';
+
+  @override
+  String threadAskLineNumber(int number) {
+    return 'línea $number';
+  }
+
+  @override
+  String get threadAskLineSend => 'Preguntar';
+
+  @override
+  String planTaskVersion(int version) {
+    return ' · v$version';
+  }
+
+  @override
+  String get planStatusDone => 'hecha';
+
+  @override
+  String get planStatusRunning => 'en curso';
+
+  @override
+  String get planStatusPending => 'pendiente';
+
+  @override
+  String get planStatusFailed => 'falló';
+
+  @override
+  String get planStatusDiscarded => 'descartada';
+
+  @override
+  String get planDetailTicket => 'Ticket';
+
+  @override
+  String get planDetailOwner => 'Responsable';
+
+  @override
+  String get planDetailStep => 'Paso del flujo';
+
+  @override
+  String get planDetailStarted => 'Empezó';
+
+  @override
+  String get planDetailUses => 'Usa';
+
+  @override
+  String get planDetailLastSaid => 'Lo último que dijo';
+
+  @override
+  String planDetailStepOf(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get planTicketOpenLinear => 'abrir en Linear ↗';
+
+  @override
+  String get planTicketOpenGithub => 'abrir en GitHub ↗';
+
+  @override
+  String get planClosedComplete => 'plan completo';
+
+  @override
+  String planClosedDiscarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'plan cerrado · $count descartadas',
+      one: 'plan cerrado · 1 descartada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planActionMenu => '⋯ descartar';
+
+  @override
+  String get planActionDiscard => 'Descartar esta tarea';
+
+  @override
+  String get planActionComplete => '✓ Marcar como completa';
+
+  @override
+  String get planActionGoToStep => 'Ir al paso en el hilo';
+
+  @override
+  String testRunRowRunning(String clock) {
+    return '● corriendo · $clock';
+  }
+
+  @override
+  String testRunRowFailed(int count, String clock) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fallan',
+      one: '1 falla',
+    );
+    return '✗ $_temp0 · $clock';
+  }
+
+  @override
+  String testRunRowPassed(int count, String clock) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasan',
+      one: '1 pasa',
+    );
+    return '✓ $_temp0 · $clock';
+  }
+
+  @override
+  String referencePeekLine(int line) {
+    return 'línea $line';
+  }
+
+  @override
+  String referencePeekLines(int from, int to) {
+    return 'líneas $from–$to';
+  }
+
+  @override
+  String referencePeekRepo(String name) {
+    return 'en el repo de #$name';
+  }
+
+  @override
+  String get referencePeekAsItIsNow => 'como está ahora';
+
+  @override
+  String referencePeekSessionChange(String change) {
+    return 'el cambio de esta sesión en esta línea: $change';
+  }
+
+  @override
+  String referencePeekMessageChange(String change) {
+    return 'el cambio de este mensaje en esta línea: $change';
+  }
+
+  @override
+  String get referencePeekChangeNone => 'ninguno';
+
+  @override
+  String get referencePeekChangeAdded => 'la agregó';
+
+  @override
+  String get referencePeekChangeChanged => 'la cambió';
+
+  @override
+  String get referencePeekCopy => '⧉ copiar';
+
+  @override
+  String get referencePeekCopied => '✓ copiado';
+
+  @override
+  String get referencePeekWholeFile => 'todo el archivo';
+
+  @override
+  String get referencePeekClose => 'Cerrar';
+
+  @override
+  String referencePeekLinesBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count líneas antes',
+      one: '1 línea antes',
+    );
+    return '$_temp0 · mostrar';
+  }
+
+  @override
+  String referencePeekLinesAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count líneas después',
+      one: '1 línea después',
+    );
+    return '$_temp0 · mostrar';
+  }
+
+  @override
+  String referencePeekMatches(int count) {
+    return '$count coincidencias · elige una';
+  }
+
+  @override
+  String referencePeekEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingReadyTitle(String title) {
+    return '$title · listo para revisar';
+  }
+
+  @override
+  String closingNoGoTitle(String title) {
+    return '$title · NO-GO · sin entregar';
+  }
+
+  @override
+  String closingBlockedTitle(String title) {
+    return '$title · bloqueada · sin entregar';
+  }
+
+  @override
+  String closingAgents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agentes',
+      one: '1 agente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingPullRequest(int number) {
+    return 'PR #$number';
+  }
+
+  @override
+  String get closingNoPullRequest => 'sin PR';
+
+  @override
+  String closingStoppedAt(String step) {
+    return 'se frenó en «$step»';
+  }
+
+  @override
+  String get closingConfidence => 'confianza';
+
+  @override
+  String get closingOpenPr => 'Abrir PR';
+
+  @override
+  String get closingRetry => 'Volver a implementar';
+
+  @override
+  String get closingCopySummary => '⧉ copiar resumen';
+
+  @override
+  String get closingCopied => '✓ copiado';
+
+  @override
+  String get closingDoneTitle => 'QUÉ SE HIZO Y POR QUÉ';
+
+  @override
+  String get closingKeptTitle => 'LO QUE SÍ QUEDÓ';
+
+  @override
+  String get closingNotDoneTitle => 'QUÉ NO Y POR QUÉ';
+
+  @override
+  String get closingNotDoneBlockedTitle => 'QUÉ NO SE HIZO Y POR QUÉ';
+
+  @override
+  String get closingBlockersTitle => 'QUÉ LO FRENÓ';
+
+  @override
+  String get closingTestsTitle => 'TESTS';
+
+  @override
+  String get closingConfidenceTitle => 'CONFIANZA · CÓMO SE CALCULA';
+
+  @override
+  String get closingConfidenceNote =>
+      'Cada factor pesa lo mismo entre los que aplican; lo que no se probó baja la confianza en vez de ignorarse.';
+
+  @override
+  String get closingTouchedTitle => 'DÓNDE TOCÓ';
+
+  @override
+  String get closingTouchedBrokeTitle => 'DÓNDE TOCÓ · Y DÓNDE SE ROMPIÓ';
+
+  @override
+  String get closingContextTitle => 'LO QUE SE TUVO EN CUENTA';
+
+  @override
+  String get closingFactorTests => 'Tests del cambio';
+
+  @override
+  String get closingFactorCoverage => 'Cobertura de áreas';
+
+  @override
+  String get closingFactorAudit => 'Auditoría';
+
+  @override
+  String get closingFactorMutations => 'Mutaciones';
+
+  @override
+  String get closingFactorDevice => 'En dispositivo';
+
+  @override
+  String get closingDelivery => 'Entrega (PR)';
+
+  @override
+  String get closingDeliveryNoGo => 'la auditoría dio NO-GO; no se abre PR';
+
+  @override
+  String get closingDeliveryBlocked => 'el caso quedó bloqueado; no se abre PR';
+
+  @override
+  String closingFailedTests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tests fallan',
+      one: '1 test falla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingTodo(String todo) {
+    return '→ qué hacer: $todo';
+  }
+
+  @override
+  String closingKpiFailing(int total) {
+    return 'fallan de $total';
+  }
+
+  @override
+  String get closingKpiPassing => 'todos pasan';
+
+  @override
+  String get closingKpiMutations => 'mutaciones detectadas';
+
+  @override
+  String closingTestedBehaviours(String list) {
+    return 'Qué prueban: $list.';
+  }
+
+  @override
+  String closingTouchProduction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos de producción',
+      one: '1 archivo de producción',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingTouchTests(int count) {
+    return '$count de test';
+  }
+
+  @override
+  String closingTouchOutOfScope(String files) {
+    return 'fuera del ticket: $files';
+  }
+
+  @override
+  String get closingFailPathLegend =>
+      'la línea roja es por dónde llega la falla';
+
+  @override
+  String get closingContextAgents => 'Agentes';
+
+  @override
+  String get closingContextSkills => 'Skills';
+
+  @override
+  String get closingContextRules => 'Reglas';
+
+  @override
+  String get closingContextDocuments => 'Documentación';
+
+  @override
+  String get closingContextTools => 'Herramientas';
+
+  @override
+  String closingSubagents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subagentes',
+      one: '1 subagente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closingKnowledgeBase(String name) {
+    return 'base de saber: $name';
+  }
+
+  @override
+  String get closingToolMcp => 'MCP';
+
+  @override
+  String get closingToolKeel => 'Keel';
 }

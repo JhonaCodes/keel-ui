@@ -1,182 +1,381 @@
 import 'package:flutter/material.dart';
+import 'package:reactive_notifier/reactive_notifier.dart';
 
-import 'package:keel_core/modules/projects/model/session_plan_item.dart';
-import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
+import 'package:keel_core/modules/projects/model/project.dart';
+import 'package:keel_core/modules/projects/model/session.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/core/ui/form_panel.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
+import 'package:keel_ui/src/modules/projects/model/plan/plan_task_view.dart';
+import 'package:keel_ui/src/modules/projects/model/plan/plan_ticket_group.dart';
+import 'package:keel_ui/src/modules/projects/model/plan/session_plan_state.dart';
+import 'package:keel_ui/src/modules/projects/model/plan/session_plan_view.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/plan/plan_presentation.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/plan/plan_task_detail_panel.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/session_plan_viewmodel.dart';
+import 'package:keel_ui/src/shared/num_extension.dart';
 
 /// El plan de trabajo de una sesión, colgando de ella en el sidebar.
 ///
 /// Los pasos del workflow (`3/7`) dicen QUIÉN sigue; esto dice QUÉ falta de
-/// lo que se acordó. Son dos cosas distintas y por eso se ven las dos: un
-/// plan cumplido a medias con el workflow en el paso 5 es información que no
-/// se deduce de ninguna de las dos por separado.
+/// lo que se acordó. El encabezado es la fila de la sesión («nombre 3/9»);
+/// debajo va la barra de avance (verde lo hecho, dorado lo que corre) y una
+/// línea por tarea: las sueltas arriba y el resto agrupado por ticket.
+///
+/// Un clic abre el detalle de la tarea en el panel lateral. Nunca la marca:
+/// eso es un botón del detalle.
 class SessionPlanList extends StatelessWidget {
   const SessionPlanList({
     super.key,
-    required this.projectId,
-    required this.sessionId,
-    required this.plan,
+    required this.project,
+    required this.session,
   });
 
-  final String projectId;
-  final String sessionId;
-  final List<SessionPlanItem> plan;
+  final Project project;
+  final Session session;
 
   @override
   Widget build(BuildContext context) {
-    if (plan.isEmpty) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
-    final current = plan.current;
+    if (session.plan.isEmpty) return const SizedBox.shrink();
+    return ReactiveViewModelBuilder<SessionPlanViewModel, SessionPlanState>(
+      viewmodel: SessionPlanService.instance.notifier,
+      build: (state, plans, keep) =>
+          _PlanBody(view: plans.planViewOf(project, session)),
+    );
+  }
+}
 
-    return Padding(
-      padding: const EdgeInsets.only(left: 44, right: 8, bottom: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+class _PlanBody extends StatelessWidget {
+  const _PlanBody({required this.view});
+
+  final SessionPlanView view;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 2, bottom: 8),
+    child: Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        _PlanProgressBar(view: view),
+        ...view.loose.map((task) => _PlanTaskRow(view: view, task: task)),
+        ...view.groups.map(
+          (group) => _PlanGroupSection(view: view, group: group),
+        ),
+        if (view.isComplete) _PlanClosingLine(view: view),
+      ],
+    ),
+  );
+}
+
+/// La barra de 3 px bajo el encabezado: verde lo hecho, dorado lo que corre.
+class _PlanProgressBar extends StatelessWidget {
+  const _PlanProgressBar({required this.view});
+
+  final SessionPlanView view;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      PlanMetrics.groupIndent,
+      0,
+      PlanMetrics.trailingInset,
+      6,
+    ),
+    child: _SplitBar(
+      done: view.doneRatio,
+      running: view.runningRatio,
+      height: PlanMetrics.barHeight,
+    ),
+  );
+}
+
+/// Una barra fina con dos tramos: lo hecho y, a continuación, lo que corre.
+class _SplitBar extends StatelessWidget {
+  const _SplitBar({required this.done, required this.height, this.running = 0});
+
+  final double done;
+  final double running;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(height),
+    child: SizedBox(
+      height: height,
+      child: ColoredBox(
+        color: AppColors.raise,
+        child: Stack(
+          fit: .expand,
+          children: [
+            _BarSpan(fraction: done + running, color: AppColors.brass),
+            _BarSpan(fraction: done, color: AppColors.added),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _BarSpan extends StatelessWidget {
+  const _BarSpan({required this.fraction, required this.color});
+
+  final double fraction;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => FractionallySizedBox(
+    alignment: .centerLeft,
+    widthFactor: fraction.clamp(0, 1),
+    child: ColoredBox(color: color),
+  );
+}
+
+class _PlanGroupSection extends StatelessWidget {
+  const _PlanGroupSection({required this.view, required this.group});
+
+  final SessionPlanView view;
+  final PlanTicketGroup group;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        _PlanGroupHeader(
+          group: group,
+          onToggle: () => SessionPlanService.instance.notifier.toggleGroup(
+            view.sessionId,
+            group,
+          ),
+        ),
+        if (!group.isCollapsed)
+          ...group.tasks.map((task) => _PlanTaskRow(view: view, task: task)),
+      ],
+    ),
+  );
+}
+
+/// «▾ **CON-2798** allowEnquiries 2/4 ▬»: se pliega con un clic.
+class _PlanGroupHeader extends StatelessWidget {
+  const _PlanGroupHeader({required this.group, required this.onToggle});
+
+  final PlanTicketGroup group;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) => _HoverRow(
+    onTap: onToggle,
+    padding: const EdgeInsets.fromLTRB(
+      PlanMetrics.groupIndent - 16,
+      5,
+      PlanMetrics.trailingInset,
+      5,
+    ),
+    margin: const EdgeInsets.only(left: 16),
+    child: DefaultTextStyle.merge(
+      style: const TextStyle(
+        fontSize: PlanMetrics.rowSize,
+        color: AppColors.inkSoft,
+      ),
+      child: Row(
+        spacing: 7,
         children: [
-          for (final item in plan)
-            _PlanRow(
-              item: item,
-              isCurrent: item.id == current?.id,
-              onToggle: () => ProjectsService.instance.notifier.togglePlanItem(
-                projectId,
-                sessionId,
-                item.id,
-              ),
-              onRemove: () => ProjectsService.instance.notifier.removePlanItem(
-                projectId,
-                sessionId,
-                item.id,
+          Text(group.isCollapsed ? PlanGlyphs.closed : PlanGlyphs.open),
+          Text(
+            group.ticketKey,
+            maxLines: 1,
+            style: const TextStyle(color: AppColors.ink, fontWeight: .w600),
+          ),
+          Expanded(child: Text(group.topic, maxLines: 1, overflow: .ellipsis)),
+          Text(
+            AppLocalizations.of(
+              context,
+            ).sidebarPlanProgress(group.done, group.total),
+            maxLines: 1,
+            style: const TextStyle(fontSize: PlanMetrics.smallSize),
+          ),
+          SizedBox(
+            width: PlanMetrics.groupBarWidth,
+            child: _SplitBar(
+              done: group.doneRatio,
+              height: PlanMetrics.barHeight,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Una tarea en una línea: estado, el verbo corto (y «· v2»), la sigla de
+/// quien la hace y cuánto tardó.
+class _PlanTaskRow extends StatelessWidget {
+  const _PlanTaskRow({required this.view, required this.task});
+
+  final SessionPlanView view;
+  final PlanTaskView task;
+
+  Future<void> _openDetail(BuildContext context) async {
+    final plans = SessionPlanService.instance.notifier
+      ..select(view.sessionId, task.item.id);
+    await showFormPanel<void>(
+      context,
+      width: PlanMetrics.detailWidth,
+      child: PlanTaskDetailPanel(
+        projectId: view.projectId,
+        sessionId: view.sessionId,
+        itemId: task.item.id,
+      ),
+    );
+    plans.deselect(view.sessionId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final isSelected = view.selectedItemId == task.item.id;
+    return _HoverRow(
+      onTap: () => _openDetail(context),
+      isSelected: isSelected,
+      padding: const EdgeInsets.fromLTRB(
+        PlanMetrics.taskIndent - 16,
+        5,
+        PlanMetrics.trailingInset,
+        5,
+      ),
+      margin: const EdgeInsets.only(left: 16),
+      child: Row(
+        spacing: 8,
+        children: [
+          SizedBox(
+            width: PlanMetrics.glyphWidth,
+            child: Text(
+              task.status.glyph,
+              textAlign: .center,
+              style: TextStyle(
+                fontSize: PlanMetrics.smallSize,
+                color: task.status.ink,
               ),
             ),
-          if (plan.isComplete)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, left: 18),
-              child: Text(
-                plan.discardedCount == 0
-                    ? 'plan completo'
-                    : 'plan cerrado · ${plan.discardedCount} descartados',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: plan.discardedCount == 0
-                      ? scheme.tertiary
-                      : scheme.outline,
-                ),
+          ),
+          Expanded(child: _PlanTaskTitle(task: task)),
+          if (task.owner case final owner?)
+            AgentBadge(badge: owner, size: PlanMetrics.badgeSize),
+          SizedBox(
+            width: PlanMetrics.durationWidth,
+            child: Text(
+              task.toDurationLabel(t),
+              maxLines: 1,
+              textAlign: .right,
+              overflow: .clip,
+              style: TextStyle(
+                fontSize: PlanMetrics.tinySize,
+                color: task.status.durationInk,
               ),
             ),
-          // Acá había un botón para arrancar el próximo punto. Se movió a la
-          // barra que va arriba del campo de escribir: esta columna es
-          // contexto, y una acción escondida al fondo del contexto no la
-          // encuentra nadie. Lo que queda es la lista, que es lo que hay
-          // que mirar.
+          ),
         ],
       ),
     );
   }
 }
 
-/// Un punto: estado, texto y —al pasar el mouse— la cruz para sacarlo.
-class _PlanRow extends StatefulWidget {
-  const _PlanRow({
-    required this.item,
-    required this.isCurrent,
-    required this.onToggle,
-    required this.onRemove,
-  });
+/// «Planificar · v2»: el verbo en tinta, la versión apagada.
+class _PlanTaskTitle extends StatelessWidget {
+  const _PlanTaskTitle({required this.task});
 
-  final SessionPlanItem item;
-  final bool isCurrent;
-  final VoidCallback onToggle;
-  final VoidCallback onRemove;
+  final PlanTaskView task;
 
   @override
-  State<_PlanRow> createState() => _PlanRowState();
+  Widget build(BuildContext context) => Tooltip(
+    message: task.item.text,
+    waitDuration: const Duration(milliseconds: 600),
+    child: Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: task.title),
+          TextSpan(
+            text: task.toVersionLabel(AppLocalizations.of(context)),
+            style: const TextStyle(color: AppColors.inkFaint),
+          ),
+        ],
+      ),
+      maxLines: 1,
+      overflow: .ellipsis,
+      style: TextStyle(
+        fontSize: PlanMetrics.rowSize,
+        color: task.status.titleInk,
+        decoration: task.status.decoration,
+        decorationColor: AppColors.inkFaint,
+      ),
+    ),
+  );
 }
 
-class _PlanRowState extends State<_PlanRow> {
-  bool _hovering = false;
+/// «plan completo» o «plan cerrado · 2 descartados».
+class _PlanClosingLine extends StatelessWidget {
+  const _PlanClosingLine({required this.view});
+
+  final SessionPlanView view;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final item = widget.item;
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(PlanMetrics.taskIndent, 4, 8, 0),
+    child: Text(
+      view.toClosingLabel(AppLocalizations.of(context)),
+      maxLines: 1,
+      overflow: .ellipsis,
+      style: TextStyle(fontSize: PlanMetrics.smallSize, color: view.closingInk),
+    ),
+  );
+}
 
-    // Tres estados, no dos: descartado NO es cumplido. El tachado los une
-    // —los dos salieron de la lista de lo que falta— y el icono los separa.
-    final (icon, color) = switch ((item.discarded, item.done)) {
-      (true, _) => (Icons.do_not_disturb_alt, scheme.outlineVariant),
-      (_, true) => (Icons.check, scheme.tertiary),
-      _ when widget.isCurrent => (Icons.play_arrow, scheme.primary),
-      _ => (Icons.circle_outlined, scheme.outlineVariant),
-    };
+/// Una fila que se pulsa: fondo al pasar el mouse y, elegida, levantada con
+/// el filo dorado a la izquierda.
+class _HoverRow extends StatelessWidget {
+  const _HoverRow({
+    required this.onTap,
+    required this.padding,
+    required this.margin,
+    required this.child,
+    this.isSelected = false,
+  });
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovering = true),
-      onExit: (_) => setState(() => _hovering = false),
+  final VoidCallback onTap;
+  final EdgeInsets padding;
+  final EdgeInsets margin;
+  final Widget child;
+  final bool isSelected;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: margin,
+    child: Material(
+      color: isSelected ? AppColors.raise : Colors.transparent,
+      shape: AppRadius.control.smoothBorder(),
+      clipBehavior: .antiAlias,
       child: InkWell(
-        onTap: widget.onToggle,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: Icon(icon, size: 12, color: color),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.text,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        height: 1.25,
-                        color: item.pending ? scheme.onSurface : scheme.outline,
-                        decoration: item.pending
-                            ? null
-                            : TextDecoration.lineThrough,
-                        decorationColor: scheme.outline,
-                        fontWeight: widget.isCurrent
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
+        onTap: onTap,
+        hoverColor: AppColors.panel,
+        customBorder: AppRadius.control.smoothBorder(),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: isSelected
+                ? const Border(
+                    left: BorderSide(
+                      color: AppColors.brass,
+                      width: PlanMetrics.selectedEdge,
                     ),
-                    // A qué PUESTO le toca — no a qué agente: el mismo plan
-                    // sirve en el proyecto de Rust y en la de Flutter, donde
-                    // ese puesto lo ocupa otro.
-                    if (item.ownerRole != null && item.pending)
-                      Text(
-                        item.ownerRole!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          fontFamily: AppFonts.mono,
-                          color: scheme.outline,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              // La cruz aparece solo bajo el mouse: con doce puntos en la
-              // lista, doce cruces permanentes son ruido.
-              if (_hovering)
-                InkWell(
-                  onTap: widget.onRemove,
-                  child: Icon(
-                    Icons.close,
-                    size: 12,
-                    color: scheme.outlineVariant,
-                  ),
-                ),
-            ],
+                  )
+                : null,
           ),
+          child: Padding(padding: padding, child: child),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

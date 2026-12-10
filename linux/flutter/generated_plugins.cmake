@@ -7,6 +7,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   desktop_multi_window
   file_selector_linux
   flutter_local_db
+  local_notifier
   screen_retriever_linux
   window_manager
 )

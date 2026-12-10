@@ -16,33 +16,27 @@ class _GptMcpSectionState extends State<GptMcpSection> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingsPane(
+      title: t.settingGptMcp,
+      description: t.descriptionGptMcp,
       children: [
-        Text(t.settingGptMcp, style: theme.textTheme.labelLarge),
-        const SizedBox(height: 4),
-        Text(t.descriptionGptMcp, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
-        SegmentedButton<GptMcpTarget>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: GptMcpTarget.pc,
-              label: Text(t.labelGptMcpThisPc),
-              icon: const Icon(Icons.laptop_mac, size: 16),
-            ),
-            ButtonSegment(
-              value: GptMcpTarget.server,
-              label: Text(t.labelGptMcpServer),
-              icon: const Icon(Icons.dns_outlined, size: 16),
+        SettingsCard(
+          children: [
+            SettingsRow(
+              label: t.settingsGptMcpMachine,
+              controls: [
+                SettingsSegmented<GptMcpTarget>(
+                  options: [
+                    (GptMcpTarget.pc, t.labelGptMcpThisPc),
+                    (GptMcpTarget.server, t.labelGptMcpServer),
+                  ],
+                  selected: _target,
+                  onSelected: (target) => setState(() => _target = target),
+                ),
+              ],
             ),
           ],
-          selected: {_target},
-          onSelectionChanged: (selection) =>
-              setState(() => _target = selection.first),
         ),
-        const SizedBox(height: 8),
         switch (_target) {
           GptMcpTarget.pc => const _GptMcpPcPanel(),
           GptMcpTarget.server => const _GptMcpServerPanel(),
@@ -59,39 +53,15 @@ class _GptMcpPcPanel extends StatelessWidget {
   Widget build(BuildContext context) =>
       ReactiveViewModelBuilder<GptMcpNodeViewModel, GptMcpNodeState>(
         viewmodel: GptMcpNodeService.instance.notifier,
-        build: (state, viewmodel, keep) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if ((state.status?.panelUrl ?? '').isNotEmpty)
-              _GptMcpOpenPanelButton(onOpen: viewmodel.openPanel),
-            _GptMcpNodePanel(
-              state: state,
-              actions: viewmodel,
-              canPickLocally: true,
-            ),
-          ],
+        build: (state, viewmodel, keep) => _GptMcpNodePanel(
+          state: state,
+          actions: viewmodel,
+          canPickLocally: true,
+          onOpenPanel: (state.status?.panelUrl ?? '').isEmpty
+              ? null
+              : viewmodel.openPanel,
         ),
       );
-}
-
-/// The web panel: this PC and the server, with the whole folder tree.
-class _GptMcpOpenPanelButton extends StatelessWidget {
-  const _GptMcpOpenPanelButton({required this.onOpen});
-
-  final Future<void> Function() onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: OutlinedButton.icon(
-        icon: const Icon(Icons.open_in_browser, size: 18),
-        label: Text(t.buttonGptMcpOpenPanel),
-        onPressed: onOpen,
-      ),
-    );
-  }
 }
 
 class _GptMcpServerPanel extends StatelessWidget {
@@ -115,6 +85,7 @@ class _GptMcpNodePanel extends StatelessWidget {
     required this.state,
     required this.actions,
     required this.canPickLocally,
+    this.onOpenPanel,
   });
 
   final GptMcpNodeState state;
@@ -123,132 +94,114 @@ class _GptMcpNodePanel extends StatelessWidget {
   /// This PC's folders can also be picked with the system dialog.
   final bool canPickLocally;
 
+  /// The web panel: this PC and the server, with the whole folder tree.
+  final Future<void> Function()? onOpenPanel;
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .stretch,
+      spacing: 16,
       children: [
-        SizedBox(
-          height: 1.5,
-          child: state.busy ? const LinearProgressIndicator() : null,
+        _GptMcpConnectionCard(
+          state: state,
+          onToggle: actions.setEnabled,
+          onOpenPanel: onOpenPanel,
         ),
-        _GptMcpConnectionRow(state: state, onToggle: actions.setEnabled),
-        if (state.chatUrlHint.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          _GptMcpChatUrl(url: state.chatUrlHint),
-        ],
-        if (state.error != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            state.error!,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.error,
+        if (state.requests.isNotEmpty)
+          SettingsCard(
+            title: t.labelGptMcpRequests,
+            children: [
+              ...state.requests.map(
+                (request) => _GptMcpRequestRow(
+                  request: request,
+                  onDecide: actions.decide,
+                ),
+              ),
+            ],
+          ),
+        SettingsCard(
+          title: t.labelGptMcpFolders,
+          children: [
+            if (state.grants.isEmpty)
+              SettingsCardBody(
+                child: CatalogDetailText(t.messageGptMcpNoFolders, soft: true),
+              ),
+            ...state.grants.map(
+              (grant) =>
+                  _GptMcpGrantRow(grant: grant, onChange: actions.setGrant),
             ),
-          ),
-        ],
-        if (state.requests.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(t.labelGptMcpRequests, style: theme.textTheme.labelMedium),
-          for (final request in state.requests)
-            _GptMcpRequestTile(request: request, onDecide: actions.decide),
-        ],
-        const SizedBox(height: 12),
-        Text(t.labelGptMcpFolders, style: theme.textTheme.labelMedium),
-        if (state.grants.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-              t.messageGptMcpNoFolders,
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
-        for (final grant in state.grants)
-          _GptMcpGrantTile(grant: grant, onChange: actions.setGrant),
-        if (canPickLocally) ...[
-          const SizedBox(height: 4),
-          _GptMcpAddFolderButton(
-            onPicked: (path) => actions.setGrant(path, GptAccessMode.read),
-          ),
-        ],
-        const SizedBox(height: 12),
+            if (canPickLocally)
+              SettingsActionBar(
+                children: [
+                  _GptMcpAddFolderAction(
+                    onPicked: (path) =>
+                        actions.setGrant(path, GptAccessMode.read),
+                  ),
+                ],
+              ),
+          ],
+        ),
         _GptMcpFolderBrowser(state: state, actions: actions),
-        const SizedBox(height: 8),
-        _GptMcpNewFolder(onCreate: actions.createFolder),
       ],
     );
   }
 }
 
-class _GptMcpConnectionRow extends StatelessWidget {
-  const _GptMcpConnectionRow({required this.state, required this.onToggle});
+/// Whether ChatGPT reaches this node, its switch, the connector URL and the
+/// last error.
+class _GptMcpConnectionCard extends StatelessWidget {
+  const _GptMcpConnectionCard({
+    required this.state,
+    required this.onToggle,
+    this.onOpenPanel,
+  });
 
   final GptMcpNodeState state;
   final ValueChanged<bool> onToggle;
+  final Future<void> Function()? onOpenPanel;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final (label, color) = switch (state.connection) {
-      GptMcpConnection.notStarted => (
-        t.labelGptMcpNotStarted,
-        theme.colorScheme.outline,
-      ),
-      GptMcpConnection.tokenMissing => (
-        t.messageGptMcpTokenMissing,
-        theme.colorScheme.error,
-      ),
-      GptMcpConnection.off => (t.labelGptMcpOff, theme.colorScheme.outline),
-      GptMcpConnection.connecting => (
-        t.labelGptMcpConnecting,
-        theme.colorScheme.tertiary,
-      ),
-      GptMcpConnection.connected => (
-        t.labelGptMcpConnected,
-        theme.colorScheme.primary,
-      ),
-    };
-    return Row(
+    final connection = state.connection;
+    return SettingsCard(
+      busy: state.busy,
       children: [
-        Icon(Icons.circle, size: 10, color: color),
-        const SizedBox(width: 8),
-        Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
-        Switch(
-          value: state.enabled,
-          onChanged:
-              state.connection == GptMcpConnection.notStarted || state.busy
-              ? null
-              : onToggle,
+        SettingsRow(
+          label: t.settingsGptMcpConnection,
+          help: connection.toLabel(t),
+          helpTone: connection.toHelpTone(),
+          controls: [
+            Switch(
+              value: state.enabled,
+              onChanged: connection == GptMcpConnection.notStarted || state.busy
+                  ? null
+                  : onToggle,
+            ),
+          ],
         ),
-      ],
-    );
-  }
-}
-
-class _GptMcpChatUrl extends StatelessWidget {
-  const _GptMcpChatUrl({required this.url});
-
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: SelectableText(
-            '${t.labelGptMcpChatUrl}: $url',
-            style: theme.textTheme.bodySmall?.copyWith(fontFamily: AppFonts.mono),
+        if (state.chatUrlHint.isNotEmpty)
+          SettingsRow(
+            label: t.labelGptMcpChatUrl,
+            detail: SettingsToken(text: state.chatUrlHint),
+            controls: [
+              CatalogIconAction(
+                icon: Icons.copy,
+                tooltip: t.tooltipCopyToClipboard,
+                onPressed: () =>
+                    Clipboard.setData(ClipboardData(text: state.chatUrlHint)),
+              ),
+            ],
           ),
-        ),
-        IconButton(
-          tooltip: t.tooltipCopyToClipboard,
-          icon: const Icon(Icons.copy, size: 16),
-          onPressed: () => Clipboard.setData(ClipboardData(text: url)),
-        ),
+        if (onOpenPanel case final open?)
+          SettingsRow(
+            label: t.buttonGptMcpOpenPanel,
+            controls: [CatalogTextAction(label: t.buttonOpen, onPressed: open)],
+          ),
+        if (state.error case final error?)
+          SettingsCardBody(child: SettingsWarning(text: error)),
       ],
     );
   }
@@ -259,61 +212,41 @@ class _GptMcpModeButton extends StatelessWidget {
   const _GptMcpModeButton({required this.mode, required this.onChange});
 
   final GptAccessMode? mode;
-  final ValueChanged<GptAccessMode?> onChange;
+  final ValueChanged<GptAccessMode?>? onChange;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return SegmentedButton<GptAccessMode?>(
-      showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
-      segments: [
-        ButtonSegment(value: null, label: Text(t.labelGptMcpNone)),
-        ButtonSegment(
-          value: GptAccessMode.read,
-          label: Text(t.labelGptMcpRead),
-        ),
-        ButtonSegment(
-          value: GptAccessMode.write,
-          label: Text(t.labelGptMcpWrite),
-        ),
+    return SettingsSegmented<GptAccessMode?>(
+      options: [
+        (null, t.labelGptMcpNone),
+        (GptAccessMode.read, t.labelGptMcpRead),
+        (GptAccessMode.write, t.labelGptMcpWrite),
       ],
-      selected: {mode},
-      onSelectionChanged: (selection) => onChange(selection.first),
+      selected: mode,
+      onSelected: onChange,
     );
   }
 }
 
-class _GptMcpGrantTile extends StatelessWidget {
-  const _GptMcpGrantTile({required this.grant, required this.onChange});
+class _GptMcpGrantRow extends StatelessWidget {
+  const _GptMcpGrantRow({required this.grant, required this.onChange});
 
   final GptGrant grant;
   final Future<void> Function(String folder, GptAccessMode? mode) onChange;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              grant.path,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: AppFonts.mono,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          _GptMcpModeButton(
-            mode: grant.mode,
-            onChange: (mode) => onChange(grant.path, mode),
-          ),
-        ],
+  Widget build(BuildContext context) => SettingsFactRow(
+    label: grant.path.toFolderName(),
+    value: grant.path,
+    isSoft: true,
+    actions: [
+      _GptMcpModeButton(
+        mode: grant.mode,
+        onChange: (mode) => onChange(grant.path, mode),
       ),
-    );
-  }
+    ],
+  );
 }
 
 /// The node's folders under its base: open one to go in, set its access.
@@ -326,45 +259,33 @@ class _GptMcpFolderBrowser extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final parent = state.browseParent;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingsCard(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                t.labelGptMcpBrowseIn(
-                  state.browsePath.isEmpty ? state.base : state.browsePath,
-                ),
-                style: theme.textTheme.labelMedium,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (parent != null)
-              TextButton.icon(
-                icon: const Icon(Icons.arrow_upward, size: 16),
-                label: Text(t.buttonGptMcpUp),
+        SettingsRow(
+          label: t.labelGptMcpBrowseIn(state.browseLocation),
+          controls: [
+            if (state.browseParent case final parent?)
+              CatalogTextAction(
+                label: t.buttonGptMcpUp,
                 onPressed: state.busy ? null : () => actions.browse(parent),
               ),
           ],
         ),
         if (state.folders.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-              t.messageGptMcpNoSubfolders,
-              style: theme.textTheme.bodySmall,
-            ),
+          SettingsCardBody(
+            child: CatalogDetailText(t.messageGptMcpNoSubfolders, soft: true),
           ),
-        for (final folder in state.folders)
-          _GptMcpFolderRow(
+        ...state.folders.map(
+          (folder) => _GptMcpFolderRow(
             folder: folder,
             enabled: !state.busy,
             onOpen: () => actions.browse(folder.path),
             onChange: (mode) => actions.setGrant(folder.path, mode),
           ),
+        ),
+        SettingsCardBody(
+          child: _GptMcpNewFolder(onCreate: actions.createFolder),
+        ),
       ],
     );
   }
@@ -386,44 +307,48 @@ class _GptMcpFolderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final inherited = folder.explicit == null ? folder.effective : null;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       child: Row(
+        spacing: 12,
         children: [
           Expanded(
             child: InkWell(
+              borderRadius: BorderRadius.circular(6),
               onTap: enabled ? onOpen : null,
-              child: Row(
-                children: [
-                  const Icon(Icons.folder_outlined, size: 16),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      folder.name,
-                      style: theme.textTheme.bodyMedium,
-                      overflow: TextOverflow.ellipsis,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    const Icon(
+                      Icons.folder_outlined,
+                      size: 16,
+                      color: AppColors.inkSoft,
                     ),
-                  ),
-                  if (inherited != null) ...[
-                    const SizedBox(width: 6),
-                    Text(
-                      inherited == GptAccessMode.write
-                          ? t.labelGptMcpWrite
-                          : t.labelGptMcpRead,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                    Flexible(
+                      child: Text(
+                        folder.name,
+                        overflow: .ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.ink,
+                        ),
                       ),
                     ),
+                    if (folder.inheritedMode case final inherited?)
+                      CatalogPill(
+                        label: inherited.toLabel(t),
+                        tone: CatalogTone.brass,
+                      ),
                   ],
-                ],
+                ),
               ),
             ),
           ),
           _GptMcpModeButton(
             mode: folder.explicit,
-            onChange: enabled ? onChange : (_) {},
+            onChange: enabled ? onChange : null,
           ),
         ],
       ),
@@ -461,33 +386,27 @@ class _GptMcpNewFolderState extends State<_GptMcpNewFolder> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return Row(
+      spacing: 8,
       children: [
         Expanded(
-          child: TextField(
+          child: SettingsTextField(
             controller: _controller,
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: t.hintGptMcpNewFolder,
-              prefixIcon: const Icon(
-                Icons.create_new_folder_outlined,
-                size: 18,
-              ),
-            ),
+            hint: t.hintGptMcpNewFolder,
             onSubmitted: (_) => _create(),
           ),
         ),
-        const SizedBox(width: 8),
-        FilledButton(
+        CatalogTextAction(
+          label: t.buttonGptMcpCreateFolder,
+          primary: true,
           onPressed: _create,
-          child: Text(t.buttonGptMcpCreateFolder),
         ),
       ],
     );
   }
 }
 
-class _GptMcpRequestTile extends StatelessWidget {
-  const _GptMcpRequestTile({required this.request, required this.onDecide});
+class _GptMcpRequestRow extends StatelessWidget {
+  const _GptMcpRequestRow({required this.request, required this.onDecide});
 
   final GptAccessRequest request;
   final Future<void> Function(String requestId, GptAccessDecision decision)
@@ -496,60 +415,86 @@ class _GptMcpRequestTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  request.path,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: AppFonts.mono,
-                  ),
-                ),
-                Text(
-                  '${request.mode == GptAccessMode.write ? t.labelGptMcpWrite : t.labelGptMcpRead} · ${request.reason}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          FilledButton(
-            onPressed: () => onDecide(request.id, GptAccessDecision.approve),
-            child: Text(t.buttonGptMcpApprove),
-          ),
-          const SizedBox(width: 8),
-          OutlinedButton(
-            onPressed: () => onDecide(request.id, GptAccessDecision.deny),
-            child: Text(t.buttonReject),
-          ),
-        ],
-      ),
+    return SettingsRow(
+      label: request.path,
+      help: request.toSummary(t),
+      controls: [
+        CatalogTextAction(
+          label: t.buttonGptMcpApprove,
+          primary: true,
+          onPressed: () => onDecide(request.id, GptAccessDecision.approve),
+        ),
+        CatalogTextAction(
+          label: t.buttonReject,
+          onPressed: () => onDecide(request.id, GptAccessDecision.deny),
+        ),
+      ],
     );
   }
 }
 
-class _GptMcpAddFolderButton extends StatelessWidget {
-  const _GptMcpAddFolderButton({required this.onPicked});
+class _GptMcpAddFolderAction extends StatelessWidget {
+  const _GptMcpAddFolderAction({required this.onPicked});
 
   final ValueChanged<String> onPicked;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return OutlinedButton.icon(
-      icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-      label: Text(t.buttonGptMcpAddFolder),
+    return CatalogTextAction(
+      label: t.buttonGptMcpAddFolder,
       onPressed: () async {
         final path = await getDirectoryPath(
           confirmButtonText: t.buttonGptMcpAddFolder,
         );
-        if (path != null) onPicked(path);
+        if (path case final picked?) onPicked(picked);
       },
     );
   }
+}
+
+extension GptMcpConnectionText on GptMcpConnection {
+  String toLabel(AppLocalizations t) => switch (this) {
+    GptMcpConnection.notStarted => t.labelGptMcpNotStarted,
+    GptMcpConnection.tokenMissing => t.messageGptMcpTokenMissing,
+    GptMcpConnection.off => t.labelGptMcpOff,
+    GptMcpConnection.connecting => t.labelGptMcpConnecting,
+    GptMcpConnection.connected => t.labelGptMcpConnected,
+  };
+
+  SettingsHelpTone toHelpTone() => switch (this) {
+    GptMcpConnection.tokenMissing => SettingsHelpTone.error,
+    GptMcpConnection.notStarted ||
+    GptMcpConnection.off ||
+    GptMcpConnection.connecting ||
+    GptMcpConnection.connected => SettingsHelpTone.soft,
+  };
+}
+
+extension GptAccessModeText on GptAccessMode {
+  String toLabel(AppLocalizations t) => switch (this) {
+    GptAccessMode.read => t.labelGptMcpRead,
+    GptAccessMode.write => t.labelGptMcpWrite,
+  };
+}
+
+extension GptAccessRequestText on GptAccessRequest {
+  /// `Lectura · para revisar el informe`.
+  String toSummary(AppLocalizations t) => '${mode.toLabel(t)} · $reason';
+}
+
+extension GptFolderNodeText on GptFolderNode {
+  /// The access a folder gets from a granted parent, when it has none of
+  /// its own.
+  GptAccessMode? get inheritedMode => explicit == null ? effective : null;
+}
+
+extension GptMcpNodeStateText on GptMcpNodeState {
+  /// The folder the picker shows, or the base before browsing.
+  String get browseLocation => browsePath.isEmpty ? base : browsePath;
+}
+
+extension GptFolderPathText on String {
+  /// `/Users/me/repos/keel` → `keel`.
+  String toFolderName() => p.basename(this);
 }

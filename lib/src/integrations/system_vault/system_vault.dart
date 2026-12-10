@@ -25,6 +25,9 @@ import 'package:logger_rs/logger_rs.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_core/core/services/external_link_service.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/shared/shared.dart';
 import 'package:keel_core/integrations/catalog_shape/catalog_shape.dart';
@@ -43,6 +46,7 @@ import 'package:keel_ui/src/modules/knowledge/viewmodel/knowledge_viewmodel.dart
 import 'package:keel_ui/src/modules/secrets/viewmodel/secrets_viewmodel.dart';
 import 'package:keel_ui/src/modules/settings/model/app_settings.dart';
 import 'package:keel_ui/src/modules/app_status/viewmodel/app_status_viewmodel.dart';
+import 'package:keel_ui/src/modules/settings/ui/widget/settings_parts.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
 
 part 'src/system_vault_viewmodel.dart';

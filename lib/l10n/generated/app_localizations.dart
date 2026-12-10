@@ -6308,6 +6308,3960 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All open'**
   String get automodeAllOpenStates;
+
+  /// automodeEdit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get automodeEdit;
+
+  /// automodeLabelsMatchAll
+  ///
+  /// In en, this message translates to:
+  /// **'Must have every label (otherwise one is enough)'**
+  String get automodeLabelsMatchAll;
+
+  /// catalogFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get catalogFilterAll;
+
+  /// catalogFilterE2e
+  ///
+  /// In en, this message translates to:
+  /// **'With e2e'**
+  String get catalogFilterE2e;
+
+  /// catalogFilterLocked
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get catalogFilterLocked;
+
+  /// catalogCount
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total}'**
+  String catalogCount(int shown, int total);
+
+  /// catalogSteps
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String catalogSteps(int count);
+
+  /// catalogSkills
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 skill} other{{count} skills}}'**
+  String catalogSkills(int count);
+
+  /// catalogResponsible
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get catalogResponsible;
+
+  /// catalogStepsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get catalogStepsLabel;
+
+  /// catalogSkillsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get catalogSkillsLabel;
+
+  /// catalogRulesLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get catalogRulesLabel;
+
+  /// catalogGatesLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Gates'**
+  String get catalogGatesLabel;
+
+  /// catalogNoResultsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches «{query}»'**
+  String catalogNoResultsTitle(String query);
+
+  /// catalogNoResultsBody
+  ///
+  /// In en, this message translates to:
+  /// **'Searches the name, the description and what is assigned. Clear the search or change the filter.'**
+  String get catalogNoResultsBody;
+
+  /// catalogEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'Create the first one with +, or import a package.'**
+  String get catalogEmptyBody;
+
+  /// catalogLock
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get catalogLock;
+
+  /// catalogUnlock
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get catalogUnlock;
+
+  /// catalogSearchWorkflows
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, skill or description'**
+  String get catalogSearchWorkflows;
+
+  /// workflowAnyMember
+  ///
+  /// In en, this message translates to:
+  /// **'any member'**
+  String get workflowAnyMember;
+
+  /// workflowDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete workflow'**
+  String get workflowDeleteTitle;
+
+  /// workflowDeleteBody
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow «{name}» will be deleted and its assignments, default, overrides and session references cleaned up in every project. History and cases already built are kept.'**
+  String workflowDeleteBody(String name);
+
+  /// workflowKindGeneral
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get workflowKindGeneral;
+
+  /// workflowKindBug
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get workflowKindBug;
+
+  /// workflowKindRoadmap
+  ///
+  /// In en, this message translates to:
+  /// **'Task format'**
+  String get workflowKindRoadmap;
+
+  /// workflowGateAnalysis
+  ///
+  /// In en, this message translates to:
+  /// **'Clean analysis'**
+  String get workflowGateAnalysis;
+
+  /// workflowGateFocusedTests
+  ///
+  /// In en, this message translates to:
+  /// **'Focused tests'**
+  String get workflowGateFocusedTests;
+
+  /// workflowGateCompatibility
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility'**
+  String get workflowGateCompatibility;
+
+  /// workflowGateRegression
+  ///
+  /// In en, this message translates to:
+  /// **'Regression'**
+  String get workflowGateRegression;
+
+  /// agentSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, role, skill or rule'**
+  String get agentSearchHint;
+
+  /// agentRuleCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule} other{{count} rules}}'**
+  String agentRuleCount(int count);
+
+  /// agentRoleLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get agentRoleLabel;
+
+  /// agentModelLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get agentModelLabel;
+
+  /// agentModelEffort
+  ///
+  /// In en, this message translates to:
+  /// **'{model} · {effort} effort'**
+  String agentModelEffort(String model, String effort);
+
+  /// skillSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or description'**
+  String get skillSearchHint;
+
+  /// skillFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get skillFilterAll;
+
+  /// skillFilterGlobal
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get skillFilterGlobal;
+
+  /// skillFilterUnused
+  ///
+  /// In en, this message translates to:
+  /// **'Unused'**
+  String get skillFilterUnused;
+
+  /// skillFilterLocked
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get skillFilterLocked;
+
+  /// skillAgentCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 agent} other{{count} agents}}'**
+  String skillAgentCount(int count);
+
+  /// skillWorkflowCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 workflow} other{{count} workflows}}'**
+  String skillWorkflowCount(int count);
+
+  /// skillUnused
+  ///
+  /// In en, this message translates to:
+  /// **'unused'**
+  String get skillUnused;
+
+  /// skillGlobalTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Global: every agent gets it'**
+  String get skillGlobalTooltip;
+
+  /// skillUsedByLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Used by'**
+  String get skillUsedByLabel;
+
+  /// skillInWorkflowsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'In workflows'**
+  String get skillInWorkflowsLabel;
+
+  /// skillDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete skill'**
+  String get skillDeleteTitle;
+
+  /// skillDeleteBody
+  ///
+  /// In en, this message translates to:
+  /// **'The skill «{name}» will be deleted. Agents that had it assigned will stop receiving its instructions.'**
+  String skillDeleteBody(String name);
+
+  /// ruleSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or content'**
+  String get ruleSearchHint;
+
+  /// ruleFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ruleFilterAll;
+
+  /// ruleFilterWithHook
+  ///
+  /// In en, this message translates to:
+  /// **'With hook'**
+  String get ruleFilterWithHook;
+
+  /// ruleFilterLocked
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get ruleFilterLocked;
+
+  /// ruleAgentCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 agent} other{{count} agents}}'**
+  String ruleAgentCount(int count);
+
+  /// ruleHook
+  ///
+  /// In en, this message translates to:
+  /// **'hook'**
+  String get ruleHook;
+
+  /// ruleEnforcedByLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Enforced by'**
+  String get ruleEnforcedByLabel;
+
+  /// ruleEnforcedByHook
+  ///
+  /// In en, this message translates to:
+  /// **'✓ hook {name}'**
+  String ruleEnforcedByHook(String name);
+
+  /// ruleHookWhere
+  ///
+  /// In en, this message translates to:
+  /// **'({event} on {matcher})'**
+  String ruleHookWhere(String event, String matcher);
+
+  /// ruleHeldByLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to'**
+  String get ruleHeldByLabel;
+
+  /// ruleDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get ruleDeleteTitle;
+
+  /// ruleDeleteBody
+  ///
+  /// In en, this message translates to:
+  /// **'The rule «{name}» will be deleted. Agents that had it assigned will stop receiving its instructions.'**
+  String ruleDeleteBody(String name);
+
+  /// hookSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, event or command'**
+  String get hookSearchHint;
+
+  /// hookFilterActive
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get hookFilterActive;
+
+  /// hookFilterPaused
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get hookFilterPaused;
+
+  /// hookFilterGlobal
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get hookFilterGlobal;
+
+  /// hookOnMatcher
+  ///
+  /// In en, this message translates to:
+  /// **'on {matcher}'**
+  String hookOnMatcher(String matcher);
+
+  /// hookOnlyClaude
+  ///
+  /// In en, this message translates to:
+  /// **'Claude only'**
+  String get hookOnlyClaude;
+
+  /// hookPaused
+  ///
+  /// In en, this message translates to:
+  /// **'paused'**
+  String get hookPaused;
+
+  /// hookEnforces
+  ///
+  /// In en, this message translates to:
+  /// **'enforces {rules}'**
+  String hookEnforces(String rules);
+
+  /// hookAgentCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 agent} other{{count} agents}}'**
+  String hookAgentCount(int count);
+
+  /// hookProjectCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 project} other{{count} projects}}'**
+  String hookProjectCount(int count);
+
+  /// hookAgentsAndProjects
+  ///
+  /// In en, this message translates to:
+  /// **'{agents} and {projects}'**
+  String hookAgentsAndProjects(String agents, String projects);
+
+  /// hookUnassigned
+  ///
+  /// In en, this message translates to:
+  /// **'unassigned'**
+  String get hookUnassigned;
+
+  /// hookEventLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get hookEventLabel;
+
+  /// hookCommandLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Command'**
+  String get hookCommandLabel;
+
+  /// hookEnforcesLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Enforces'**
+  String get hookEnforcesLabel;
+
+  /// hookScopeLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get hookScopeLabel;
+
+  /// hookEventWhen
+  ///
+  /// In en, this message translates to:
+  /// **'{event}, when the tool matches {matcher}'**
+  String hookEventWhen(String event, String matcher);
+
+  /// hookRunsTool
+  ///
+  /// In en, this message translates to:
+  /// **'the tool {name}'**
+  String hookRunsTool(String name);
+
+  /// hookScopeGlobal
+  ///
+  /// In en, this message translates to:
+  /// **'global (every agent)'**
+  String get hookScopeGlobal;
+
+  /// hookPause
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get hookPause;
+
+  /// hookResume
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get hookResume;
+
+  /// hookDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete hook'**
+  String get hookDeleteTitle;
+
+  /// hookDeleteBodyUnassigned
+  ///
+  /// In en, this message translates to:
+  /// **'The hook «{name}» will be deleted. Nobody has it assigned.'**
+  String hookDeleteBodyUnassigned(String name);
+
+  /// hookDeleteBodyAssigned
+  ///
+  /// In en, this message translates to:
+  /// **'The hook «{name}» will be deleted and removed from {attached}. What it was stopping can happen again.'**
+  String hookDeleteBodyAssigned(String name, String attached);
+
+  /// toolSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or description'**
+  String get toolSearchHint;
+
+  /// toolFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get toolFilterAll;
+
+  /// toolFilterLocked
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get toolFilterLocked;
+
+  /// toolRuntimeLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime'**
+  String get toolRuntimeLabel;
+
+  /// toolCodeLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get toolCodeLabel;
+
+  /// toolSecretsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Secrets'**
+  String get toolSecretsLabel;
+
+  /// toolUsedByLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Used by'**
+  String get toolUsedByLabel;
+
+  /// toolInHooksLabel
+  ///
+  /// In en, this message translates to:
+  /// **'In hooks'**
+  String get toolInHooksLabel;
+
+  /// toolDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tool'**
+  String get toolDeleteTitle;
+
+  /// toolDeleteBody
+  ///
+  /// In en, this message translates to:
+  /// **'The tool «{name}» will be deleted. Agents that had it assigned will no longer be able to run it.'**
+  String toolDeleteBody(String name);
+
+  /// ruleHookEvent
+  ///
+  /// In en, this message translates to:
+  /// **'({event})'**
+  String ruleHookEvent(String event);
+
+  /// ruleEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'Create the first one with +.'**
+  String get ruleEmptyBody;
+
+  /// toolEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'Create the first one with +.'**
+  String get toolEmptyBody;
+
+  /// elapsedNow
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get elapsedNow;
+
+  /// elapsedMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String elapsedMinutes(int count);
+
+  /// elapsedHours
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String elapsedHours(int count);
+
+  /// elapsedDays
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d ago'**
+  String elapsedDays(int count);
+
+  /// mcpSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search integrations'**
+  String get mcpSearchHint;
+
+  /// mcpFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get mcpFilterAll;
+
+  /// mcpFilterInstalled
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get mcpFilterInstalled;
+
+  /// mcpFilterAvailable
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get mcpFilterAvailable;
+
+  /// mcpFilterFailing
+  ///
+  /// In en, this message translates to:
+  /// **'Failing'**
+  String get mcpFilterFailing;
+
+  /// mcpCatalogDisclaimer
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog entries are a convenience, not a promise: third-party server commands and URLs change without notice. Each one links its official docs and everything stays editable; if one is outdated, paste the server\'s own config and that one wins.'**
+  String get mcpCatalogDisclaimer;
+
+  /// mcpPasteConfig
+  ///
+  /// In en, this message translates to:
+  /// **'Paste config'**
+  String get mcpPasteConfig;
+
+  /// mcpRegisterByHand
+  ///
+  /// In en, this message translates to:
+  /// **'Register by hand'**
+  String get mcpRegisterByHand;
+
+  /// mcpGroupInstalled
+  ///
+  /// In en, this message translates to:
+  /// **'Installed · {count}'**
+  String mcpGroupInstalled(int count);
+
+  /// mcpGroupAvailable
+  ///
+  /// In en, this message translates to:
+  /// **'Available · {category}'**
+  String mcpGroupAvailable(String category);
+
+  /// mcpNothingInstalled
+  ///
+  /// In en, this message translates to:
+  /// **'None yet. Pick one below, or paste the config published by the server you want to use.'**
+  String get mcpNothingInstalled;
+
+  /// mcpUsers
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{not assigned to any agent} =1{1 agent} other{{count} agents}}'**
+  String mcpUsers(int count);
+
+  /// mcpProbing
+  ///
+  /// In en, this message translates to:
+  /// **'testing…'**
+  String get mcpProbing;
+
+  /// mcpProbeNever
+  ///
+  /// In en, this message translates to:
+  /// **'not tested'**
+  String get mcpProbeNever;
+
+  /// mcpProbeOk
+  ///
+  /// In en, this message translates to:
+  /// **'answered {ago}'**
+  String mcpProbeOk(String ago);
+
+  /// mcpProbeFailed
+  ///
+  /// In en, this message translates to:
+  /// **'not responding: {error}'**
+  String mcpProbeFailed(String error);
+
+  /// mcpProbeOkDetail
+  ///
+  /// In en, this message translates to:
+  /// **'responds · {count, plural, =1{1 tool} other{{count} tools}} · {ago}'**
+  String mcpProbeOkDetail(int count, String ago);
+
+  /// mcpTransportLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get mcpTransportLabel;
+
+  /// mcpStatusLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get mcpStatusLabel;
+
+  /// mcpToolsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get mcpToolsLabel;
+
+  /// mcpUsedByLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Used by'**
+  String get mcpUsedByLabel;
+
+  /// mcpCredentialsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials'**
+  String get mcpCredentialsLabel;
+
+  /// mcpConfigLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration'**
+  String get mcpConfigLabel;
+
+  /// mcpDocsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Documentation'**
+  String get mcpDocsLabel;
+
+  /// mcpAuthNone
+  ///
+  /// In en, this message translates to:
+  /// **'no credential'**
+  String get mcpAuthNone;
+
+  /// mcpAuthToken
+  ///
+  /// In en, this message translates to:
+  /// **'token'**
+  String get mcpAuthToken;
+
+  /// mcpAuthOauth
+  ///
+  /// In en, this message translates to:
+  /// **'OAuth'**
+  String get mcpAuthOauth;
+
+  /// mcpAuthFile
+  ///
+  /// In en, this message translates to:
+  /// **'authorize'**
+  String get mcpAuthFile;
+
+  /// mcpCategoryWork
+  ///
+  /// In en, this message translates to:
+  /// **'Work and team'**
+  String get mcpCategoryWork;
+
+  /// mcpCategoryData
+  ///
+  /// In en, this message translates to:
+  /// **'Data and cloud'**
+  String get mcpCategoryData;
+
+  /// mcpCategoryCode
+  ///
+  /// In en, this message translates to:
+  /// **'Code and docs'**
+  String get mcpCategoryCode;
+
+  /// mcpCategoryBrowser
+  ///
+  /// In en, this message translates to:
+  /// **'Browser and design'**
+  String get mcpCategoryBrowser;
+
+  /// secretsSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search secrets'**
+  String get secretsSearchHint;
+
+  /// secretsFilterPending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get secretsFilterPending;
+
+  /// secretsFilterProviders
+  ///
+  /// In en, this message translates to:
+  /// **'LLM providers'**
+  String get secretsFilterProviders;
+
+  /// secretsGroupProviders
+  ///
+  /// In en, this message translates to:
+  /// **'LLM providers'**
+  String get secretsGroupProviders;
+
+  /// secretsGroupOthers
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get secretsGroupOthers;
+
+  /// secretsCount
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total}{pending, plural, =0{} =1{ · 1 pending} other{ · {pending} pending}}'**
+  String secretsCount(int shown, int total, int pending);
+
+  /// secretsPending
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get secretsPending;
+
+  /// secretsPendingHint
+  ///
+  /// In en, this message translates to:
+  /// **'No value: not injected until you load it'**
+  String get secretsPendingHint;
+
+  /// secretsLoaded
+  ///
+  /// In en, this message translates to:
+  /// **'loaded'**
+  String get secretsLoaded;
+
+  /// secretsLoadValue
+  ///
+  /// In en, this message translates to:
+  /// **'Load value'**
+  String get secretsLoadValue;
+
+  /// projectsSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search projects'**
+  String get projectsSearchHint;
+
+  /// projectsFilterRunning
+  ///
+  /// In en, this message translates to:
+  /// **'With a running session'**
+  String get projectsFilterRunning;
+
+  /// projectsEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'Create the first one with +.'**
+  String get projectsEmptyBody;
+
+  /// projectsReadOnly
+  ///
+  /// In en, this message translates to:
+  /// **'read only'**
+  String get projectsReadOnly;
+
+  /// projectsAgents
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 agent} other{{count} agents}}'**
+  String projectsAgents(int count);
+
+  /// projectsSessions
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String projectsSessions(int count);
+
+  /// projectsRunning
+  ///
+  /// In en, this message translates to:
+  /// **'session running'**
+  String get projectsRunning;
+
+  /// projectsPathLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get projectsPathLabel;
+
+  /// projectsRepoLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Repo'**
+  String get projectsRepoLabel;
+
+  /// projectsWorkflowsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows'**
+  String get projectsWorkflowsLabel;
+
+  /// projectsHooksLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Hooks'**
+  String get projectsHooksLabel;
+
+  /// projectsKnowledgeLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge bases'**
+  String get projectsKnowledgeLabel;
+
+  /// boardsSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search boards'**
+  String get boardsSearchHint;
+
+  /// boardsFilterFailing
+  ///
+  /// In en, this message translates to:
+  /// **'Failing'**
+  String get boardsFilterFailing;
+
+  /// boardsGroup
+  ///
+  /// In en, this message translates to:
+  /// **'#{project} · {count}'**
+  String boardsGroup(String project, int count);
+
+  /// boardsRunsCommands
+  ///
+  /// In en, this message translates to:
+  /// **'Runs commands on your machine, not just HTTP'**
+  String get boardsRunsCommands;
+
+  /// boardsFields
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 field} other{{count} fields}}'**
+  String boardsFields(int count);
+
+  /// boardsActions
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 action} other{{count} actions}}'**
+  String boardsActions(int count);
+
+  /// boardsNoRuns
+  ///
+  /// In en, this message translates to:
+  /// **'no runs'**
+  String get boardsNoRuns;
+
+  /// boardsLastRun
+  ///
+  /// In en, this message translates to:
+  /// **'last run'**
+  String get boardsLastRun;
+
+  /// boardsRunOk
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get boardsRunOk;
+
+  /// boardsRunFailed
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get boardsRunFailed;
+
+  /// boardsFieldsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Fields'**
+  String get boardsFieldsLabel;
+
+  /// boardsActionsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get boardsActionsLabel;
+
+  /// boardsRunsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Recent runs'**
+  String get boardsRunsLabel;
+
+  /// boardsRunsSummary
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =0{no runs} =1{1} other{{total}}}{failed, plural, =0{} =1{ · 1 failed} other{ · {failed} failed}}'**
+  String boardsRunsSummary(int total, int failed);
+
+  /// requirementsSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search requirements'**
+  String get requirementsSearchHint;
+
+  /// requirementsFilterOpen
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get requirementsFilterOpen;
+
+  /// requirementsFilterAnswered
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get requirementsFilterAnswered;
+
+  /// requirementsFilterClosed
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get requirementsFilterClosed;
+
+  /// requirementsEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No requirements yet'**
+  String get requirementsEmptyTitle;
+
+  /// requirementsRoute
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String requirementsRoute(String from, String to);
+
+  /// requirementsDeletedProject
+  ///
+  /// In en, this message translates to:
+  /// **'(deleted project)'**
+  String get requirementsDeletedProject;
+
+  /// requirementsFromLabel
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get requirementsFromLabel;
+
+  /// requirementsToLabel
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get requirementsToLabel;
+
+  /// requirementsContextLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get requirementsContextLabel;
+
+  /// requirementsThreadLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get requirementsThreadLabel;
+
+  /// requirementsTaskLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get requirementsTaskLabel;
+
+  /// requirementsOpenThread
+  ///
+  /// In en, this message translates to:
+  /// **'Open thread'**
+  String get requirementsOpenThread;
+
+  /// requirementsNoThread
+  ///
+  /// In en, this message translates to:
+  /// **'no messages yet'**
+  String get requirementsNoThread;
+
+  /// requirementsThreadSummary
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message} other{{count} messages}} · last one {ago}'**
+  String requirementsThreadSummary(int count, String ago);
+
+  /// requirementsStatusOpen
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get requirementsStatusOpen;
+
+  /// requirementsStatusTaken
+  ///
+  /// In en, this message translates to:
+  /// **'taken'**
+  String get requirementsStatusTaken;
+
+  /// requirementsStatusInProgress
+  ///
+  /// In en, this message translates to:
+  /// **'in progress'**
+  String get requirementsStatusInProgress;
+
+  /// requirementsStatusAnswered
+  ///
+  /// In en, this message translates to:
+  /// **'answered'**
+  String get requirementsStatusAnswered;
+
+  /// requirementsStatusClosed
+  ///
+  /// In en, this message translates to:
+  /// **'closed'**
+  String get requirementsStatusClosed;
+
+  /// requirementsStatusCancelled
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get requirementsStatusCancelled;
+
+  /// requirementsStatusExternal
+  ///
+  /// In en, this message translates to:
+  /// **'external'**
+  String get requirementsStatusExternal;
+
+  /// locksSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search locked items'**
+  String get locksSearchHint;
+
+  /// locksFilterSystem
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get locksFilterSystem;
+
+  /// locksIntro
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing locked yet. A lock does not stop you: it stops the tools — an agent that wants to change or delete a locked item has to ask your permission first, saying what it will change and why.} =1{There is 1 locked item. An agent that wants to change or delete it has to ask your permission first, saying what it will change and why.} other{There are {count} locked items. An agent that wants to change or delete them has to ask your permission first, saying what it will change and why.}}'**
+  String locksIntro(int count);
+
+  /// locksGroup
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · {count}'**
+  String locksGroup(String kind, int count);
+
+  /// locksLockedAgo
+  ///
+  /// In en, this message translates to:
+  /// **'locked {ago}'**
+  String locksLockedAgo(String ago);
+
+  /// locksSystemMeta
+  ///
+  /// In en, this message translates to:
+  /// **'fixed: it is what makes locking or unlocking through a tool also ask your permission'**
+  String get locksSystemMeta;
+
+  /// locksKindSkill
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get locksKindSkill;
+
+  /// locksKindRule
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get locksKindRule;
+
+  /// locksKindTool
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get locksKindTool;
+
+  /// locksKindAgent
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get locksKindAgent;
+
+  /// locksKindWorkflow
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows'**
+  String get locksKindWorkflow;
+
+  /// locksKindProject
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get locksKindProject;
+
+  /// locksKindHook
+  ///
+  /// In en, this message translates to:
+  /// **'Hooks'**
+  String get locksKindHook;
+
+  /// locksKindMcpServer
+  ///
+  /// In en, this message translates to:
+  /// **'MCP integrations'**
+  String get locksKindMcpServer;
+
+  /// locksKindKnowledgeBase
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge bases'**
+  String get locksKindKnowledgeBase;
+
+  /// locksKindBoard
+  ///
+  /// In en, this message translates to:
+  /// **'Boards'**
+  String get locksKindBoard;
+
+  /// locksKindSecret
+  ///
+  /// In en, this message translates to:
+  /// **'Secrets'**
+  String get locksKindSecret;
+
+  /// locksKindRegistry
+  ///
+  /// In en, this message translates to:
+  /// **'Lock registry'**
+  String get locksKindRegistry;
+
+  /// knowledgeSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search the bases'**
+  String get knowledgeSearchHint;
+
+  /// knowledgeSyncAll
+  ///
+  /// In en, this message translates to:
+  /// **'Update all bases'**
+  String get knowledgeSyncAll;
+
+  /// knowledgeEditBase
+  ///
+  /// In en, this message translates to:
+  /// **'Edit base'**
+  String get knowledgeEditBase;
+
+  /// knowledgeSyncGit
+  ///
+  /// In en, this message translates to:
+  /// **'Update (git pull)'**
+  String get knowledgeSyncGit;
+
+  /// knowledgeRescan
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan the folder'**
+  String get knowledgeRescan;
+
+  /// knowledgeSourceGit
+  ///
+  /// In en, this message translates to:
+  /// **'Git repo'**
+  String get knowledgeSourceGit;
+
+  /// knowledgeSourceLocal
+  ///
+  /// In en, this message translates to:
+  /// **'Local folder'**
+  String get knowledgeSourceLocal;
+
+  /// knowledgeDocs
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 doc} other{{count} docs}}'**
+  String knowledgeDocs(int count);
+
+  /// knowledgeEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No knowledge bases yet. Create one with +: a folder you already have on disk, or a git repo.'**
+  String get knowledgeEmpty;
+
+  /// knowledgeNoResultsBody
+  ///
+  /// In en, this message translates to:
+  /// **'Searches base names and document paths. Clear the search to see the whole tree.'**
+  String get knowledgeNoResultsBody;
+
+  /// knowledgePickDocument
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a document from the tree. These are your bases:'**
+  String get knowledgePickDocument;
+
+  /// settingsSectionGeneral
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsSectionGeneral;
+
+  /// settingsSectionJobsApi
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs API'**
+  String get settingsSectionJobsApi;
+
+  /// settingsSectionChatGpt
+  ///
+  /// In en, this message translates to:
+  /// **'ChatGPT'**
+  String get settingsSectionChatGpt;
+
+  /// settingsSectionLocks
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get settingsSectionLocks;
+
+  /// settingsBadgeNoWorker
+  ///
+  /// In en, this message translates to:
+  /// **'no worker'**
+  String get settingsBadgeNoWorker;
+
+  /// settingsChatTextSizeHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Only the conversation threads.'**
+  String get settingsChatTextSizeHelp;
+
+  /// settingsStatusLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get settingsStatusLabel;
+
+  /// settingsTokenLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get settingsTokenLabel;
+
+  /// settingsJobsApiRunning
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get settingsJobsApiRunning;
+
+  /// settingsJobsApiStopped
+  ///
+  /// In en, this message translates to:
+  /// **'stopped'**
+  String get settingsJobsApiStopped;
+
+  /// settingsRegenerate
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get settingsRegenerate;
+
+  /// settingsLockedCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {Nothing locked} =1 {1 locked item} other {{count} locked items}}'**
+  String settingsLockedCount(int count);
+
+  /// settingsAboutCommunity
+  ///
+  /// In en, this message translates to:
+  /// **'Discord community'**
+  String get settingsAboutCommunity;
+
+  /// settingsAboutWebsite
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get settingsAboutWebsite;
+
+  /// settingsChatGptOff
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get settingsChatGptOff;
+
+  /// settingsChatGptReady
+  ///
+  /// In en, this message translates to:
+  /// **'ready'**
+  String get settingsChatGptReady;
+
+  /// settingsChatGptReadyHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the block and paste it into ChatGPT desktop\'s MCP settings.'**
+  String get settingsChatGptReadyHelp;
+
+  /// settingsGptMcpMachine
+  ///
+  /// In en, this message translates to:
+  /// **'Machine'**
+  String get settingsGptMcpMachine;
+
+  /// settingsGptMcpConnection
+  ///
+  /// In en, this message translates to:
+  /// **'ChatGPT connection'**
+  String get settingsGptMcpConnection;
+
+  /// backupAgeNow
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get backupAgeNow;
+
+  /// backupAgeMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 minute ago} other {{count} minutes ago}}'**
+  String backupAgeMinutes(int count);
+
+  /// backupAgeHours
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 hour ago} other {{count} hours ago}}'**
+  String backupAgeHours(int count);
+
+  /// backupAgeDays
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 day ago} other {{count} days ago}}'**
+  String backupAgeDays(int count);
+
+  /// backupLastAt
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {age}'**
+  String backupLastAt(String age);
+
+  /// backupNoneYet
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get backupNoneYet;
+
+  /// backupRepoSize
+  ///
+  /// In en, this message translates to:
+  /// **'the repo takes {size}'**
+  String backupRepoSize(String size);
+
+  /// backupWhereLocal
+  ///
+  /// In en, this message translates to:
+  /// **'only on this machine'**
+  String get backupWhereLocal;
+
+  /// backupWhereUnpushed
+  ///
+  /// In en, this message translates to:
+  /// **'not pushed to the remote'**
+  String get backupWhereUnpushed;
+
+  /// backupWhereRemote
+  ///
+  /// In en, this message translates to:
+  /// **'pushed to the remote'**
+  String get backupWhereRemote;
+
+  /// backupAutoNote
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog changes are pushed on their own a little later; everything else when you press «Back up now». Each backup replaces the previous one.'**
+  String get backupAutoNote;
+
+  /// backupNeedsAttention
+  ///
+  /// In en, this message translates to:
+  /// **'check'**
+  String get backupNeedsAttention;
+
+  /// backupUpToDate
+  ///
+  /// In en, this message translates to:
+  /// **'up to date'**
+  String get backupUpToDate;
+
+  /// backupNow
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backupNow;
+
+  /// backupFolderLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Vault folder'**
+  String get backupFolderLabel;
+
+  /// backupRepoLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Repo'**
+  String get backupRepoLabel;
+
+  /// backupRepoHint
+  ///
+  /// In en, this message translates to:
+  /// **'git@github.com:user/keel-vault.git'**
+  String get backupRepoHint;
+
+  /// backupChange
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get backupChange;
+
+  /// backupUseThisFolder
+  ///
+  /// In en, this message translates to:
+  /// **'Use this folder'**
+  String get backupUseThisFolder;
+
+  /// backupWhatGoesInLabel
+  ///
+  /// In en, this message translates to:
+  /// **'What goes in'**
+  String get backupWhatGoesInLabel;
+
+  /// backupWhatGoesIn
+  ///
+  /// In en, this message translates to:
+  /// **'skills, rules, hooks, tools, workflows, MCPs, agents, projects, knowledge bases and settings'**
+  String get backupWhatGoesIn;
+
+  /// backupWhatNeverGoesLabel
+  ///
+  /// In en, this message translates to:
+  /// **'What never goes'**
+  String get backupWhatNeverGoesLabel;
+
+  /// backupWhatNeverGoes
+  ///
+  /// In en, this message translates to:
+  /// **'chat threads, sessions and secret values (only their names travel)'**
+  String get backupWhatNeverGoes;
+
+  /// backupEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No vault folder yet'**
+  String get backupEmptyTitle;
+
+  /// backupEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder for the vault —for example ~/keel-knowledge-bases, where your knowledge bases already live— or clone the repo of a vault you already have.'**
+  String get backupEmptyBody;
+
+  /// backupNotConfigured
+  ///
+  /// In en, this message translates to:
+  /// **'no vault'**
+  String get backupNotConfigured;
+
+  /// backupChooseFolder
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder…'**
+  String get backupChooseFolder;
+
+  /// backupRestoreTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestoreTitle;
+
+  /// backupRestoreHelp
+  ///
+  /// In en, this message translates to:
+  /// **'From this machine\'s vault, from a cloned repo or from a file. Nothing is applied until you confirm.'**
+  String get backupRestoreHelp;
+
+  /// backupRestoreFromVault
+  ///
+  /// In en, this message translates to:
+  /// **'From the vault'**
+  String get backupRestoreFromVault;
+
+  /// backupRestoreFromRepo
+  ///
+  /// In en, this message translates to:
+  /// **'Clone a repo…'**
+  String get backupRestoreFromRepo;
+
+  /// backupRestoreFromFile
+  ///
+  /// In en, this message translates to:
+  /// **'From a file…'**
+  String get backupRestoreFromFile;
+
+  /// backupFileTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Backup to a file'**
+  String get backupFileTitle;
+
+  /// backupFileHelp
+  ///
+  /// In en, this message translates to:
+  /// **'One portable file with what you choose, to carry to another machine of yours. It is the only path that carries secret VALUES, and only if you ask for them.'**
+  String get backupFileHelp;
+
+  /// backupPreviewTitle
+  ///
+  /// In en, this message translates to:
+  /// **'What it brings and what it overwrites'**
+  String get backupPreviewTitle;
+
+  /// backupSectionNothingOverwritten
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · nothing overwritten'**
+  String backupSectionNothingOverwritten(int count);
+
+  /// backupSectionOverwrites
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {overwritten, plural, =1 {1 overwrites yours} other {{overwritten} overwrite yours}}: {names}'**
+  String backupSectionOverwrites(int count, int overwritten, String names);
+
+  /// backupOverwriteWarning
+  ///
+  /// In en, this message translates to:
+  /// **'What is marked in red replaces what you have on this machine. A local secret that already has a value is never overwritten.'**
+  String get backupOverwriteWarning;
+
+  /// backupRestoreMarked
+  ///
+  /// In en, this message translates to:
+  /// **'Restore what is marked'**
+  String get backupRestoreMarked;
+
+  /// backupNotBrought
+  ///
+  /// In en, this message translates to:
+  /// **'not brought'**
+  String get backupNotBrought;
+
+  /// backupSectionTools
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get backupSectionTools;
+
+  /// backupSectionRequirements
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements'**
+  String get backupSectionRequirements;
+
+  /// backupSectionLayaForms
+  ///
+  /// In en, this message translates to:
+  /// **'Laya forms'**
+  String get backupSectionLayaForms;
+
+  /// backupSectionLocks
+  ///
+  /// In en, this message translates to:
+  /// **'Locks'**
+  String get backupSectionLocks;
+
+  /// backupExportIntro
+  ///
+  /// In en, this message translates to:
+  /// **'One file with what you choose. References travel by name; working paths and sessions never travel.'**
+  String get backupExportIntro;
+
+  /// backupExportWhat
+  ///
+  /// In en, this message translates to:
+  /// **'What travels'**
+  String get backupExportWhat;
+
+  /// backupExportSecretsHelp
+  ///
+  /// In en, this message translates to:
+  /// **'The file carries them in plain text. Only to move them to another machine of yours: never share it.'**
+  String get backupExportSecretsHelp;
+
+  /// backupImportIntro
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file: before anything is applied you see what it brings and what it would overwrite.'**
+  String get backupImportIntro;
+
+  /// backupFileLabel
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get backupFileLabel;
+
+  /// backupNoFileChosen
+  ///
+  /// In en, this message translates to:
+  /// **'None chosen'**
+  String get backupNoFileChosen;
+
+  /// backupChooseFile
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file…'**
+  String get backupChooseFile;
+
+  /// backupFileKnowledgeDocsNote
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge documents: {summary}. They go with the Knowledge bases section.'**
+  String backupFileKnowledgeDocsNote(String summary);
+
+  /// backupFileSecretsLine
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {withValue} with a value · creates the missing ones and fills only the pending ones'**
+  String backupFileSecretsLine(int count, int withValue);
+
+  /// backupVaultRestoreIntro
+  ///
+  /// In en, this message translates to:
+  /// **'Reads the {fileName} in the vault folder. Nothing is applied until you confirm.'**
+  String backupVaultRestoreIntro(String fileName);
+
+  /// backupVaultFileLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Vault backup'**
+  String get backupVaultFileLabel;
+
+  /// backupVaultKnowledgeDocsNote
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge documents in the zip: {summary}. They go with the Knowledge bases section; bases that live inside the vault already came with the repo.'**
+  String backupVaultKnowledgeDocsNote(String summary);
+
+  /// backupVaultSecretsNote
+  ///
+  /// In en, this message translates to:
+  /// **'The {count} secrets the backup records are created WITHOUT a value: values never travel in the vault. They stay pending.'**
+  String backupVaultSecretsNote(int count);
+
+  /// backupCloneIntro
+  ///
+  /// In en, this message translates to:
+  /// **'Brings the vault repo into an empty folder, adopts it as this machine\'s vault and shows you what the backup brings.'**
+  String get backupCloneIntro;
+
+  /// backupDestinationLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Destination folder'**
+  String get backupDestinationLabel;
+
+  /// backupNoFolderChosen
+  ///
+  /// In en, this message translates to:
+  /// **'None chosen'**
+  String get backupNoFolderChosen;
+
+  /// backupWelcomeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'This system is empty'**
+  String get backupWelcomeTitle;
+
+  /// backupWelcomeBody
+  ///
+  /// In en, this message translates to:
+  /// **'If you had Keel on another machine, your vault brings everything back: skills, rules, tools, workflows, MCPs, agents, projects, knowledge bases and settings. Chat threads do not come back, and secrets come back by name, without their values.'**
+  String get backupWelcomeBody;
+
+  /// backupWelcomeAdoptNote
+  ///
+  /// In en, this message translates to:
+  /// **'If that folder already has the {fileName} because you cloned the repo by hand, it is adopted as is and nothing is cloned.'**
+  String backupWelcomeAdoptNote(String fileName);
+
+  /// backupWelcomeBring
+  ///
+  /// In en, this message translates to:
+  /// **'Bring everything and start'**
+  String get backupWelcomeBring;
+
+  /// backupWelcomeSkip
+  ///
+  /// In en, this message translates to:
+  /// **'Start from scratch'**
+  String get backupWelcomeSkip;
+
+  /// backupWelcomeEnter
+  ///
+  /// In en, this message translates to:
+  /// **'Done, enter'**
+  String get backupWelcomeEnter;
+
+  /// remoteConnected
+  ///
+  /// In en, this message translates to:
+  /// **'connected'**
+  String get remoteConnected;
+
+  /// remoteDisconnected
+  ///
+  /// In en, this message translates to:
+  /// **'disconnected'**
+  String get remoteDisconnected;
+
+  /// remoteSessionEnded
+  ///
+  /// In en, this message translates to:
+  /// **'session ended'**
+  String get remoteSessionEnded;
+
+  /// remoteSignedOutTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to your Keel API'**
+  String get remoteSignedOutTitle;
+
+  /// remoteSessionEndedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Your session ended'**
+  String get remoteSessionEndedTitle;
+
+  /// remoteDeviceLabel
+  ///
+  /// In en, this message translates to:
+  /// **'This machine'**
+  String get remoteDeviceLabel;
+
+  /// remoteNodeIdLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Node'**
+  String get remoteNodeIdLabel;
+
+  /// remoteLastPollLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Last poll'**
+  String get remoteLastPollLabel;
+
+  /// remoteLastReportLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Last report'**
+  String get remoteLastReportLabel;
+
+  /// remoteTasksTakenLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks taken'**
+  String get remoteTasksTakenLabel;
+
+  /// remoteKeelAiLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Keel AI'**
+  String get remoteKeelAiLabel;
+
+  /// remoteKeelAiOn
+  ///
+  /// In en, this message translates to:
+  /// **'active: chat with it from the Keel app'**
+  String get remoteKeelAiOn;
+
+  /// remoteKeelAiOff
+  ///
+  /// In en, this message translates to:
+  /// **'not running on this PC'**
+  String get remoteKeelAiOff;
+
+  /// remoteProjectsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get remoteProjectsLabel;
+
+  /// pendingRequestWaitingLabel
+  ///
+  /// In en, this message translates to:
+  /// **'WAITING ON YOU'**
+  String get pendingRequestWaitingLabel;
+
+  /// pendingRequestSeeFull
+  ///
+  /// In en, this message translates to:
+  /// **'View full'**
+  String get pendingRequestSeeFull;
+
+  /// sessionDecisionTitle
+  ///
+  /// In en, this message translates to:
+  /// **'@{handle} · {title}'**
+  String sessionDecisionTitle(String handle, String title);
+
+  /// sessionDecisionGrantOnce
+  ///
+  /// In en, this message translates to:
+  /// **'Just this once'**
+  String get sessionDecisionGrantOnce;
+
+  /// sessionDecisionGrantSession
+  ///
+  /// In en, this message translates to:
+  /// **'This session'**
+  String get sessionDecisionGrantSession;
+
+  /// sessionDecisionGrantProfile
+  ///
+  /// In en, this message translates to:
+  /// **'This agent here'**
+  String get sessionDecisionGrantProfile;
+
+  /// sessionDecisionGrantApp
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get sessionDecisionGrantApp;
+
+  /// sessionDecisionAnswerHint
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get sessionDecisionAnswerHint;
+
+  /// sessionDecisionAnswerSubmit
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get sessionDecisionAnswerSubmit;
+
+  /// permissionGrantFullDisk
+  ///
+  /// In en, this message translates to:
+  /// **'Grant full disk access'**
+  String get permissionGrantFullDisk;
+
+  /// permissionGrantTool
+  ///
+  /// In en, this message translates to:
+  /// **'Allow {tool}'**
+  String permissionGrantTool(String tool);
+
+  /// permissionCatalogTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Change to a locked item'**
+  String get permissionCatalogTitle;
+
+  /// permissionCatalogItem
+  ///
+  /// In en, this message translates to:
+  /// **'Item: {kind} · {name}'**
+  String permissionCatalogItem(String kind, String name);
+
+  /// permissionCatalogIntent
+  ///
+  /// In en, this message translates to:
+  /// **'Intent: {intent}'**
+  String permissionCatalogIntent(String intent);
+
+  /// permissionCatalogReason
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String permissionCatalogReason(String reason);
+
+  /// permissionCatalogRequestedBy
+  ///
+  /// In en, this message translates to:
+  /// **'Requested by: {requester}'**
+  String permissionCatalogRequestedBy(String requester);
+
+  /// keelSectionTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Keel'**
+  String get keelSectionTitle;
+
+  /// keelSectionApprovals
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get keelSectionApprovals;
+
+  /// keelSectionHistory
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get keelSectionHistory;
+
+  /// keelSectionConnection
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get keelSectionConnection;
+
+  /// keelSectionThisMachine
+  ///
+  /// In en, this message translates to:
+  /// **'This machine'**
+  String get keelSectionThisMachine;
+
+  /// keelSectionMachines
+  ///
+  /// In en, this message translates to:
+  /// **'Machines'**
+  String get keelSectionMachines;
+
+  /// keelSectionRemoteSessions
+  ///
+  /// In en, this message translates to:
+  /// **'Remote sessions'**
+  String get keelSectionRemoteSessions;
+
+  /// keelSectionTasks
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get keelSectionTasks;
+
+  /// keelSectionServerChat
+  ///
+  /// In en, this message translates to:
+  /// **'Server chat'**
+  String get keelSectionServerChat;
+
+  /// keelSectionApprovalRules
+  ///
+  /// In en, this message translates to:
+  /// **'Approval rules'**
+  String get keelSectionApprovalRules;
+
+  /// keelSectionNodeActive
+  ///
+  /// In en, this message translates to:
+  /// **'active node'**
+  String get keelSectionNodeActive;
+
+  /// keelSectionPill
+  ///
+  /// In en, this message translates to:
+  /// **'{state} · {host}'**
+  String keelSectionPill(String state, String host);
+
+  /// approvalsIntro
+  ///
+  /// In en, this message translates to:
+  /// **'What your machines are waiting for you to decide. A decision here applies as it does from the web or the app, and leaves all three.'**
+  String get approvalsIntro;
+
+  /// approvalsSignInForOthers
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in under «Connection» to also see your other machines\' approvals.'**
+  String get approvalsSignInForOthers;
+
+  /// approvalsFilterPending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get approvalsFilterPending;
+
+  /// approvalsFilterPermissions
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get approvalsFilterPermissions;
+
+  /// approvalsFilterSteps
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get approvalsFilterSteps;
+
+  /// approvalsFilterGpt
+  ///
+  /// In en, this message translates to:
+  /// **'GPT'**
+  String get approvalsFilterGpt;
+
+  /// approvalsCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{nothing pending} =1{1 pending} other{{count} pending}}'**
+  String approvalsCount(int count);
+
+  /// approvalsEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for your decision.'**
+  String get approvalsEmpty;
+
+  /// approvalsThisMachineGroup
+  ///
+  /// In en, this message translates to:
+  /// **'This machine · {machine}'**
+  String approvalsThisMachineGroup(String machine);
+
+  /// approvalsCategoryPermission
+  ///
+  /// In en, this message translates to:
+  /// **'Permission'**
+  String get approvalsCategoryPermission;
+
+  /// approvalsCategoryStep
+  ///
+  /// In en, this message translates to:
+  /// **'Step approval'**
+  String get approvalsCategoryStep;
+
+  /// approvalsCategoryGpt
+  ///
+  /// In en, this message translates to:
+  /// **'GPT'**
+  String get approvalsCategoryGpt;
+
+  /// approvalsCategoryOther
+  ///
+  /// In en, this message translates to:
+  /// **'Approval'**
+  String get approvalsCategoryOther;
+
+  /// approvalsLocalHeadline
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · #{project}: {title}'**
+  String approvalsLocalHeadline(String kind, String project, String title);
+
+  /// approvalsGptHeadline
+  ///
+  /// In en, this message translates to:
+  /// **'GPT asks for access to {path}'**
+  String approvalsGptHeadline(String path);
+
+  /// approvalsMetaSession
+  ///
+  /// In en, this message translates to:
+  /// **'session «{title}»'**
+  String approvalsMetaSession(String title);
+
+  /// approvalsOpenSession
+  ///
+  /// In en, this message translates to:
+  /// **'Open the session'**
+  String get approvalsOpenSession;
+
+  /// approvalsOtherMachineHint
+  ///
+  /// In en, this message translates to:
+  /// **'another machine: approve or deny only'**
+  String get approvalsOtherMachineHint;
+
+  /// approvalsActionDeny
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get approvalsActionDeny;
+
+  /// approvalsActionApprove
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approvalsActionApprove;
+
+  /// approvalsActionOnce
+  ///
+  /// In en, this message translates to:
+  /// **'Approve once'**
+  String get approvalsActionOnce;
+
+  /// approvalsActionSession
+  ///
+  /// In en, this message translates to:
+  /// **'Always in this session'**
+  String get approvalsActionSession;
+
+  /// approvalsActionAgent
+  ///
+  /// In en, this message translates to:
+  /// **'This agent here'**
+  String get approvalsActionAgent;
+
+  /// approvalsActionAlways
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get approvalsActionAlways;
+
+  /// approvalsActionRead
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get approvalsActionRead;
+
+  /// approvalsActionReadWrite
+  ///
+  /// In en, this message translates to:
+  /// **'Read and write'**
+  String get approvalsActionReadWrite;
+
+  /// approvalsHistoryIntro
+  ///
+  /// In en, this message translates to:
+  /// **'What was already decided on your machines: how it ended, who decided and when.'**
+  String get approvalsHistoryIntro;
+
+  /// approvalsHistoryEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing decided yet.'**
+  String get approvalsHistoryEmpty;
+
+  /// approvalsHistoryDecidedBy
+  ///
+  /// In en, this message translates to:
+  /// **'decided by {who}'**
+  String approvalsHistoryDecidedBy(String who);
+
+  /// approvalsHistoryOnMachine
+  ///
+  /// In en, this message translates to:
+  /// **'answered on the machine'**
+  String get approvalsHistoryOnMachine;
+
+  /// approvalStatusPending
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get approvalStatusPending;
+
+  /// approvalStatusDeciding
+  ///
+  /// In en, this message translates to:
+  /// **'applying'**
+  String get approvalStatusDeciding;
+
+  /// approvalStatusApproved
+  ///
+  /// In en, this message translates to:
+  /// **'approved'**
+  String get approvalStatusApproved;
+
+  /// approvalStatusDenied
+  ///
+  /// In en, this message translates to:
+  /// **'denied'**
+  String get approvalStatusDenied;
+
+  /// approvalStatusFailed
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get approvalStatusFailed;
+
+  /// approvalStatusResolvedElsewhere
+  ///
+  /// In en, this message translates to:
+  /// **'resolved on the machine'**
+  String get approvalStatusResolvedElsewhere;
+
+  /// approvalsToastView
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get approvalsToastView;
+
+  /// approvalsToastDismiss
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get approvalsToastDismiss;
+
+  /// approvalsNotificationTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Keel · {kind} in #{project}'**
+  String approvalsNotificationTitle(String kind, String project);
+
+  /// approvalsNotificationTitleMachine
+  ///
+  /// In en, this message translates to:
+  /// **'Keel · {kind} on {machine}'**
+  String approvalsNotificationTitleMachine(String kind, String machine);
+
+  /// dockToolKeel
+  ///
+  /// In en, this message translates to:
+  /// **'Keel approvals'**
+  String get dockToolKeel;
+
+  /// approvalRulesIntro
+  ///
+  /// In en, this message translates to:
+  /// **'This machine\'s sessions with «Accept all» turned on from the Keel app: their permissions are approved on their own while they stay open.'**
+  String get approvalRulesIntro;
+
+  /// approvalRulesEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No session on this machine has «Accept all» turned on.'**
+  String get approvalRulesEmpty;
+
+  /// approvalRulesNodeOff
+  ///
+  /// In en, this message translates to:
+  /// **'«Accept all» lives on the node, and this machine is not connected as a node. Connect it under «This machine».'**
+  String get approvalRulesNodeOff;
+
+  /// threadChangesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Changes in this step'**
+  String get threadChangesTitle;
+
+  /// threadChangesFileCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file} other{{count} files}}'**
+  String threadChangesFileCount(int count);
+
+  /// threadDiffFolded
+  ///
+  /// In en, this message translates to:
+  /// **'… {count, plural, =1{1 unchanged line} other{{count} unchanged lines}} · show'**
+  String threadDiffFolded(int count);
+
+  /// threadImpactTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Where it lands'**
+  String get threadImpactTitle;
+
+  /// threadImpactSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'from the changed file to what uses it and to the tests'**
+  String get threadImpactSubtitle;
+
+  /// threadImpactSource
+  ///
+  /// In en, this message translates to:
+  /// **'from the step\'s searches and tests'**
+  String get threadImpactSource;
+
+  /// threadImpactChanged
+  ///
+  /// In en, this message translates to:
+  /// **'changed · {detail}'**
+  String threadImpactChanged(String detail);
+
+  /// threadImpactChangedPlain
+  ///
+  /// In en, this message translates to:
+  /// **'changed'**
+  String get threadImpactChangedPlain;
+
+  /// threadImpactTestDetail
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {detail}'**
+  String threadImpactTestDetail(String label, String detail);
+
+  /// threadImpactLegendChanged
+  ///
+  /// In en, this message translates to:
+  /// **'changed / passes'**
+  String get threadImpactLegendChanged;
+
+  /// threadImpactLegendFails
+  ///
+  /// In en, this message translates to:
+  /// **'fails'**
+  String get threadImpactLegendFails;
+
+  /// threadImpactLegendUses
+  ///
+  /// In en, this message translates to:
+  /// **'uses it, unchanged'**
+  String get threadImpactLegendUses;
+
+  /// threadImpactLegendFailPath
+  ///
+  /// In en, this message translates to:
+  /// **'— — the red line is where the failure comes in'**
+  String get threadImpactLegendFailPath;
+
+  /// threadCoverageTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Change coverage'**
+  String get threadCoverageTitle;
+
+  /// threadCoverageResolved
+  ///
+  /// In en, this message translates to:
+  /// **'{resolved} of {total, plural, =1{1 area resolved} other{{total} areas resolved}}'**
+  String threadCoverageResolved(int resolved, int total);
+
+  /// threadCoverageNotApplicable
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not applicable'**
+  String threadCoverageNotApplicable(int count);
+
+  /// threadCoverageAreaModel
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get threadCoverageAreaModel;
+
+  /// threadCoverageAreaSerialization
+  ///
+  /// In en, this message translates to:
+  /// **'Serialization'**
+  String get threadCoverageAreaSerialization;
+
+  /// threadCoverageAreaPersistence
+  ///
+  /// In en, this message translates to:
+  /// **'Persistence'**
+  String get threadCoverageAreaPersistence;
+
+  /// threadCoverageAreaDataMigration
+  ///
+  /// In en, this message translates to:
+  /// **'Data migration'**
+  String get threadCoverageAreaDataMigration;
+
+  /// threadCoverageAreaCallers
+  ///
+  /// In en, this message translates to:
+  /// **'Callers'**
+  String get threadCoverageAreaCallers;
+
+  /// threadCoverageAreaCompatibility
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility'**
+  String get threadCoverageAreaCompatibility;
+
+  /// threadCoverageAreaTests
+  ///
+  /// In en, this message translates to:
+  /// **'Tests'**
+  String get threadCoverageAreaTests;
+
+  /// threadCoverageAreaUi
+  ///
+  /// In en, this message translates to:
+  /// **'UI'**
+  String get threadCoverageAreaUi;
+
+  /// threadCoverageStatusSatisfied
+  ///
+  /// In en, this message translates to:
+  /// **'✓ resolved'**
+  String get threadCoverageStatusSatisfied;
+
+  /// threadCoverageStatusPending
+  ///
+  /// In en, this message translates to:
+  /// **'○ pending'**
+  String get threadCoverageStatusPending;
+
+  /// threadCoverageStatusNotApplicable
+  ///
+  /// In en, this message translates to:
+  /// **'— not applicable'**
+  String get threadCoverageStatusNotApplicable;
+
+  /// threadUsageTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Session usage'**
+  String get threadUsageTitle;
+
+  /// threadUsageSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'context and time per agent'**
+  String get threadUsageSubtitle;
+
+  /// threadUsageShareTime
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % · {duration}'**
+  String threadUsageShareTime(int percent, String duration);
+
+  /// threadUsageSubagents
+  ///
+  /// In en, this message translates to:
+  /// **'↳ {label}'**
+  String threadUsageSubagents(String label);
+
+  /// threadDurationSeconds
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String threadDurationSeconds(int count);
+
+  /// threadDurationHoursMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String threadDurationHoursMinutes(int hours, int minutes);
+
+  /// threadTokensCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tok'**
+  String threadTokensCount(int count);
+
+  /// threadTokensThousands
+  ///
+  /// In en, this message translates to:
+  /// **'{count} k tok'**
+  String threadTokensThousands(int count);
+
+  /// threadTokensMillions
+  ///
+  /// In en, this message translates to:
+  /// **'{count} M tok'**
+  String threadTokensMillions(String count);
+
+  /// threadVerdictByline
+  ///
+  /// In en, this message translates to:
+  /// **' · {author} · {time}'**
+  String threadVerdictByline(String author, String time);
+
+  /// threadVerdictCheckOk
+  ///
+  /// In en, this message translates to:
+  /// **'✓ {label}'**
+  String threadVerdictCheckOk(String label);
+
+  /// threadVerdictCheckFailed
+  ///
+  /// In en, this message translates to:
+  /// **'✗ {label}'**
+  String threadVerdictCheckFailed(String label);
+
+  /// threadVerdictCheckPending
+  ///
+  /// In en, this message translates to:
+  /// **'○ {label}'**
+  String threadVerdictCheckPending(String label);
+
+  /// threadVerdictNext
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get threadVerdictNext;
+
+  /// threadVerdictEvidence
+  ///
+  /// In en, this message translates to:
+  /// **'See evidence'**
+  String get threadVerdictEvidence;
+
+  /// mermaidRenderFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not draw the diagram ({error})'**
+  String mermaidRenderFailed(String error);
+
+  /// reportFenceAgent
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get reportFenceAgent;
+
+  /// reportFenceDone
+  ///
+  /// In en, this message translates to:
+  /// **'Work completed'**
+  String get reportFenceDone;
+
+  /// reportFenceStation
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get reportFenceStation;
+
+  /// reportFencePlan
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get reportFencePlan;
+
+  /// reportFenceProject
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get reportFenceProject;
+
+  /// reportFenceRule
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get reportFenceRule;
+
+  /// reportFenceSkill
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get reportFenceSkill;
+
+  /// reportFenceWorkflow
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get reportFenceWorkflow;
+
+  /// reportFieldEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get reportFieldEmpty;
+
+  /// reportFieldAgents
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get reportFieldAgents;
+
+  /// reportFieldCapabilities
+  ///
+  /// In en, this message translates to:
+  /// **'Capabilities'**
+  String get reportFieldCapabilities;
+
+  /// reportFieldFolder
+  ///
+  /// In en, this message translates to:
+  /// **'Working directory'**
+  String get reportFieldFolder;
+
+  /// reportFieldKnowledge
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge'**
+  String get reportFieldKnowledge;
+
+  /// reportFieldContent
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get reportFieldContent;
+
+  /// reportFieldWhen
+  ///
+  /// In en, this message translates to:
+  /// **'When it applies'**
+  String get reportFieldWhen;
+
+  /// reportFieldGates
+  ///
+  /// In en, this message translates to:
+  /// **'Quality gates'**
+  String get reportFieldGates;
+
+  /// reportFieldGlobal
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get reportFieldGlobal;
+
+  /// reportFieldHandle
+  ///
+  /// In en, this message translates to:
+  /// **'Handle'**
+  String get reportFieldHandle;
+
+  /// reportFieldInstructions
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get reportFieldInstructions;
+
+  /// reportFieldMcps
+  ///
+  /// In en, this message translates to:
+  /// **'MCPs'**
+  String get reportFieldMcps;
+
+  /// reportFieldName
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get reportFieldName;
+
+  /// reportFieldPurpose
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get reportFieldPurpose;
+
+  /// reportFieldPoints
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get reportFieldPoints;
+
+  /// reportFieldRules
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get reportFieldRules;
+
+  /// reportFieldOwner
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get reportFieldOwner;
+
+  /// reportFieldRole
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get reportFieldRole;
+
+  /// reportFieldSkills
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get reportFieldSkills;
+
+  /// reportFieldType
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get reportFieldType;
+
+  /// reportFieldTools
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get reportFieldTools;
+
+  /// reportFieldWorkflows
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows'**
+  String get reportFieldWorkflows;
+
+  /// reportFieldHooks
+  ///
+  /// In en, this message translates to:
+  /// **'Hooks'**
+  String get reportFieldHooks;
+
+  /// reportFieldMaintained
+  ///
+  /// In en, this message translates to:
+  /// **'Maintained'**
+  String get reportFieldMaintained;
+
+  /// reportFieldProvider
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get reportFieldProvider;
+
+  /// reportFieldModel
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get reportFieldModel;
+
+  /// reportFieldEffort
+  ///
+  /// In en, this message translates to:
+  /// **'Effort'**
+  String get reportFieldEffort;
+
+  /// reportFieldBuilder
+  ///
+  /// In en, this message translates to:
+  /// **'Builder'**
+  String get reportFieldBuilder;
+
+  /// reportFieldBuildsRoadmap
+  ///
+  /// In en, this message translates to:
+  /// **'Builds roadmap'**
+  String get reportFieldBuildsRoadmap;
+
+  /// threadTabThread
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get threadTabThread;
+
+  /// threadTabChanges
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get threadTabChanges;
+
+  /// threadTabTools
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get threadTabTools;
+
+  /// threadTabUsage
+  ///
+  /// In en, this message translates to:
+  /// **'Usage'**
+  String get threadTabUsage;
+
+  /// threadTabCount
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {count}'**
+  String threadTabCount(String label, int count);
+
+  /// threadHeaderWorkflow
+  ///
+  /// In en, this message translates to:
+  /// **'workflow {name}'**
+  String threadHeaderWorkflow(String name);
+
+  /// threadHeaderStep
+  ///
+  /// In en, this message translates to:
+  /// **'step {current} of {total}'**
+  String threadHeaderStep(int current, int total);
+
+  /// threadContextTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Context: {used} of {total} tokens'**
+  String threadContextTooltip(String used, String total);
+
+  /// threadCrewOwner
+  ///
+  /// In en, this message translates to:
+  /// **'owner'**
+  String get threadCrewOwner;
+
+  /// threadCrewFilter
+  ///
+  /// In en, this message translates to:
+  /// **'Show only {name}'**
+  String threadCrewFilter(String name);
+
+  /// threadStepDone
+  ///
+  /// In en, this message translates to:
+  /// **'✓ {duration}'**
+  String threadStepDone(String duration);
+
+  /// threadStepRunning
+  ///
+  /// In en, this message translates to:
+  /// **'● running · {duration}'**
+  String threadStepRunning(String duration);
+
+  /// threadStepPending
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get threadStepPending;
+
+  /// threadStepFailed
+  ///
+  /// In en, this message translates to:
+  /// **'✗ failed · {duration}'**
+  String threadStepFailed(String duration);
+
+  /// threadToolCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tool} other{{count} tools}}'**
+  String threadToolCount(int count);
+
+  /// threadSubagentCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subagent} other{{count} subagents}}'**
+  String threadSubagentCount(int count);
+
+  /// threadToolsMore
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more tool} other{+{count} more tools}}'**
+  String threadToolsMore(int count);
+
+  /// threadToolsShowAll
+  ///
+  /// In en, this message translates to:
+  /// **'show all {count}'**
+  String threadToolsShowAll(int count);
+
+  /// threadToolsFold
+  ///
+  /// In en, this message translates to:
+  /// **'collapse'**
+  String get threadToolsFold;
+
+  /// threadToolTagMcp
+  ///
+  /// In en, this message translates to:
+  /// **'MCP'**
+  String get threadToolTagMcp;
+
+  /// threadToolTagSkill
+  ///
+  /// In en, this message translates to:
+  /// **'skill'**
+  String get threadToolTagSkill;
+
+  /// threadToolRunning
+  ///
+  /// In en, this message translates to:
+  /// **'…'**
+  String get threadToolRunning;
+
+  /// threadToolOk
+  ///
+  /// In en, this message translates to:
+  /// **'✓ {summary}'**
+  String threadToolOk(String summary);
+
+  /// threadToolOkPlain
+  ///
+  /// In en, this message translates to:
+  /// **'✓'**
+  String get threadToolOkPlain;
+
+  /// threadToolError
+  ///
+  /// In en, this message translates to:
+  /// **'✗ {summary}'**
+  String threadToolError(String summary);
+
+  /// threadToolErrorPlain
+  ///
+  /// In en, this message translates to:
+  /// **'✗'**
+  String get threadToolErrorPlain;
+
+  /// threadToolMillis
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ms'**
+  String threadToolMillis(int count);
+
+  /// threadToolSeconds
+  ///
+  /// In en, this message translates to:
+  /// **'{value} s'**
+  String threadToolSeconds(String value);
+
+  /// threadToolCategoryInternal
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get threadToolCategoryInternal;
+
+  /// threadToolCategorySkill
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get threadToolCategorySkill;
+
+  /// threadToolCategoryMcp
+  ///
+  /// In en, this message translates to:
+  /// **'MCP'**
+  String get threadToolCategoryMcp;
+
+  /// threadToolCategoryKeel
+  ///
+  /// In en, this message translates to:
+  /// **'Keel'**
+  String get threadToolCategoryKeel;
+
+  /// threadToolPanelName
+  ///
+  /// In en, this message translates to:
+  /// **'Tool'**
+  String get threadToolPanelName;
+
+  /// threadToolPanelTarget
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get threadToolPanelTarget;
+
+  /// threadToolPanelResult
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get threadToolPanelResult;
+
+  /// threadToolPanelNoResult
+  ///
+  /// In en, this message translates to:
+  /// **'No result reported.'**
+  String get threadToolPanelNoResult;
+
+  /// threadToolPanelStatus
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get threadToolPanelStatus;
+
+  /// threadToolPanelDuration
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get threadToolPanelDuration;
+
+  /// threadToolPanelStarted
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get threadToolPanelStarted;
+
+  /// threadToolStatusRunning
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get threadToolStatusRunning;
+
+  /// threadToolStatusOk
+  ///
+  /// In en, this message translates to:
+  /// **'succeeded'**
+  String get threadToolStatusOk;
+
+  /// threadToolStatusError
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get threadToolStatusError;
+
+  /// threadSubagentTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Subagent {type}'**
+  String threadSubagentTitle(String type);
+
+  /// threadSubagentParallel
+  ///
+  /// In en, this message translates to:
+  /// **'in parallel'**
+  String get threadSubagentParallel;
+
+  /// threadSubagentAsk
+  ///
+  /// In en, this message translates to:
+  /// **'“{ask}”'**
+  String threadSubagentAsk(String ask);
+
+  /// threadSubagentShowTools
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{▸ show its tool} other{▸ show its {count} tools}}'**
+  String threadSubagentShowTools(int count);
+
+  /// threadSubagentShowAll
+  ///
+  /// In en, this message translates to:
+  /// **'▸ show all'**
+  String get threadSubagentShowAll;
+
+  /// threadSubagentFold
+  ///
+  /// In en, this message translates to:
+  /// **'▾ collapse'**
+  String get threadSubagentFold;
+
+  /// threadMessageChangesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Changes in this message'**
+  String get threadMessageChangesTitle;
+
+  /// threadSessionChangesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Session changes'**
+  String get threadSessionChangesTitle;
+
+  /// threadChangesEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'This session has not changed any files yet.'**
+  String get threadChangesEmpty;
+
+  /// threadToolsEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No tools used yet.'**
+  String get threadToolsEmpty;
+
+  /// threadUsageEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No usage measured yet.'**
+  String get threadUsageEmpty;
+
+  /// threadVerdictNextTo
+  ///
+  /// In en, this message translates to:
+  /// **'Continue: {step}'**
+  String threadVerdictNextTo(String step);
+
+  /// automodeNewWatcher
+  ///
+  /// In en, this message translates to:
+  /// **'New watcher'**
+  String get automodeNewWatcher;
+
+  /// markdownTableRows
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 row} other {{count} rows}}'**
+  String markdownTableRows(int count);
+
+  /// verificationTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get verificationTitle;
+
+  /// verificationSummaryOk
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String verificationSummaryOk(int count);
+
+  /// verificationSummaryFailed
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String verificationSummaryFailed(int count);
+
+  /// verificationSummaryPending
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String verificationSummaryPending(int count);
+
+  /// verificationSummaryNotDone
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not done'**
+  String verificationSummaryNotDone(int count);
+
+  /// verificationPillOk
+  ///
+  /// In en, this message translates to:
+  /// **'passes'**
+  String get verificationPillOk;
+
+  /// verificationPillFailed
+  ///
+  /// In en, this message translates to:
+  /// **'fails'**
+  String get verificationPillFailed;
+
+  /// verificationPillPending
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get verificationPillPending;
+
+  /// verificationPillNotDone
+  ///
+  /// In en, this message translates to:
+  /// **'not done'**
+  String get verificationPillNotDone;
+
+  /// counterfactualsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Counterfactuals'**
+  String get counterfactualsTitle;
+
+  /// counterfactualsCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 change} other {{count} changes}}'**
+  String counterfactualsCount(int count);
+
+  /// counterfactualsAllRestored
+  ///
+  /// In en, this message translates to:
+  /// **'all restored'**
+  String get counterfactualsAllRestored;
+
+  /// counterfactualsNotRestored
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not restored'**
+  String counterfactualsNotRestored(int count);
+
+  /// counterfactualBreaks
+  ///
+  /// In en, this message translates to:
+  /// **'breaks'**
+  String get counterfactualBreaks;
+
+  /// counterfactualWhy
+  ///
+  /// In en, this message translates to:
+  /// **'why'**
+  String get counterfactualWhy;
+
+  /// counterfactualUncaught
+  ///
+  /// In en, this message translates to:
+  /// **'no test catches it'**
+  String get counterfactualUncaught;
+
+  /// testRunRunningTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Running tests'**
+  String get testRunRunningTitle;
+
+  /// testRunPassedCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} passing'**
+  String testRunPassedCount(int count);
+
+  /// testRunFailedCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failing'**
+  String testRunFailedCount(int count);
+
+  /// testRunRunningCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} running'**
+  String testRunRunningCount(int count);
+
+  /// testRunQueuedCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} queued'**
+  String testRunQueuedCount(int count);
+
+  /// testRunSkippedCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String testRunSkippedCount(int count);
+
+  /// testRunFailedOfTotal
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {failing} other {failing}} of {total}'**
+  String testRunFailedOfTotal(int count, int total);
+
+  /// testRunPassedWord
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {passing} other {passing}}'**
+  String testRunPassedWord(int count);
+
+  /// testRunFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get testRunFilterAll;
+
+  /// testRunFilterFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Failing {count}'**
+  String testRunFilterFailed(int count);
+
+  /// testRunFilterPassed
+  ///
+  /// In en, this message translates to:
+  /// **'Passing {count}'**
+  String testRunFilterPassed(int count);
+
+  /// testRunMoreFiles
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more files · failing ones open on their own'**
+  String testRunMoreFiles(int count);
+
+  /// testRunMoreTests
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more tests'**
+  String testRunMoreTests(int count);
+
+  /// testRunTestRunning
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get testRunTestRunning;
+
+  /// testRunCopyFailure
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the failure'**
+  String get testRunCopyFailure;
+
+  /// testRunCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get testRunCopied;
+
+  /// testRunEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the first tests…'**
+  String get testRunEmpty;
+
+  /// testRunFilterEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No tests match this filter'**
+  String get testRunFilterEmpty;
+
+  /// testRunDurationMs
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ms'**
+  String testRunDurationMs(int count);
+
+  /// testRunDurationSeconds
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String testRunDurationSeconds(String seconds);
+
+  /// testRunFileProgress
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total}'**
+  String testRunFileProgress(int done, int total);
+
+  /// threadImpactMoreFiles
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more file} other{+{count} more files}}'**
+  String threadImpactMoreFiles(int count);
+
+  /// threadImpactUsesReads
+  ///
+  /// In en, this message translates to:
+  /// **'reads it · unchanged'**
+  String get threadImpactUsesReads;
+
+  /// threadAskLine
+  ///
+  /// In en, this message translates to:
+  /// **'ask'**
+  String get threadAskLine;
+
+  /// threadAskLineNumber
+  ///
+  /// In en, this message translates to:
+  /// **'line {number}'**
+  String threadAskLineNumber(int number);
+
+  /// threadAskLineSend
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get threadAskLineSend;
+
+  /// planTaskVersion
+  ///
+  /// In en, this message translates to:
+  /// **' · v{version}'**
+  String planTaskVersion(int version);
+
+  /// planStatusDone
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get planStatusDone;
+
+  /// planStatusRunning
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get planStatusRunning;
+
+  /// planStatusPending
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get planStatusPending;
+
+  /// planStatusFailed
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get planStatusFailed;
+
+  /// planStatusDiscarded
+  ///
+  /// In en, this message translates to:
+  /// **'discarded'**
+  String get planStatusDiscarded;
+
+  /// planDetailTicket
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket'**
+  String get planDetailTicket;
+
+  /// planDetailOwner
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get planDetailOwner;
+
+  /// planDetailStep
+  ///
+  /// In en, this message translates to:
+  /// **'Flow step'**
+  String get planDetailStep;
+
+  /// planDetailStarted
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get planDetailStarted;
+
+  /// planDetailUses
+  ///
+  /// In en, this message translates to:
+  /// **'Uses'**
+  String get planDetailUses;
+
+  /// planDetailLastSaid
+  ///
+  /// In en, this message translates to:
+  /// **'Last thing it said'**
+  String get planDetailLastSaid;
+
+  /// planDetailStepOf
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String planDetailStepOf(int current, int total);
+
+  /// planTicketOpenLinear
+  ///
+  /// In en, this message translates to:
+  /// **'open in Linear ↗'**
+  String get planTicketOpenLinear;
+
+  /// planTicketOpenGithub
+  ///
+  /// In en, this message translates to:
+  /// **'open in GitHub ↗'**
+  String get planTicketOpenGithub;
+
+  /// planClosedComplete
+  ///
+  /// In en, this message translates to:
+  /// **'plan complete'**
+  String get planClosedComplete;
+
+  /// planClosedDiscarded
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{plan closed · 1 discarded} other{plan closed · {count} discarded}}'**
+  String planClosedDiscarded(int count);
+
+  /// planActionMenu
+  ///
+  /// In en, this message translates to:
+  /// **'⋯ discard'**
+  String get planActionMenu;
+
+  /// planActionDiscard
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this task'**
+  String get planActionDiscard;
+
+  /// planActionComplete
+  ///
+  /// In en, this message translates to:
+  /// **'✓ Mark as complete'**
+  String get planActionComplete;
+
+  /// planActionGoToStep
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the step in the thread'**
+  String get planActionGoToStep;
+
+  /// testRunRowRunning
+  ///
+  /// In en, this message translates to:
+  /// **'● running · {clock}'**
+  String testRunRowRunning(String clock);
+
+  /// testRunRowFailed
+  ///
+  /// In en, this message translates to:
+  /// **'✗ {count, plural, =1 {1 failing} other {{count} failing}} · {clock}'**
+  String testRunRowFailed(int count, String clock);
+
+  /// testRunRowPassed
+  ///
+  /// In en, this message translates to:
+  /// **'✓ {count, plural, =1 {1 passes} other {{count} pass}} · {clock}'**
+  String testRunRowPassed(int count, String clock);
+
+  /// referencePeekLine
+  ///
+  /// In en, this message translates to:
+  /// **'line {line}'**
+  String referencePeekLine(int line);
+
+  /// referencePeekLines
+  ///
+  /// In en, this message translates to:
+  /// **'lines {from}–{to}'**
+  String referencePeekLines(int from, int to);
+
+  /// referencePeekRepo
+  ///
+  /// In en, this message translates to:
+  /// **'in the #{name} repo'**
+  String referencePeekRepo(String name);
+
+  /// referencePeekAsItIsNow
+  ///
+  /// In en, this message translates to:
+  /// **'as it is now'**
+  String get referencePeekAsItIsNow;
+
+  /// referencePeekSessionChange
+  ///
+  /// In en, this message translates to:
+  /// **'this session\'s change on this line: {change}'**
+  String referencePeekSessionChange(String change);
+
+  /// referencePeekMessageChange
+  ///
+  /// In en, this message translates to:
+  /// **'this message\'s change on this line: {change}'**
+  String referencePeekMessageChange(String change);
+
+  /// referencePeekChangeNone
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get referencePeekChangeNone;
+
+  /// referencePeekChangeAdded
+  ///
+  /// In en, this message translates to:
+  /// **'added it'**
+  String get referencePeekChangeAdded;
+
+  /// referencePeekChangeChanged
+  ///
+  /// In en, this message translates to:
+  /// **'changed it'**
+  String get referencePeekChangeChanged;
+
+  /// referencePeekCopy
+  ///
+  /// In en, this message translates to:
+  /// **'⧉ copy'**
+  String get referencePeekCopy;
+
+  /// referencePeekCopied
+  ///
+  /// In en, this message translates to:
+  /// **'✓ copied'**
+  String get referencePeekCopied;
+
+  /// referencePeekWholeFile
+  ///
+  /// In en, this message translates to:
+  /// **'whole file'**
+  String get referencePeekWholeFile;
+
+  /// referencePeekClose
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get referencePeekClose;
+
+  /// referencePeekLinesBefore
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 line before} other {{count} lines before}} · show'**
+  String referencePeekLinesBefore(int count);
+
+  /// referencePeekLinesAfter
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 line after} other {{count} lines after}} · show'**
+  String referencePeekLinesAfter(int count);
+
+  /// referencePeekMatches
+  ///
+  /// In en, this message translates to:
+  /// **'{count} matches · pick one'**
+  String referencePeekMatches(int count);
+
+  /// referencePeekEntries
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 item} other {{count} items}}'**
+  String referencePeekEntries(int count);
+
+  /// closingReadyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · ready for review'**
+  String closingReadyTitle(String title);
+
+  /// closingNoGoTitle
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · NO-GO · not delivered'**
+  String closingNoGoTitle(String title);
+
+  /// closingBlockedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · blocked · not delivered'**
+  String closingBlockedTitle(String title);
+
+  /// closingAgents
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 agent} other {{count} agents}}'**
+  String closingAgents(int count);
+
+  /// closingPullRequest
+  ///
+  /// In en, this message translates to:
+  /// **'PR #{number}'**
+  String closingPullRequest(int number);
+
+  /// closingNoPullRequest
+  ///
+  /// In en, this message translates to:
+  /// **'no PR'**
+  String get closingNoPullRequest;
+
+  /// closingStoppedAt
+  ///
+  /// In en, this message translates to:
+  /// **'stopped at «{step}»'**
+  String closingStoppedAt(String step);
+
+  /// closingConfidence
+  ///
+  /// In en, this message translates to:
+  /// **'confidence'**
+  String get closingConfidence;
+
+  /// closingOpenPr
+  ///
+  /// In en, this message translates to:
+  /// **'Open PR'**
+  String get closingOpenPr;
+
+  /// closingRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Implement again'**
+  String get closingRetry;
+
+  /// closingCopySummary
+  ///
+  /// In en, this message translates to:
+  /// **'⧉ copy summary'**
+  String get closingCopySummary;
+
+  /// closingCopied
+  ///
+  /// In en, this message translates to:
+  /// **'✓ copied'**
+  String get closingCopied;
+
+  /// closingDoneTitle
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT WAS DONE AND WHY'**
+  String get closingDoneTitle;
+
+  /// closingKeptTitle
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT DID LAND'**
+  String get closingKeptTitle;
+
+  /// closingNotDoneTitle
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT WASN\'T AND WHY'**
+  String get closingNotDoneTitle;
+
+  /// closingNotDoneBlockedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT WASN\'T DONE AND WHY'**
+  String get closingNotDoneBlockedTitle;
+
+  /// closingBlockersTitle
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT STOPPED IT'**
+  String get closingBlockersTitle;
+
+  /// closingTestsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'TESTS'**
+  String get closingTestsTitle;
+
+  /// closingConfidenceTitle
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIDENCE · HOW IT\'S COMPUTED'**
+  String get closingConfidenceTitle;
+
+  /// closingConfidenceNote
+  ///
+  /// In en, this message translates to:
+  /// **'Every factor that applies weighs the same; what wasn\'t tested lowers the confidence instead of being ignored.'**
+  String get closingConfidenceNote;
+
+  /// closingTouchedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'WHERE IT TOUCHED'**
+  String get closingTouchedTitle;
+
+  /// closingTouchedBrokeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'WHERE IT TOUCHED · AND WHERE IT BROKE'**
+  String get closingTouchedBrokeTitle;
+
+  /// closingContextTitle
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT WAS TAKEN INTO ACCOUNT'**
+  String get closingContextTitle;
+
+  /// closingFactorTests
+  ///
+  /// In en, this message translates to:
+  /// **'Tests of the change'**
+  String get closingFactorTests;
+
+  /// closingFactorCoverage
+  ///
+  /// In en, this message translates to:
+  /// **'Area coverage'**
+  String get closingFactorCoverage;
+
+  /// closingFactorAudit
+  ///
+  /// In en, this message translates to:
+  /// **'Audit'**
+  String get closingFactorAudit;
+
+  /// closingFactorMutations
+  ///
+  /// In en, this message translates to:
+  /// **'Mutations'**
+  String get closingFactorMutations;
+
+  /// closingFactorDevice
+  ///
+  /// In en, this message translates to:
+  /// **'On device'**
+  String get closingFactorDevice;
+
+  /// closingDelivery
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery (PR)'**
+  String get closingDelivery;
+
+  /// closingDeliveryNoGo
+  ///
+  /// In en, this message translates to:
+  /// **'the audit said NO-GO; no PR is opened'**
+  String get closingDeliveryNoGo;
+
+  /// closingDeliveryBlocked
+  ///
+  /// In en, this message translates to:
+  /// **'the case got blocked; no PR is opened'**
+  String get closingDeliveryBlocked;
+
+  /// closingFailedTests
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 test fails} other {{count} tests fail}}'**
+  String closingFailedTests(int count);
+
+  /// closingTodo
+  ///
+  /// In en, this message translates to:
+  /// **'→ what to do: {todo}'**
+  String closingTodo(String todo);
+
+  /// closingKpiFailing
+  ///
+  /// In en, this message translates to:
+  /// **'failing of {total}'**
+  String closingKpiFailing(int total);
+
+  /// closingKpiPassing
+  ///
+  /// In en, this message translates to:
+  /// **'all pass'**
+  String get closingKpiPassing;
+
+  /// closingKpiMutations
+  ///
+  /// In en, this message translates to:
+  /// **'mutations caught'**
+  String get closingKpiMutations;
+
+  /// closingTestedBehaviours
+  ///
+  /// In en, this message translates to:
+  /// **'What they test: {list}.'**
+  String closingTestedBehaviours(String list);
+
+  /// closingTouchProduction
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 production file} other {{count} production files}}'**
+  String closingTouchProduction(int count);
+
+  /// closingTouchTests
+  ///
+  /// In en, this message translates to:
+  /// **'{count} test'**
+  String closingTouchTests(int count);
+
+  /// closingTouchOutOfScope
+  ///
+  /// In en, this message translates to:
+  /// **'outside the ticket: {files}'**
+  String closingTouchOutOfScope(String files);
+
+  /// closingFailPathLegend
+  ///
+  /// In en, this message translates to:
+  /// **'the red line is where the failure comes in'**
+  String get closingFailPathLegend;
+
+  /// closingContextAgents
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get closingContextAgents;
+
+  /// closingContextSkills
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get closingContextSkills;
+
+  /// closingContextRules
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get closingContextRules;
+
+  /// closingContextDocuments
+  ///
+  /// In en, this message translates to:
+  /// **'Documentation'**
+  String get closingContextDocuments;
+
+  /// closingContextTools
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get closingContextTools;
+
+  /// closingSubagents
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 subagent} other {{count} subagents}}'**
+  String closingSubagents(int count);
+
+  /// closingKnowledgeBase
+  ///
+  /// In en, this message translates to:
+  /// **'knowledge base: {name}'**
+  String closingKnowledgeBase(String name);
+
+  /// closingToolMcp
+  ///
+  /// In en, this message translates to:
+  /// **'MCP'**
+  String get closingToolMcp;
+
+  /// closingToolKeel
+  ///
+  /// In en, this message translates to:
+  /// **'Keel'**
+  String get closingToolKeel;
 }
 
 class _AppLocalizationsDelegate

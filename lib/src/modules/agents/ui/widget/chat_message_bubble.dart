@@ -4,7 +4,6 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
-import 'package:keel_core/modules/agents/model/file_edit.dart';
 import 'package:keel_ui/src/modules/agents/service/chat_actions.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_error_line.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_actions.dart';
@@ -14,6 +13,7 @@ import 'package:keel_ui/src/modules/agents/ui/widget/chat_tool_result_chip.dart'
 import 'package:keel_ui/src/modules/agents/ui/widget/reasoning_panel.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/chat_thread_viewmodel.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/settings/model/app_settings.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
 
@@ -150,7 +150,13 @@ class _UserBubble extends StatelessWidget {
                 bottomLeft: Radius.circular(18),
               ),
             ),
-            child: _MessageBody(bubble: bubble, fontScale: fontScale),
+            child: _MessageBody(
+              bubble: bubble,
+              view: ChatThreadService.instance.notifier.messageViewOf(
+                bubble.message,
+              ),
+              fontScale: fontScale,
+            ),
           ),
         ),
       ),
@@ -183,7 +189,23 @@ class _AssistantAnswer extends StatelessWidget {
             fontScale: fontScale,
             seconds: view.thoughtSeconds,
           ),
-        _MessageBody(bubble: bubble, fontScale: fontScale),
+        if (view.foldKey.isNotEmpty)
+          ToolTotalsStrip(
+            totals: view.toolTotals,
+            count: view.toolRows.length,
+            foldKey: view.foldKey,
+          ),
+        _MessageBody(bubble: bubble, view: view, fontScale: fontScale),
+        if (view.fileChanges.isNotEmpty)
+          StepChangesCard(
+            changes: view.fileChanges,
+            title: t.threadMessageChangesTitle,
+            actions: bubble.actions.fileChangeActionsOf(
+              bubble.agentId,
+              workingDirectory:
+                  AgentsService.instance.notifier.looseAgentWorkingDirectory,
+            ),
+          ),
         ChatMessageActions(
           children: [
             ChatCopyButton(text: message.text, hoverColor: hover),
@@ -201,54 +223,28 @@ class _AssistantAnswer extends StatelessWidget {
   }
 }
 
-/// El contenido del mensaje, con las ediciones de archivo en su lugar.
+/// El contenido del mensaje: texto y herramientas en el orden en que
+/// pasaron.
 class _MessageBody extends StatelessWidget {
-  const _MessageBody({required this.bubble, required this.fontScale});
+  const _MessageBody({
+    required this.bubble,
+    required this.view,
+    required this.fontScale,
+  });
 
   final ChatMessageBubble bubble;
+  final ChatMessageView view;
   final double fontScale;
 
   @override
-  Widget build(BuildContext context) {
-    final actions = bubble.actions;
-    final agentId = bubble.agentId;
-
-    return ChatMessageBody(
-      message: bubble.message,
-      foreground: AppColors.ink,
-      fontScale: fontScale,
-      fontSize: bubble.compact ? 13 : 14,
-      workingDirectory:
-          AgentsService.instance.notifier.looseAgentWorkingDirectory,
-      windowAgentId: agentId,
-      onAskAboutLine:
-          ({
-            required filePath,
-            required lineNumber,
-            required lineContent,
-            required question,
-          }) => actions.askAboutLine(
-            agentId,
-            filePath: filePath,
-            lineNumber: lineNumber,
-            lineContent: lineContent,
-            question: question,
-          ),
-      onManualEditSaved:
-          ({
-            required filePath,
-            required beforeContent,
-            required afterContent,
-          }) async => actions.recordManualEdit(
-            agentId,
-            FileEdit(
-              path: filePath,
-              beforeContent: beforeContent,
-              afterContent: afterContent,
-            ),
-          ),
-    );
-  }
+  Widget build(BuildContext context) => ChatMessageBody(
+    message: bubble.message,
+    parts: view.parts,
+    foreground: AppColors.ink,
+    fontScale: fontScale,
+    fontSize: bubble.compact ? 13 : 14,
+    changes: view.fileChanges,
+  );
 }
 
 /// Borrar un mensaje sigue a mano: aparece al pasar el puntero, en la

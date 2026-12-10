@@ -390,11 +390,7 @@ class _SessionEntry extends StatelessWidget {
           onClose: () => _confirmAndClose(context),
         ),
         if (item.showsPlan)
-          SessionPlanList(
-            projectId: project.id,
-            sessionId: sessionId,
-            plan: item.session.plan,
-          ),
+          SessionPlanList(project: project, session: item.session),
       ],
     );
   }

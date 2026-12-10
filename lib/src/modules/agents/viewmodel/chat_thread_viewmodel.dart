@@ -8,6 +8,7 @@ import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_core/modules/agents/model/effort_level.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 
 /// Qué dice el placeholder del compositor.
 enum ChatComposerMode { idle, streaming, plan }
@@ -24,16 +25,42 @@ enum ChatFloatingCard { none, permission, planDecision }
 /// botón, en vez de uno que cambia de significado bajo el cursor.
 enum ChatSendControls { send, stop, queueAndStop }
 
-/// Lo que un mensaje muestra además de su cuerpo: el razonamiento (si hubo)
-/// y cuántos segundos dice «Thought for N s».
+/// Lo que un mensaje muestra además de su cuerpo: el razonamiento (si hubo),
+/// cuántos segundos dice «Thought for N s», y su actividad con los mismos
+/// modelos que el hilo de una sesión — filas de herramienta, totales y un
+/// cambio por archivo — para que los mismos widgets la dibujen acá.
 class ChatMessageView {
-  const ChatMessageView({this.reasoning, this.thoughtSeconds});
+  const ChatMessageView({
+    this.reasoning,
+    this.thoughtSeconds,
+    this.toolRows = const [],
+    this.toolTotals = const [],
+    this.fileChanges = const [],
+    this.parts = const [],
+    this.foldKey = '',
+  });
 
   /// Null cuando el turno no razonó o el razonamiento vino vacío.
   final String? reasoning;
 
   /// La duración del turno, redondeada. Null si no quedó registrada.
   final int? thoughtSeconds;
+
+  /// Las llamadas a herramienta del turno, en orden.
+  final List<ThreadToolRow> toolRows;
+
+  /// Por categoría, de más a menos usadas.
+  final List<ThreadToolTotal> toolTotals;
+
+  /// Uno por archivo: el primer «antes» y el último «después» del turno.
+  final List<ThreadFileChange> fileChanges;
+
+  /// El cuerpo en orden: texto y tandas de herramientas.
+  final List<MessageBodyPart> parts;
+
+  /// Vacío si el turno usó pocas herramientas. Si no, la clave con la que
+  /// sus tandas se pliegan y el resumen «Bash 7 · Edit 3» las abre.
+  final String foldKey;
 }
 
 /// Un mensaje del hilo, listo para dibujar.
@@ -146,6 +173,8 @@ class ChatThreadViewModel extends ViewModel<ChatLiveClockState> {
 
   Timer? _tick;
 
+  final _activity = ThreadActivityReader();
+
   @override
   void init() {}
 
@@ -190,13 +219,23 @@ class ChatThreadViewModel extends ViewModel<ChatLiveClockState> {
     );
   }
 
-  /// El razonamiento separado de la respuesta, y su duración.
+  /// El razonamiento separado de la respuesta, su duración, y lo que el
+  /// turno hizo: herramientas y archivos cambiados.
   ChatMessageView messageViewOf(ChatMessage message) {
     final reasoning = message.reasoning;
     final durationMs = message.durationMs;
+    final toolRows = _activity.toolRowsOf(message);
+    final foldKey = toolRows.length > ThreadActivityReader.foldAbove
+        ? 'chat:${message.timestamp.microsecondsSinceEpoch}'
+        : '';
     return ChatMessageView(
       reasoning: reasoning == null || reasoning.isEmpty ? null : reasoning,
       thoughtSeconds: durationMs == null ? null : (durationMs / 1000).round(),
+      toolRows: toolRows,
+      toolTotals: _activity.totalsOf(toolRows),
+      fileChanges: _activity.fileChangesOf(message.fileEdits),
+      parts: _activity.partsOf(message, foldKey: foldKey),
+      foldKey: foldKey,
     );
   }
 

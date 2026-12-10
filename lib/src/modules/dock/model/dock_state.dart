@@ -11,6 +11,9 @@ enum DockPanel {
   /// Los tickets de Linear y GitHub que escucha el automode.
   automode,
 
+  /// Las aprobaciones que esperan en todas las máquinas.
+  keel,
+
   /// Columna cerrada: la sesión toma todo el ancho.
   none,
 }

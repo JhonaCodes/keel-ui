@@ -3,6 +3,9 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:result_controller/result_controller.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_list_scaffold.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_ui/src/integrations/keel_api/keel_api.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/keel_node.dart';
@@ -12,7 +15,7 @@ import 'package:keel_ui/src/modules/keel_remote/ui/keel_remote_presentation.dart
 import 'package:keel_ui/src/modules/keel_remote/ui/widget/keel_remote_parts.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_nodes_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/remote_tasks_viewmodel.dart';
-import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/settings/ui/widget/settings_parts.dart';
 
 Future<void> openNewRemoteTaskForm(BuildContext context) {
   return showFormPanel<void>(context, child: const NewRemoteTaskForm());
@@ -76,100 +79,129 @@ class _NewRemoteTaskFormState extends State<NewRemoteTaskForm> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t.keelApiNewTask)),
+      backgroundColor: AppColors.bg,
+      appBar: SettingsAppBar(title: t.keelApiNewTask),
       body: ReactiveViewModelBuilder<KeelNodesViewModel, KeelNodesState>(
         viewmodel: KeelNodesService.instance.notifier,
         build: (nodes, viewmodel, keep) {
           final online = nodes.onlineWorkers;
           final chosen = nodes.byId(_nodeId);
-          final problem = _problem;
-          final failure = _failure;
-          return ListView(
-            padding: const EdgeInsets.all(24),
+          return SettingsPane(
             children: [
-              TextField(
-                controller: _type,
-                decoration: InputDecoration(
-                  labelText: t.keelApiTaskTypeLabel,
-                  hintText: t.keelApiTaskTypeHint,
-                ),
-              ),
-              const SizedBox(height: 14),
-              if (online.isEmpty)
-                Text(
-                  t.keelApiTaskNoOnlineNodes,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                )
-              else
-                DropdownButtonFormField<String>(
-                  // A node that goes offline leaves the list: a new key
-                  // rebuilds the field instead of keeping a value it no
-                  // longer offers.
-                  key: ValueKey(online.map((node) => node.id).join(',')),
-                  initialValue: nodes.isOnlineWorker(_nodeId) ? _nodeId : null,
-                  decoration: InputDecoration(
-                    labelText: t.keelApiTaskNodeLabel,
-                  ),
-                  items: [
-                    for (final node in online)
-                      DropdownMenuItem<String>(
-                        value: node.id,
-                        child: Text(
-                          '${node.displayName} · ${node.displayKind}',
+              SettingsCard(
+                busy: _sending,
+                children: [
+                  SettingsCardBody(
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      spacing: 12,
+                      children: [
+                        SettingsTextField(
+                          controller: _type,
+                          label: t.keelApiTaskTypeLabel,
+                          hint: t.keelApiTaskTypeHint,
                         ),
-                      ),
-                  ],
-                  onChanged: (id) => setState(() => _nodeId = id),
-                ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _project,
-                decoration: InputDecoration(
-                  labelText: t.keelApiTaskProjectLabel,
-                ),
-              ),
-              if (chosen != null && chosen.projects.isNotEmpty)
-                _ProjectChoices(
-                  node: chosen,
-                  onPick: (name) => setState(() => _project.text = name),
-                ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _payload,
-                minLines: 4,
-                maxLines: 12,
-                style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 13),
-                decoration: InputDecoration(
-                  labelText: t.keelApiTaskPayloadLabel,
-                  alignLabelWithHint: true,
-                ),
-              ),
-              const SizedBox(height: 14),
-              KeelLoadingBar(loading: _sending),
-              if (problem != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    problem.message(t),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                        if (online.isEmpty)
+                          SettingsWarning(text: t.keelApiTaskNoOnlineNodes)
+                        else
+                          _NodePicker(
+                            online: online,
+                            selected: nodes.isOnlineWorker(_nodeId)
+                                ? _nodeId
+                                : null,
+                            onChanged: (id) => setState(() => _nodeId = id),
+                          ),
+                        SettingsTextField(
+                          controller: _project,
+                          label: t.keelApiTaskProjectLabel,
+                        ),
+                        if (chosen case final node?
+                            when node.projects.isNotEmpty)
+                          _ProjectChoices(
+                            node: node,
+                            onPick: (name) =>
+                                setState(() => _project.text = name),
+                          ),
+                        SettingsTextField(
+                          controller: _payload,
+                          label: t.keelApiTaskPayloadLabel,
+                          minLines: 4,
+                          maxLines: 12,
+                        ),
+                        if (_problem case final problem?)
+                          SettingsWarning(text: problem.message(t)),
+                        if (_failure case final failure?)
+                          KeelFailureText(failure: failure),
+                        Align(
+                          alignment: .centerRight,
+                          child: CatalogTextAction(
+                            label: t.keelApiTaskCreate,
+                            primary: true,
+                            onPressed: _sending || online.isEmpty
+                                ? null
+                                : _submit,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              if (failure != null) KeelFailureText(failure: failure),
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
-                  onPressed: _sending || online.isEmpty ? null : _submit,
-                  icon: const Icon(Icons.send, size: 16),
-                  label: Text(t.keelApiTaskCreate),
-                ),
+                ],
               ),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// The online node the task goes to.
+class _NodePicker extends StatelessWidget {
+  const _NodePicker({
+    required this.online,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<KeelNode> online;
+  final String? selected;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return DropdownButtonFormField<String>(
+      // A node that goes offline leaves the list: a new key rebuilds the
+      // field instead of keeping a value it no longer offers.
+      key: ValueKey(online.map((node) => node.id).join(',')),
+      initialValue: selected,
+      isDense: true,
+      dropdownColor: AppColors.raise,
+      style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
+      decoration: InputDecoration(
+        isDense: true,
+        labelText: t.keelApiTaskNodeLabel,
+        labelStyle: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
+        filled: true,
+        fillColor: AppColors.panel,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.userBubbleBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.brass),
+        ),
+      ),
+      items: [
+        ...online.map(
+          (node) => DropdownMenuItem<String>(
+            value: node.id,
+            child: Text(node.choiceLabel),
+          ),
+        ),
+      ],
+      onChanged: onChanged,
     );
   }
 }
@@ -183,16 +215,18 @@ class _ProjectChoices extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final name in node.projects)
-            ActionChip(label: Text(name), onPressed: () => onPick(name)),
-        ],
-      ),
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        ...node.projects.map(
+          (name) => CatalogFilterChip(
+            label: name,
+            selected: false,
+            onTap: () => onPick(name),
+          ),
+        ),
+      ],
     );
   }
 }

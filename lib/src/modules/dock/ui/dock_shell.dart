@@ -133,7 +133,11 @@ class _DockSideState extends State<_DockSide> {
 
   @override
   Widget build(BuildContext context) {
-    return Navigator(onGenerateInitialRoutes: (navigator, name) => [_route]);
+    // Su propio ámbito de héroes: el HeroController de la app no se puede
+    // compartir entre dos Navigators (el de la app y el de la columna).
+    return HeroControllerScope.none(
+      child: Navigator(onGenerateInitialRoutes: (navigator, name) => [_route]),
+    );
   }
 }
 

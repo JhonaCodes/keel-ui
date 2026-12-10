@@ -412,7 +412,64 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
   /// La sesión lista para dibujar: el encabezado, el equipo, las filas de
   /// la línea de tiempo filtradas como las dejó el usuario (del más nuevo al
   /// más viejo, para la lista invertida) y la pestaña «Herramientas».
+  /// La última vista armada y con qué se armó: la vista se pide en cada
+  /// dibujo, y rearmarla (diffs, grafo, pasos) con la misma sesión trababa
+  /// el hilo principal. El estado es inmutable: si la sesión, el workflow,
+  /// los miembros y el filtro son los mismos objetos, la vista es la misma.
+  ({
+    Session session,
+    Workflow? workflow,
+    List<AgentProfile> members,
+    List<AgentProfile> allProfiles,
+    Object filter,
+    SessionTimelineView view,
+  })?
+  _lastView;
+
   SessionTimelineView timelineViewOf({
+    required Session session,
+    required Workflow? workflow,
+    required List<AgentProfile> members,
+    required List<AgentProfile> allProfiles,
+  }) {
+    final filter = data.filterOf(session.id);
+    if (_lastView case final last?
+        when identical(last.session, session) &&
+            identical(last.workflow, workflow) &&
+            _sameItems(last.members, members) &&
+            _sameItems(last.allProfiles, allProfiles) &&
+            identical(last.filter, filter)) {
+      return last.view;
+    }
+    final view = _buildTimelineView(
+      session: session,
+      workflow: workflow,
+      members: members,
+      allProfiles: allProfiles,
+    );
+    _lastView = (
+      session: session,
+      workflow: workflow,
+      members: members,
+      allProfiles: allProfiles,
+      filter: filter,
+      view: view,
+    );
+    return view;
+  }
+
+  /// Las mismas instancias en el mismo orden: `membersOf` arma una lista
+  /// nueva en cada dibujo, pero los perfiles son los mismos objetos.
+  static bool _sameItems<T>(List<T> a, List<T> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var index = 0; index < a.length; index++) {
+      if (!identical(a[index], b[index])) return false;
+    }
+    return true;
+  }
+
+  SessionTimelineView _buildTimelineView({
     required Session session,
     required Workflow? workflow,
     required List<AgentProfile> members,
@@ -1317,20 +1374,33 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
 
   /// La tarjeta de cierre de [session], si terminó: verde lista para
   /// revisar, roja si se frenó. Null mientras corre o si no cerró nada.
+  /// El último cierre armado, por la vista de la que salió: misma vista
+  /// (ya cacheada) y mismo proyecto, mismo cierre.
+  ({SessionTimelineView view, Project project, SessionClosingSummary? summary})?
+  _lastClosing;
+
   SessionClosingSummary? closingOf({
     required Project project,
     required Session session,
     required Workflow? workflow,
     required List<AgentProfile> members,
     required SessionTimelineView view,
-  }) => _closing.summaryOf(
-    session: session,
-    project: project,
-    workflow: workflow,
-    members: members,
-    timeline: view.timeline,
-    durationMs: view.durationMs,
-  );
+  }) {
+    if (_lastClosing case final last?
+        when identical(last.view, view) && identical(last.project, project)) {
+      return last.summary;
+    }
+    final summary = _closing.summaryOf(
+      session: session,
+      project: project,
+      workflow: workflow,
+      members: members,
+      timeline: view.timeline,
+      durationMs: view.durationMs,
+    );
+    _lastClosing = (view: view, project: project, summary: summary);
+    return summary;
+  }
 
   SessionHeaderView headerOf(Project project, Session? session) {
     if (session == null) {

@@ -410,8 +410,36 @@ class SessionClosingReader {
               !line.startsWith('#') &&
               !line.endsWith(':') &&
               !_todo.hasMatch(line))
-        _itemOf(line),
+        ..._pointsOf(_itemOf(line)),
   ];
+
+  /// Un párrafo largo sin por qué se parte en puntos, una oración cada uno;
+  /// en cada oración lo que va antes de «: » es el qué y lo de después, el
+  /// por qué. Un ítem corto o que ya trae su por qué queda como está.
+  List<ClosingItem> _pointsOf(ClosingItem item) {
+    if (item.why.isNotEmpty || item.text.length < _paragraphLength) {
+      return [item];
+    }
+    return [
+      for (final sentence in item.text.split(_sentenceEnd))
+        if (sentence.trim() case final point when point.isNotEmpty)
+          switch (point.indexOf(': ')) {
+            final colon when colon > 0 && colon < _whatMaxLength => ClosingItem(
+              mark: item.mark,
+              text: point.substring(0, colon).trim(),
+              why: point.substring(colon + 2).trim(),
+            ),
+            _ => ClosingItem(mark: item.mark, text: point),
+          },
+    ];
+  }
+
+  static const _paragraphLength = 160;
+  static const _whatMaxLength = 70;
+
+  /// Fin de oración: punto seguido de espacio y mayúscula, número o símbolo
+  /// de código; no parte «order_form.dart» ni «v4.1».
+  static final _sentenceEnd = RegExp(r'(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ0-9(«"`_])');
 
   ClosingItem _itemOf(String line) {
     final match = _mark.firstMatch(line);

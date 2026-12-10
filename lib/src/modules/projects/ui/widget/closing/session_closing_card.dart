@@ -151,7 +151,7 @@ class _ConfidenceGauge extends StatelessWidget {
 
   final SessionClosingSummary summary;
 
-  static const _size = 74.0;
+  static const _size = 84.0;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
@@ -176,14 +176,18 @@ class _ConfidenceGauge extends StatelessWidget {
             Text(
               summary.confidenceLabel,
               style: const TextStyle(
-                fontSize: 17,
+                fontSize: 16,
                 fontWeight: .w700,
                 color: AppColors.ink,
               ),
             ),
             Text(
               AppLocalizations.of(context).closingConfidence,
-              style: const TextStyle(fontSize: 9, color: AppColors.inkSoft),
+              style: const TextStyle(
+                fontSize: 8,
+                color: AppColors.inkSoft,
+                fontWeight: AppWeights.secondary,
+              ),
             ),
           ],
         ),
@@ -407,23 +411,27 @@ class _DoneGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    // Cada columna solo si tiene algo: sin «lo que no», lo hecho usa todo
+    // el ancho.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: .stretch,
         children: [
-          Expanded(
-            child: _Section(
-              title: summary.toDoneTitle(t),
-              child: _ItemList(items: summary.done),
+          if (summary.done.isNotEmpty)
+            Expanded(
+              child: _Section(
+                title: summary.toDoneTitle(t),
+                child: _ItemList(items: summary.done),
+              ),
             ),
-          ),
-          Expanded(
-            child: _Section(
-              title: summary.toNotDoneTitle(t),
-              hasLeftRule: true,
-              child: _ItemList(items: summary.notDone),
+          if (summary.notDone.isNotEmpty)
+            Expanded(
+              child: _Section(
+                title: summary.toNotDoneTitle(t),
+                hasLeftRule: summary.done.isNotEmpty,
+                child: _ItemList(items: summary.notDone),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -438,7 +446,7 @@ class _ItemList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: .stretch,
-    spacing: 6,
+    spacing: 10,
     children: [...items.map((item) => _ItemLine(item: item))],
   );
 }

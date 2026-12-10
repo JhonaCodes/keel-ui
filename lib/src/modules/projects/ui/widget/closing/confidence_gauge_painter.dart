@@ -17,7 +17,7 @@ class ConfidenceGaugePainter extends CustomPainter {
   final Color track;
 
   /// El grosor del anillo, como fracción del lado.
-  static const _thickness = 7 / 74;
+  static const _thickness = 4 / 84;
 
   static final Paint _ring = Paint()..style = PaintingStyle.stroke;
 

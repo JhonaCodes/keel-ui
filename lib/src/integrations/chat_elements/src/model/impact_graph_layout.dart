@@ -43,14 +43,25 @@ class ImpactGraphLayout {
       0.0,
       (tallest, column) => math.max(tallest, _stackHeight(column)),
     );
-    final height = math.max(minHeight, tallest + _padding * 2);
+    // Alto según lo que hay: un solo archivo no ocupa un lienzo de 190.
+    final height = (tallest + _padding * 2)
+        .clamp(_compactHeight, maxHeight)
+        .toDouble();
     final gap = math.min(_columnGap, width * 0.09);
-    final columnWidth =
+    // Cada columna entre un mínimo y un máximo: un nodo solo no se estira a
+    // todo el ancho; el grafo queda centrado en la tarjeta.
+    final available =
         (width - _padding * 2 - gap * (columns.length - 1)) / columns.length;
+    // En una tarjeta angosta manda el ancho que hay, nunca se desborda.
+    final columnWidth = available
+        .clamp(math.min(_minColumnWidth, available), _maxColumnWidth)
+        .toDouble();
+    final used = columnWidth * columns.length + gap * (columns.length - 1);
+    final inset = math.max(_padding, (width - used) / 2);
 
     final boxes = <ImpactNodeBox>[];
     for (final (index, column) in columns.indexed) {
-      final left = _padding + index * (columnWidth + gap);
+      final left = inset + index * (columnWidth + gap);
       // Cada nodo en el centro de su franja: uno solo queda a media altura,
       // dos se abren arriba y abajo, como en el diseño.
       final slot = (height - _padding * 2) / column.length;
@@ -76,8 +87,14 @@ class ImpactGraphLayout {
     );
   }
 
-  /// El alto del lienzo del diseño: el grafo nunca es más bajo que esto.
-  static const minHeight = 190.0;
+  /// El alto del lienzo vacío.
+  static const minHeight = 72.0;
+
+  /// Lo más alto que crece; más nodos se ven con «+N más».
+  static const maxHeight = 420.0;
+  static const _compactHeight = 64.0;
+  static const _minColumnWidth = 150.0;
+  static const _maxColumnWidth = 280.0;
   static const _padding = 10.0;
   static const _columnGap = 80.0;
   static const _rowGap = 12.0;

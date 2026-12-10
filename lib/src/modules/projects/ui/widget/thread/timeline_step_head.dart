@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/shared/num_extension.dart';
 import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_row.dart';
 import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/projects/model/thread/thread_step.dart';
@@ -46,18 +47,34 @@ class _StepTitleLine extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 10,
     children: [
-      Expanded(
-        child: Text(
-          step.title,
-          maxLines: 2,
-          overflow: .ellipsis,
-          style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: .w600,
-            color: step.status.titleInk,
+      // El título resaltado en el color de su punto: entre muchos pasos se
+      // encuentra cada uno de un vistazo.
+      Flexible(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: step.status.dotFill.withValues(alpha: 0.16),
+            shape: AppRadius.control.smoothBorder(
+              side: BorderSide(
+                color: step.status.dotFill.withValues(alpha: 0.35),
+              ),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            child: Text(
+              step.title,
+              maxLines: 2,
+              overflow: .ellipsis,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: .w600,
+                color: step.status.titleInk,
+              ),
+            ),
           ),
         ),
       ),
+      const Spacer(),
       Text(
         step.toStatusLabel(AppLocalizations.of(context)),
         style: TextStyle(fontSize: 11, color: step.status.metaInk),

@@ -91,9 +91,11 @@ class ProjectsSidebarViewModel extends ViewModel<ProjectsSidebarState> {
             planRatio: _planRatioOf(session),
             isPlanComplete: _isPlanCompleteOf(session),
             isOpen: lens == .session && project.activeSessionId == session.id,
-            // Solo la activa despliega su plan: con cuatro sesiones, cuatro
-            // planes a la vez convierten la barra en una pared.
-            showsPlan: project.activeSessionId == session.id,
+            // La activa y las que están corriendo despliegan su plan: elegir
+            // otra sesión no tiene que esconder lo que sigue trabajando.
+            showsPlan:
+                project.activeSessionId == session.id ||
+                (session.isRunning && session.plan.isNotEmpty),
           ),
     ];
   }

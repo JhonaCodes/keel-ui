@@ -112,20 +112,27 @@ class _AgentQuestionCardState extends State<AgentQuestionCard> {
             spacing: 14,
             children: [
               _AskerGlyph(asker: widget.asker, accent: _accent),
+              // El pedido a todo el ancho y la respuesta debajo: a la derecha
+              // le quitaba lugar al texto y el campo quedaba de dos renglones.
               Expanded(
-                child: _QuestionBody(
-                  askerName: widget.askerName,
-                  accent: _accent,
-                  meta: widget.meta,
-                  body: widget.body,
-                  options: widget.options,
-                  onOption: widget.onOption,
-                  isAnswered: widget.isAnswered,
-                  onShowFull: _showFull,
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  spacing: 10,
+                  children: [
+                    _QuestionBody(
+                      askerName: widget.askerName,
+                      accent: _accent,
+                      meta: widget.meta,
+                      body: widget.body,
+                      options: widget.options,
+                      onOption: widget.onOption,
+                      isAnswered: widget.isAnswered,
+                      onShowFull: _showFull,
+                    ),
+                    ?widget.answer,
+                  ],
                 ),
               ),
-              if (widget.answer case final answer?)
-                SizedBox(width: 240, child: answer),
             ],
           ),
         ),
@@ -368,8 +375,7 @@ class AgentAnswerField extends StatelessWidget {
           child: TextField(
             controller: controller,
             enabled: !isAnswered,
-            minLines: 1,
-            maxLines: 2,
+            maxLines: 1,
             style: const TextStyle(fontSize: 12, color: AppColors.ink),
             decoration: InputDecoration(
               isDense: true,

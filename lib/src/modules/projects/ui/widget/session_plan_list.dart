@@ -152,10 +152,11 @@ class _PlanGroupSection extends StatelessWidget {
             view.sessionId,
             group,
           ),
-          // El encabezado es parte de la sesión: abrirlo muestra su chat.
-          onOpen: () => WorkspaceService.instance.notifier.openSession(
+          // Un clic en el encabezado despliega el grupo y abre su sesión.
+          onOpen: () => SessionPlanService.instance.notifier.openGroup(
             view.projectId,
             view.sessionId,
+            group,
           ),
         ),
         if (!group.isCollapsed)

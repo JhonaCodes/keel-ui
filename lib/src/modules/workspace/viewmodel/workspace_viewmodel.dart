@@ -36,14 +36,15 @@ class WorkspaceViewModel extends ViewModel<WorkspaceState> {
     _show(WorkspaceLens.requirement);
   }
 
-  /// Abrir un proyecto lo deja donde lo dejaste: en su sesión si tenía una
-  /// abierta, y si no en su estado.
-  /// Abre un proyecto en su Estado. Nunca en una sesión: entrar a un
-  /// proyecto es mirarlo, no retomar ni empezar trabajo, y saltar a la
-  /// sesión activa —o a una vacía— llenaba la barra de sesiones sin pedirlo.
+  /// Abrir un proyecto lo deja en su sesión activa, si tiene una: es lo que
+  /// el dueño quiere ver primero (decisión del 2026-12-10). Sin sesión
+  /// activa, en su Estado. Nunca crea una sesión vacía.
   void openProject(String projectId) {
     _projects.selectProject(projectId);
-    _show(WorkspaceLens.projectState);
+    final hasSession = _projects.data.projects
+        .where((project) => project.id == projectId)
+        .any((project) => project.activeSession != null);
+    _show(hasSession ? WorkspaceLens.session : WorkspaceLens.projectState);
   }
 
   /// Cierra el proyecto abierto, como volver a tocar un canal en Slack: la

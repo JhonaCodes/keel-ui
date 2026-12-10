@@ -8,6 +8,7 @@ import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/modules/projects/model/session_plan_item.dart';
 import 'package:keel_core/modules/projects/model/work_node.dart';
+import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/model/plan/plan_item_text.dart';
@@ -112,17 +113,22 @@ class SessionPlanViewModel extends ViewModel<SessionPlanState> {
           task,
     ];
 
+    // El ticket de la sesión ya está en su título: sus tareas van sueltas,
+    // un grupo con ese mismo ticket solo duplicaba.
+    final ownTicket = session.title.planTicketKey;
+    bool grouped(PlanTaskView task) =>
+        task.hasTicket && task.ticketKey != ownTicket;
     return SessionPlanView(
       projectId: project.id,
       sessionId: session.id,
       loose: [
         for (final task in tasks)
-          if (!task.hasTicket) task,
+          if (!grouped(task)) task,
       ],
       groups: [
         for (final key in {
           for (final task in tasks)
-            if (task.hasTicket) task.ticketKey,
+            if (grouped(task)) task.ticketKey,
         })
           _groupOf(session.id, key, [
             for (final task in tasks)
@@ -157,6 +163,13 @@ class SessionPlanViewModel extends ViewModel<SessionPlanState> {
       }
     }
     return projectDir;
+  }
+
+  /// Un clic en el encabezado de un grupo: lo abre o lo pliega y deja
+  /// abierta la sesión a la que pertenece.
+  void openGroup(String projectId, String sessionId, PlanTicketGroup group) {
+    toggleGroup(sessionId, group);
+    WorkspaceService.instance.notifier.openSession(projectId, sessionId);
   }
 
   /// Abre o pliega el grupo de [ticketKey].

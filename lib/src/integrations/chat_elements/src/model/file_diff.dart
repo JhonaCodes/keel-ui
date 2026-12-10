@@ -320,11 +320,20 @@ class _LineDiff {
 extension ThreadFileChangePath on ThreadFileChange {
   FileDiff toFileDiff() => FileDiff.between(before, after);
 
-  /// «src/order/form/», con la barra final, o vacío si no hay carpeta.
+  /// «src/order/form/», con la barra final, o vacío si no hay carpeta. Una
+  /// ruta absoluta se acorta a sus últimas [_shownFolders] carpetas con «…/»
+  /// delante: «/Volumes/Data/NUI/…/con-app/TASKS/06-bugs/» llenaba la fila y
+  /// tapaba el nombre del archivo, que es lo que importa.
   String get directory {
     final cut = path.lastIndexOf('/');
-    return cut < 0 ? '' : path.substring(0, cut + 1);
+    if (cut < 0) return '';
+    final folders = path.substring(0, cut).split('/')
+      ..removeWhere((segment) => segment.isEmpty);
+    if (folders.length <= _shownFolders) return path.substring(0, cut + 1);
+    return '…/${folders.sublist(folders.length - _shownFolders).join('/')}/';
   }
+
+  static const _shownFolders = 3;
 
   String get fileName => path.substring(path.lastIndexOf('/') + 1);
 }

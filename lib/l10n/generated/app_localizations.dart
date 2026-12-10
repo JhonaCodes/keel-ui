@@ -10262,6 +10262,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keel'**
   String get closingToolKeel;
+
+  /// threadCrewAll
+  ///
+  /// In en, this message translates to:
+  /// **'Team · {count}'**
+  String threadCrewAll(int count);
+
+  /// threadCrewPanelHint
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an agent to see only their part of the thread.'**
+  String get threadCrewPanelHint;
 }
 
 class _AppLocalizationsDelegate

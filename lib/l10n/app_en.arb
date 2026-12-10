@@ -6115,5 +6115,18 @@
   "closingToolKeel": "Keel",
   "@closingToolKeel": {
     "description": "closingToolKeel"
+  },
+  "threadCrewAll": "Team · {count}",
+  "@threadCrewAll": {
+    "description": "threadCrewAll",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadCrewPanelHint": "Pick an agent to see only their part of the thread.",
+  "@threadCrewPanelHint": {
+    "description": "threadCrewPanelHint"
   }
 }

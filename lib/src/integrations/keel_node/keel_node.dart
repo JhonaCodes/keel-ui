@@ -30,6 +30,8 @@ import 'dart:io';
 
 import 'package:keel_core/engine/core_engine.dart';
 import 'package:keel_core/modules/agent_profiles/service/agent_profiles_store.dart';
+import 'package:keel_core/integrations/approval_tasks/approval_tasks.dart';
+import 'package:keel_core/integrations/approvals/approvals.dart';
 import 'package:keel_core/integrations/laya_forms_tasks/laya_form_tasks.dart';
 import 'package:keel_core/integrations/machine/machine.dart';
 import 'package:keel_core/integrations/node_admin_tasks/node_admin_tasks.dart';
@@ -44,7 +46,10 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:result_controller/result_controller.dart';
 
-import 'package:keel_ui/src/integrations/keel_api/keel_api.dart';
+// El KeelApiClient del nodo es el de node_link; el de keel_api es el de la
+// sesión de la persona.
+import 'package:keel_ui/src/integrations/keel_api/keel_api.dart'
+    hide KeelApiClient;
 
 part 'src/desktop_keel_ai.dart';
 part 'src/desktop_node_admin.dart';

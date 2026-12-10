@@ -9,6 +9,7 @@ class ThreadCrewEntry {
     required this.badge,
     this.isOwner = false,
     this.isSelected = false,
+    this.hasTakenPart = false,
   });
 
   final ThreadAgentBadge badge;
@@ -19,6 +20,10 @@ class ThreadCrewEntry {
   /// El hilo muestra solo lo de los miembros elegidos.
   final bool isSelected;
 
+  /// Habló en esta sesión (o lanzó un subagente): los que no, van solo en
+  /// el panel del equipo, no en la línea.
+  final bool hasTakenPart;
+
   /// El puesto, cuando dice algo que el nombre no dice ya.
   bool get hasRoleTag =>
       badge.role.isNotEmpty &&
@@ -28,10 +33,12 @@ class ThreadCrewEntry {
     ThreadAgentBadge? badge,
     bool? isOwner,
     bool? isSelected,
+    bool? hasTakenPart,
   }) => ThreadCrewEntry(
     badge: badge ?? this.badge,
     isOwner: isOwner ?? this.isOwner,
     isSelected: isSelected ?? this.isSelected,
+    hasTakenPart: hasTakenPart ?? this.hasTakenPart,
   );
 
   @override
@@ -40,8 +47,18 @@ class ThreadCrewEntry {
       other is ThreadCrewEntry &&
           badge == other.badge &&
           isOwner == other.isOwner &&
-          isSelected == other.isSelected;
+          isSelected == other.isSelected &&
+          hasTakenPart == other.hasTakenPart;
 
   @override
-  int get hashCode => Object.hash(badge, isOwner, isSelected);
+  int get hashCode => Object.hash(badge, isOwner, isSelected, hasTakenPart);
+}
+
+/// La línea del equipo: el dueño, quienes participaron y los elegidos en el
+/// filtro. Un proyecto con 29 agentes no puede ocupar media pantalla.
+extension ThreadCrewLine on List<ThreadCrewEntry> {
+  List<ThreadCrewEntry> get inLine => [
+    for (final entry in this)
+      if (entry.isOwner || entry.hasTakenPart || entry.isSelected) entry,
+  ];
 }

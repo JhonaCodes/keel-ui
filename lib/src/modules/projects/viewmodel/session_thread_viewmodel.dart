@@ -447,6 +447,7 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
             badge: badge,
             isOwner: badge.profileId == ownerId,
             isSelected: filter.authorIds.contains(badge.profileId),
+            hasTakenPart: _participantsOf(session).contains(badge.profileId),
           ),
       ],
       toolEntries: _toolEntriesOf(timeline),
@@ -465,6 +466,13 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
       },
     );
   }
+
+  /// Quiénes hablaron en la sesión o lanzaron un subagente.
+  Set<String> _participantsOf(Session session) => {
+    for (final message in session.messages)
+      if (message.authorProfileId case final String id) id,
+    for (final subagent in session.subagents) subagent.parentProfileId,
+  };
 
   /// Las filas de la línea de tiempo, de la más vieja a la más nueva. La
   /// línea del riel sigue de una fila a la de abajo solo si las dos están

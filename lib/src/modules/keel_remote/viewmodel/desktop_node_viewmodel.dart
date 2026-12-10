@@ -5,6 +5,7 @@ import 'package:logger_rs/logger_rs.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:result_controller/result_controller.dart';
 
+import 'package:keel_core/integrations/node_link/node_link.dart' as node;
 import 'package:keel_ui/src/integrations/keel_api/keel_api.dart';
 import 'package:keel_ui/src/integrations/keel_node/keel_node.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/desktop_node_state.dart';
@@ -311,6 +312,9 @@ class DesktopNodeViewModel extends ViewModel<DesktopNodeState> {
     ),
     null => null,
   };
+
+  /// This PC's keel-api client as a node, while it is connected.
+  node.KeelApiClient? get apiClient => _runtime?.apiClient;
 }
 
 mixin DesktopNodeService {

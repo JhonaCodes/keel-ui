@@ -14,6 +14,7 @@ import 'package:keel_ui/src/modules/projects/model/plan/session_plan_view.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/plan/plan_presentation.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/plan/plan_task_detail_panel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/session_plan_viewmodel.dart';
+import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
 
 /// El plan de trabajo de una sesión, colgando de ella en el sidebar.
@@ -151,6 +152,11 @@ class _PlanGroupSection extends StatelessWidget {
             view.sessionId,
             group,
           ),
+          // El encabezado es parte de la sesión: abrirlo muestra su chat.
+          onOpen: () => WorkspaceService.instance.notifier.openSession(
+            view.projectId,
+            view.sessionId,
+          ),
         ),
         if (!group.isCollapsed)
           ...group.tasks.map((task) => _PlanTaskRow(view: view, task: task)),
@@ -159,16 +165,22 @@ class _PlanGroupSection extends StatelessWidget {
   );
 }
 
-/// «▾ **CON-2798** allowEnquiries 2/4 ▬»: se pliega con un clic.
+/// «▾ **CON-2798** allowEnquiries 2/4 ▬»: la flecha lo pliega; el resto
+/// abre el chat de la sesión.
 class _PlanGroupHeader extends StatelessWidget {
-  const _PlanGroupHeader({required this.group, required this.onToggle});
+  const _PlanGroupHeader({
+    required this.group,
+    required this.onToggle,
+    required this.onOpen,
+  });
 
   final PlanTicketGroup group;
   final VoidCallback onToggle;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) => _HoverRow(
-    onTap: onToggle,
+    onTap: onOpen,
     padding: const EdgeInsets.fromLTRB(
       PlanMetrics.groupIndent - 16,
       5,
@@ -184,7 +196,7 @@ class _PlanGroupHeader extends StatelessWidget {
       child: Row(
         spacing: 7,
         children: [
-          Text(group.isCollapsed ? PlanGlyphs.closed : PlanGlyphs.open),
+          _GroupChevron(collapsed: group.isCollapsed, onTap: onToggle),
           Text(
             group.ticketKey,
             maxLines: 1,
@@ -211,6 +223,24 @@ class _PlanGroupHeader extends StatelessWidget {
   );
 }
 
+/// La flecha del grupo: su propio blanco, para plegar sin abrir la sesión.
+class _GroupChevron extends StatelessWidget {
+  const _GroupChevron({required this.collapsed, required this.onTap});
+
+  final bool collapsed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    customBorder: AppRadius.control.smoothBorder(),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+      child: Text(collapsed ? PlanGlyphs.closed : PlanGlyphs.open),
+    ),
+  );
+}
+
 /// Una tarea en una línea: estado, el verbo corto (y «· v2»), la sigla de
 /// quien la hace y cuánto tardó.
 class _PlanTaskRow extends StatelessWidget {
@@ -220,6 +250,11 @@ class _PlanTaskRow extends StatelessWidget {
   final PlanTaskView task;
 
   Future<void> _openDetail(BuildContext context) async {
+    // El chat de la sesión queda abierto detrás del detalle.
+    WorkspaceService.instance.notifier.openSession(
+      view.projectId,
+      view.sessionId,
+    );
     final plans = SessionPlanService.instance.notifier
       ..select(view.sessionId, task.item.id);
     await showFormPanel<void>(

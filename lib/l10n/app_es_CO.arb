@@ -2139,5 +2139,7 @@
   "closingSubagents": "{count, plural, =1 {1 subagente} other {{count} subagentes}}",
   "closingKnowledgeBase": "base de saber: {name}",
   "closingToolMcp": "MCP",
-  "closingToolKeel": "Keel"
+  "closingToolKeel": "Keel",
+  "threadCrewAll": "Equipo · {count}",
+  "threadCrewPanelHint": "Elige un agente para ver solo lo suyo en el hilo."
 }

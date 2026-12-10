@@ -6301,6 +6301,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get closingToolKeel => 'Keel';
+
+  @override
+  String threadCrewAll(int count) {
+    return 'Equipo · $count';
+  }
+
+  @override
+  String get threadCrewPanelHint =>
+      'Elige un agente para ver solo lo suyo en el hilo.';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -12600,4 +12609,13 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get closingToolKeel => 'Keel';
+
+  @override
+  String threadCrewAll(int count) {
+    return 'Equipo · $count';
+  }
+
+  @override
+  String get threadCrewPanelHint =>
+      'Elige un agente para ver solo lo suyo en el hilo.';
 }

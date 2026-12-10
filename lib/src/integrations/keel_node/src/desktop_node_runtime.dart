@@ -20,16 +20,27 @@ final class DesktopNodeRuntime {
   /// another kind of node runs, refused before they can reach this PC's
   /// sessions, Keel AI's chat ([keelAi], null while it is not running),
   /// Laya forms and the node commands ([DesktopNodeAdmin]).
-  static List<NodeTaskHandler> handlersFor(NodeKeelAiChat? Function() keelAi) =>
-      [
-        const ServerOnlyTasks(),
-        NodeKeelAiTasks(keelAi: keelAi),
-        // Laya forms from the phone, answered with this PC's vault.
-        const LayaFormTasks(),
-        // The phone's commands about this node (`node.*`): its log and
-        // projects; update, restart and deploys refused with why.
-        NodeAdminTasks(const DesktopNodeAdmin()),
-      ];
+  ///
+  /// [api] is this node's keel-api client (null while it has no link): with
+  /// it, every authorization a session on this PC asks — a tool's permission,
+  /// a step to approve — is also filed in keel-api, so the owner gets it on
+  /// the phone and the web, and decides it from any of them; the decision
+  /// reaches the session as an `approval.decide` task. Same as keel-server.
+  static List<NodeTaskHandler> handlersFor(
+    NodeKeelAiChat? Function() keelAi, {
+    KeelApiClient? Function()? api,
+  }) => [
+    const ServerOnlyTasks(),
+    ApprovalTasks(
+      sessions: SessionApprovals(HttpApprovalSink(link: api ?? () => null)),
+    ),
+    NodeKeelAiTasks(keelAi: keelAi),
+    // Laya forms from the phone, answered with this PC's vault.
+    const LayaFormTasks(),
+    // The phone's commands about this node (`node.*`): its log and
+    // projects; update, restart and deploys refused with why.
+    NodeAdminTasks(const DesktopNodeAdmin()),
+  ];
 
   static const String folderName = 'node_link';
   static const String tasksFileName = 'tasks.json';
@@ -60,6 +71,10 @@ final class DesktopNodeRuntime {
   /// What the last call to each keel-api endpoint answered (`tasks`,
   /// `nodes`, `sessions`…); empty while the link is not running.
   Map<String, KeelApiCallRecord> get calls => _link?.client.calls ?? const {};
+
+  /// This node's keel-api client while it is linked, for whatever else on
+  /// this PC files things in keel-api as the node (GPT MCP's approvals).
+  KeelApiClient? get apiClient => _link?.client;
 
   /// Whether Keel AI runs on this node: the app chats with it, and the work
   /// naming no workflow goes to it.
@@ -148,7 +163,7 @@ final class DesktopNodeRuntime {
         client: client,
         host: host,
         statePath: tasksFile,
-        handlers: handlersFor(() => _keelAi?.chat),
+        handlers: handlersFor(() => _keelAi?.chat, api: () => _link?.client),
         work: [NodeKeelAiWork(() => _keelAi?.chat)],
         reporter: NodeStatusReporter(
           client: client,

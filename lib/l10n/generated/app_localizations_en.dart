@@ -6243,4 +6243,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closingToolKeel => 'Keel';
+
+  @override
+  String threadCrewAll(int count) {
+    return 'Team · $count';
+  }
+
+  @override
+  String get threadCrewPanelHint =>
+      'Pick an agent to see only their part of the thread.';
 }

@@ -49,6 +49,11 @@ class GptMcpNodeViewModel extends ViewModel<GptMcpNodeState>
               : null,
           workspaceProject: _workspaceProject,
         ),
+        // Its access requests also go to keel-api as this node's approvals,
+        // like the server's: the owner decides them from the phone too.
+        approvals: HttpApprovalSink(
+          link: () => DesktopNodeService.instance.notifier.apiClient,
+        ),
       );
     } on Object catch (error) {
       Log.w('GPT MCP could not start on this PC: $error');

@@ -58,6 +58,23 @@ abstract final class AppColors {
   /// "you" without competing with the brass the workflow chrome uses.
   static const userBubble = Color(0xFF2E2E2E);
   static const userBubbleBorder = Color(0xFF3A3A3A);
+
+  // Code colors: Darcula, the Android Studio theme, for every code view.
+  static const codePlain = Color(0xFFA9B7C6);
+  static const codeKeyword = Color(0xFFCC7832);
+  static const codeString = Color(0xFF6A8759);
+  static const codeNumber = Color(0xFF6897BB);
+  static const codeComment = Color(0xFF808080);
+  static const codeAnnotation = Color(0xFFBBB529);
+  static const codeFunction = Color(0xFFFFC66D);
+  static const codeField = Color(0xFF9876AA);
+
+  /// Project classes and user types: what is searched most in a file.
+  static const codeType = Color(0xFF4EC9B0);
+
+  /// The language's own types (`String`, `int`, `Vec`): apart from the
+  /// project's classes so these keep standing out.
+  static const codeBuiltinType = Color(0xFF8AA8E8);
 }
 
 /// The mockup commits to a single dark world, so the app does too — there is

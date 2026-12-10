@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'package:keel_core/modules/projects/model/session_decision.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/core/ui/pending_request_card.dart';
+import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/agent_question_card.dart';
 
 /// Hasta dónde vale un permiso concedido. El nombre es el valor que espera
 /// `answerSessionDecision`.
@@ -25,6 +29,7 @@ class SessionDecisionCard extends StatefulWidget {
     super.key,
     required this.decision,
     required this.memberHandle,
+    this.memberBadge,
     required this.onAnswer,
     required this.onApprove,
     required this.onReject,
@@ -33,6 +38,9 @@ class SessionDecisionCard extends StatefulWidget {
 
   final SessionDecision decision;
   final String memberHandle;
+
+  /// Who asks, for a question drawn in that agent's color.
+  final ThreadAgentBadge? memberBadge;
   final ValueChanged<String> onAnswer;
   final VoidCallback onApprove;
   final VoidCallback onReject;
@@ -76,6 +84,27 @@ class _SessionDecisionCardState extends State<SessionDecisionCard> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final decision = widget.decision;
+
+    if (decision.kind == SessionDecisionKind.question) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: AgentQuestionCard(
+          asker: widget.memberBadge,
+          askerName: widget.memberHandle,
+          body: decision.detail,
+          meta: decision.toAskedClock(Localizations.localeOf(context)),
+          options: decision.options,
+          onOption: _submit,
+          isAnswered: _answered,
+          answer: AgentAnswerField(
+            accent: widget.memberBadge?.color ?? AppColors.brass,
+            controller: _controller,
+            isAnswered: _answered,
+            onSubmit: _submit,
+          ),
+        ),
+      );
+    }
 
     return PendingRequestCard(
       style: .docked,
@@ -249,4 +278,10 @@ extension _SessionDecisionKindIcon on SessionDecisionKind {
     .permission => Icons.lock_open_rounded,
     .approval => Icons.fact_check_outlined,
   };
+}
+
+extension _SessionDecisionClock on SessionDecision {
+  /// «16:19»: when the agent asked.
+  String toAskedClock(Locale locale) =>
+      DateFormat.Hm(locale.toString()).format(createdAt.toLocal());
 }

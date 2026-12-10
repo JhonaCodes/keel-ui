@@ -6186,5 +6186,33 @@
         "type": "int"
       }
     }
+  },
+  "planNoticeTitle": "Work plan",
+  "@planNoticeTitle": {
+    "description": "planNoticeTitle"
+  },
+  "planNoticeProgress": "{done} of {total}",
+  "@planNoticeProgress": {
+    "description": "planNoticeProgress",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "agentQuestionAsks": "asks you",
+  "@agentQuestionAsks": {
+    "description": "agentQuestionAsks"
+  },
+  "agentQuestionWaiting": "the step is waiting for your answer",
+  "@agentQuestionWaiting": {
+    "description": "agentQuestionWaiting"
+  },
+  "agentQuestionAnswerHint": "or type your answer…",
+  "@agentQuestionAnswerHint": {
+    "description": "agentQuestionAnswerHint"
   }
 }

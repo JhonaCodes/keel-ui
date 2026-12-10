@@ -82,7 +82,7 @@ class _PendingRequestCardState extends State<PendingRequestCard> {
     _openPanel = Navigator.of(context, rootNavigator: true);
     await showFormPanel<void>(
       context,
-      child: _PendingRequestPanel(
+      child: PendingRequestPanel(
         title: widget.title,
         body: widget.body,
         isVerbatim: widget.isVerbatim,
@@ -225,7 +225,7 @@ class _PendingRequestContent extends StatelessWidget {
       ),
       if (body.isNotEmpty) ...[
         const SizedBox(height: 6),
-        _ClampedBody(
+        PendingRequestBody(
           body: body,
           maxLines: maxBodyLines,
           onShowFull: onShowFull,
@@ -260,8 +260,9 @@ class _RequestLabel extends StatelessWidget {
 /// El pedido cortado a [maxLines], y «Ver completo» solo si de verdad no
 /// entra. Medir si el texto desborda el ancho que tiene es presentación: el
 /// mismo pedido entra entero en una ventana ancha y no en una angosta.
-class _ClampedBody extends StatelessWidget {
-  const _ClampedBody({
+class PendingRequestBody extends StatelessWidget {
+  const PendingRequestBody({
+    super.key,
     required this.body,
     required this.maxLines,
     required this.onShowFull,
@@ -318,8 +319,9 @@ class _ShowFullButton extends StatelessWidget {
 
 /// El pedido entero, en el panel lateral que se desplaza, con los mismos
 /// controles para contestar fijos abajo.
-class _PendingRequestPanel extends StatelessWidget {
-  const _PendingRequestPanel({
+class PendingRequestPanel extends StatelessWidget {
+  const PendingRequestPanel({
+    super.key,
     required this.title,
     required this.body,
     required this.isVerbatim,

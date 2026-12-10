@@ -2153,5 +2153,10 @@
   "diagramFileName": "diagrama.png",
   "diagramPanelHint": "arrastra o desliza para moverte · pellizca o usa la rueda para acercar",
   "githubRefPull": "PR #{number}",
-  "githubRefIssue": "Issue #{number}"
+  "githubRefIssue": "Issue #{number}",
+  "planNoticeTitle": "Plan de trabajo",
+  "planNoticeProgress": "{done} de {total}",
+  "agentQuestionAsks": "te pregunta",
+  "agentQuestionWaiting": "el paso espera tu respuesta",
+  "agentQuestionAnswerHint": "o escribe tu respuesta…"
 }

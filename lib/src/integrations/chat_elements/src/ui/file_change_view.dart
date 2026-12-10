@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keel_core/modules/agents/model/code_language.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
@@ -6,6 +7,7 @@ import 'package:keel_ui/src/integrations/chat_elements/src/model/diff_line.dart'
 import 'package:keel_ui/src/integrations/chat_elements/src/model/diff_row.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/model/file_diff.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/ui/thread_report_presentation.dart';
+import 'package:keel_ui/src/modules/agents/model/highlighted_line.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
 
 /// El archivo completo de un cambio: lo sumado con fondo verde, lo quitado
@@ -22,11 +24,19 @@ import 'package:keel_ui/src/shared/num_extension.dart';
 /// de su texto «preguntar»: abre debajo del archivo el campo para escribir
 /// la pregunta sobre esa línea.
 class FileChangeView extends StatefulWidget {
-  const FileChangeView({super.key, required this.diff, this.onAskAboutLine});
+  const FileChangeView({
+    super.key,
+    required this.diff,
+    required this.path,
+    this.onAskAboutLine,
+  });
 
   /// El diff ya calculado ([ThreadFileChangePath.toFileDiff]): la vista no
   /// lo recalcula.
   final FileDiff diff;
+
+  /// The file's path: its extension picks the colors of the code.
+  final String path;
 
   /// Manda la pregunta sobre una línea. Null: la superficie no pregunta.
   final Future<void> Function(DiffLine line, String question)? onAskAboutLine;
@@ -41,6 +51,7 @@ class _FileChangeViewState extends State<FileChangeView> {
   final _question = TextEditingController();
   final _unfolded = <int>{};
   List<DiffRow> _rows = const [];
+  late CodeLineHighlighter _highlighter;
 
   /// La línea sobre la que se está escribiendo una pregunta.
   DiffLine? _askedLine;
@@ -50,11 +61,15 @@ class _FileChangeViewState extends State<FileChangeView> {
   void initState() {
     super.initState();
     _rows = widget.diff.rows(_unfolded);
+    _highlighter = CodeLineHighlighter(codeLanguageForPath(widget.path));
   }
 
   @override
   void didUpdateWidget(FileChangeView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.path != widget.path) {
+      _highlighter = CodeLineHighlighter(codeLanguageForPath(widget.path));
+    }
     if (oldWidget.diff == widget.diff) return;
     _unfolded.clear();
     _rows = widget.diff.rows(_unfolded);
@@ -104,6 +119,7 @@ class _FileChangeViewState extends State<FileChangeView> {
       _CodeViewport(
         diff: widget.diff,
         rows: _rows,
+        highlighter: _highlighter,
         vertical: _vertical,
         horizontal: _horizontal,
         askedLine: _askedLine,
@@ -127,6 +143,7 @@ class _CodeViewport extends StatelessWidget {
   const _CodeViewport({
     required this.diff,
     required this.rows,
+    required this.highlighter,
     required this.vertical,
     required this.horizontal,
     required this.onUnfold,
@@ -136,6 +153,7 @@ class _CodeViewport extends StatelessWidget {
 
   final FileDiff diff;
   final List<DiffRow> rows;
+  final CodeLineHighlighter highlighter;
   final ScrollController vertical;
   final ScrollController horizontal;
   final ValueChanged<int> onUnfold;
@@ -161,6 +179,7 @@ class _CodeViewport extends StatelessWidget {
                 itemBuilder: (context, index) => switch (rows[index]) {
                   DiffLineRow(:final line) => _CodeLine(
                     line: line,
+                    spans: highlighter.spansOf(line.displayText),
                     gutterWidth: diff.gutterWidth,
                     askOffset: diff.lineEndOf(line),
                     isAsked: line == askedLine,
@@ -186,6 +205,7 @@ class _CodeViewport extends StatelessWidget {
 class _CodeLine extends StatefulWidget {
   const _CodeLine({
     required this.line,
+    required this.spans,
     required this.gutterWidth,
     required this.askOffset,
     required this.isAsked,
@@ -193,6 +213,9 @@ class _CodeLine extends StatefulWidget {
   });
 
   final DiffLine line;
+
+  /// The line's tokens, already colored by language.
+  final List<HlSpan> spans;
   final double gutterWidth;
 
   /// Dónde termina el texto: ahí va «preguntar».
@@ -218,6 +241,7 @@ class _CodeLineState extends State<_CodeLine> {
         Positioned.fill(
           child: _CodeLineBody(
             line: widget.line,
+            spans: widget.spans,
             gutterWidth: widget.gutterWidth,
             isAsked: widget.isAsked,
           ),
@@ -237,11 +261,13 @@ class _CodeLineState extends State<_CodeLine> {
 class _CodeLineBody extends StatelessWidget {
   const _CodeLineBody({
     required this.line,
+    required this.spans,
     required this.gutterWidth,
     required this.isAsked,
   });
 
   final DiffLine line;
+  final List<HlSpan> spans;
   final double gutterWidth;
   final bool isAsked;
 
@@ -260,8 +286,10 @@ class _CodeLineBody extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              line.displayText,
+            child: Text.rich(
+              TextSpan(
+                children: renderHighlightedLine(spans, darculaCodeTheme),
+              ),
               maxLines: 1,
               softWrap: false,
               overflow: .clip,
@@ -269,7 +297,7 @@ class _CodeLineBody extends StatelessWidget {
                 fontFamily: AppFonts.mono,
                 fontSize: FileDiffMetrics.fontSize,
                 height: 1.55,
-                color: line.kind.codeInk,
+                color: AppColors.codePlain,
                 decoration: line.kind.decoration,
                 decorationColor: line.kind.codeInk,
               ),

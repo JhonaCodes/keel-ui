@@ -1,5 +1,6 @@
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_core/shared/collection_equality.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/plan_notice.dart';
 import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/projects/model/thread/thread_step.dart';
 import 'package:keel_ui/src/modules/projects/model/thread/timeline_rail.dart';
@@ -274,24 +275,37 @@ final class TimelineVerdictRow extends SessionTimelineRow {
       Object.hash(key, rail, verdict, outcomeSource, canContinue, nextTitle);
 }
 
-/// Un aviso de Keel (rol sistema): qué pasó y qué hacer.
+/// Un aviso de Keel (rol sistema): qué pasó y qué hacer. The plan and an
+/// agent's question are notices too, but each is drawn as its own card.
 final class TimelineNoticeRow extends SessionTimelineRow {
   const TimelineNoticeRow({
     required super.key,
     required super.rail,
     required this.message,
+    this.plan,
+    this.question,
   });
 
   final ChatMessage message;
+
+  /// The notice is the session's plan.
+  final PlanNotice? plan;
+
+  /// The notice is an agent asking the owner something.
+  final AgentQuestionNotice? question;
 
   TimelineNoticeRow copyWith({
     String? key,
     TimelineRail? rail,
     ChatMessage? message,
+    PlanNotice? plan,
+    AgentQuestionNotice? question,
   }) => TimelineNoticeRow(
     key: key ?? this.key,
     rail: rail ?? this.rail,
     message: message ?? this.message,
+    plan: plan ?? this.plan,
+    question: question ?? this.question,
   );
 
   @override
@@ -300,8 +314,10 @@ final class TimelineNoticeRow extends SessionTimelineRow {
       other is TimelineNoticeRow &&
           key == other.key &&
           rail == other.rail &&
-          message == other.message;
+          message == other.message &&
+          plan == other.plan &&
+          question == other.question;
 
   @override
-  int get hashCode => Object.hash(key, rail, message);
+  int get hashCode => Object.hash(key, rail, message, plan, question);
 }

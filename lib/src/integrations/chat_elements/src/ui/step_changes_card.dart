@@ -165,6 +165,7 @@ class _FileEntry extends StatelessWidget {
         if (isOpen)
           FileChangeView(
             diff: diff,
+            path: change.path,
             onAskAboutLine: switch (actions) {
               final FileChangeActions actions =>
                 (line, question) => actions.askAboutLine(

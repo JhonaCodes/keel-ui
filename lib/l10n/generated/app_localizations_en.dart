@@ -6293,4 +6293,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String githubRefIssue(int number) {
     return 'Issue #$number';
   }
+
+  @override
+  String get planNoticeTitle => 'Work plan';
+
+  @override
+  String planNoticeProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get agentQuestionAsks => 'asks you';
+
+  @override
+  String get agentQuestionWaiting => 'the step is waiting for your answer';
+
+  @override
+  String get agentQuestionAnswerHint => 'or type your answer…';
 }

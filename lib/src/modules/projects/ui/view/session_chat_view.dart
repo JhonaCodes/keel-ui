@@ -212,6 +212,7 @@ class _ChannelLayout extends StatelessWidget {
             key: ValueKey(decision.id),
             decision: decision,
             memberHandle: channel.decisionHandle ?? '',
+            memberBadge: channel.decisionBadge,
             onAnswer: (answer) =>
                 ProjectsService.instance.notifier.answerSessionDecision(
                   project.id,

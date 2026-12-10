@@ -12,6 +12,8 @@ import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_row.d
 import 'package:keel_ui/src/modules/projects/ui/widget/closing/session_closing_card.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_message_bubble.dart';
 import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/agent_question_card.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/thread/plan_notice_card.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/thread/timeline_row_frame.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/thread/timeline_step_head.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
@@ -239,6 +241,13 @@ class _TimelineRow extends StatelessWidget {
             projectId: projectId,
             sessionId: sessionId,
             row: verdict,
+          ),
+          TimelineNoticeRow(plan: final plan?) => PlanNoticeCard(plan: plan),
+          TimelineNoticeRow(question: final question?) => AgentQuestionCard(
+            asker: question.asker,
+            askerName: question.askerName,
+            body: question.body,
+            meta: question.toMeta(AppLocalizations.of(context)),
           ),
           TimelineNoticeRow(:final message) => ThreadNoticeBox(
             text: message.text,

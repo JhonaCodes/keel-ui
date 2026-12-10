@@ -6351,6 +6351,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String githubRefIssue(int number) {
     return 'Issue #$number';
   }
+
+  @override
+  String get planNoticeTitle => 'Plan de trabajo';
+
+  @override
+  String planNoticeProgress(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get agentQuestionAsks => 'te pregunta';
+
+  @override
+  String get agentQuestionWaiting => 'el paso espera tu respuesta';
+
+  @override
+  String get agentQuestionAnswerHint => 'o escribe tu respuesta…';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -12700,4 +12717,21 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   String githubRefIssue(int number) {
     return 'Issue #$number';
   }
+
+  @override
+  String get planNoticeTitle => 'Plan de trabajo';
+
+  @override
+  String planNoticeProgress(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get agentQuestionAsks => 'te pregunta';
+
+  @override
+  String get agentQuestionWaiting => 'el paso espera tu respuesta';
+
+  @override
+  String get agentQuestionAnswerHint => 'o escribe tu respuesta…';
 }

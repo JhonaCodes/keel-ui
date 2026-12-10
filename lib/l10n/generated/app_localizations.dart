@@ -10346,6 +10346,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Issue #{number}'**
   String githubRefIssue(int number);
+
+  /// planNoticeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Work plan'**
+  String get planNoticeTitle;
+
+  /// planNoticeProgress
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String planNoticeProgress(int done, int total);
+
+  /// agentQuestionAsks
+  ///
+  /// In en, this message translates to:
+  /// **'asks you'**
+  String get agentQuestionAsks;
+
+  /// agentQuestionWaiting
+  ///
+  /// In en, this message translates to:
+  /// **'the step is waiting for your answer'**
+  String get agentQuestionWaiting;
+
+  /// agentQuestionAnswerHint
+  ///
+  /// In en, this message translates to:
+  /// **'or type your answer…'**
+  String get agentQuestionAnswerHint;
 }
 
 class _AppLocalizationsDelegate

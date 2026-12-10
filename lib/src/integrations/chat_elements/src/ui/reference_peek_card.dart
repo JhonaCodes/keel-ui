@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:keel_core/modules/agents/model/code_language.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
@@ -12,6 +13,7 @@ import 'package:keel_ui/src/integrations/chat_elements/src/model/reference_targe
 import 'package:keel_ui/src/integrations/chat_elements/src/reference_peek_viewmodel.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/ui/reference_presentation.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/ui/thread_report_presentation.dart';
+import 'package:keel_ui/src/modules/agents/model/highlighted_line.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
 
 /// Una referencia abierta ahí mismo, debajo del párrafo que la nombra: la
@@ -267,13 +269,37 @@ class _CopyActionState extends State<_CopyAction> {
 
 /// La zona del archivo: hasta 220 de alto con desplazamiento, y de costado
 /// si una línea no entra.
-class _PeekBody extends StatelessWidget {
+class _PeekBody extends StatefulWidget {
   const _PeekBody({required this.peek});
 
   final ReferencePeek peek;
 
   @override
+  State<_PeekBody> createState() => _PeekBodyState();
+}
+
+class _PeekBodyState extends State<_PeekBody> {
+  late CodeLineHighlighter _highlighter;
+
+  String get _path => widget.peek.target?.path ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    _highlighter = CodeLineHighlighter(codeLanguageForPath(_path));
+  }
+
+  @override
+  void didUpdateWidget(_PeekBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.peek.target?.path != _path) {
+      _highlighter = CodeLineHighlighter(codeLanguageForPath(_path));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final peek = widget.peek;
     final rows = peek.rows;
     return SizedBox(
       height: peek.bodyHeight(rows.length),
@@ -290,6 +316,7 @@ class _PeekBody extends StatelessWidget {
                 itemBuilder: (context, index) => switch (rows[index]) {
                   final ReferencePeekLine line => _PeekLineRow(
                     line: line,
+                    spans: _highlighter.spansOf(line.text),
                     gutterWidth: peek.gutterWidth,
                   ),
                   final ReferencePeekFold fold => _PeekFoldRow(
@@ -308,9 +335,16 @@ class _PeekBody extends StatelessWidget {
 }
 
 class _PeekLineRow extends StatelessWidget {
-  const _PeekLineRow({required this.line, required this.gutterWidth});
+  const _PeekLineRow({
+    required this.line,
+    required this.spans,
+    required this.gutterWidth,
+  });
 
   final ReferencePeekLine line;
+
+  /// The line's tokens, already colored by language.
+  final List<HlSpan> spans;
   final double gutterWidth;
 
   @override
@@ -326,8 +360,10 @@ class _PeekLineRow extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.only(left: 12),
-            child: Text(
-              line.text,
+            child: Text.rich(
+              TextSpan(
+                children: renderHighlightedLine(spans, darculaCodeTheme),
+              ),
               maxLines: 1,
               softWrap: false,
               overflow: .clip,
@@ -335,7 +371,7 @@ class _PeekLineRow extends StatelessWidget {
                 fontFamily: AppFonts.mono,
                 fontSize: ReferencePeekMetrics.fontSize,
                 height: 1.6,
-                color: AppColors.ink,
+                color: AppColors.codePlain,
               ),
             ),
           ),

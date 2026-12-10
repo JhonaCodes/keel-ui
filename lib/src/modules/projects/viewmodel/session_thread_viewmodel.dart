@@ -22,6 +22,10 @@ import 'package:keel_core/shared/shared.dart';
 import 'package:keel_core/modules/projects/model/session_tab.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
 import 'package:keel_ui/src/modules/projects/model/closing/session_closing_summary.dart';
+import 'package:keel_core/modules/projects/model/session_plan_item.dart';
+import 'package:keel_ui/src/modules/projects/model/plan/plan_item_text.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/plan_notice.dart';
+import 'package:keel_ui/src/modules/projects/model/thread/plan_notice_text.dart';
 import 'package:keel_ui/src/modules/projects/model/thread/session_timeline.dart';
 import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_row.dart';
 import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_view.dart';
@@ -69,6 +73,7 @@ class SessionChannelView {
     this.liveTurn,
     this.decision,
     this.decisionHandle,
+    this.decisionBadge,
     this.permission,
     this.showPlanBanner = false,
     this.finding,
@@ -83,6 +88,9 @@ class SessionChannelView {
 
   /// Quién pidió la decisión.
   final String? decisionHandle;
+
+  /// The asker's badge, for the question card in its color.
+  final ThreadAgentBadge? decisionBadge;
   final PermissionRequest? permission;
 
   /// Una tarjeta a la vez: el permiso le gana a la decisión sobre un plan.
@@ -503,6 +511,7 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
     final context = (
       session: session,
       memberIds: memberIds,
+      members: members,
       allProfiles: allProfiles,
       filter: filter,
       retryable: retryable,
@@ -588,6 +597,7 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
     ({
       Session session,
       List<String> memberIds,
+      List<AgentProfile> members,
       List<AgentProfile> allProfiles,
       ThreadFilter filter,
       bool retryable,
@@ -641,13 +651,11 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
 
     for (final message in step.messages) {
       if (!context.filter.admits(message)) continue;
+      // The docked card already shows this question, with its answer field.
+      if (_mirrorsShownQuestion(message, context.session)) continue;
       flushSubagentsBefore(message.timestamp);
       rows.add(switch (message.role) {
-        ChatRole.system => TimelineNoticeRow(
-          key: 'notice:${message.id}',
-          rail: body,
-          message: message,
-        ),
+        ChatRole.system => _noticeRowOf(message, rail: body, context: context),
         ChatRole.user ||
         ChatRole.assistant ||
         ChatRole.error ||
@@ -700,6 +708,144 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
     return rows;
   }
 
+  /// A Keel notice; the plan and an agent's question carry what their
+  /// cards draw.
+  TimelineNoticeRow _noticeRowOf(
+    ChatMessage message, {
+    required TimelineRail rail,
+    required ({
+      Session session,
+      List<String> memberIds,
+      List<AgentProfile> members,
+      List<AgentProfile> allProfiles,
+      ThreadFilter filter,
+      bool retryable,
+      bool canContinue,
+      String? lastRunKey,
+      String nextTitle,
+    })
+    context,
+  }) => TimelineNoticeRow(
+    key: 'notice:${message.id}',
+    rail: rail,
+    message: message,
+    plan: switch (message.text.toPlanNoticeDraft()) {
+      final draft? => _planNoticeOf(
+        draft,
+        session: context.session,
+        members: context.members,
+        memberIds: context.memberIds,
+      ),
+      null => null,
+    },
+    question: switch (message.text.toAgentQuestion()) {
+      final asked? => AgentQuestionNotice(
+        asker: _memberBadgeOf(
+          context.members
+              .where((member) => member.name == asked.handle)
+              .firstOrNull,
+          context.memberIds,
+        ),
+        askerName: asked.handle,
+        body: asked.body,
+        askedAt: message.timestamp,
+        isWaiting: context.session.pendingDecisions.any(
+          (decision) =>
+              decision.kind == SessionDecisionKind.question &&
+              decision.detail.trim() == asked.body,
+        ),
+      ),
+      null => null,
+    },
+  );
+
+  /// The plan notice matched to the session's plan: each point's state and
+  /// owner come from the plan when its text is there, else from the notice.
+  PlanNotice _planNoticeOf(
+    PlanNoticeDraft draft, {
+    required Session session,
+    required List<AgentProfile> members,
+    required List<String> memberIds,
+  }) {
+    final byText = {
+      for (final item in session.plan) normalizeForMatch(item.text): item,
+    };
+    final current = session.isRunning
+        ? session.plan.where((item) => item.pending).firstOrNull
+        : null;
+    final points = [
+      for (final (index, line) in draft.lines.indexed)
+        _planPointOf(
+          index + 1,
+          line,
+          byText[normalizeForMatch(line.text)],
+          current: current,
+          members: members,
+          memberIds: memberIds,
+        ),
+    ];
+    final ticket = [
+      for (final line in draft.lines)
+        if (line.text.planTicketKey case final key when key.isNotEmpty) key,
+    ].firstOrNull;
+    final title = session.title.trim();
+    return PlanNotice(
+      done: draft.done ?? points.where((point) => point.status == .done).length,
+      running: points.where((point) => point.status == .running).length,
+      total: draft.total,
+      points: points,
+      subject: [
+        if (ticket != null && !title.contains(ticket)) ticket,
+        if (title.isNotEmpty) title,
+      ].join(' · '),
+      trailing: draft.trailing,
+    );
+  }
+
+  PlanNoticePoint _planPointOf(
+    int number,
+    PlanNoticeLine line,
+    SessionPlanItem? item, {
+    required SessionPlanItem? current,
+    required List<AgentProfile> members,
+    required List<String> memberIds,
+  }) {
+    final role = item?.ownerRole ?? line.role;
+    final split = line.text.toPlanLead();
+    return PlanNoticePoint(
+      number: number,
+      status: switch (item) {
+        SessionPlanItem(discarded: true) => .discarded,
+        SessionPlanItem(done: true) => .done,
+        final SessionPlanItem open when open == current => .running,
+        SessionPlanItem() => .pending,
+        null => line.status,
+      },
+      lead: split.lead,
+      rest: split.rest.toPlanSegments(),
+      owner: _memberBadgeOf(memberForRole(members, role), memberIds),
+      ownerRole: role,
+    );
+  }
+
+  ThreadAgentBadge? _memberBadgeOf(
+    AgentProfile? member,
+    List<String> memberIds,
+  ) => member == null ? null : _activity.badgeOf(member, memberIds);
+
+  /// «@agente necesita tu respuesta: …» while that very question is the one
+  /// the docked card shows.
+  static bool _mirrorsShownQuestion(ChatMessage message, Session session) {
+    if (message.role != ChatRole.system) return false;
+    final asked = message.text.toAgentQuestion();
+    final shown = session.pendingDecisions.firstOrNull;
+    return asked != null &&
+        shown != null &&
+        shown.kind == SessionDecisionKind.question &&
+        shown.detail.trim() == asked.body &&
+        shown.workNodeId == (message.workNodeId ?? shown.workNodeId);
+  }
+
   TimelineMessageRow _messageRowOf(
     ChatMessage message, {
     required ThreadStep step,
@@ -709,6 +855,7 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
     required ({
       Session session,
       List<String> memberIds,
+      List<AgentProfile> members,
       List<AgentProfile> allProfiles,
       ThreadFilter filter,
       bool retryable,
@@ -1128,6 +1275,10 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
       decisionHandle: decision == null
           ? null
           : _profileById(members, decision.profileId)?.name ?? unknownAuthor,
+      decisionBadge: _memberBadgeOf(
+        _profileById(members, decision?.profileId),
+        [for (final member in members) member.id],
+      ),
       permission: permission,
       showPlanBanner:
           permission == null &&

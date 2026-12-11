@@ -15,6 +15,7 @@ extension KeelSectionText on KeelSection {
     KeelSection.connection => t.keelSectionConnection,
     KeelSection.thisMachine => t.keelSectionThisMachine,
     KeelSection.machines => t.keelSectionMachines,
+    KeelSection.tickets => t.keelSectionTickets,
     KeelSection.remoteSessions => t.keelSectionRemoteSessions,
     KeelSection.tasks => t.keelSectionTasks,
     KeelSection.serverChat => t.keelSectionServerChat,
@@ -32,6 +33,7 @@ extension KeelSectionStateText on KeelSectionState {
         KeelSection.machines => machines > 0 ? '$machines' : null,
         KeelSection.history ||
         KeelSection.connection ||
+        KeelSection.tickets ||
         KeelSection.remoteSessions ||
         KeelSection.tasks ||
         KeelSection.serverChat ||

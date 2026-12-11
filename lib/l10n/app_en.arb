@@ -4337,6 +4337,62 @@
   "@keelSectionApprovalRules": {
     "description": "keelSectionApprovalRules"
   },
+  "keelSectionTickets": "To do",
+  "@keelSectionTickets": {
+    "description": "Keel section menu entry: the keel-api tickets waiting to be worked"
+  },
+  "keelTicketsEmpty": "No tickets waiting.",
+  "@keelTicketsEmpty": {
+    "description": "To do list with no discovered tickets"
+  },
+  "keelTicketsNoProject": "No project",
+  "@keelTicketsNoProject": {
+    "description": "Group title of the tickets without a project"
+  },
+  "keelTicketsLaunch": "Launch",
+  "@keelTicketsLaunch": {
+    "description": "Queues the ticket on this PC's node for Keel AI"
+  },
+  "keelTicketsNodeOffline": "Connect this PC as a node",
+  "@keelTicketsNodeOffline": {
+    "description": "Launch button while this PC is not connected as a node"
+  },
+  "keelTicketsSkip": "Skip",
+  "@keelTicketsSkip": {
+    "description": "Skips a ticket"
+  },
+  "keelTicketsSkipTitle": "Skip this ticket?",
+  "@keelTicketsSkipTitle": {
+    "description": "Confirmation title before skipping a ticket"
+  },
+  "keelTicketsNoDescription": "No description.",
+  "@keelTicketsNoDescription": {
+    "description": "Ticket without a description"
+  },
+  "keelTicketsNoteLabel": "Note for Keel AI (optional)",
+  "@keelTicketsNoteLabel": {
+    "description": "Label of the note sent with a ticket's launch"
+  },
+  "keelTicketsNoteHint": "Where to start, what to watch out for…",
+  "@keelTicketsNoteHint": {
+    "description": "Hint of the note sent with a ticket's launch"
+  },
+  "keelTicketsStatusDiscovered": "To do",
+  "@keelTicketsStatusDiscovered": {
+    "description": "Ticket status discovered"
+  },
+  "keelTicketsStatusQueued": "In progress",
+  "@keelTicketsStatusQueued": {
+    "description": "Ticket status queued"
+  },
+  "keelTicketsStatusDone": "Done",
+  "@keelTicketsStatusDone": {
+    "description": "Ticket status done"
+  },
+  "keelTicketsStatusSkipped": "Skipped",
+  "@keelTicketsStatusSkipped": {
+    "description": "Ticket status skipped"
+  },
   "keelSectionNodeActive": "active node",
   "@keelSectionNodeActive": {
     "description": "keelSectionNodeActive"

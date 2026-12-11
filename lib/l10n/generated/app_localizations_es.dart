@@ -5063,6 +5063,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keelSectionApprovalRules => 'Reglas de aprobación';
 
   @override
+  String get keelSectionTickets => 'Por hacer';
+
+  @override
+  String get keelTicketsEmpty => 'No hay tickets por hacer.';
+
+  @override
+  String get keelTicketsNoProject => 'Sin proyecto';
+
+  @override
+  String get keelTicketsLaunch => 'Lanzar';
+
+  @override
+  String get keelTicketsNodeOffline => 'Conecta este PC como nodo';
+
+  @override
+  String get keelTicketsSkip => 'Descartar';
+
+  @override
+  String get keelTicketsSkipTitle => '¿Descartar este ticket?';
+
+  @override
+  String get keelTicketsNoDescription => 'Sin descripción.';
+
+  @override
+  String get keelTicketsNoteLabel => 'Nota para Keel AI (opcional)';
+
+  @override
+  String get keelTicketsNoteHint => 'Por dónde empezar, qué cuidar…';
+
+  @override
+  String get keelTicketsStatusDiscovered => 'Por hacer';
+
+  @override
+  String get keelTicketsStatusQueued => 'En curso';
+
+  @override
+  String get keelTicketsStatusDone => 'Hecho';
+
+  @override
+  String get keelTicketsStatusSkipped => 'Descartado';
+
+  @override
   String get keelSectionNodeActive => 'nodo activo';
 
   @override
@@ -11592,6 +11634,48 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get keelSectionApprovalRules => 'Reglas de aprobación';
+
+  @override
+  String get keelSectionTickets => 'Por hacer';
+
+  @override
+  String get keelTicketsEmpty => 'No hay tickets por hacer.';
+
+  @override
+  String get keelTicketsNoProject => 'Sin proyecto';
+
+  @override
+  String get keelTicketsLaunch => 'Lanzar';
+
+  @override
+  String get keelTicketsNodeOffline => 'Conecta este PC como nodo';
+
+  @override
+  String get keelTicketsSkip => 'Descartar';
+
+  @override
+  String get keelTicketsSkipTitle => '¿Descartar este ticket?';
+
+  @override
+  String get keelTicketsNoDescription => 'Sin descripción.';
+
+  @override
+  String get keelTicketsNoteLabel => 'Nota para Keel AI (opcional)';
+
+  @override
+  String get keelTicketsNoteHint => 'Por dónde empezar, qué cuidar…';
+
+  @override
+  String get keelTicketsStatusDiscovered => 'Por hacer';
+
+  @override
+  String get keelTicketsStatusQueued => 'En curso';
+
+  @override
+  String get keelTicketsStatusDone => 'Hecho';
+
+  @override
+  String get keelTicketsStatusSkipped => 'Descartado';
 
   @override
   String get keelSectionNodeActive => 'nodo activo';

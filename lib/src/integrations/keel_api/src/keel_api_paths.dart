@@ -38,4 +38,17 @@ abstract final class KeelApiPaths {
   /// the approval's node as an `approval.decide` task.
   static String approvalDecision(String id) =>
       '$approvals/${Uri.encodeComponent(id)}/decision';
+
+  /// The person's tickets (`?project=&status=&source=&limit=&offset=`); a
+  /// node's token is refused with 403.
+  static const String tickets = '$keelBot/tickets';
+
+  /// `POST {node_id?, mode?, note?, …}`: creates the ticket's
+  /// `process_ticket` task and answers the ticket, now `queued`, with it.
+  static String ticketQueue(String id) =>
+      '$tickets/${Uri.encodeComponent(id)}/queue';
+
+  /// `POST`: the ticket becomes `skipped`; its open task is cancelled.
+  static String ticketSkip(String id) =>
+      '$tickets/${Uri.encodeComponent(id)}/skip';
 }

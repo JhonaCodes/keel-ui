@@ -5043,6 +5043,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keelSectionApprovalRules => 'Approval rules';
 
   @override
+  String get keelSectionTickets => 'To do';
+
+  @override
+  String get keelTicketsEmpty => 'No tickets waiting.';
+
+  @override
+  String get keelTicketsNoProject => 'No project';
+
+  @override
+  String get keelTicketsLaunch => 'Launch';
+
+  @override
+  String get keelTicketsNodeOffline => 'Connect this PC as a node';
+
+  @override
+  String get keelTicketsSkip => 'Skip';
+
+  @override
+  String get keelTicketsSkipTitle => 'Skip this ticket?';
+
+  @override
+  String get keelTicketsNoDescription => 'No description.';
+
+  @override
+  String get keelTicketsNoteLabel => 'Note for Keel AI (optional)';
+
+  @override
+  String get keelTicketsNoteHint => 'Where to start, what to watch out for…';
+
+  @override
+  String get keelTicketsStatusDiscovered => 'To do';
+
+  @override
+  String get keelTicketsStatusQueued => 'In progress';
+
+  @override
+  String get keelTicketsStatusDone => 'Done';
+
+  @override
+  String get keelTicketsStatusSkipped => 'Skipped';
+
+  @override
   String get keelSectionNodeActive => 'active node';
 
   @override

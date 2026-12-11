@@ -26,6 +26,8 @@
 library;
 
 import 'dart:async';
+import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
 import 'dart:convert';
@@ -65,3 +67,5 @@ part 'src/desktop_node_snapshot.dart';
 part 'src/keel_ui_node_host.dart';
 part 'src/node_memory_log.dart';
 part 'src/server_only_tasks.dart';
+
+part 'src/desktop_peer_workspace.dart';

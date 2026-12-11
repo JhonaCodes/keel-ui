@@ -411,6 +411,21 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
     await KeelStore.instance!.put('desktop_automode_review_status', reviews);
   }
 
+  Map<String, Object?> sharedRuleFilters(String id) {
+    final w = data.watchers.firstWhere((w) => w.id == id);
+    return {
+      'githubRepo': w.githubRepo,
+      'linearTeam': w.linearTeam,
+      'labels': w.labels,
+      'states': w.states,
+      'labelsMatchAll': w.labelsMatchAll,
+      'autoStart': w.autoStart,
+      'workflow': _rules[id]?['workflow'] ?? '',
+      'branch': _rules[id]?['branch'] ?? '',
+      'intervalMinutes': _rules[id]?['intervalMinutes'] ?? pollEvery.inMinutes,
+    };
+  }
+
   Future<Map<String, Object?>> remoteAction(
     Map<String, Object?> payload, {
     required String projectId,
@@ -428,6 +443,34 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
       throw StateError('Project mismatch');
     }
     switch (action) {
+      case 'options':
+        final source = TicketSource.values.byName(payload['source'] as String);
+        final scope = (payload['scopeName'] as String? ?? '').trim();
+        final scopes = source == TicketSource.linear
+            ? await reader.linearTeams(_linearKey)
+            : await reader.githubRepos();
+        List<String> names(Result<List<String>, String> result) => result.when(
+          ok: (values) => values,
+          err: (why) => throw StateError(why),
+        );
+        final choices = names(scopes);
+        if (scope.isNotEmpty && !choices.contains(scope))
+          throw StateError('Unknown team or repository');
+        return {
+          'nodeId': node,
+          'teams': source == TicketSource.linear ? choices : <String>[],
+          'repos': source == TicketSource.github ? choices : <String>[],
+          'states': scope.isEmpty || source == TicketSource.github
+              ? <String>[]
+              : names(await reader.linearStates(_linearKey, scope)),
+          'labels': scope.isEmpty
+              ? <String>[]
+              : names(
+                  source == TicketSource.github
+                      ? await reader.githubLabels(scope)
+                      : await reader.linearLabels(_linearKey, scope),
+                ),
+        };
       case 'status':
         break;
       case 'save':

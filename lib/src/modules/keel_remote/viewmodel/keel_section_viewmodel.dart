@@ -20,7 +20,12 @@ class KeelSectionViewModel extends ViewModel<KeelSectionState> {
   static const menuGroups = <List<KeelSection>>[
     [KeelSection.approvals, KeelSection.history],
     [KeelSection.connection, KeelSection.thisMachine, KeelSection.machines],
-    [KeelSection.remoteSessions, KeelSection.tasks, KeelSection.serverChat],
+    [
+      KeelSection.tickets,
+      KeelSection.remoteSessions,
+      KeelSection.tasks,
+      KeelSection.serverChat,
+    ],
     [KeelSection.approvalRules],
   ];
 

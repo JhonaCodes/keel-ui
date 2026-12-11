@@ -161,6 +161,7 @@ final class DesktopNodeRuntime {
         credentials: IssuedNodeToken(() => credentials.token),
         log: log,
       );
+      DesktopPeerWorkspace.instance.attach(client);
       final link = _link = NodeLink(
         client: client,
         host: host,
@@ -213,6 +214,7 @@ final class DesktopNodeRuntime {
               );
             }
           }
+          if (projects != null) unawaited(DesktopPeerWorkspace.instance.sync(projects,log));
           await client.api('PUT', 'nodes/${client.nodeId}/status', {
             'status': await snapshot.measure(),
             if (projects != null) 'projects': projects.take(200).toList(),
@@ -264,6 +266,7 @@ final class DesktopNodeRuntime {
   Future<void> stop() async {
     final link = _link;
     _link = null;
+    DesktopPeerWorkspace.instance.attach(null);
     _heartbeat?.cancel();
     if (link != null) AutomodeService.instance.notifier.claim = null;
     await link?.stop();

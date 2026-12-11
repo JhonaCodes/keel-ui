@@ -189,6 +189,46 @@ class SidebarLayoutViewModel extends ViewModel<SidebarLayoutState> {
     return group.id;
   }
 
+  /// Mete [itemIds] en la banda que se llama [name], y si no hay ninguna la
+  /// crea con ese nombre. Guarda una sola vez.
+  ///
+  /// A diferencia de [createGroup], la fila no queda lista para renombrarse:
+  /// el nombre ya viene dado. Devuelve el error en castellano, o null.
+  Future<String?> fillNamedGroup(
+    SidebarSectionKind kind, {
+    required String name,
+    required Iterable<String> itemIds,
+    required Iterable<String> presentIds,
+  }) async {
+    final invalid = validateGroupName(name);
+    if (invalid != null) return invalid;
+    final clean = name.trim();
+    final slots = [...slotsFor(kind, presentIds)];
+    final named = [
+      for (final slot in slots)
+        if (slot is SidebarGroupSlot && slot.name == clean) slot,
+    ];
+    if (named.length > 1) {
+      return 'Hay ${named.length} grupos llamados «$clean»: renombrá uno '
+          'antes de meter proyectos por nombre.';
+    }
+    final group =
+        named.firstOrNull ??
+        SidebarGroupSlot(
+          id: generateUuidV4(),
+          name: clean,
+          memberIds: const [],
+        );
+    if (named.isEmpty) slots.add(group);
+    for (final id in itemIds.toSet()) {
+      if (group.memberIds.contains(id)) continue;
+      _takeOut(slots, id, keepGroups: keepsGroups(kind));
+      _insertInto(slots, id, group.id);
+    }
+    await _store(kind, slots);
+    return null;
+  }
+
   /// Mueve [itemId] al final de la banda [groupId].
   Future<void> moveToGroup(
     SidebarSectionKind kind,
@@ -229,6 +269,16 @@ class SidebarLayoutViewModel extends ViewModel<SidebarLayoutState> {
     await _store(kind, slots);
   }
 
+  /// Lo que hace inválido el nombre de un grupo, o null. Lo comparten el
+  /// renombrado de la barra y las tools de Keel AI: un nombre que una acepta
+  /// y la otra no sería un grupo que no se puede volver a renombrar.
+  static String? validateGroupName(String name) {
+    final clean = name.trim();
+    if (clean.isEmpty) return 'El grupo necesita un nombre.';
+    if (clean.length > 24) return 'Máximo 24 caracteres.';
+    return null;
+  }
+
   /// Devuelve el error en castellano, o null. Misma convención que el resto
   /// de los CRUD de la app, así se enchufa directo en [InlineRenameField].
   String? renameGroup(
@@ -237,9 +287,9 @@ class SidebarLayoutViewModel extends ViewModel<SidebarLayoutState> {
     String name, {
     required Iterable<String> presentIds,
   }) {
+    final invalid = validateGroupName(name);
+    if (invalid != null) return invalid;
     final clean = name.trim();
-    if (clean.isEmpty) return 'El grupo necesita un nombre.';
-    if (clean.length > 24) return 'Máximo 24 caracteres.';
 
     final slots = [
       for (final slot in slotsFor(kind, presentIds))

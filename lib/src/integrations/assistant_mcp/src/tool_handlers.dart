@@ -93,6 +93,7 @@ const _readOnlyTools = {
   'list_catalog',
   'list_workflows',
   'list_projects',
+  'list_project_groups',
   'list_mcp_catalog',
   'list_secret_names',
   'get_item',
@@ -642,6 +643,24 @@ Future<(bool, String)> _runKeelAiTool(
 
     case 'update_project':
       return _updateProject(arguments);
+
+    case 'list_project_groups':
+      return _listProjectGroups();
+
+    case 'create_project_group':
+      return _createProjectGroup(
+        name: (arguments['name'] as String? ?? '').trim(),
+        projects: _stringList(arguments['projects']),
+      );
+
+    case 'move_project_to_group':
+      return _moveProjectToGroup(
+        project: (arguments['project'] as String? ?? '').trim(),
+        group: (arguments['group'] as String? ?? '').trim(),
+      );
+
+    case 'ungroup_project':
+      return _ungroupProject((arguments['project'] as String? ?? '').trim());
 
     case 'open_project_session':
       return _openProjectSession(
@@ -1403,6 +1422,162 @@ Future<String> _runVaultTool(
 List<String> _without(List<String> current, List<String> removed) {
   final drop = removed.toSet();
   return current.where((entry) => !drop.contains(entry)).toList();
+}
+
+// ── grupos de proyectos de la barra ──────────────────────────────────────
+//
+// Pasan por el ViewModel vivo de la barra, nunca por el store: la
+// disposición se carga una vez y vive en memoria, así que escribir por fuera
+// quedaría pisado por el próximo cambio de la barra, y la barra no se
+// enteraría hasta reiniciar.
+
+/// La barra cargada, y los ids de proyecto que hoy existen.
+Future<(SidebarLayoutViewModel, List<String>)> _projectsLayout() async {
+  final layout = SidebarLayoutService.instance.notifier;
+  // Sin esto, la carga en vuelo aterriza después y borra lo que se escribió.
+  await layout.ready;
+  final presentIds = [
+    for (final project in ProjectsService.instance.notifier.data.projects)
+      project.id,
+  ];
+  return (layout, presentIds);
+}
+
+String _projectNameOf(String id) =>
+    ProjectsService.instance.notifier.data.projects
+        .where((project) => project.id == id)
+        .firstOrNull
+        ?.name ??
+    id;
+
+/// Las bandas de proyectos tal como se ven: sin los proyectos borrados.
+List<SidebarGroupSlot> _projectGroups(
+  SidebarLayoutViewModel layout,
+  List<String> presentIds,
+) => [
+  for (final slot in layout.slotsFor(SidebarSectionKind.project, presentIds))
+    if (slot is SidebarGroupSlot) slot,
+];
+
+/// Los nombres de [groups], para un mensaje.
+String _groupNamesOf(List<SidebarGroupSlot> groups) => switch (groups) {
+  [] => 'ninguno',
+  _ => groups.map((group) => '«${group.name}»').join(', '),
+};
+
+/// Los proyectos de [group] por nombre, para un mensaje.
+String _memberNamesOf(SidebarGroupSlot group) => switch (group.memberIds) {
+  [] => '(vacío)',
+  final ids => ids.map(_projectNameOf).join(', '),
+};
+
+Future<(bool, String)> _listProjectGroups() async {
+  final (layout, presentIds) = await _projectsLayout();
+  final groups = _projectGroups(layout, presentIds);
+  if (groups.isEmpty) return (true, 'No hay grupos de proyectos.');
+  return (
+    true,
+    [
+      for (final group in groups)
+        '- «${group.name}» (id ${group.id}): ${_memberNamesOf(group)}',
+    ].join('\n'),
+  );
+}
+
+Future<(bool, String)> _createProjectGroup({
+  required String name,
+  required List<String> projects,
+}) async {
+  final resolved = {
+    for (final projectName in projects)
+      projectName.trim(): _projectNamed(projectName.trim()),
+  };
+  final missing = [
+    for (final entry in resolved.entries)
+      if (entry.value == null) '"${entry.key}"',
+  ];
+  // Todo o nada: un grupo con la mitad de lo pedido parece hecho y no lo está.
+  if (missing.isNotEmpty) {
+    return (
+      false,
+      'No creé el grupo «$name»: no existe el proyecto ${missing.join(', ')}.',
+    );
+  }
+
+  final (layout, presentIds) = await _projectsLayout();
+  final existed = _projectGroups(
+    layout,
+    presentIds,
+  ).any((group) => group.name == name);
+  final error = await layout.fillNamedGroup(
+    SidebarSectionKind.project,
+    name: name,
+    itemIds: [for (final project in resolved.values) ?project?.id],
+    presentIds: presentIds,
+  );
+  if (error != null) return (false, 'No creé el grupo: $error');
+  final members = switch (resolved.keys.toList()) {
+    [] => '',
+    final names => ' con ${names.join(', ')}',
+  };
+  return (
+    true,
+    switch (existed) {
+      true => 'El grupo «$name» ya existía: le metí$members.',
+      false => 'Creé el grupo «$name»$members.',
+    },
+  );
+}
+
+Future<(bool, String)> _moveProjectToGroup({
+  required String project,
+  required String group,
+}) async {
+  final target = _projectNamed(project);
+  if (target == null) return (false, 'No existe el proyecto "$project".');
+  final (layout, presentIds) = await _projectsLayout();
+  final groups = _projectGroups(layout, presentIds);
+  final SidebarGroupSlot slot;
+  switch (groups.where((entry) => entry.name == group).toList()) {
+    case [final found]:
+      slot = found;
+    case []:
+      return (
+        false,
+        'No existe el grupo «$group». Grupos actuales: '
+            '${_groupNamesOf(groups)}.',
+      );
+    case final named:
+      return (
+        false,
+        'Hay ${named.length} grupos llamados «$group»: renombrá uno desde '
+            'la barra antes de usarlo por nombre.',
+      );
+  }
+  if (slot.memberIds.contains(target.id)) {
+    return (true, '"$project" ya estaba en «$group».');
+  }
+  await layout.moveToGroup(
+    SidebarSectionKind.project,
+    target.id,
+    slot.id,
+    presentIds: presentIds,
+  );
+  return (true, 'Moví "$project" al grupo «$group».');
+}
+
+Future<(bool, String)> _ungroupProject(String project) async {
+  final target = _projectNamed(project);
+  if (target == null) return (false, 'No existe el proyecto "$project".');
+  final (layout, presentIds) = await _projectsLayout();
+  final group = layout.groupOf(SidebarSectionKind.project, target.id);
+  if (group == null) return (false, '"$project" no está en ningún grupo.');
+  await layout.moveToRoot(
+    SidebarSectionKind.project,
+    target.id,
+    presentIds: presentIds,
+  );
+  return (true, 'Saqué "$project" del grupo «${group.name}».');
 }
 
 /// Actualiza un proyecto. Los miembros y workflows viajan por nombre y se

@@ -46,6 +46,8 @@ import 'package:keel_core/modules/tools/model/tool.dart' show ToolRuntime;
 import 'package:keel_ui/src/modules/skills/viewmodel/skills_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/requirements/viewmodel/requirements_viewmodel.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/viewmodel/sidebar_layout_viewmodel.dart';
 import 'package:keel_ui/src/modules/tools/viewmodel/tools_viewmodel.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
 import 'package:keel_ui/src/modules/workflows/service/workflow_deletion_service.dart';
@@ -62,6 +64,10 @@ part 'src/keelai_mcp_server_impl.dart';
 /// prefixes every tool with `mcp__<server-key>__`, where the server key is
 /// whatever name a `--mcp-config` entry gives it — see [mcpConfigFor].
 const kKeelAiMcpToolNames = [
+  'mcp__keelai-actions__create_laya_form',
+  'mcp__keelai-actions__list_laya_forms',
+  'mcp__keelai-actions__ask_laya_form',
+  'mcp__keelai-actions__delete_laya_form',
   'mcp__keelai-actions__create_skill',
   'mcp__keelai-actions__create_rule',
   'mcp__keelai-actions__create_tool',
@@ -81,6 +87,10 @@ const kKeelAiMcpToolNames = [
   'mcp__keelai-actions__update_workflow',
   'mcp__keelai-actions__unassign_from_agent',
   'mcp__keelai-actions__update_project',
+  'mcp__keelai-actions__list_project_groups',
+  'mcp__keelai-actions__create_project_group',
+  'mcp__keelai-actions__move_project_to_group',
+  'mcp__keelai-actions__ungroup_project',
   'mcp__keelai-actions__open_project_session',
   'mcp__keelai-actions__list_project_sessions',
   'mcp__keelai-actions__read_session_thread',

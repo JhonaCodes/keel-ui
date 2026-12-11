@@ -721,6 +721,58 @@ final List<Tool> keelAiTools = _withCatalogChangeParameters([
     ),
   ),
   Tool(
+    name: 'list_project_groups',
+    description:
+        'Los GRUPOS de proyectos de la barra lateral: id, nombre y los '
+        'proyectos de cada uno, por nombre.',
+    inputSchema: ObjectSchema(properties: {}),
+  ),
+  Tool(
+    name: 'create_project_group',
+    description:
+        'Crea un grupo de proyectos en la barra lateral con ese nombre y mete '
+        'ahí los proyectos indicados. Si ya existe un grupo con ese nombre, '
+        'los mete en ese en vez de crear otro. Un proyecto que no existe es '
+        'un error y no se crea nada.',
+    inputSchema: ObjectSchema(
+      properties: {
+        'name': Schema.string(
+          description: 'Nombre del grupo (máximo 24 caracteres).',
+        ),
+        'projects': Schema.list(
+          items: Schema.string(),
+          description: 'Nombres exactos de los proyectos a meter.',
+        ),
+      },
+      required: ['name'],
+    ),
+  ),
+  Tool(
+    name: 'move_project_to_group',
+    description:
+        'Mueve un proyecto a un grupo EXISTENTE de la barra lateral, los dos '
+        'por nombre. Para un grupo nuevo usá create_project_group.',
+    inputSchema: ObjectSchema(
+      properties: {
+        'project': Schema.string(description: 'Nombre del proyecto.'),
+        'group': Schema.string(description: 'Nombre del grupo destino.'),
+      },
+      required: ['project', 'group'],
+    ),
+  ),
+  Tool(
+    name: 'ungroup_project',
+    description:
+        'Saca un proyecto de su grupo de la barra lateral; queda suelto y el '
+        'grupo sigue existiendo.',
+    inputSchema: ObjectSchema(
+      properties: {
+        'project': Schema.string(description: 'Nombre del proyecto.'),
+      },
+      required: ['project'],
+    ),
+  ),
+  Tool(
     name: 'open_project_session',
     description:
         'Abre una SESIÓN en un proyecto y le manda el prompt inicial al '

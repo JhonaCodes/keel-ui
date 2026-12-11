@@ -176,13 +176,17 @@ class ChatThreadViewModel extends ViewModel<ChatLiveClockState> {
   final _activity = ThreadActivityReader();
 
   @override
-  void init() {}
+  void init() => LineCountCache.addListener(_onExactLineCounts);
 
   @override
   void dispose() {
     _tick?.cancel();
+    LineCountCache.removeListener(_onExactLineCounts);
     super.dispose();
   }
+
+  /// An exact line count replaced the estimate a chat shows: redraw it.
+  void _onExactLineCounts() => updateState(data);
 
   ChatThread threadOf(Agent agent) {
     final messages = agent.messages;

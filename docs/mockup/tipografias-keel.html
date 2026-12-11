@@ -1,0 +1,167 @@
+<title>Tipografías de Keel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Fira+Code:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600&family=Roboto:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Layout: una grilla de tarjetas, cada una con la misma muestra de Keel
+     escrita en una tipografía distinta; arriba, el tamaño de prueba.
+     Colores = AppColors de keel-ui (un solo tema, oscuro, como la app). */
+  :root {
+    --void: #0F0F0F; --bg: #181818; --panel: #1F1F1F; --raise: #262626; --rule: #303030;
+    --ink: #ECECEC; --ink-soft: #9A9A9A; --ink-faint: #787878;
+    --brass: #D9A93C; --brass-deep: #6B5420; --on-brass: #17120A; --added: #4E9E6A;
+    --m2: #3FA38C; --m3: #9B7BC4;
+    --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    --size: 14px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding-block: 0 80px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: var(--void); color: var(--ink); font-family: var(--ui); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { padding: 48px 0 22px; border-bottom: 1px solid var(--rule); }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.1; margin: 0 0 10px; font-weight: 650; letter-spacing: -0.02em; text-wrap: balance; }
+  header p { margin: 0; color: var(--ink-soft); max-width: 70ch; }
+  header p strong { color: var(--ink); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 18px; font-size: 13px; color: var(--ink-soft); }
+  .tools button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 7px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink-soft); }
+  .tools button[aria-pressed="true"] { background: var(--brass); color: var(--on-brass); border-color: var(--brass); font-weight: 600; }
+  .tools button:focus-visible, .card:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; }
+  .card[aria-pressed="true"] { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass); }
+  .card-h { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px 10px; border-bottom: 1px solid var(--rule); font-family: var(--ui); }
+  .card-h b { font-size: 15px; }
+  .card-h span { font-size: 12px; color: var(--ink-soft); }
+  .card-h .pick { margin-left: auto; font-size: 12px; color: var(--brass); }
+  .note { padding: 8px 14px 0; font-size: 12.5px; color: var(--ink-soft); font-family: var(--ui); }
+
+  /* la muestra: un pedazo de Keel en la tipografía de la tarjeta */
+  .sample { font-family: var(--f); font-size: var(--size); line-height: 1.55; padding: 12px 14px 16px; display: grid; gap: 12px; color: var(--ink); min-width: 0; }
+  .side { background: var(--bg); border-radius: 8px; padding: 8px; display: grid; gap: 2px; }
+  .row { display: flex; align-items: center; gap: 7px; padding: 3px 6px; border-radius: 5px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; }
+  .row.on { background: var(--raise); color: var(--ink); }
+  .row .h { color: var(--ink-faint); }
+  .row.on .h { color: var(--brass); }
+  .row .sw { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .row b { font-weight: 600; color: var(--ink); }
+  .row small { margin-left: auto; font-size: 0.82em; color: var(--ink-soft); }
+  .msg { display: grid; gap: 4px; }
+  .by { display: flex; align-items: center; gap: 7px; font-size: 0.9em; }
+  .av { width: 18px; height: 18px; border-radius: 50%; background: var(--m3); color: var(--void); display: grid; place-items: center; font-size: 0.7em; font-weight: 700; flex: none; }
+  .step { font-size: 0.85em; color: var(--ink-soft); background: var(--bg); border-radius: 999px; padding: 0 7px; }
+  .msg p { margin: 0; }
+  code { font-family: var(--code, var(--f)); font-size: 0.9em; color: var(--brass); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; }
+  .pill { justify-self: start; font-size: 0.86em; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 9px; }
+  .pill b { color: var(--added); }
+  .meters { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; font-size: 0.86em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .bar { height: 5px; border-radius: 3px; background: var(--rule); position: relative; overflow: hidden; }
+  .bar::after { content: ""; position: absolute; inset: 0; width: var(--v); background: var(--t, var(--added)); border-radius: 3px; }
+  .meters b { color: var(--ink); text-align: right; }
+  .glyphs { font-size: 0.92em; color: var(--ink-soft); letter-spacing: 0.02em; word-break: break-all; }
+
+  .verdict { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+  .verdict section { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; }
+  .verdict h2 { margin: 0 0 8px; font-size: 1rem; }
+  .verdict p, .verdict li { color: var(--ink-soft); font-size: 14px; }
+  .verdict ul { margin: 0; padding-left: 1.1em; }
+  .verdict strong { color: var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Tipografías para Keel</h1>
+    <p>Cada tarjeta es el mismo pedazo de Keel (proyectos, el hilo, el flujo y el uso) escrito en una tipografía distinta. <strong>Roboto</strong> a secas no es de programación: es la letra normal de Android. La que tiene aire de código es <strong>Roboto Mono</strong>, y hay otras parecidas. Tocá una tarjeta para marcarla.</p>
+  </header>
+
+  <div class="tools" role="group" aria-label="Tamaño de prueba">
+    Tamaño de prueba:
+    <button type="button" data-size="13px" aria-pressed="false">13</button>
+    <button type="button" data-size="14px" aria-pressed="true">14</button>
+    <button type="button" data-size="15px" aria-pressed="false">15</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="verdict">
+    <section>
+      <h2>Lo que tenés que saber de una letra monoespaciada en toda la app</h2>
+      <ul>
+        <li>Cada letra ocupa el mismo ancho: los nombres y los párrafos quedan <strong>más anchos</strong> (cerca de un 20 % más que con la letra del sistema), así que en la misma pantalla entra menos texto.</li>
+        <li>Se lee muy bien en rutas, comandos, ids y números alineados; en párrafos largos (las respuestas de Keel AI) cansa un poco más.</li>
+        <li>Por eso hay dos caminos: <strong>todo mono</strong>, o <strong>mezcla</strong> (letra normal para leer y mono para títulos, chips, rutas y números). Las dos últimas tarjetas son de mezcla.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Mi recomendación</h2>
+      <p><strong>JetBrains Mono</strong> si querés todo en mono: es la que más se lee en párrafos, tiene la <code>0</code> con punto, la <code>l</code> y la <code>1</code> bien distintas, y es la de los IDE de JetBrains (Android Studio incluido). Si preferís mezcla, <strong>IBM Plex Sans + IBM Plex Mono</strong>: son de la misma familia y combinan sin esfuerzo. Cualquiera de las dos se empaqueta en la app (sin internet).</p>
+    </section>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var fonts = [
+      { name: 'Roboto Mono', kind: 'Mono', f: '"Roboto Mono", ui-monospace, monospace', note: 'La que pensabas: Roboto en versión de código. Limpia y algo estrecha.' },
+      { name: 'JetBrains Mono', kind: 'Mono', f: '"JetBrains Mono", ui-monospace, monospace', note: 'La de Android Studio e IntelliJ. Letras altas, muy legible en párrafos.' },
+      { name: 'IBM Plex Mono', kind: 'Mono', f: '"IBM Plex Mono", ui-monospace, monospace', note: 'Con más carácter: remates suaves, un aire técnico y cálido.' },
+      { name: 'Geist Mono', kind: 'Mono', f: '"Geist Mono", ui-monospace, monospace', note: 'La de Vercel. Geométrica y moderna, muy pareja.' },
+      { name: 'Fira Code', kind: 'Mono', f: '"Fira Code", ui-monospace, monospace', note: 'Popular en VS Code; trae ligaduras (=> != se dibujan como un signo).' },
+      { name: 'Source Code Pro', kind: 'Mono', f: '"Source Code Pro", ui-monospace, monospace', note: 'La de Adobe. Clásica, liviana y tranquila.' },
+      { name: 'IBM Plex Sans + Plex Mono', kind: 'Mezcla', f: '"IBM Plex Sans", sans-serif', code: '"IBM Plex Mono", ui-monospace, monospace', mixed: true, note: 'Texto en Plex Sans; rutas, ids, chips y números en Plex Mono.' },
+      { name: 'Roboto + Roboto Mono', kind: 'Mezcla', f: 'Roboto, sans-serif', code: '"Roboto Mono", ui-monospace, monospace', mixed: true, note: 'Roboto para leer y Roboto Mono para lo técnico.' }
+    ];
+
+    var grid = document.getElementById('grid');
+    grid.innerHTML = fonts.map(function (font, i) {
+      var tech = font.mixed ? ' style="font-family:' + font.code.replace(/"/g, '&quot;') + '"' : '';
+      return '<div class="card" role="button" tabindex="0" aria-pressed="false" data-i="' + i + '" style="--f:' + font.f.replace(/"/g, '&quot;') + (font.mixed ? ';--code:' + font.code.replace(/"/g, '&quot;') : '') + '">' +
+        '<div class="card-h"><b>' + font.name + '</b><span>' + font.kind + '</span><span class="pick">Elegir</span></div>' +
+        '<div class="note">' + font.note + '</div>' +
+        '<div class="sample">' +
+          '<div class="side">' +
+            '<div class="row"><span class="sw" style="background:var(--m2)"></span><b>NUI</b><small>4</small></div>' +
+            '<div class="row on"><span class="h">#</span>con-app<small' + tech + '>2</small></div>' +
+            '<div class="row"><span' + tech + '>CON-2797</span> · A location a buyer…<small' + tech + '>5/7</small></div>' +
+          '</div>' +
+          '<div class="msg">' +
+            '<div class="by"><span class="av">C</span><b>con-app-preaudit</b><span class="step">Auditar</span><span style="color:var(--ink-soft)"' + tech + '>19:38</span></div>' +
+            '<p>El widget de la fila (<code>order_list_item.dart:119</code>) deriva <code>isSeller</code> de <code>tenant.features</code> en vez de leerlo del pedido. Veredicto: sigue al gemelo.</p>' +
+            '<span class="pill"><b>GO</b> · Step result · 6 lines ›</span>' +
+          '</div>' +
+          '<div class="meters"' + tech + '>' +
+            '<span>Session</span><span class="bar" style="--v:70%;--t:var(--brass)"></span><b>70%</b>' +
+            '<span>Week</span><span class="bar" style="--v:67%"></span><b>67%</b>' +
+          '</div>' +
+          '<div class="glyphs"' + tech + '>0O 1lI {}[] =&gt; != -&gt; 3163dd1f Opus 5.5 · Alto</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    function pick(card) {
+      grid.querySelectorAll('.card').forEach(function (c) {
+        var on = c === card;
+        c.setAttribute('aria-pressed', String(on));
+        c.querySelector('.pick').textContent = on ? 'Elegida' : 'Elegir';
+      });
+    }
+    grid.addEventListener('click', function (e) { var c = e.target.closest('.card'); if (c) pick(c); });
+    grid.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card')) { e.preventDefault(); pick(e.target); }
+    });
+
+    document.querySelectorAll('.tools button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.documentElement.style.setProperty('--size', b.dataset.size);
+        document.querySelectorAll('.tools button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+  })();
+</script>

@@ -11,6 +11,7 @@ import 'package:keel_core/modules/agents/model/permission_request.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/permission_request_banner.dart';
 import 'package:keel_ui/src/modules/agents/service/chat_actions.dart';
 import 'package:keel_ui/src/modules/agents/ui/view/chat_view.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_model_chip.dart';
 
 final _epoch = DateTime(2026, 8, 24);
 
@@ -38,16 +39,14 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const ValueKey('provider-claude')));
-      await tester.pumpAndSettle();
+      await _openModelSubmenu(tester, 'Provider');
       await tester.tap(find.text('Codex'));
       await tester.pumpAndSettle();
 
       expect(actions.providerChanges, [
         ('keelai-session', AgentProvider.codex),
       ]);
-      expect(find.byKey(const ValueKey('model-codex')), findsOneWidget);
-      expect(find.text('El de tu config de codex'), findsOneWidget);
+      expect(_modelChip(tester).menu.model, kCodexDefaultModelAlias);
     },
   );
 
@@ -70,8 +69,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('provider-claude')));
-    await tester.pumpAndSettle();
+    await _openModelSubmenu(tester, 'Provider');
     expect(find.text('OpenRouter'), findsOneWidget);
     expect(find.text('DeepSeek'), findsOneWidget);
 
@@ -80,7 +78,7 @@ void main() {
     expect(actions.providerChanges, [
       ('keelai-session', AgentProvider.openRouter),
     ]);
-    expect(find.byKey(const ValueKey('model-openrouter')), findsOneWidget);
+    expect(_modelChip(tester).menu.provider, AgentProvider.openRouter);
   });
 
   testWidgets('Keel AI selecciona Qwen local', (tester) async {
@@ -100,16 +98,13 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('provider-claude')));
-    await tester.pumpAndSettle();
+    await _openModelSubmenu(tester, 'Provider');
     await tester.tap(find.text('Local (LiteRT)'));
     await tester.pumpAndSettle();
 
     expect(actions.providerChanges, [('keelai-session', AgentProvider.liteRt)]);
-    expect(find.byKey(const ValueKey('model-litert')), findsOneWidget);
-    expect(find.text('Qwen 2.5 1.5B · rápido · local'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('model-litert')));
-    await tester.pumpAndSettle();
+    expect(_modelChip(tester).menu.modelLabel, contains('Qwen 2.5 1.5B'));
+    await _openModelSubmenu(tester, 'Model');
     expect(find.text('Gemma 4 E2B · local'), findsNothing);
   });
 
@@ -131,12 +126,21 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('provider-claude')));
-    await tester.pumpAndSettle();
+    await _openModelSubmenu(tester, 'Provider');
 
     expect(find.text('Codex'), findsOneWidget);
     expect(find.text('Local (LiteRT)'), findsNothing);
   });
+}
+
+ChatModelChip _modelChip(WidgetTester tester) =>
+    tester.widget<ChatModelChip>(find.byType(ChatModelChip));
+
+Future<void> _openModelSubmenu(WidgetTester tester, String label) async {
+  await tester.tap(find.byType(ChatModelChip));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(SubmenuButton, label));
+  await tester.pumpAndSettle();
 }
 
 /// Un pedido de cambio de catálogo: la variante ALTA, que es la que no
@@ -297,7 +301,8 @@ void _permissionTests() {
     await abrir(tester);
 
     final lista = tester.widget<ListView>(find.byType(ListView));
-    expect(lista.padding!.resolve(TextDirection.ltr).bottom, 16);
+    final padding = lista.padding!.resolve(TextDirection.ltr);
+    expect(padding.bottom, padding.top);
     expect(find.byType(PermissionRequestBanner), findsNothing);
   });
 }

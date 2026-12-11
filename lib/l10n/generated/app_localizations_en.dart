@@ -493,6 +493,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingChatGptCatalog => 'Catalog for ChatGPT desktop';
 
   @override
+  String get chatPcContext =>
+      'Keel opens your regular ChatGPT chat and shares this task, up to eight recent thread messages and four previous ChatGPT exchanges through Keel-PC.';
+
+  @override
+  String get chatPcWaiting => 'Waiting for a reply through Keel-PC.';
+
+  @override
+  String get chatPcReopen => 'Retry from Keel';
+
+  @override
+  String get chatPcAccess =>
+      'For automatic sending, enable Keel in System Settings → Privacy & Security → Accessibility, then retry from Keel.';
+
+  @override
+  String get chatPcNoDraft =>
+      'Keel could not find this draft with an enabled Send button. Check that you are signed in to ChatGPT, then retry here.';
+
+  @override
+  String get chatPcAlreadySent =>
+      'Keel already attempted to send this turn. Its reply will appear here when Keel-PC receives it.';
+
+  @override
+  String get chatPcAutoMac =>
+      'Automatic sending for this turn is available on macOS.';
+
+  @override
+  String get chatPcCopy => 'Copy chat instructions';
+
+  @override
+  String get chatPcDisconnected =>
+      'Connect Keel-PC and allow writing to the chat workspace in GPT MCP settings.';
+
+  @override
+  String get chatProbePair => 'Pair ChatGPT test';
+
+  @override
+  String get chatProbeSend => 'Send a new test';
+
+  @override
+  String get chatProbeMessage => 'Message for the paired chat (optional)';
+
+  @override
+  String get chatProbeSendMessage => 'Send message';
+
+  @override
+  String get chatProbeMessageRead =>
+      'The chat read your message. Waiting for its reply.';
+
+  @override
+  String get chatProbeInstructions =>
+      'Keep these settings open. Add this server to your desktop client, open open_keel_probe in a regular chat and connect the view before sending the test.';
+
+  @override
+  String get chatProbePending => 'Waiting for the chat to collect the test';
+
+  @override
+  String get chatProbePicked =>
+      'The component collected the test. Waiting for the model.';
+
+  @override
+  String get chatProbeRead =>
+      'The client read the two numbers. Waiting for its answer.';
+
+  @override
+  String get chatProbeCompleted =>
+      'Keel received the correct sum for this turn.';
+
+  @override
+  String get chatProbeExpired => 'The test is no longer active.';
+
+  @override
   String get settingGptMcp => 'GPT MCP';
 
   @override
@@ -3354,6 +3425,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatModelEffort(String model, String effort) {
     return '$model · $effort';
   }
+
+  @override
+  String get keelAiDefaults => 'Keel AI defaults';
+
+  @override
+  String get keelAiDefaultsDescription => 'Used for new Keel AI conversations.';
+
+  @override
+  String get keelAiDefaultsNoProviders =>
+      'No installed provider or configured API key was found.';
+
+  @override
+  String get keelAiDefaultsNoModels => 'This provider did not list any models.';
+
+  @override
+  String get keelAiDefaultsAutomatic => 'Automatic';
 
   @override
   String get chatModelAndEffortTooltip => 'Model and effort';

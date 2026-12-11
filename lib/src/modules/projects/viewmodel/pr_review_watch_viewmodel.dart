@@ -1,4 +1,9 @@
 import 'dart:async';
+import 'package:keel_ui/src/modules/automode/viewmodel/automode_viewmodel.dart';
+import 'dart:io';
+import 'package:keel_core/core/store/keel_store.dart';
+import 'package:keel_core/modules/automode/model/automode_ticket.dart';
+import 'package:keel_core/modules/automode/repository/automode_repository.dart';
 
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:keel_core/modules/agents/model/chat_message.dart';
@@ -82,10 +87,80 @@ class PrReviewWatchViewModel extends ViewModel<PrReviewWatchState> {
 
   Future<void> _checkSessions(String login) async {
     final projects = ProjectsService.instance.notifier.data.projects;
+    final rules = AutomodeRepository();
+    final watchers = {
+      for (final w in await rules.loadWatchers()) w.id: w.keelProjectId,
+    };
+    final tickets = (await rules.loadTickets()).where(
+      (t) => t.status == AutomodeTicketStatus.started,
+    );
     for (final project in projects) {
       for (final session in project.sessions) {
         final watch = _watchOf(project.id, session);
         if (watch == null || watch.isClosed) continue;
+        final ticket = tickets
+            .where(
+              (t) =>
+                  watchers[t.watcherId] == project.id &&
+                  t.startedAt != null &&
+                  !session.createdAt.isBefore(t.startedAt!) &&
+                  session.request.startsWith('${t.key} — '),
+            )
+            .firstOrNull;
+        if (ticket != null) {
+          final receiptKey = 'desktop_pr_review_request_${session.id}';
+          final kept = await KeelStore.instance!.get(receiptKey);
+          if (kept?['url'] != watch.pullRequestUrl) {
+            var remote = project.cloneUrl;
+            if (remote.isEmpty && project.workingDirectory.isNotEmpty) {
+              final origin = await Process.run('git', [
+                '-C',
+                project.workingDirectory,
+                'remote',
+                'get-url',
+                'origin',
+              ]);
+              if (origin.exitCode == 0) {
+                remote = origin.stdout.toString().trim();
+              }
+            }
+            final repo = RegExp(
+              r'^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([\w.-]+/[\w.-]+?)(?:\.git)?/?$',
+              caseSensitive: false,
+            ).firstMatch(remote)?.group(1);
+            final ref = GithubRef.tryParse(watch.pullRequestUrl);
+            if (ref != null &&
+                repo?.toLowerCase() ==
+                    '${ref.owner}/${ref.repo}'.toLowerCase()) {
+              final sent = await _github.requestAutomodeReview(
+                ref,
+                ticket.key,
+                login,
+              );
+              switch (sent) {
+                case Ok():
+                  await AutomodeService.instance.notifier.reviewStatus(
+                    ticket.id,
+                    'Review requested',
+                  );
+                  await KeelStore.instance!.put(receiptKey, {
+                    'url': watch.pullRequestUrl,
+                  });
+                case Err(:final error):
+                  await AutomodeService.instance.notifier.reviewStatus(
+                    ticket.id,
+                    'Review blocked · $error',
+                  );
+                  Log.w('Automode: $error');
+              }
+            } else {
+              await AutomodeService.instance.notifier.reviewStatus(
+                ticket.id,
+                'Review blocked · PR repository mismatch',
+              );
+            }
+          }
+        }
         await _check(watch, login);
       }
     }

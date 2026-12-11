@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de tareas</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --void:#0F0F0F; --bg:#181818; --panel:#1F1F1F; --raise:#262626; --rule:#303030; --edge:#3A3A3A;
+    --ink:#ECECEC; --soft:#9A9A9A; --faint:#787878; --brass:#D9A93C; --on-brass:#17120A; --added:#4E9E6A; --removed:#B85C5C; --err:#E9B4B4;
+    --a1:#6FA8DC; --a2:#B48EDB; --a3:#5FB3A1; --a4:#D98F5C; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--void); color:var(--ink); font-family:'JetBrains Mono',monospace; font-size:13px; }
+  .stage { display:flex; gap:28px; padding:28px; align-items:flex-start; flex-wrap:wrap; }
+  .label { color:var(--soft); font-size:11.5px; margin:0 0 8px 2px; }
+  .side { width:300px; background:var(--bg); border:1px solid var(--rule); border-radius:12px; padding:8px 6px 10px; }
+  .before { width:300px; opacity:.6; }
+  .ph { display:flex; align-items:center; gap:8px; padding:6px 8px 8px; }
+  .ph .t { font-weight:600; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ph .c { color:var(--soft); font-size:11.5px; flex:none; }
+  .prog { height:3px; margin:0 8px 8px; background:#262626; border-radius:2px; overflow:hidden; display:flex; }
+  .prog i { display:block; height:100%; }
+  .grp { margin-top:4px; }
+  .gh { display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:6px; font-size:12px; color:var(--soft); cursor:pointer; }
+  .gh:hover { background:var(--panel); }
+  .gh b { color:var(--ink); font-weight:600; } .gh .c { margin-left:auto; font-size:11px; }
+  .gh .mini { width:34px; height:3px; background:#262626; border-radius:2px; overflow:hidden; } .gh .mini i { display:block; height:100%; background:var(--added); }
+  .it { display:flex; align-items:center; gap:8px; padding:5px 8px 5px 22px; border-radius:6px; font-size:12px; cursor:pointer; white-space:nowrap; }
+  .it:hover { background:var(--panel); }
+  .it.sel { background:var(--raise); box-shadow:inset 2px 0 0 var(--brass); }
+  .it .s { width:14px; text-align:center; flex:none; font-size:11px; }
+  .it .n { flex:1; overflow:hidden; text-overflow:ellipsis; }
+  .it.done .n { color:var(--soft); }
+  .it .av { width:16px; height:16px; border-radius:4px; display:grid; place-items:center; font-size:8.5px; font-weight:700; color:var(--void); flex:none; }
+  .it .d { color:var(--faint); font-size:10.5px; flex:none; width:38px; text-align:right; }
+  .ok { color:var(--added); } .run { color:var(--brass); } .todo { color:var(--faint); } .bad { color:var(--err); }
+  .pulse { width:8px; height:8px; border-radius:50%; background:var(--brass); display:inline-block; box-shadow:0 0 0 3px rgba(217,169,60,.2); }
+
+  .panel { width:520px; background:var(--raise); border:1px solid var(--rule); border-radius:14px; overflow:hidden; }
+  .pp { padding:16px 18px; display:flex; flex-direction:column; gap:14px; }
+  .pt { display:flex; gap:10px; align-items:center; }
+  .pt .x { margin-left:auto; color:var(--soft); }
+  .pt h2 { margin:0; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pill { font-size:10.5px; border-radius:999px; padding:1px 8px; border:1px solid var(--rule); white-space:nowrap; }
+  .pill.run { border-color:#4a3a1a; } .pill.ok { border-color:#2f5a3d; }
+  .what { line-height:1.65; font-size:12.5px; color:#dcdcdc; }
+  .grid { display:grid; grid-template-columns:110px 1fr; gap:8px 12px; font-size:12px; }
+  .grid dt { color:var(--soft); } .grid dd { margin:0; }
+  .who { display:inline-flex; align-items:center; gap:6px; }
+  .who .av { width:18px; height:18px; border-radius:5px; display:grid; place-items:center; font-size:9px; font-weight:700; color:var(--void); }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; } .chips span { font-size:11px; border:1px solid var(--rule); border-radius:999px; padding:1px 8px; color:var(--soft); }
+  .card { border:1px solid var(--rule); border-radius:10px; background:var(--panel); }
+  .card .h { padding:8px 12px; border-bottom:1px solid var(--rule); font-size:12px; display:flex; gap:8px; } .card .h .r { margin-left:auto; color:var(--faint); font-size:11px; }
+  .card .b { padding:8px 12px; font-size:12px; line-height:1.6; }
+  .act { display:flex; gap:6px; justify-content:space-between; align-items:center; border-top:1px solid var(--rule); padding:12px 18px; }
+  .btn { font:inherit; font-size:11.5px; border-radius:7px; padding:5px 11px; border:1px solid var(--edge); background:none; color:var(--ink); white-space:nowrap; }
+  .btn.p { background:var(--brass); border-color:var(--brass); color:var(--on-brass); font-weight:700; }
+  .menu { color:var(--soft); font-size:11.5px; }
+  .notes { width:400px; color:var(--soft); font-size:12px; line-height:1.7; }
+  .notes h2 { color:var(--ink); font-size:14px; margin:0 0 4px; } .notes b { color:var(--ink); font-weight:600; }
+  .notes ul { margin:0; padding-left:18px; }
+  .old .it2 { padding:4px 8px; font-size:12.5px; line-height:1.45; } .old .it2 small { display:block; color:var(--faint); font-size:11px; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div>
+    <p class="label">Hoy · 3 renglones por tarea, cortados, y un clic la marca hecha</p>
+    <div class="side before old">
+      <div class="ph"><span class="ok">✓</span><span class="t">Dos tickets de…</span><span class="c">3/9</span></div>
+      <div class="it2"><s>Producto: tabla de gemelos y veredicto pa…</s></div>
+      <div class="it2">▶ Planificar CON-2798: propagar allowEnquirie…<small>planner</small></div>
+      <div class="it2"><s>Implementar CON-2798: allowEnquiries en Form…</s></div>
+      <div class="it2">○ Entregar CON-2798: commit firmado, push, …<small>deliver</small></div>
+      <div class="it2">○ Planificar CON-2799: toast de enquiry segun…<small>planner</small></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="label">Nuevo · una línea por tarea, agrupadas por ticket</p>
+    <div class="side">
+      <div class="ph"><span class="pulse"></span><span class="t">Dos tickets de enquiries</span><span class="c">3/9</span></div>
+      <div class="prog"><i style="width:33%;background:var(--added)"></i><i style="width:11%;background:var(--brass)"></i></div>
+
+      <div class="grp">
+        <div class="it done"><span class="s ok">✓</span><span class="n">Producto y veredicto</span><span class="av" style="background:var(--a1)">PL</span><span class="d">4 min</span></div>
+      </div>
+
+      <div class="grp">
+        <div class="gh">▾ <b>CON-2798</b><span>allowEnquiries</span><span class="c">2/4</span><span class="mini"><i style="width:50%"></i></span></div>
+        <div class="it sel"><span class="s run">▶</span><span class="n">Planificar <span style="color:var(--faint)">· v2</span></span><span class="av" style="background:var(--a1)">PL</span><span class="d run">2 min</span></div>
+        <div class="it done"><span class="s ok">✓</span><span class="n">Implementar</span><span class="av" style="background:var(--a3)">IM</span><span class="d">38 min</span></div>
+        <div class="it done"><span class="s ok">✓</span><span class="n">Auditar</span><span class="av" style="background:var(--a2)">AU</span><span class="d">21 min</span></div>
+        <div class="it"><span class="s todo">○</span><span class="n">Entregar</span><span class="av" style="background:var(--a4)">DE</span><span class="d"></span></div>
+      </div>
+
+      <div class="grp">
+        <div class="gh">▸ <b>CON-2799</b><span>toast de enquiry</span><span class="c">0/4</span><span class="mini"><i style="width:0"></i></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="label">Un clic en una tarea: su detalle, bien formateado (no la marca hecha)</p>
+    <div class="panel">
+      <div class="pp">
+        <div class="pt"><span class="pulse"></span><h2>Planificar CON-2798</h2><span class="pill run run">en curso · 2 min</span><span class="x">×</span></div>
+        <div class="what">Propagar <code style="background:#1f1f1f;color:var(--brass);padding:0 4px;border-radius:4px">allowEnquiries</code> de la relación con el vendedor al <code style="background:#1f1f1f;color:var(--brass);padding:0 4px;border-radius:4px">FormContext</code>, solo para comprador puro, y cubrir los casos de vendedor y doble rol.</div>
+        <dl class="grid">
+          <dt>Ticket</dt><dd>CON-2798 · <span style="color:var(--brass)">abrir en Linear ↗</span></dd>
+          <dt>Responsable</dt><dd><span class="who"><span class="av" style="background:var(--a1)">PL</span>planner</span></dd>
+          <dt>Paso del flujo</dt><dd>2 de 4 · Planificar → Implementar → Auditar → Entregar</dd>
+          <dt>Empezó</dt><dd>12:29 · hace 2 min</dd>
+          <dt>Usa</dt><dd><div class="chips"><span>⚡ tdd-ticket-flujo</span><span>linear · get_issue</span><span>Read 6</span></div></dd>
+        </dl>
+        <div class="card"><div class="h">▸ <b>Lo último que dijo</b><span class="r">12:31</span></div>
+          <div class="b">El cambio va en el mixin del orquestador; leo quién más consume allowEnquiries antes de proponer el plan.</div></div>
+      </div>
+      <div class="act">
+        <span class="menu">⋯ descartar</span>
+        <div style="display:flex;gap:6px"><button class="btn">Copiar</button><button class="btn">✓ Marcar como completa</button><button class="btn p">Ir al paso en el hilo</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h2>Qué cambia</h2>
+    <ul>
+      <li><b>Una línea por tarea</b>, sin «…» en lo importante: estado (✓ hecha · ▶ en curso · ○ pendiente · ✗ falló), el verbo corto («Planificar», «Implementar»), la sigla del agente con su color y cuánto tardó.</li>
+      <li><b>Agrupadas por ticket</b> (CON-2798, CON-2799), cada grupo con su avance «2/4» y una barrita; se pliegan. Las tareas sin ticket van sueltas arriba.</li>
+      <li><b>Encabezado</b> con el nombre del plan, el total «3/9» y una barra de progreso (verde hechas, latón en curso).</li>
+      <li><b>Un clic abre el detalle</b>, no la marca hecha: el texto completo bien formateado, ticket con link, responsable, en qué paso del flujo va, cuándo empezó, qué skills y herramientas usa, lo último que dijo el agente y «Ir al paso en el hilo».</li>
+      <li><b>«✓ Marcar como completa»</b> es un botón del detalle (una acción a propósito, nunca un clic accidental en la lista); «descartar» queda en el menú «⋯».</li>
+      <li>El título corto sale de la tarea misma («Planificar CON-2798: …» → «Planificar» dentro del grupo CON-2798); si una tarea no tiene esa forma, se ve su texto en una línea con el detalle completo al abrirla.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

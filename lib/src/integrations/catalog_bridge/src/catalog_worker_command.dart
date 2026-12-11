@@ -51,9 +51,11 @@ class CatalogWorkerCommand {
   static CatalogWorkerCommand resolve({
     required String endpointPath,
     Directory? workingDirectory,
+    String? appExecutable,
   }) {
+    final binary = appExecutable ?? Platform.resolvedExecutable;
     final bundled = p.join(
-      p.dirname(p.dirname(Platform.resolvedExecutable)),
+      p.dirname(p.dirname(binary)),
       'Resources',
       'catalog_mcp',
       'bin',
@@ -67,16 +69,27 @@ class CatalogWorkerCommand {
       'bin',
       kCatalogWorkerExecutableName,
     );
-    final executable = File(bundled).existsSync()
-        ? bundled
-        : File(built).existsSync()
-        ? built
-        : '';
+    // Finder launches a debug .app with a different working directory.
+    // Resolve only the known Flutter debug-products layout of that very app.
+    final debugBuild = p.join('build', 'macos', 'Build', 'Products', 'Debug');
+    final products = File(binary).parent.parent.parent.parent.path;
+    final candidates = [
+      bundled,
+      built,
+      if (products.endsWith('${p.separator}$debugBuild'))
+        p.join(
+          p.dirname(p.dirname(p.dirname(p.dirname(products)))),
+          kCatalogWorkerExecutableName,
+          'bundle',
+          'bin',
+          kCatalogWorkerExecutableName,
+        ),
+    ];
+    final executable =
+        candidates.where((path) => File(path).existsSync()).firstOrNull ?? '';
     return CatalogWorkerCommand(
       executable: executable,
-      arguments: executable.isEmpty
-          ? const []
-          : ['--endpoint', endpointPath],
+      arguments: executable.isEmpty ? const [] : ['--endpoint', endpointPath],
     );
   }
 
@@ -92,8 +105,7 @@ class CatalogWorkerCommand {
       CatalogWorkerCommand(
         executable: json['command'] as String? ?? '',
         arguments: [
-          for (final argument in json['args'] as List? ?? const [])
-            '$argument',
+          for (final argument in json['args'] as List? ?? const []) '$argument',
         ],
       );
 

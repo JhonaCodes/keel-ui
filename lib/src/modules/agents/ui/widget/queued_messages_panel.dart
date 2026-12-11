@@ -134,13 +134,15 @@ class _QueuedMessageRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Text(
-                        _stateLabel,
-                        style: TextStyle(
-                          color: message.delivery == QueuedDelivery.standby
-                              ? scheme.onSurfaceVariant
-                              : scheme.primary,
-                          fontSize: 11,
+                      Flexible(
+                        child: Text(
+                          _stateLabel,
+                          style: TextStyle(
+                            color: message.delivery == QueuedDelivery.standby
+                                ? scheme.onSurfaceVariant
+                                : scheme.primary,
+                            fontSize: 11,
+                          ),
                         ),
                       ),
                       if (imageCount > 0 && message.text.isNotEmpty) ...[

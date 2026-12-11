@@ -54,6 +54,7 @@ import 'package:keel_ui/src/modules/app_status/ui/widget/app_busy_overlay.dart';
 import 'package:keel_ui/src/modules/app_status/viewmodel/app_status_viewmodel.dart';
 import 'package:keel_core/modules/assistant/model/assistant_window_arguments.dart';
 import 'package:keel_ui/src/modules/assistant/model/keelai_seed.dart';
+import 'package:keel_ui/src/modules/assistant/repository/keel_ai_defaults_store.dart';
 import 'package:keel_core/modules/projects/model/roadmap_format_skill.dart';
 import 'package:keel_ui/src/modules/workflows/model/e2e_device_workflow.dart';
 import 'package:keel_ui/src/modules/assistant/service/assistant_window_boot.dart';
@@ -138,7 +139,7 @@ Future<void> main(List<String> rawArgs) async {
         host: const KeelHostImpl(),
       );
 
-      await seedKeelAi();
+      await Future.wait([seedKeelAi(), KeelAiDefaultsStore.instance.restore()]);
       await seedRoadmapFormatSkill();
       await seedRoadmapFormatWorkflow();
       await seedE2eDeviceWorkflow();

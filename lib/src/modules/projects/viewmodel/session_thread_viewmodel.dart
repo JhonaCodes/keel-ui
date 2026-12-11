@@ -244,7 +244,20 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
   final _closing = SessionClosingReader();
 
   @override
-  void init() {}
+  void init() => LineCountCache.addListener(_onExactLineCounts);
+
+  @override
+  void dispose() {
+    LineCountCache.removeListener(_onExactLineCounts);
+    super.dispose();
+  }
+
+  /// An exact line count replaced the estimate the open thread shows: the
+  /// cached view has the old number, so it is rebuilt.
+  void _onExactLineCounts() {
+    _lastView = null;
+    updateState(data);
+  }
 
   ThreadFilter filterOf(String sessionId) => data.filterOf(sessionId);
 

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+
 import 'package:keel_ui/src/modules/agents/ui/widget/context_usage_color.dart';
 
 class ContextUsageRing extends StatelessWidget {
@@ -17,11 +19,12 @@ class ContextUsageRing extends StatelessWidget {
     final value = ratio;
     if (value == null) return const SizedBox.shrink();
 
+    final t = AppLocalizations.of(context);
     final color = contextUsageColor(value);
     final percent = (value * 100).round();
 
     return PopupMenuButton<String>(
-      tooltip: 'Contexto usado: $percent%',
+      tooltip: t.labelCompactContext(percent),
       onSelected: (_) => onCompact(),
       itemBuilder: (context) => [
         PopupMenuItem(
@@ -31,7 +34,7 @@ class ContextUsageRing extends StatelessWidget {
             children: [
               const Icon(Icons.compress, size: 18),
               const SizedBox(width: 10),
-              Text('Compactar contexto ($percent%)'),
+              Flexible(child: Text(t.labelCompactContext(percent))),
             ],
           ),
         ),

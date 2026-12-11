@@ -4,12 +4,12 @@ import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_core/modules/agents/model/agent_tool_activity.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_core/modules/agents/model/file_edit.dart';
-import 'package:keel_core/modules/agents/model/line_diff.dart';
 import 'package:keel_core/modules/agents/model/message_block.dart';
 import 'package:keel_core/modules/agents/model/tool_call_status.dart';
 import 'package:keel_core/modules/projects/model/session_subagent.dart';
 import 'package:keel_core/modules/projects/model/turn_outcome_report.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
+import 'package:keel_ui/src/integrations/chat_elements/src/line_count_cache.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/model/message_body_part.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/model/thread_agent_badge.dart';
 import 'package:keel_ui/src/integrations/chat_elements/src/model/thread_report.dart';
@@ -23,14 +23,9 @@ import 'package:keel_ui/src/integrations/chat_elements/src/model/thread_tool_tot
 /// el hilo de una sesión y el chat 1:1 / Keel AI, para que los dos muestren
 /// lo mismo de la misma forma.
 ///
-/// Guarda un solo estado: el conteo de líneas de cada par antes/después ya
-/// medido. El hilo se rearma en cada chunk del turno en vivo, y un diff de
-/// líneas por archivo en cada rearmado se nota.
+/// No guarda estado propio: el conteo de líneas de cada archivo cambiado
+/// sale de [LineCountCache], que lo mide fuera del hilo de la interfaz.
 class ThreadActivityReader {
-  final Map<(String?, String), ({int added, int removed})> _lineCounts = {};
-
-  static const _maxCachedCounts = 400;
-
   /// Tope de archivos cambiados en el grafo de impacto: más que esto no se
   /// lee.
   static const _maxImpactNodes = 8;
@@ -577,11 +572,7 @@ class ThreadActivityReader {
   }
 
   ThreadFileChange _changeOf(String path, String? before, String after) {
-    final counts = _lineCounts.putIfAbsent((
-      before,
-      after,
-    ), () => _countLines(before ?? '', after));
-    if (_lineCounts.length > _maxCachedCounts) _lineCounts.clear();
+    final counts = LineCountCache.of(before, after);
     return ThreadFileChange(
       path: path,
       before: before,
@@ -589,34 +580,6 @@ class ThreadActivityReader {
       added: counts.added,
       removed: counts.removed,
     );
-  }
-
-  /// Líneas sumadas y quitadas. Con el diff exacto cuando el archivo entra
-  /// en [kMaxDiffLines]; más grande, contando líneas que sobran de cada lado
-  /// (no ve líneas movidas, pero no traba el hilo).
-  static ({int added, int removed}) _countLines(String before, String after) {
-    final diff = computeLineDiff(before, after);
-    if (diff != null) {
-      return (
-        added: diff.where((line) => line.type == LineDiffType.added).length,
-        removed: diff.where((line) => line.type == LineDiffType.removed).length,
-      );
-    }
-    final remaining = <String, int>{};
-    for (final line in before.split('\n')) {
-      remaining[line] = (remaining[line] ?? 0) + 1;
-    }
-    var added = 0;
-    for (final line in after.split('\n')) {
-      final left = remaining[line] ?? 0;
-      if (left > 0) {
-        remaining[line] = left - 1;
-      } else {
-        added++;
-      }
-    }
-    final removed = remaining.values.fold(0, (sum, left) => sum + left);
-    return (added: added, removed: removed);
   }
 
   /// Las dos letras de un handle, del ÚLTIMO tramo (una familia de agentes

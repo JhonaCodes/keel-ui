@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rediseño del catálogo</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0F0F0F; --bg: #181818; --panel: #1F1F1F; --raise: #262626;
+    --rule: #303030; --edge: #3A3A3A; --ink: #ECECEC; --soft: #9A9A9A;
+    --faint: #787878; --brass: #D9A93C; --on-brass: #17120A;
+    --added: #4E9E6A; --removed: #B85C5C; --err-ink: #E9B4B4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--void); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  nav.tabs { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 28px; background: var(--void); border-bottom: 1px solid var(--rule); }
+  nav.tabs button { font: inherit; font-size: 12px; color: var(--soft); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+  nav.tabs button.on { color: var(--ink); border-color: var(--brass); background: var(--raise); }
+  .page { display: none; gap: 28px; padding: 24px 28px 48px; align-items: flex-start; flex-wrap: wrap; }
+  .page.on { display: flex; }
+  .label { color: var(--soft); font-size: 11.5px; margin: 0 0 8px 2px; }
+  .screen { width: 600px; background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .screen.wide { width: 860px; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; flex: 1; }
+  .ib { width: 28px; height: 28px; display: grid; place-items: center; color: var(--soft); border-radius: 6px; flex: none; }
+  .ib:hover { background: var(--raise); color: var(--ink); }
+  .ib svg { width: 16px; height: 16px; }
+  .tools { padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+  .search { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; color: var(--faint); }
+  .search svg { width: 14px; height: 14px; }
+  .chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .chip { padding: 3px 10px; border: 1px solid var(--rule); border-radius: 999px; color: var(--soft); font-size: 12px; }
+  .chip.on { border-color: var(--brass); color: var(--ink); background: var(--raise); }
+  .count { margin-left: auto; color: var(--faint); font-size: 11.5px; }
+  .list { padding: 4px 8px 12px; }
+  .group { color: var(--soft); font-size: 11.5px; padding: 12px 8px 4px; display: flex; gap: 8px; }
+  .group b { color: var(--faint); font-weight: 400; }
+  .row { border-radius: 8px; border: 1px solid transparent; }
+  .row + .row { margin-top: 2px; }
+  .head { display: flex; align-items: center; gap: 10px; padding: 9px 8px 9px 6px; border-radius: 8px; cursor: pointer; }
+  .head:hover { background: var(--panel); }
+  .chev { width: 16px; color: var(--faint); flex: none; text-align: center; transition: transform .15s; }
+  .row.open .chev { transform: rotate(90deg); color: var(--brass); }
+  .main { flex: 1; min-width: 0; }
+  .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 8px; align-items: center; }
+  .meta { color: var(--soft); font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hl { color: var(--brass); }
+  .ok { color: var(--added); }
+  .bad { color: var(--err-ink); }
+  .pill { font-size: 10.5px; font-weight: 500; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--rule); color: var(--soft); }
+  .pill.brass { border-color: var(--brass); color: var(--brass); }
+  .pill.green { border-color: var(--added); color: var(--added); }
+  .pill.red { border-color: var(--removed); color: var(--err-ink); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+  .acts { display: flex; gap: 2px; flex: none; opacity: .55; }
+  .head:hover .acts, .row.open .acts { opacity: 1; }
+  .acts .ib { width: 26px; height: 26px; }
+  .acts .ib.lock { color: var(--brass); }
+  .acts .ib.danger:hover { color: var(--removed); }
+  .textbtn { font: inherit; font-size: 11.5px; color: var(--ink); border: 1px solid var(--edge); background: none; border-radius: 999px; padding: 3px 10px; flex: none; }
+  .textbtn.primary { background: var(--brass); border-color: var(--brass); color: var(--on-brass); font-weight: 600; }
+  .row.open { background: var(--panel); border-color: var(--rule); }
+  .body { padding: 2px 14px 14px 32px; display: none; }
+  .row.open .body { display: block; }
+  .desc { line-height: 1.6; max-width: 62ch; margin: 0 0 12px; font-size: 12.5px; }
+  .grid { display: grid; grid-template-columns: 112px 1fr; gap: 8px 12px; font-size: 12px; margin: 0; }
+  .grid dt { color: var(--soft); }
+  .grid dd { margin: 0; }
+  .fichas { display: flex; flex-wrap: wrap; gap: 4px; }
+  .fichas span { padding: 1px 8px; border: 1px solid var(--rule); border-radius: 999px; font-size: 11px; color: var(--soft); }
+  .code { background: var(--void); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; font-size: 11.5px; color: var(--ink); white-space: pre-wrap; line-height: 1.5; }
+  .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .steps li { display: flex; gap: 8px; }
+  .steps .n { color: var(--brass); width: 14px; }
+  .notes { width: 380px; color: var(--soft); font-size: 12px; line-height: 1.7; }
+  .notes h2 { color: var(--ink); font-size: 14px; margin: 0 0 4px; }
+  .notes h3 { color: var(--ink); font-size: 12px; margin: 14px 0 2px; }
+  .notes ul { margin: 0; padding-left: 18px; }
+  .notes b { color: var(--ink); font-weight: 600; }
+  .notes .q { border-left: 2px solid var(--brass); padding-left: 10px; margin-top: 14px; }
+
+  /* Ajustes */
+  .split { display: grid; grid-template-columns: 190px 1fr; min-height: 640px; }
+  .side { border-right: 1px solid var(--rule); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side a { color: var(--soft); text-decoration: none; padding: 7px 10px; border-radius: 6px; font-size: 12.5px; display: flex; justify-content: space-between; }
+  .side a.on { background: var(--raise); color: var(--ink); }
+  .side a small { color: var(--faint); }
+  .side hr { border: 0; border-top: 1px solid var(--rule); margin: 8px 4px; width: auto; }
+  .pane { padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .pane h2 { margin: 0; font-size: 15px; }
+  .pane > p { margin: -10px 0 0; color: var(--soft); font-size: 12px; line-height: 1.6; max-width: 64ch; }
+  .card { border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); }
+  .card + .card { margin-top: 0; }
+  .card h3 { margin: 0; padding: 12px 14px 0; font-size: 12.5px; }
+  .card .sub { padding: 2px 14px 4px; color: var(--soft); font-size: 11.5px; line-height: 1.5; }
+  .set { display: flex; gap: 16px; align-items: center; padding: 12px 14px; }
+  .set + .set { border-top: 1px solid var(--rule); }
+  .set .l { flex: 1; min-width: 0; }
+  .set .l b { font-weight: 500; display: block; }
+  .set .l span { color: var(--soft); font-size: 11.5px; line-height: 1.5; display: block; margin-top: 2px; }
+  .seg { display: flex; border: 1px solid var(--edge); border-radius: 999px; overflow: hidden; flex: none; }
+  .seg span { padding: 4px 11px; font-size: 11.5px; color: var(--soft); }
+  .seg span.on { background: var(--brass); color: var(--on-brass); font-weight: 600; }
+  .sw { width: 34px; height: 19px; border-radius: 999px; background: var(--edge); position: relative; flex: none; }
+  .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--soft); }
+  .sw.on { background: var(--brass); }
+  .sw.on::after { left: 17px; background: var(--on-brass); }
+  .select { border: 1px solid var(--edge); border-radius: 8px; padding: 5px 10px; font-size: 12px; color: var(--ink); flex: none; min-width: 120px; display: flex; justify-content: space-between; gap: 8px; }
+  .slider { width: 160px; height: 4px; border-radius: 2px; background: var(--edge); position: relative; flex: none; }
+  .slider::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 45%; background: var(--brass); border-radius: 2px; }
+  .slider::after { content: ''; position: absolute; left: calc(45% - 7px); top: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--brass); }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+  .box { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--edge); display: grid; place-items: center; font-size: 10px; flex: none; }
+  .box.on { background: var(--brass); border-color: var(--brass); color: var(--on-brass); }
+  .checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; padding: 4px 14px 14px; }
+  .token { font-size: 11.5px; color: var(--soft); background: var(--void); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 8px; }
+
+  /* Respaldo */
+  .status { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 16px; }
+  .status .big { font-size: 15px; font-weight: 600; }
+  .status .small { color: var(--soft); font-size: 11.5px; margin-top: 4px; line-height: 1.6; }
+  .kv { display: grid; grid-template-columns: 120px 1fr auto; gap: 10px 12px; padding: 12px 14px; font-size: 12px; align-items: center; border-top: 1px solid var(--rule); }
+  .kv dt { color: var(--soft); }
+  .kv dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .preview { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 2px; }
+  .prow { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 6px 4px; border-radius: 6px; font-size: 12px; }
+  .prow:hover { background: var(--panel); }
+  .prow .meta { margin: 0; }
+  .warn { margin: 0 14px 14px; padding: 10px 12px; border: 1px solid var(--removed); border-radius: 8px; color: var(--err-ink); font-size: 11.5px; line-height: 1.55; }
+  .foot { display: flex; gap: 8px; justify-content: flex-end; padding: 0 14px 14px; }
+
+  /* Saber */
+  .kb { display: grid; grid-template-columns: 250px 1fr; min-height: 520px; }
+  .tree { border-right: 1px solid var(--rule); padding: 8px; font-size: 12px; }
+  .tree .t { padding: 5px 8px; border-radius: 6px; display: flex; gap: 6px; align-items: center; color: var(--soft); }
+  .tree .t.base { color: var(--ink); font-weight: 600; }
+  .tree .t.on { background: var(--raise); color: var(--ink); }
+  .tree .t.i1 { padding-left: 22px; } .tree .t.i2 { padding-left: 36px; }
+  .doc { padding: 18px 22px; line-height: 1.7; font-size: 12.5px; }
+  .doc h4 { margin: 0 0 4px; font-size: 14px; }
+  .doc .path { color: var(--faint); font-size: 11px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<nav class="tabs" id="tabs"></nav>
+<main id="pages"></main>
+
+<script>
+const I = {
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  pkg: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+  play: '<path d="M6 4l14 8-14 8z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  paste: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+};
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${I[k]}</svg>`;
+const ib = (k, extra = '', title = '') => `<div class="ib ${extra}" title="${title}">${svg(k)}</div>`;
+
+function screen(title, actions, tools, body, wide) {
+  return `<div class="screen${wide ? ' wide' : ''}">
+    <header>${ib('back')}<h1>${title}</h1>${actions.map(a => ib(a)).join('')}</header>
+    ${tools || ''}${body}</div>`;
+}
+function tools(placeholder, chips, count) {
+  return `<div class="tools"><div class="search">${svg('search')}${placeholder}</div>
+    <div class="chips">${chips.map((c, i) => `<span class="chip${i === 0 ? ' on' : ''}">${c}</span>`).join('')}<span class="count">${count}</span></div></div>`;
+}
+function row(r, open) {
+  const acts = (r.acts || ['lock', 'edit', 'pkg', 'trash']).map(a =>
+    typeof a === 'string'
+      ? ib(a, (a === 'lock' && r.locked ? 'lock' : '') + (a === 'trash' ? ' danger' : ''))
+      : `<button class="textbtn${a.primary ? ' primary' : ''}">${a.text}</button>`).join('');
+  return `<div class="row${open ? ' open' : ''}"><div class="head"><span class="chev">${r.body ? '›' : ''}</span>
+    <div class="main"><div class="name">${r.lead || ''}${r.name}${r.tag || ''}</div><div class="meta">${r.meta}</div></div>
+    <div class="acts">${acts}</div></div>${r.body ? `<div class="body">${r.body}</div>` : ''}</div>`;
+}
+const fichas = xs => `<div class="fichas">${xs.map(x => `<span>${x}</span>`).join('')}</div>`;
+const dl = pairs => `<dl class="grid">${pairs.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+function list(rows, openIndex = 0) {
+  return `<div class="list">${rows.map((r, i) => r.group ? `<div class="group">${r.group}</div>` : row(r, i === openIndex)).join('')}</div>`;
+}
+function notes(title, points, question) {
+  return `<div class="notes"><h2>${title}</h2><ul>${points.map(p => `<li>${p}</li>`).join('')}</ul>${question ? `<div class="q"><b>A decidir:</b> ${question}</div>` : ''}</div>`;
+}
+
+const pages = [];
+
+/* ───────────── Workflows ───────────── */
+pages.push(['Workflows', screen('Workflows', ['inbox', 'plus'],
+  tools('Buscar por nombre, skill o descripción', ['Todos', 'Con e2e', 'Bloqueados', 'Archivados'], '8 workflows'),
+  list([
+    { name: 'rutafacil-mvp-panel', locked: true, meta: 'General · implementador · 4 pasos · 10 skills',
+      body: `<p class="desc">Dejar el panel de administración de RutaFácil (apps/panel) como MVP de demo para un cliente. Primero contra la API real; la fidelidad visual se mide con REA contra los PNG del diseñador, con hasta 4 % de diferencia.</p>` +
+        dl([['Responsable', 'implementador'], ['Pasos', `<ol class="steps"><li><span class="n">1</span>Analizar el panel y la API</li><li><span class="n">2</span>Implementar contra la API real</li><li><span class="n">3</span>Fidelidad visual con REA (≤ 4 %)</li><li><span class="n">4</span>Auditoría de código</li></ol>`], ['Skills', fichas(['flutter-architecture', 'flutter-coding-rules', 'flutter-reactive-notifier', 'flutter-ui-adaptive', '+6'])], ['Compuertas', 'REA ≤ 4 % · flutter analyze limpio']]) },
+    { name: 'aulamas-parent-ui-paridad', locked: true, meta: 'General · implementador · 3 pasos · 4 skills · <span class="hl">e2e</span>', body: 'x' },
+    { name: 'ticket-linear-a-pr', meta: 'General · planner · 4 pasos · 3 skills · <span class="hl">e2e</span>', body: 'x' },
+    { name: 'keel-formato-de-tareas', locked: true, meta: 'Formato · task-formatter · 2 pasos · 1 skill', body: 'x' },
+    { name: 'con-app-bugfix', meta: 'Bug · implementador · 3 pasos · 2 skills · <span class="hl">e2e</span>', body: 'x' },
+    { name: 'rust-api-feature', meta: 'General · implementador · 3 pasos · 2 skills', body: 'x' },
+  ])),
+  notes('Workflows', ['<b>Una línea por workflow:</b> nombre y «tipo · responsable · pasos · skills · e2e».', '<b>Acciones al frente:</b> candado, editar, exportar como paquete y eliminar.', '<b>Abierto:</b> descripción, pasos en orden, skills (las primeras 4 y «+N») y compuertas.', '<b>Filtros:</b> Todos · Con e2e · Bloqueados · Archivados.'],
+    'qué cuenta como «tiene e2e»: una compuerta de calidad e2e, un paso con rol verificador o la skill mcpe2e-usage.')]);
+
+/* ───────────── Agentes ───────────── */
+pages.push(['Agentes', screen('Agentes', ['inbox', 'plus'],
+  tools('Buscar por nombre, rol, skill o regla', ['Todos', 'e2e', 'Bloqueados', 'Archivados'], '7 agentes'),
+  list([
+    { name: 'aulamas-flu-dev', meta: 'implementador · Opus 5.5 · Alto · 10 skills · 3 reglas',
+      body: dl([['Rol', 'implementador'], ['Modelo', 'Opus 5.5 · esfuerzo Alto'], ['Skills', fichas(['flutter-coding-rules', 'flutter-architecture', 'flutter-reactive-notifier', 'flutter-ui-adaptive', 'flutter-ux-ui', 'mockup-review-protocol', '+4'])], ['Reglas', fichas(['flutter-standards', 'tdd-light', 'confirm-commit-and-pr'])]]) },
+    { name: 'e2e-analista', meta: 'analista-e2e · Opus 5.5 · Normal · 2 skills · 0 reglas · <span class="hl">e2e</span>', body: 'x' },
+    { name: 'keel-rn-exp', locked: true, meta: 'experto en estado y ciclo de vida · Opus 5.5 · Alto · 4 skills · 2 reglas', body: 'x' },
+    { name: 'planner', locked: true, meta: 'planificador · Opus 5.5 · Alto · 2 skills', body: 'x' },
+    { name: 'auditor', locked: true, meta: 'auditor · Opus 5.5 · Alto · 3 skills · 1 regla', body: 'x' },
+    { name: 'verifier', meta: 'verificador · Sonnet 5.5 · Normal · 2 skills · <span class="hl">e2e</span>', body: 'x' },
+  ])),
+  notes('Agentes', ['<b>La línea:</b> rol · modelo · esfuerzo · cuántas skills y reglas.', '<b>Abierto:</b> skills y reglas en dos grupos, como fichas chicas (hoy una por renglón, con ícono).', '<b>Mismas acciones</b> que hoy: candado, editar, exportar, eliminar.'],
+    'el filtro «e2e» de agentes: ¿por rol (verificador, e2e-*) o por tener la skill mcpe2e-usage?')]);
+
+/* ───────────── Skills ───────────── */
+pages.push(['Skills', screen('Skills', ['inbox', 'plus'],
+  tools('Buscar por nombre o descripción', ['Todas', 'Globales', 'Del catálogo', 'Sin uso', 'Bloqueadas'], '142 skills'),
+  list([
+    { name: 'flutter-coding-rules', tag: '<span class="pill">global</span>', locked: true, meta: 'Cómo se escribe el código Flutter/Dart: forma del código, nada más · 9 agentes',
+      body: `<p class="desc">Cómo se escribe el código Flutter/Dart en este sistema. Forma del código, nada más: qué clase se crea, qué contiene, cómo se nombra, cómo se escribe cada expresión, dónde vive cada cosa.</p>` +
+        dl([['La usan', fichas(['aulamas-flu-dev', 'keel-rn-exp', 'flutter-expert', 'keel-flutter-dev', '+5'])], ['En workflows', fichas(['rutafacil-mvp-panel', 'aulamas-parent-ui-paridad'])], ['Archivo', '<span class="meta">~/.claude/skills/flutter-coding-rules/SKILL.md · 612 líneas</span>']]) },
+    { name: 'flutter-multiselect-field', meta: 'Campo de selección simple o múltiple con 4 presentaciones · 2 agentes', body: 'x' },
+    { name: 'mcpe2e-usage', meta: 'Pruebas e2e en dispositivo con mcpe2e · 3 agentes · 2 workflows', body: 'x' },
+    { name: 'keel-task-format', tag: '<span class="pill">global</span>', meta: 'El formato de la carpeta TASKS/ que Keel lee · 1 agente', body: 'x' },
+    { name: 'remotion-best-practices', meta: 'Router de las skills de Remotion · <span class="bad">sin uso</span>', body: 'x' },
+  ])),
+  notes('Skills', ['<b>La línea:</b> la primera frase de la descripción y cuántos agentes la usan. «global» como pastilla al lado del nombre.', '<b>«Sin uso»</b> se marca y tiene su filtro: hoy no hay forma de ver qué skills no usa nadie.', '<b>Abierto:</b> descripción completa, quién la usa (agentes y workflows) y el archivo.'])]);
+
+/* ───────────── Reglas ───────────── */
+pages.push(['Reglas', screen('Reglas', ['inbox', 'plus'],
+  tools('Buscar por nombre o contenido', ['Todas', 'Con hook', 'Globales', 'Bloqueadas'], '24 reglas'),
+  list([
+    { name: 'confirm-commit-and-pr', locked: true, meta: 'Ningún agente hace git commit, push ni PR por su cuenta · 6 agentes · <span class="ok">hook</span>',
+      body: `<div class="code">Ningún agente de este proyecto hace \`git commit\`, \`git push\` ni crea un
+Pull Request por su cuenta. Son aprobaciones SEPARADAS y explícitas del
+usuario, nunca implícitas. …</div><br>` +
+        dl([['La cumple', '<span class="ok">✓ hook keel-git-guard</span> (PreToolUse en Bash)'], ['La tienen', fichas(['aulamas-flu-dev', 'auditor', 'keel-flutter-dev', '+3'])]]) },
+    { name: 'english-on-github', meta: 'Todo lo que sale hacia GitHub va en inglés · 8 agentes', body: 'x' },
+    { name: 'tdd-light', meta: 'Tests mínimos que prueban comportamiento real · 4 agentes', body: 'x' },
+    { name: 'flutter-standards', meta: 'Estándar de código Flutter del dueño · 7 agentes', body: 'x' },
+    { name: 'pedidos-en-cola', meta: 'Todo pedido nuevo entra a análisis y a la cola · global', body: 'x' },
+  ])),
+  notes('Reglas', ['<b>La línea:</b> la primera frase de la regla, cuántos agentes la tienen y si un hook la hace cumplir (hoy eso está escondido abajo de dos renglones de texto).', '<b>Abierto:</b> el contenido en un bloque legible (no recortado a 2 líneas), qué hook la cumple y quién la tiene.'])]);
+
+/* ───────────── Hooks ───────────── */
+pages.push(['Hooks', screen('Hooks', ['inbox', 'plus'],
+  tools('Buscar por nombre, evento o comando', ['Todos', 'Activos', 'Pausados', 'Globales'], '9 hooks'),
+  list([
+    { lead: '<span class="dot" style="background:var(--added)"></span>', name: 'keel-git-guard', locked: true, meta: 'PreToolUse · en Bash · global · cumple confirm-commit-and-pr',
+      body: dl([['Evento', 'PreToolUse, cuando la tool coincide con <b>Bash</b>'], ['Comando', '<div class="code">keel-hook git-guard --deny commit,push,"gh pr create"</div>'], ['Hace cumplir', fichas(['confirm-commit-and-pr'])], ['Alcance', 'global (todos los agentes)']]) },
+    { lead: '<span class="dot" style="background:var(--added)"></span>', name: 'no-rm-rf', meta: 'PreToolUse · en Bash · global', body: 'x' },
+    { lead: '<span class="dot" style="background:var(--added)"></span>', name: 'dart-format-on-write', meta: 'PostToolUse · en Edit|Write · 3 agentes', body: 'x' },
+    { lead: '<span class="dot" style="background:var(--faint)"></span>', name: 'notify-push', meta: 'Stop · <span class="bad">pausado</span> · global', body: 'x' },
+  ])),
+  notes('Hooks', ['<b>Punto de estado</b> a la izquierda: verde activo, gris pausado.', '<b>La línea:</b> evento · matcher · alcance · qué regla cumple.', '<b>Abierto:</b> el comando en un bloque de código, la regla que cumple y el alcance.'])]);
+
+/* ───────────── Tools ───────────── */
+pages.push(['Tools', screen('Tools', ['inbox', 'plus'],
+  tools('Buscar por nombre o descripción', ['Todas', 'Shell', 'Dart', 'Bloqueadas'], '12 tools'),
+  list([
+    { name: 'keel-macos-verify-sign', locked: true, meta: 'shell · Verifica la firma del .app por código de salida',
+      body: `<p class="desc">Corre codesign --verify --deep --strict sin ningún pipe y devuelve su código de salida real: 0 = firma válida.</p>` +
+        dl([['Runtime', 'shell'], ['Comando', '<div class="code">codesign --verify --deep --strict "$APP"</div>'], ['Parámetros', fichas(['app_path'])], ['La usan', fichas(['keel-release-macos'])]]) },
+    { name: 'keel-macos-resign', meta: 'shell · Re-firma el bundle con firma ad-hoc', body: 'x' },
+    { name: 'keel-macos-build-dmg', meta: 'shell · Arma el .dmg con la app, el enlace y el LEEME', body: 'x' },
+    { name: 'keel-replace-compiled', meta: 'shell · Copia el artefacto verificado a compiled/', body: 'x' },
+  ])),
+  notes('Tools', ['<b>La línea:</b> runtime y la primera frase de la descripción (hoy el runtime va como ficha grande a la izquierda).', '<b>Abierto:</b> descripción, comando, parámetros y quién la usa.'])]);
+
+/* ───────────── Integraciones (MCP) ───────────── */
+pages.push(['Integraciones', screen('Integraciones', ['paste', 'plus'],
+  tools('Buscar integraciones', ['Instaladas', 'Disponibles', 'Con error'], '11 instaladas'),
+  list([
+    { group: 'Instaladas' },
+    { lead: '<span class="dot" style="background:var(--added)"></span>', name: 'linear', meta: 'http · mcp.linear.app · 4 agentes · respondió hace 2 min', acts: [{ text: 'Probar' }, 'edit', 'trash'],
+      body: dl([['Transporte', 'http · https://mcp.linear.app/mcp'], ['Estado', '<span class="ok">● responde</span> · 62 tools'], ['La usan', fichas(['e2e-analista', 'planner', 'ticket-triage', '+1'])], ['Credencial', 'secret LINEAR_API_KEY']]) },
+    { lead: '<span class="dot" style="background:var(--added)"></span>', name: 'rea', meta: 'stdio · rea-mcp · 6 agentes', acts: [{ text: 'Probar' }, 'edit', 'trash'], body: 'x' },
+    { lead: '<span class="dot" style="background:var(--removed)"></span>', name: 'supabase', meta: '<span class="bad">no responde: endpoint not found</span> · 1 agente', acts: [{ text: 'Probar' }, 'edit', 'trash'], body: 'x' },
+    { group: 'Disponibles · <b>Desarrollo</b>' },
+    { name: 'sentry', meta: 'Errores, trazas y releases de Sentry', acts: [{ text: 'Instalar', primary: true }] },
+    { name: 'github', meta: 'Issues, PRs y repos vía API', acts: [{ text: 'Instalar', primary: true }] },
+  ], 1)),
+  notes('Integraciones', ['<b>Instaladas arriba,</b> con punto de estado: verde responde, rojo no (y por qué, en la misma línea).', '<b>«Probar»</b> queda al frente como botón de texto.', '<b>Disponibles</b> como filas de una línea con «Instalar», agrupadas por categoría. El aviso largo de «estas fichas son una comodidad…» pasa a un ⓘ del encabezado.', '<b>Pegar config</b> y <b>Registrar a mano</b> quedan como íconos del encabezado.'])]);
+
+/* ───────────── Secrets ───────────── */
+pages.push(['Secrets', screen('Secrets', ['plus'],
+  tools('Buscar secrets', ['Todos', 'Pendientes', 'Proveedores LLM'], '18 secrets · 2 pendientes'),
+  list([
+    { group: 'Proveedores LLM' },
+    { name: 'ANTHROPIC_API_KEY', meta: '<span class="ok">cargado</span> · Claude por API', acts: ['edit', 'trash'] },
+    { name: 'OPENROUTER_API_KEY', meta: '<span class="ok">cargado</span> · OpenRouter', acts: ['edit', 'trash'] },
+    { group: 'Otros' },
+    { name: 'LINEAR_API_KEY', meta: '<span class="ok">cargado</span> · lo usa el automode', acts: ['edit', 'trash'] },
+    { name: 'LAYA_URL', tag: '<span class="pill brass">pendiente</span>', meta: 'Lo pidió el restaurar del vault · Laya', acts: [{ text: 'Cargar valor', primary: true }, 'trash'] },
+    { name: 'LAYA_API_KEY', tag: '<span class="pill brass">pendiente</span>', meta: 'Lo pidió el restaurar del vault · Laya', acts: [{ text: 'Cargar valor', primary: true }, 'trash'] },
+  ], -1)),
+  notes('Secrets', ['<b>Sin expandir:</b> un secret no tiene más que mostrar. La línea dice si está cargado y para qué se usa.', '<b>Pendientes</b> con pastilla y «Cargar valor» como botón principal; tienen su filtro.', '<b>Nunca</b> se muestra el valor (hoy aparecen los ••••••••, que no aportan).'])]);
+
+/* ───────────── Bases de saber ───────────── */
+pages.push(['Bases de saber', `<div class="screen wide"><header>${ib('back')}<h1>Bases de saber</h1>${ib('refresh')}${ib('plus')}</header>
+  <div class="kb"><div class="tree">
+    <div class="search" style="margin-bottom:8px">${svg('search')}Buscar en las bases</div>
+    <div class="t base">▾ keel-knowledge <span class="meta" style="margin-left:auto">42 docs</span></div>
+    <div class="t i1">▸ arquitectura</div><div class="t i1">▾ decisiones</div>
+    <div class="t i2 on">D97-hijo-listo.md</div><div class="t i2">D95-realidad.md</div>
+    <div class="t base">▸ nui-docs <span class="meta" style="margin-left:auto">118 docs</span></div>
+    <div class="t base">▸ aulamas-contenido <span class="meta" style="margin-left:auto">310 docs</span></div>
+  </div>
+  <div class="doc"><h4>D97 — Hijo listo al registrar</h4><div class="path">keel-knowledge/decisiones/D97-hijo-listo.md · actualizado hace 3 días</div>
+    Al registrar a un hijo, el padre solo elige el grado: el horario queda en 17:00 y el repaso del fin de semana activo…</div></div></div>`,
+  notes('Bases de saber', ['<b>Se queda en dos paneles</b> (árbol + documento): es un lector, no una lista de catálogo.', '<b>Cada base</b> muestra cuántos documentos tiene; las carpetas se pliegan.', '<b>Buscador</b> arriba del árbol, sobre todas las bases.', '<b>Sin documento elegido:</b> el panel derecho muestra las bases con su origen (repo) y la última actualización, en vez de «Elegí un documento del árbol».'])]);
+
+/* ───────────── Proyectos ───────────── */
+pages.push(['Proyectos', screen('Proyectos', ['inbox', 'plus'],
+  tools('Buscar proyectos', ['Todos', 'Con sesión abierta', 'Sin TASKS/'], '23 proyectos'),
+  list([
+    { name: '#con-app', meta: '/Volumes/Data/NUI/ConnectPrimex/con-app · 29 agentes · 41 sesiones', acts: ['edit', 'trash'],
+      body: `<p class="desc">App móvil de Connect (React Native): pedidos, chat y productos para compradores y vendedores.</p>` +
+        dl([['Ruta', '<span class="meta">/Volumes/Data/NUI/ConnectPrimex/con-app</span>'], ['Workflows', fichas(['ticket-linear-a-pr', 'con-app-bugfix', 'keel-formato-de-tareas'])], ['Reglas', fichas(['english-on-github', 'confirm-commit-and-pr'])], ['TASKS/', '27 de 38 · 8 bloqueadas']]) },
+    { name: '#keel-ui', meta: '…/KEEL/keel-ui · 6 agentes · 12 sesiones', acts: ['edit', 'trash'], body: 'x' },
+    { name: '#aulamas-api', meta: '…/AulamasProject/aulamas-api · 4 agentes · 8 sesiones', acts: ['edit', 'trash'], body: 'x' },
+    { name: '#rutafacil', meta: '…/RutaFacil · 5 agentes · 3 sesiones · <span class="bad">sin TASKS/</span>', acts: ['edit', 'trash'], body: 'x' },
+  ])),
+  notes('Proyectos', ['<b>La línea:</b> ruta abreviada · agentes · sesiones.', '<b>Abierto:</b> propósito, ruta completa, workflows, reglas y el avance de TASKS/.', '<b>Eliminar</b> abre el diálogo con el botón de copiar el nombre.'])]);
+
+/* ───────────── Banco de pruebas ───────────── */
+pages.push(['Banco de pruebas', screen('Banco de pruebas', ['plus'],
+  tools('Buscar tableros', ['Todos', 'Con error'], '5 tableros'),
+  list([
+    { name: 'checkout-pagos', meta: '6 campos · 3 acciones · última corrida <span class="ok">OK</span> hace 1 h', acts: [{ text: 'Abrir', primary: true }, 'lock', 'edit', 'trash'],
+      body: dl([['Campos', fichas(['monto', 'moneda', 'comercio', 'método', 'correo', 'referencia'])], ['Acciones', fichas(['crear intent', 'confirmar', 'reembolsar'])], ['Corridas', '12 · 1 con error']]) },
+    { name: 'login-flow-otp', meta: '3 campos · 2 acciones · última corrida <span class="bad">con error</span>', acts: [{ text: 'Abrir', primary: true }, 'lock', 'edit', 'trash'], body: 'x' },
+    { name: 'turnos-qr-alta', meta: '4 campos · 1 acción · sin corridas', acts: [{ text: 'Abrir', primary: true }, 'lock', 'edit', 'trash'], body: 'x' },
+  ])),
+  notes('Banco de pruebas', ['<b>La línea:</b> campos · acciones · cómo terminó la última corrida.', '<b>«Abrir»</b> al frente como botón principal: es lo que se hace con un tablero.', '<b>Filtro «Con error»</b> para ver lo que falló.'])]);
+
+/* ───────────── Requerimientos ───────────── */
+pages.push(['Requerimientos', screen('Requerimientos', ['plus'],
+  tools('Buscar requerimientos', ['Abiertos', 'Respondidos', 'Cerrados', 'Todos'], '4 abiertos'),
+  list([
+    { name: '#con-app → #connect-api', tag: '<span class="pill brass">abierto</span>', meta: 'Idempotency-Key en las escrituras de pedidos · hace 2 días', acts: [],
+      body: `<p class="desc">con-app necesita que connect-order acepte Idempotency-Key en POST /orders y en confirm, para no reenviar un 422 viejo durante 30 s.</p>` + dl([['Pide', '#con-app'], ['A', '#connect-api'], ['Hilo', '3 mensajes · última respuesta de #connect-api hace 5 h']]) },
+    { name: '#aulamas-portal → #aulamas-api', tag: '<span class="pill green">respondido</span>', meta: 'Endpoint de progreso por semana', acts: [], body: 'x' },
+    { name: '#keel-ui → (proyecto eliminado)', tag: '<span class="pill red">huérfano</span>', meta: 'Export de sesiones a markdown', acts: [], body: 'x' },
+  ])),
+  notes('Requerimientos', ['<b>La línea:</b> quién pide → a quién, con su estado como pastilla.', '<b>Filtros por estado</b>, abiertos por defecto.', '<b>Abierto:</b> el pedido y el resumen del hilo; un clic más lleva al hilo completo.'])]);
+
+/* ───────────── Bloqueados ───────────── */
+pages.push(['Bloqueados', screen('Elementos bloqueados', [],
+  tools('Buscar bloqueados', ['Todos', 'Agentes', 'Workflows', 'Skills', 'Reglas', 'Del sistema'], '23 bloqueados'),
+  list([
+    { group: 'Workflows <b>· 4</b>' },
+    { name: 'rutafacil-mvp-panel', meta: 'bloqueado por vos hace 3 semanas', acts: [{ text: 'Desbloquear' }] },
+    { name: 'keel-formato-de-tareas', meta: 'del sistema · fijo', acts: [] },
+    { group: 'Agentes <b>· 5</b>' },
+    { name: 'planner', meta: 'bloqueado por vos', acts: [{ text: 'Desbloquear' }] },
+    { name: 'auditor', meta: 'bloqueado por vos', acts: [{ text: 'Desbloquear' }] },
+    { group: 'Reglas <b>· 3</b>' },
+    { name: 'confirm-commit-and-pr', meta: 'bloqueado por vos', acts: [{ text: 'Desbloquear' }] },
+  ], -1)),
+  notes('Elementos bloqueados', ['<b>Agrupado por tipo,</b> con el conteo; filtros por tipo arriba.', '<b>«Del sistema»</b> sin botón: son fijos.', '<b>El texto explicativo</b> pasa a un párrafo corto bajo el título en vez de repetirse por grupo.'])]);
+
+/* ───────────── Ajustes ───────────── */
+const sideItems = [['General', ''], ['Agentes', ''], ['Codex', ''], ['Laya', ''], ['---'], ['API de trabajos', ''], ['ChatGPT', '<small>sin worker</small>'], ['GPT MCP', ''], ['---'], ['Respaldo', ''], ['Bloqueados', '<small>23</small>'], ['Acerca de Keel', '']];
+const side = on => `<div class="side">${sideItems.map(([n, s]) => n === '---' ? '<hr>' : `<a class="${n === on ? 'on' : ''}">${n}${s || ''}</a>`).join('')}</div>`;
+pages.push(['Ajustes', `<div class="screen wide"><header>${ib('back')}<h1>Ajustes</h1></header>
+  <div class="split">${side('General')}<div class="pane">
+    <h2>General</h2>
+    <div class="card">
+      <div class="set"><div class="l"><b>Tamaño de la letra</b><span>Toda la app. ⌘+ y ⌘− también lo cambian.</span></div><div class="seg"><span>Normal</span><span class="on">+10 %</span><span>+20 %</span></div></div>
+      <div class="set"><div class="l"><b>Tamaño del chat</b><span>Solo los hilos de conversación.</span></div><div class="slider"></div></div>
+      <div class="set"><div class="l"><b>Idioma</b></div><div class="select">Español <span>▾</span></div></div>
+    </div>
+    <h2 style="margin-top:6px">Agentes</h2>
+    <div class="card">
+      <h3>Qué pueden modificar</h3>
+      <div class="sub">Leer, buscar y consultar la web siempre está permitido. Aplica a todos los agentes.</div>
+      <div class="checks">${['Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Bash', 'WebFetch'].map((x, i) => `<div class="check"><span class="box${i < 5 ? ' on' : ''}">${i < 5 ? '✓' : ''}</span>${x}</div>`).join('')}</div>
+    </div>
+  </div></div></div>`,
+  notes('Ajustes', ['<b>Hoy es una sola columna larga</b> con todo mezclado. Pasa a dos paneles: secciones a la izquierda, su contenido a la derecha.', '<b>Cada ajuste es una fila:</b> qué es y su explicación corta a la izquierda, el control a la derecha.', '<b>Secciones:</b> General (letra, chat, idioma) · Agentes (permisos) · Codex · Laya · API de trabajos · ChatGPT · GPT MCP · Respaldo · Bloqueados · Acerca de Keel.', '<b>El estado</b> va en la propia sección del menú («sin worker», «23»), así se ve qué necesita atención sin entrar.'])]);
+
+pages.push(['Ajustes · Codex', `<div class="screen wide"><header>${ib('back')}<h1>Ajustes</h1></header>
+  <div class="split">${side('Codex')}<div class="pane">
+    <h2>Codex</h2><p>Codex corre dentro de su sandbox y no pregunta solo: lo que Claude Code decide con sus avisos de permiso, Codex lo decide acá, para todos sus agentes.</p>
+    <div class="card">
+      <div class="set"><div class="l"><b>Pedir permiso antes de comandos y ediciones</b><span>Cada comando o edición espera tu aprobación en el hilo.</span></div><div class="sw"></div></div>
+      <div class="set"><div class="l"><b>Red dentro del sandbox</b><span>Deja instalar dependencias y llamar APIs.</span></div><div class="sw on"></div></div>
+      <div class="set"><div class="l"><b>Acceso a todo el disco</b><span>Fuera de la carpeta del proyecto. Úsalo solo si un trabajo lo necesita.</span></div><div class="sw"></div></div>
+    </div>
+    <h2 style="margin-top:6px">API de trabajos</h2><p>Para schedulers externos: POST /projects/&lt;nombre&gt;/tasks con el token Bearer. Solo loopback.</p>
+    <div class="card">
+      <div class="set"><div class="l"><b>Estado</b><span>127.0.0.1:47811</span></div><span class="pill green">corriendo</span></div>
+      <div class="set"><div class="l"><b>Token</b><span class="token">kl_9f2c…a71e</span></div><button class="textbtn">Copiar</button><button class="textbtn">Regenerar</button></div>
+    </div>
+  </div></div></div>`,
+  notes('Ajustes · una sección por dentro', ['<b>Interruptores a la derecha,</b> con la explicación en la misma fila (hoy cada SwitchListTile repite título y subtítulo enormes).', '<b>La API de trabajos</b> muestra su estado como pastilla y el token con «Copiar» y «Regenerar».'])]);
+
+/* ───────────── Respaldo ───────────── */
+pages.push(['Respaldo', `<div class="screen wide"><header>${ib('back')}<h1>Respaldo</h1></header>
+  <div class="split">${side('Respaldo')}<div class="pane">
+    <div class="card"><div class="status"><div><div class="big">Último respaldo hace 2 días</div>
+      <div class="small">Catálogo completo · 312 elementos · 14 MB · subido a GitHub<br>Nada corre solo: si no lo pedís, no hay respaldo.</div></div>
+      <button class="textbtn primary">Respaldar ahora</button></div>
+      <dl class="kv"><dt>Carpeta del vault</dt><dd>~/keel-knowledge-bases</dd><button class="textbtn">Cambiar</button>
+        <dt>Repo</dt><dd>git@github.com:JhonaCodes/keel-vault.git</dd><button class="textbtn">Abrir</button>
+        <dt>Qué entra</dt><dd>skills, reglas, hooks, tools, workflows, MCPs, agentes, proyectos, bases, ajustes</dd><span></span>
+        <dt>Qué no entra</dt><dd class="meta" style="margin:0">hilos de chat · valores de los secrets (solo sus nombres)</dd><span></span></dl></div>
+    <div class="card"><h3>Restaurar</h3><div class="sub">Desde el vault de esta máquina, desde un repo clonado o desde un archivo. Nada se aplica hasta que confirmes.</div>
+      <div class="foot" style="justify-content:flex-start;padding-top:10px"><button class="textbtn">Desde el vault</button><button class="textbtn">Clonar un repo…</button><button class="textbtn">Desde un archivo…</button></div></div>
+    <div class="card"><h3>Respaldo en un archivo</h3><div class="sub">Un solo archivo portable con lo que elijas, para llevarlo a otra máquina. Es el único camino que lleva los VALORES de los secrets, y solo si los pedís.</div>
+      <div class="foot" style="justify-content:flex-start;padding-top:10px"><button class="textbtn">Exportar…</button></div></div>
+  </div></div></div>`,
+  notes('Respaldo', ['<b>Hoy hay tres paneles sueltos</b> (vault, archivo, importar) con párrafos largos. Pasa a una sola página: arriba el estado y «Respaldar ahora».', '<b>El estado responde lo que importa:</b> cuándo fue el último, cuánto ocupa, dónde está y qué entra y qué no.', '<b>Restaurar</b> junta los tres orígenes (vault, repo, archivo) en un mismo lugar.', '<b>Exportar a archivo</b> queda aparte, con su advertencia sobre los secrets.'])]);
+
+pages.push(['Respaldo · restaurar', `<div class="screen wide"><header>${ib('back')}<h1>Restaurar desde el vault</h1></header>
+  <div class="pane">
+    <p style="margin:0">Respaldo del 8 de diciembre, 23:14 · máquina «MacBook de Jhona». Marca lo que quieres traer.</p>
+    <div class="card"><h3>Qué trae y qué pisa</h3><div class="preview">
+      ${[['Skills', '142 · 3 pisan las tuyas: flutter-coding-rules, keel-task-format, mcpe2e-usage', true, 'red'],
+        ['Reglas', '24 · nada se pisa', true],
+        ['Workflows', '8 · 1 pisa: ticket-linear-a-pr', true, 'red'],
+        ['Agentes', '29 · nada se pisa', true],
+        ['MCPs', '11 · nada se pisa', true],
+        ['Proyectos', '23 · las rutas y las sesiones nunca viajan', false],
+        ['Secrets', '18 nombres · se crean pendientes, sin valor', true],
+        ['Bases de saber', '3 · ya llegaron con el repo', false]].map(([n, d, on, c]) =>
+        `<div class="prow"><span class="box${on ? ' on' : ''}">${on ? '✓' : ''}</span><div><b style="font-weight:500">${n}</b><div class="meta${c ? ' bad' : ''}">${d}</div></div><span class="meta">${on ? '' : 'no se trae'}</span></div>`).join('')}
+    </div>
+    <div class="warn">Lo marcado en rojo reemplaza lo que tienes en esta máquina. Un secret local que ya tiene valor nunca se pisa.</div>
+    <div class="foot"><button class="textbtn">Cancelar</button><button class="textbtn primary">Restaurar lo marcado</button></div></div>
+  </div></div>`,
+  notes('Restaurar', ['<b>Una fila por sección</b> con su casilla, cuánto trae y qué pisa, en rojo cuando reemplaza algo tuyo.', '<b>Una sola advertencia</b> y un solo botón para aplicar.'])]);
+
+/* ───────────── render ───────────── */
+const nav = document.getElementById('tabs'), main = document.getElementById('pages');
+pages.forEach(([name, scr, nts], i) => {
+  const b = document.createElement('button'); b.textContent = name; if (i === 0) b.className = 'on';
+  b.onclick = () => { document.querySelectorAll('nav button').forEach(x => x.className = ''); b.className = 'on';
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('on')); document.getElementById('p' + i).classList.add('on'); };
+  nav.appendChild(b);
+  const p = document.createElement('section'); p.className = 'page' + (i === 0 ? ' on' : ''); p.id = 'p' + i;
+  p.innerHTML = `<div>${scr}</div>${nts || ''}`; main.appendChild(p);
+});
+document.querySelectorAll('.list').forEach(l => l.querySelectorAll('.head').forEach(h => h.addEventListener('click', () => {
+  const r = h.parentElement; if (!r.querySelector('.body')) return; const was = r.classList.contains('open');
+  l.querySelectorAll('.row').forEach(x => x.classList.remove('open')); if (!was) r.classList.add('open');
+})));
+document.querySelectorAll('.body').forEach(b => { if (b.innerHTML === 'x') b.innerHTML = '<p class="desc meta">…</p>'; });
+if (location.hash) { const i = +location.hash.slice(1); document.querySelectorAll('nav button')[i]?.click(); }
+</script>
+</body>
+</html>

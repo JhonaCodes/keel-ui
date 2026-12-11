@@ -4,30 +4,26 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:keel_core/modules/agents/model/agent.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/agents/service/chat_actions.dart';
 import 'package:keel_ui/src/modules/agents/ui/view/chat_view.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_composer_box.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_header_controls.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/context_usage_ring.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
 import 'package:keel_ui/src/modules/assistant/model/assistant_window_state.dart';
 import 'package:keel_ui/src/modules/assistant/ui/widget/assistant_welcome_card.dart';
 import 'package:keel_ui/src/modules/assistant/ui/widget/conversation_history_menu.dart';
+import 'package:keel_ui/src/modules/assistant/ui/widget/keel_ai_defaults_dialog.dart';
 import 'package:keel_ui/src/modules/dock/model/dock_state.dart';
-import 'package:keel_ui/src/modules/dock/service/keel_ai_dock_actions.dart';
 import 'package:keel_ui/src/modules/dock/ui/widget/dock_header.dart';
 import 'package:keel_ui/src/modules/dock/viewmodel/dock_viewmodel.dart';
 
 /// Keel AI dentro de la columna derecha. Es el mismo chat que la ventana
 /// aparte, corriendo en este engine: un solo hilo que no cambia al navegar.
 class KeelAiDockView extends StatelessWidget {
-  const KeelAiDockView({
-    super.key,
-    required this.dock,
-    required this.contextLabel,
-  });
+  const KeelAiDockView({super.key, required this.dock});
 
   final DockState dock;
-
-  /// Lo que Keel AI está viendo, para el chip del compositor. Null cuando no
-  /// hay nada abierto.
-  final String? contextLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -41,14 +37,13 @@ class KeelAiDockView extends StatelessWidget {
           children: [
             _KeelAiHeader(
               conversations: viewmodel.keelAiConversations,
-              selectedId: agent?.id,
+              agent: agent,
             ),
             Expanded(
               child: switch (agent) {
                 final Agent open => _KeelAiChat(
                   key: ValueKey(open.id),
                   agent: open,
-                  contextLabel: dock.withContext ? contextLabel : null,
                   focusRequest: dock.focusRequest,
                 ),
                 null => const Center(
@@ -67,21 +62,47 @@ class KeelAiDockView extends StatelessWidget {
 }
 
 class _KeelAiHeader extends StatelessWidget {
-  const _KeelAiHeader({required this.conversations, required this.selectedId});
+  const _KeelAiHeader({required this.conversations, required this.agent});
 
   final List<AssistantSessionSummary> conversations;
-  final String? selectedId;
+
+  /// The open conversation; null while it is being resolved.
+  final Agent? agent;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final viewmodel = DockService.instance.notifier;
+    final open = agent;
+    const actions = LocalChatActions();
     return DockHeader(
       title: t.dockKeelAiTitle,
+      pill: open == null
+          ? null
+          : LayoutBuilder(
+              builder: (context, constraints) => ComposerToolbarDensity(
+                iconsOnly: constraints.maxWidth < 84,
+                child: ChatModelPicker(
+                  agent: open,
+                  actions: actions,
+                  onEditDefaults: () => showKeelAiDefaultsDialog(
+                    context,
+                    initial: AgentsService.instance.notifier.keelAiDefaults,
+                  ),
+                ),
+              ),
+            ),
       actions: [
+        if (open != null)
+          ContextUsageRing(
+            ratio: open.contextUsageRatio,
+            onCompact: () => actions.requestCompact(open.id),
+          ),
+        if (open != null)
+          FileSystemAccessButton(agent: open, actions: actions, dense: true),
         ConversationHistoryMenu(
           conversations: conversations,
-          selectedId: selectedId,
+          selectedId: open?.id,
           onSelect: viewmodel.selectKeelAiConversation,
           onDelete: viewmodel.deleteKeelAiConversation,
           iconSize: 16,
@@ -108,12 +129,10 @@ class _KeelAiChat extends StatefulWidget {
   const _KeelAiChat({
     super.key,
     required this.agent,
-    required this.contextLabel,
     required this.focusRequest,
   });
 
   final Agent agent;
-  final String? contextLabel;
 
   /// Ver [DockState.focusRequest].
   final int focusRequest;
@@ -156,95 +175,11 @@ class _KeelAiChatState extends State<_KeelAiChat> {
       agent: widget.agent,
       controller: _composer,
       composerFocusNode: _composerFocus,
-      actions: const KeelAiDockActions(),
+      actions: const LocalChatActions(),
       compact: true,
       sendTone: ChatSendTone.quiet,
-      composerLabel: const _KeelAiTag(),
-      composerContext: switch (widget.contextLabel) {
-        final String label => _ContextChip(label: label),
-        null => null,
-      },
       emptyState: AssistantWelcomeCard(
         onExampleTap: (prompt) => setState(() => _composer.text = prompt),
-      ),
-    );
-  }
-}
-
-/// «✦ Keel AI» dentro de la píldora: dice a quién le escribís aunque ya
-/// hayas empezado a escribir.
-class _KeelAiTag extends StatelessWidget {
-  const _KeelAiTag();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(6, 1, 8, 1),
-      decoration: BoxDecoration(
-        color: AppColors.brass.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          const Icon(Icons.auto_awesome, size: 12, color: AppColors.brass),
-          const SizedBox(width: 5),
-          Text(
-            AppLocalizations.of(context).dockKeelAiTitle,
-            style: const TextStyle(fontSize: 11.5, color: AppColors.brass),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Lo que Keel AI está viendo; la × lo quita y el mensaje sale sin contexto.
-class _ContextChip extends StatelessWidget {
-  const _ContextChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: AppLocalizations.of(context).dockContextTooltip,
-      child: Container(
-        height: 30,
-        padding: const EdgeInsets.only(left: 9),
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.rule),
-          borderRadius: BorderRadius.circular(AppRadius.control),
-        ),
-        child: Row(
-          mainAxisSize: .min,
-          children: [
-            const Icon(
-              Icons.visibility_outlined,
-              size: 14,
-              color: AppColors.inkSoft,
-            ),
-            const SizedBox(width: 6),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 150),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: .ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
-              ),
-            ),
-            IconButton(
-              tooltip: AppLocalizations.of(context).dockRemoveContext,
-              onPressed: () =>
-                  DockService.instance.notifier.setWithContext(false),
-              icon: const Icon(Icons.close, size: 13),
-              color: AppColors.inkFaint,
-              constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-              padding: .zero,
-            ),
-          ],
-        ),
       ),
     );
   }

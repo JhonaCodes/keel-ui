@@ -945,6 +945,126 @@ abstract class AppLocalizations {
   /// **'Catalog for ChatGPT desktop'**
   String get settingChatGptCatalog;
 
+  /// No description provided for @chatPcContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Keel opens your regular ChatGPT chat and shares this task, up to eight recent thread messages and four previous ChatGPT exchanges through Keel-PC.'**
+  String get chatPcContext;
+
+  /// No description provided for @chatPcWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a reply through Keel-PC.'**
+  String get chatPcWaiting;
+
+  /// No description provided for @chatPcReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry from Keel'**
+  String get chatPcReopen;
+
+  /// No description provided for @chatPcAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'For automatic sending, enable Keel in System Settings → Privacy & Security → Accessibility, then retry from Keel.'**
+  String get chatPcAccess;
+
+  /// No description provided for @chatPcNoDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Keel could not find this draft with an enabled Send button. Check that you are signed in to ChatGPT, then retry here.'**
+  String get chatPcNoDraft;
+
+  /// No description provided for @chatPcAlreadySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Keel already attempted to send this turn. Its reply will appear here when Keel-PC receives it.'**
+  String get chatPcAlreadySent;
+
+  /// No description provided for @chatPcAutoMac.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic sending for this turn is available on macOS.'**
+  String get chatPcAutoMac;
+
+  /// No description provided for @chatPcCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy chat instructions'**
+  String get chatPcCopy;
+
+  /// No description provided for @chatPcDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Keel-PC and allow writing to the chat workspace in GPT MCP settings.'**
+  String get chatPcDisconnected;
+
+  /// No description provided for @chatProbePair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair ChatGPT test'**
+  String get chatProbePair;
+
+  /// No description provided for @chatProbeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new test'**
+  String get chatProbeSend;
+
+  /// No description provided for @chatProbeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message for the paired chat (optional)'**
+  String get chatProbeMessage;
+
+  /// No description provided for @chatProbeSendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get chatProbeSendMessage;
+
+  /// No description provided for @chatProbeMessageRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat read your message. Waiting for its reply.'**
+  String get chatProbeMessageRead;
+
+  /// No description provided for @chatProbeInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep these settings open. Add this server to your desktop client, open open_keel_probe in a regular chat and connect the view before sending the test.'**
+  String get chatProbeInstructions;
+
+  /// No description provided for @chatProbePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the chat to collect the test'**
+  String get chatProbePending;
+
+  /// No description provided for @chatProbePicked.
+  ///
+  /// In en, this message translates to:
+  /// **'The component collected the test. Waiting for the model.'**
+  String get chatProbePicked;
+
+  /// No description provided for @chatProbeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The client read the two numbers. Waiting for its answer.'**
+  String get chatProbeRead;
+
+  /// No description provided for @chatProbeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Keel received the correct sum for this turn.'**
+  String get chatProbeCompleted;
+
+  /// No description provided for @chatProbeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The test is no longer active.'**
+  String get chatProbeExpired;
+
   /// No description provided for @settingGptMcp.
   ///
   /// In en, this message translates to:
@@ -5852,6 +5972,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{model} · {effort}'**
   String chatModelEffort(String model, String effort);
+
+  /// No description provided for @keelAiDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Keel AI defaults'**
+  String get keelAiDefaults;
+
+  /// No description provided for @keelAiDefaultsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for new Keel AI conversations.'**
+  String get keelAiDefaultsDescription;
+
+  /// No description provided for @keelAiDefaultsNoProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'No installed provider or configured API key was found.'**
+  String get keelAiDefaultsNoProviders;
+
+  /// No description provided for @keelAiDefaultsNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'This provider did not list any models.'**
+  String get keelAiDefaultsNoModels;
+
+  /// No description provided for @keelAiDefaultsAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get keelAiDefaultsAutomatic;
 
   /// chatModelAndEffortTooltip
   ///

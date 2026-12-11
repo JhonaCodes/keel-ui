@@ -26,9 +26,12 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
+import 'package:keel_ui/src/modules/automode/viewmodel/automode_viewmodel.dart';
 import 'dart:io';
 
 import 'package:keel_core/engine/core_engine.dart';
+import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_core/modules/agent_profiles/service/agent_profiles_store.dart';
 import 'package:keel_core/integrations/approval_tasks/approval_tasks.dart';
 import 'package:keel_core/integrations/approvals/approvals.dart';
@@ -53,6 +56,7 @@ import 'package:keel_ui/src/integrations/keel_api/keel_api.dart'
 
 part 'src/desktop_keel_ai.dart';
 part 'src/desktop_node_admin.dart';
+part 'src/desktop_automode_tasks.dart';
 part 'src/desktop_node_identity.dart';
 part 'src/desktop_node_runtime.dart';
 part 'src/desktop_node_snapshot.dart';

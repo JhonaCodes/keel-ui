@@ -201,6 +201,34 @@ void main() {
     );
   });
 
+  testWidgets('la sesión puede indicar la ruta de otro proyecto', (
+    tester,
+  ) async {
+    final other = Project(
+      id: 'otro',
+      name: 'Inventario',
+      purpose: '',
+      workingDirectory: knowledgeRoot.path,
+      createdAt: now,
+    );
+    ProjectsService.instance.notifier.updateState(
+      ProjectsState(projects: [project, other], selectedProjectId: project.id),
+    );
+    await pumpChat(tester);
+    final field = find.byType(TextField).last;
+    await tester.runAsync(() async {
+      await tester.enterText(field, '/inventario');
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    await tester.tap(find.text('Inventario'));
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(field).controller!.text,
+      '${knowledgeRoot.path} ',
+    );
+  });
+
   testWidgets('/, \$ y # muestran catálogos y crean enlaces tipados', (
     tester,
   ) async {

@@ -15,7 +15,6 @@ import 'package:keel_ui/src/modules/assistant/service/assistant_window_bridge.da
 import 'package:keel_ui/src/modules/dock/model/dock_signals.dart';
 import 'package:keel_ui/src/modules/dock/model/dock_state.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
-import 'package:keel_ui/src/modules/workspace/model/workspace_lens.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 
 /// La columna derecha de la ventana: qué muestra, cuánto mide y qué
@@ -42,24 +41,6 @@ class DockViewModel extends ViewModel<DockState> {
       WorkspaceService.instance.notifier.data.isProjectScoped
       ? _projects.data.selectedProject
       : null;
-
-  /// Lo que Keel AI «está viendo», para el chip del compositor y la línea
-  /// de contexto del mensaje. Null cuando no hay nada abierto.
-  String? get contextLabel {
-    final project = openProject;
-    if (project != null) {
-      final session = project.activeSession;
-      return switch (WorkspaceService.instance.notifier.data.lens) {
-        WorkspaceLens.projectState => '#${project.name} › Status',
-        WorkspaceLens.boards ||
-        WorkspaceLens.board => '#${project.name} › Boards',
-        _ when session != null => '#${project.name} › ${session.shortTitle}',
-        _ => '#${project.name}',
-      };
-    }
-    final chat = _agents.data.selectedAgent;
-    return chat == null ? null : '@${chat.name}';
-  }
 
   /// La insignia de «Flow» en la barra.
   FlowSignal get flowSignal => switch (flowContent) {
@@ -201,8 +182,6 @@ class DockViewModel extends ViewModel<DockState> {
         seenKeelAiReplies: panel == DockPanel.keelAi
             ? keelAiAgent?.assistantReplies ?? 0
             : data.seenKeelAiReplies,
-        // Volver a mirar Keel AI vuelve a poner el contexto que se quitó.
-        withContext: panel == DockPanel.keelAi ? true : data.withContext,
       ),
     );
     if (panel == DockPanel.keelAi) _warmKeelAi();
@@ -259,10 +238,6 @@ class DockViewModel extends ViewModel<DockState> {
     final next = _agents.resolveKeelAiSession();
     if (next == null) return;
     selectKeelAiConversation(next);
-  }
-
-  void setWithContext(bool value) {
-    updateState(data.copyWith(withContext: value));
   }
 
   /// Saca Keel AI a su ventana aparte y cierra la columna.

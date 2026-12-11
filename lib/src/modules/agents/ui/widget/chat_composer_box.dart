@@ -176,29 +176,36 @@ class _ChatComposerBoxState extends State<ChatComposerBox> {
             spacing: 4,
             children: [
               Expanded(
-                child: ClipRect(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      spacing: 4,
-                      children: [
-                        if (widget.onAttach case final onAttach?)
-                          ChatComposerChip(
-                            icon: Icons.attach_file,
-                            tooltip: AppLocalizations.of(context).chatAttach,
-                            onPressed: onAttach,
-                          ),
-                        for (final trigger in widget.triggers)
-                          _TriggerChip(
-                            trigger: trigger,
-                            onPressed: widget.enabled
-                                ? () => _insertTrigger(trigger)
-                                : null,
-                          ),
-                        ...widget.tools,
-                      ],
-                    ),
-                  ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return ComposerToolbarDensity(
+                      iconsOnly: constraints.maxWidth < 460,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          spacing: 4,
+                          children: [
+                            if (widget.onAttach case final onAttach?)
+                              ChatComposerChip(
+                                icon: Icons.attach_file,
+                                tooltip: AppLocalizations.of(
+                                  context,
+                                ).chatAttach,
+                                onPressed: onAttach,
+                              ),
+                            for (final trigger in widget.triggers)
+                              _TriggerChip(
+                                trigger: trigger,
+                                onPressed: widget.enabled
+                                    ? () => _insertTrigger(trigger)
+                                    : null,
+                              ),
+                            ...widget.tools,
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
               ...widget.trailing,
@@ -226,8 +233,35 @@ class _TriggerChip extends StatelessWidget {
       ChatComposerTrigger.skill => t.chatTriggerSkill,
     };
 
-    return ChatComposerChip(label: label, outlined: true, onPressed: onPressed);
+    return ChatComposerChip(
+      label: ComposerToolbarDensity.iconsOnlyOf(context)
+          ? trigger.symbol
+          : label,
+      tooltip: label,
+      outlined: true,
+      onPressed: onPressed,
+    );
   }
+}
+
+class ComposerToolbarDensity extends InheritedWidget {
+  const ComposerToolbarDensity({
+    super.key,
+    required this.iconsOnly,
+    required super.child,
+  });
+
+  final bool iconsOnly;
+
+  static bool iconsOnlyOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<ComposerToolbarDensity>()
+          ?.iconsOnly ??
+      false;
+
+  @override
+  bool updateShouldNotify(ComposerToolbarDensity oldWidget) =>
+      iconsOnly != oldWidget.iconsOnly;
 }
 
 /// Una ficha de la fila de la píldora: 30 de alto, redonda, tinta suave que
@@ -285,9 +319,8 @@ class _ChatComposerChipState extends State<ChatComposerChip> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 100),
           height: 30,
-          constraints: const BoxConstraints(minWidth: 30),
+          constraints: const BoxConstraints(minWidth: 30, maxWidth: 160),
           padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 9),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: hot ? AppColors.raise : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.control),
@@ -297,11 +330,20 @@ class _ChatComposerChipState extends State<ChatComposerChip> {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             spacing: 6,
             children: [
               if (icon != null) Icon(icon, size: 15, color: color),
               if (label != null)
-                Text(label, style: TextStyle(fontSize: 12, color: color)),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: color),
+                  ),
+                ),
               ?trailing,
             ],
           ),

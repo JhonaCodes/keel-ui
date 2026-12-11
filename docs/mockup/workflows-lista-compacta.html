@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listas compactas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0F0F0F; --bg: #181818; --panel: #1F1F1F; --raise: #262626;
+    --rule: #303030; --edge: #3A3A3A; --ink: #ECECEC; --soft: #9A9A9A;
+    --faint: #787878; --brass: #D9A93C; --brass-deep: #6B5420;
+    --added: #4E9E6A; --removed: #B85C5C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--void); color: var(--ink);
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  }
+  .stage { display: flex; gap: 28px; padding: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .caption { width: 100%; color: var(--soft); font-size: 12px; margin: 0 0 -12px; }
+  .caption b { color: var(--ink); font-weight: 600; }
+  .screen {
+    width: 600px; background: var(--bg); border: 1px solid var(--rule);
+    border-radius: 12px; overflow: hidden;
+  }
+  .label { color: var(--soft); font-size: 11.5px; margin: 0 0 8px 2px; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; flex: 1; }
+  .ib { width: 28px; height: 28px; display: grid; place-items: center; color: var(--soft); border-radius: 6px; }
+  .ib:hover { background: var(--raise); color: var(--ink); }
+  .ib svg { width: 16px; height: 16px; }
+
+  .tools { padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+  .search {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; color: var(--faint);
+  }
+  .search svg { width: 14px; height: 14px; }
+  .search span.typed { color: var(--ink); }
+  .chips { display: flex; gap: 6px; align-items: center; }
+  .chip { padding: 3px 10px; border: 1px solid var(--rule); border-radius: 999px; color: var(--soft); font-size: 12px; }
+  .chip.on { border-color: var(--brass); color: var(--ink); background: var(--raise); }
+  .count { margin-left: auto; color: var(--faint); font-size: 11.5px; }
+
+  .list { padding: 4px 8px 12px; }
+  .row { border-radius: 8px; }
+  .row + .row { margin-top: 2px; }
+  .head {
+    display: flex; align-items: center; gap: 10px; padding: 9px 8px 9px 6px;
+    border-radius: 8px; cursor: pointer;
+  }
+  .head:hover { background: var(--panel); }
+  .chev { width: 16px; color: var(--faint); flex: none; text-align: center; transition: transform .15s; }
+  .row.open .chev { transform: rotate(90deg); color: var(--brass); }
+  .main { flex: 1; min-width: 0; }
+  .name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { color: var(--soft); font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta .e2e { color: var(--brass); }
+  .acts { display: flex; gap: 2px; flex: none; opacity: .55; }
+  .head:hover .acts, .row.open .acts { opacity: 1; }
+  .acts .ib { width: 26px; height: 26px; }
+  .acts .ib.danger:hover { color: var(--removed); }
+  .lock { color: var(--brass); }
+
+  .row.open { background: var(--panel); border: 1px solid var(--rule); }
+  .body { padding: 2px 14px 14px 32px; display: none; }
+  .row.open .body { display: block; }
+  .desc { color: var(--ink); line-height: 1.6; max-width: 62ch; margin: 0 0 12px; font-size: 12.5px; }
+  .grid { display: grid; grid-template-columns: 112px 1fr; gap: 8px 12px; font-size: 12px; }
+  .grid dt { color: var(--soft); }
+  .grid dd { margin: 0; }
+  .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .steps li { display: flex; gap: 8px; }
+  .steps .n { color: var(--brass); width: 14px; }
+  .steps .role { color: var(--soft); }
+  .skills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .skills span { padding: 1px 8px; border: 1px solid var(--rule); border-radius: 999px; font-size: 11px; color: var(--soft); }
+  .more { color: var(--brass); font-size: 11.5px; }
+
+  .empty { padding: 36px 24px; text-align: center; color: var(--soft); }
+  .empty b { color: var(--ink); display: block; margin-bottom: 6px; font-size: 14px; }
+
+  .notes { width: 100%; max-width: 1256px; color: var(--soft); font-size: 12px; line-height: 1.7; }
+  .notes h2 { color: var(--ink); font-size: 13px; margin: 0 0 6px; }
+  .notes ul { margin: 0; padding-left: 18px; }
+  .notes li b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <p class="caption"><b>Propuesta</b> · lista de workflows compacta: una línea por workflow, se expande para ver el detalle.</p>
+
+  <!-- ===== Estado 1: lista cerrada ===== -->
+  <div>
+    <p class="label">1 · Lista: solo el nombre, una línea de datos y las acciones al frente</p>
+    <div class="screen">
+      <header>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <h1>Workflows registrados</h1>
+        <div class="ib" title="Importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div>
+        <div class="ib" title="Nuevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </header>
+      <div class="tools">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Buscar por nombre, skill o descripción</div>
+        <div class="chips">
+          <span class="chip on">Todos</span><span class="chip">Con e2e</span><span class="chip">Bloqueados</span><span class="chip">Archivados</span>
+          <span class="count">8 workflows</span>
+        </div>
+      </div>
+      <div class="list" id="list1"></div>
+    </div>
+  </div>
+
+  <!-- ===== Estado 2: uno abierto ===== -->
+  <div>
+    <p class="label">2 · Uno abierto: descripción entera, pasos, skills y compuertas</p>
+    <div class="screen">
+      <header>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <h1>Workflows registrados</h1>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </header>
+      <div class="tools">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Buscar por nombre, skill o descripción</div>
+        <div class="chips">
+          <span class="chip on">Todos</span><span class="chip">Con e2e</span><span class="chip">Bloqueados</span><span class="chip">Archivados</span>
+          <span class="count">8 workflows</span>
+        </div>
+      </div>
+      <div class="list" id="list2"></div>
+    </div>
+  </div>
+
+  <!-- ===== Estado 3: filtro e2e + búsqueda sin resultados ===== -->
+  <div>
+    <p class="label">3 · Filtro «Con e2e» (lo que toca decidir para el e2e)</p>
+    <div class="screen">
+      <header>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <h1>Workflows registrados</h1>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </header>
+      <div class="tools">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Buscar por nombre, skill o descripción</div>
+        <div class="chips">
+          <span class="chip">Todos</span><span class="chip on">Con e2e</span><span class="chip">Bloqueados</span><span class="chip">Archivados</span>
+          <span class="count">3 de 8</span>
+        </div>
+      </div>
+      <div class="list" id="list3"></div>
+    </div>
+    <p class="label" style="margin-top:18px">4 · Búsqueda sin resultados</p>
+    <div class="screen">
+      <div class="tools">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="typed">kotlin</span></div>
+      </div>
+      <div class="empty"><b>Ningún workflow con «kotlin»</b>Busca en el nombre, la descripción y las skills. Borra la búsqueda o crea uno con +.</div>
+    </div>
+  </div>
+
+  <p class="caption" style="margin-top:18px"><b>Mismo patrón para Agentes</b> · una línea por agente; abierto muestra skills y reglas separadas.</p>
+
+  <div>
+    <p class="label">5 · Agentes: nombre, rol, modelo · esfuerzo y cuántas skills/reglas</p>
+    <div class="screen">
+      <header>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <h1>Agentes registrados</h1>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </header>
+      <div class="tools">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Buscar por nombre, rol, skill o regla</div>
+        <div class="chips">
+          <span class="chip on">Todos</span><span class="chip">e2e</span><span class="chip">Bloqueados</span><span class="chip">Archivados</span>
+          <span class="count">7 agentes</span>
+        </div>
+      </div>
+      <div class="list" id="agents1"></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="label">6 · Agente abierto: skills y reglas en dos grupos</p>
+    <div class="screen">
+      <header>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <h1>Agentes registrados</h1>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div>
+        <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </header>
+      <div class="tools">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Buscar por nombre, rol, skill o regla</div>
+        <div class="chips">
+          <span class="chip on">Todos</span><span class="chip">e2e</span><span class="chip">Bloqueados</span><span class="chip">Archivados</span>
+          <span class="count">7 agentes</span>
+        </div>
+      </div>
+      <div class="list" id="agents2"></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h2>Qué cambia</h2>
+    <ul>
+      <li><b>Cerrado por defecto:</b> cada workflow ocupa una línea de ~48 px (hoy, uno solo ocupa toda la pantalla). Se ven 12–14 de una vez.</li>
+      <li><b>La línea de datos</b> resume lo que hoy obliga a leer el bloque entero: alcance, responsable, cuántos pasos, cuántas skills y si tiene e2e.</li>
+      <li><b>Acciones siempre al frente</b> (bloquear, editar, archivar, eliminar), atenuadas hasta que pasas el mouse por la fila.</li>
+      <li><b>Abierto:</b> descripción completa, los pasos en orden con su rol, las skills como fichas chicas y las compuertas de calidad. Uno abierto a la vez; ↑↓ para moverse, → / ← para abrir y cerrar.</li>
+      <li><b>Buscar y filtrar:</b> por nombre, descripción o skill; filtros Todos · Con e2e · Bloqueados · Archivados.</li>
+      <li><b>Agentes, igual:</b> la línea dice rol · modelo · esfuerzo · cuántas skills y reglas. Abierto, las skills y las reglas van en dos grupos separados (hoy se mezclan en una sola columna de fichas grandes, una por renglón).</li>
+      <li><b>Para decidir con el e2e:</b> la marca «e2e» y su filtro salen de si el workflow tiene una compuerta o paso de pruebas e2e. Hay que definir qué cuenta como «tiene e2e» (¿una compuerta de calidad e2e, un paso con rol verificador, la skill mcpe2e-usage?).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const workflows = [
+  { name: 'rutafacil-mvp-panel', locked: true, scope: 'General', owner: 'implementador', e2e: false,
+    desc: 'Dejar el panel de administración de RutaFácil (apps/panel) como MVP de demo para un cliente, con plazo corto. Primero tiene que funcionar contra la API real; la fidelidad visual se mide con REA contra los PNG del diseñador, con hasta 4 % de diferencia. Aplica también para rehacer el panel según nuestros patrones de Flutter (navegación, reactive_notifier, cálculos en los ViewModels). No sirve para la app del conductor ni para trabajos con tests exhaustivos.',
+    steps: [['Analizar el panel y la API', 'investigador'], ['Implementar contra la API real', 'implementador'], ['Fidelidad visual con REA (≤ 4 %)', 'verificador'], ['Auditoría de código', 'auditor']],
+    skills: ['flutter-architecture','flutter-coding-rules','flutter-reactive-notifier','flutter-ui-adaptive','flutter-ux-ui','dart-result-controller','flutter-local-db','mockup-review-protocol','subagent-patterns','errors-are-part-of-the-work'],
+    gates: 'REA ≤ 4 % contra los PNG · flutter analyze limpio' },
+  { name: 'aulamas-parent-ui-paridad', locked: true, scope: 'General', owner: 'implementador', e2e: true,
+    desc: 'Rediseño de UI/UX de la app de la familia de AulaMás (parent-app) contra los mockups PNG «Familias v2»: un flujo por sesión, con paridad visual 1:1 dentro de las tolerancias.',
+    steps: [['Leer el mockup del flujo', 'investigador'], ['Implementar el flujo', 'implementador'], ['Paridad en dispositivo (mcpe2e)', 'verificador']],
+    skills: ['flutter-coding-rules','flutter-ui-adaptive','mcpe2e-usage','mockup-review-protocol'], gates: 'Paridad 1:1 · e2e en dispositivo' },
+  { name: 'ticket-linear-a-pr', locked: false, scope: 'General', owner: 'planner', e2e: true,
+    desc: 'Toma un ticket de Linear y lo lleva hasta el PR en draft con la rama nombrada con el código del ticket.',
+    steps: [['Plan', 'planner'], ['Implementar', 'implementador'], ['Verificar en dispositivo', 'verificador'], ['Auditar', 'auditor']],
+    skills: ['tdd-ticket-flujo','mcpe2e-usage','code-review'], gates: 'Tests verdes · e2e · auditoría GO' },
+  { name: 'keel-formato-de-tareas', locked: true, scope: 'General', owner: 'task-formatter', e2e: false,
+    desc: 'Arma o repara la carpeta TASKS/ del proyecto hasta que el chequeo del formato cierre.', steps: [['Construir el formato', 'planner'], ['Chequear el formato', 'verificador']],
+    skills: ['keel-task-format'], gates: 'check_roadmap_format cierra' },
+  { name: 'con-app-bugfix', locked: false, scope: '#con-app', owner: 'implementador', e2e: true,
+    desc: 'Corrige un bug de con-app con reproducción en dispositivo antes y después.', steps: [['Reproducir', 'verificador'], ['Corregir', 'implementador'], ['Verificar en dispositivo', 'verificador']],
+    skills: ['react-native-coding-rules','mcpe2e-usage'], gates: 'Reproducción antes/después' },
+  { name: 'portplay-pantalla', locked: false, scope: 'General', owner: 'diseñador', e2e: false,
+    desc: 'Diseña una pantalla de PortPlay con el flujo de diseño del dueño.', steps: [['Brief', 'diseñador'], ['Diseño', 'diseñador'], ['Auditoría UX', 'auditor']],
+    skills: ['flujo-diseno-pantallas','impeccable'], gates: 'Cero hallazgos altos' },
+  { name: 'rust-api-feature', locked: false, scope: 'General', owner: 'implementador', e2e: false,
+    desc: 'Una funcionalidad nueva en una API Rust con el estándar de turnosqr_api.', steps: [['Plan', 'planner'], ['Implementar', 'implementador'], ['Auditar', 'auditor']],
+    skills: ['rust-api-standard','rust-coding-rules'], gates: 'Build Docker · tests' },
+  { name: 'nativoo-video', locked: false, scope: '#nativoo', owner: 'implementador', e2e: false,
+    desc: 'Arma un video animado 2D de Nativoo.', steps: [['Guion', 'planner'], ['Render', 'implementador']],
+    skills: ['remotion-best-practices'], gates: 'Render con GPU' },
+];
+
+const icon = {
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+};
+
+function row(w, open) {
+  const meta = `${w.scope} · ${w.owner} · ${w.steps.length} pasos · ${w.skills.length} skills${w.e2e ? ' · <span class="e2e">e2e</span>' : ''}`;
+  const skills = w.skills.slice(0, 8).map(s => `<span>${s}</span>`).join('') + (w.skills.length > 8 ? `<span class="more">+${w.skills.length - 8}</span>` : '');
+  return `<div class="row${open ? ' open' : ''}">
+    <div class="head">
+      <span class="chev">›</span>
+      <div class="main"><div class="name">${w.name}</div><div class="meta">${meta}</div></div>
+      <div class="acts">
+        <div class="ib${w.locked ? ' lock' : ''}" title="${w.locked ? 'Bloqueado' : 'Bloquear'}">${icon.lock}</div>
+        <div class="ib" title="Editar">${icon.edit}</div>
+        <div class="ib" title="Archivar">${icon.archive}</div>
+        <div class="ib danger" title="Eliminar">${icon.trash}</div>
+      </div>
+    </div>
+    <div class="body">
+      <p class="desc">${w.desc}</p>
+      <dl class="grid">
+        <dt>Responsable</dt><dd>${w.owner}</dd>
+        <dt>Pasos</dt><dd><ol class="steps">${w.steps.map((s, i) => `<li><span class="n">${i + 1}</span><span>${s[0]}</span><span class="role">· ${s[1]}</span></li>`).join('')}</ol></dd>
+        <dt>Skills</dt><dd><div class="skills">${skills}</div></dd>
+        <dt>Compuertas</dt><dd>${w.gates}</dd>
+      </dl>
+    </div>
+  </div>`;
+}
+
+const agents = [
+  { name: 'aulamas-flu-dev', role: 'implementador', model: 'Opus 5.5', effort: 'Alto', e2e: false, locked: false,
+    skills: ['flutter-coding-rules','flutter-architecture','flutter-reactive-notifier','flutter-ui-adaptive','flutter-ux-ui','flutter-custom-painter','mockup-review-protocol','engineering-principles','definition-of-done','stack-experts'],
+    rules: ['flutter-standards','tdd-light','confirm-commit-and-pr'] },
+  { name: 'e2e-analista', role: 'analista-e2e', model: 'Opus 5.5', effort: 'Normal', e2e: true, locked: false,
+    skills: ['keel-e2e-requerimientos-a-escenarios','linear-mcp-usage'], rules: [] },
+  { name: 'keel-rn-exp', role: 'experto en estado y ciclo de vida', model: 'Opus 5.5', effort: 'Alto', e2e: false, locked: true,
+    skills: ['flutter-reactive-notifier','flutter-ui-adaptive','flutter-architecture','flutter-coding-rules'], rules: ['keel-ui-context','flutter-standards'] },
+  { name: 'nui-test-e2e', role: 'e2e-en-dispositivo', model: 'Opus 5.5', effort: 'Alto', e2e: true, locked: false,
+    skills: ['mcpe2e-usage','flutter-coding-rules'], rules: ['flutter-standards'] },
+  { name: 'planner', role: 'planificador', model: 'Opus 5.5', effort: 'Alto', e2e: false, locked: true,
+    skills: ['planning-and-execution','keel-task-format'], rules: [] },
+  { name: 'auditor', role: 'auditor', model: 'Opus 5.5', effort: 'Alto', e2e: false, locked: true,
+    skills: ['audit-gate','code-review','definition-of-done'], rules: ['confirm-commit-and-pr'] },
+  { name: 'verifier', role: 'verificador', model: 'Sonnet 5.5', effort: 'Normal', e2e: true, locked: false,
+    skills: ['mcpe2e-usage','definition-of-done'], rules: [] },
+];
+
+function agentRow(a, open) {
+  const meta = `${a.role} · ${a.model} · ${a.effort} · ${a.skills.length} skills · ${a.rules.length} reglas${a.e2e ? ' · <span class="e2e">e2e</span>' : ''}`;
+  const chips = list => list.length ? list.map(s => `<span>${s}</span>`).join('') : '<span style="border:0;padding:0">ninguna</span>';
+  return `<div class="row${open ? ' open' : ''}">
+    <div class="head">
+      <span class="chev">›</span>
+      <div class="main"><div class="name">${a.name}</div><div class="meta">${meta}</div></div>
+      <div class="acts">
+        <div class="ib${a.locked ? ' lock' : ''}">${icon.lock}</div>
+        <div class="ib">${icon.edit}</div>
+        <div class="ib">${icon.archive}</div>
+        <div class="ib danger">${icon.trash}</div>
+      </div>
+    </div>
+    <div class="body">
+      <dl class="grid">
+        <dt>Rol</dt><dd>${a.role}</dd>
+        <dt>Modelo</dt><dd>${a.model} · esfuerzo ${a.effort}</dd>
+        <dt>Skills</dt><dd><div class="skills">${chips(a.skills)}</div></dd>
+        <dt>Reglas</dt><dd><div class="skills">${chips(a.rules)}</div></dd>
+      </dl>
+    </div>
+  </div>`;
+}
+
+function wire(list) {
+  list.querySelectorAll('.head').forEach(h => h.addEventListener('click', () => {
+    const r = h.parentElement, was = r.classList.contains('open');
+    list.querySelectorAll('.row').forEach(x => x.classList.remove('open'));
+    if (!was) r.classList.add('open');
+  }));
+}
+
+const l1 = document.getElementById('list1'), l2 = document.getElementById('list2'), l3 = document.getElementById('list3');
+l1.innerHTML = workflows.map(w => row(w, false)).join('');
+l2.innerHTML = workflows.slice(0, 5).map((w, i) => row(w, i === 0)).join('');
+l3.innerHTML = workflows.filter(w => w.e2e).map((w, i) => row(w, i === 0)).join('');
+const a1 = document.getElementById('agents1'), a2 = document.getElementById('agents2');
+a1.innerHTML = agents.map(a => agentRow(a, false)).join('');
+a2.innerHTML = agents.map((a, i) => agentRow(a, i === 0)).join('');
+[l1, l2, l3, a1, a2].forEach(wire);
+</script>
+</body>
+</html>

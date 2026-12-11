@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:keel_ui/src/integrations/keel_node/keel_node.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
@@ -52,6 +55,9 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     ...?widget.initial?.knowledgeBaseNames,
   ];
   late bool _maintained = widget.initial?.maintained ?? true;
+  bool _shared = true;
+  bool _saving = false;
+  String? _createdId;
   String? _nameError;
   String? _formError;
 
@@ -112,7 +118,8 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_saving) return;
     final name = _nameController.text.trim();
     final nameError = validateProjectName(name);
     if (nameError != null) {
@@ -129,7 +136,9 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     final viewmodel = ProjectsService.instance.notifier;
     final initial = widget.initial;
     final workflowIds = _workflowNamesToIds(_workflowNames);
-    final error = initial == null
+    final error = _createdId != null
+        ? null
+        : initial == null
         ? viewmodel.createProject(
             name: name,
             purpose: _purposeController.text,
@@ -158,7 +167,28 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
       setState(() => _formError = error);
       return;
     }
-    Navigator.of(context).pop();
+    if (initial == null) {
+      _createdId ??= viewmodel.data.projects
+          .firstWhere((p) => p.name == name)
+          .id;
+      setState(() => _saving = true);
+      try {
+        await recordNewDesktopProjectAccess(
+          _createdId!,
+          shared: _shared,
+          origin: DesktopNodeIdentity.idFor(Platform.localHostname),
+        );
+      } catch (error) {
+        if (mounted) {
+          setState(() {
+            _formError = 'No se pudo guardar el alcance del proyecto: $error';
+            _saving = false;
+          });
+        }
+        return;
+      }
+    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -177,7 +207,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: FilledButton(
-              onPressed: _submit,
+              onPressed: _saving ? null : _submit,
               child: Text(isEditing ? t.formSave : t.buttonRegister),
             ),
           ),
@@ -245,6 +275,22 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
+                if (!isEditing)
+                  SwitchListTile(
+                    value: _shared,
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Compartir este proyecto con mis nodos y mi app',
+                    ),
+                    subtitle: Text(
+                      _shared
+                          ? 'La app podrá crear reglas Automode para este proyecto. El alcance se fija al registrarlo.'
+                          : 'Solo en este equipo. El alcance se fija al registrarlo.',
+                    ),
+                    onChanged: _saving || _createdId != null
+                        ? null
+                        : (value) => setState(() => _shared = value),
+                  ),
                 SwitchListTile(
                   value: _maintained,
                   onChanged: (value) => setState(() => _maintained = value),

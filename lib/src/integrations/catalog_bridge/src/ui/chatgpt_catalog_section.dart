@@ -41,10 +41,134 @@ class ChatGptCatalogSection extends StatelessWidget {
                     json: bridge.command.toPrettyJson(),
                   ),
                 ),
+              if (bridge.isInstallable)
+                SettingsCardBody(
+                  child: _ChatTurnProbePanel(
+                    executable: bridge.command.executable,
+                  ),
+                ),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ChatTurnProbePanel extends StatefulWidget {
+  const _ChatTurnProbePanel({required this.executable});
+  final String executable;
+
+  @override
+  State<_ChatTurnProbePanel> createState() => _ChatTurnProbePanelState();
+}
+
+class _ChatTurnProbePanelState extends State<_ChatTurnProbePanel> {
+  ChatGptTurnProbe? _probe;
+  final _draft = TextEditingController();
+  String? _turn;
+  String _phase = 'idle';
+  String? _error;
+  bool _busy = false;
+  StreamSubscription<String>? _events;
+
+  Future<void> _advance() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final probe = _probe;
+      if (probe == null) {
+        final created = await ChatGptTurnProbe.create();
+        if (!mounted) {
+          await created.dispose();
+          return;
+        }
+        _probe = created;
+        _events = created.changes.listen((phase) {
+          if (mounted) setState(() => _phase = phase);
+        });
+      } else {
+        _turn = probe.send(message: _draft.text);
+      }
+    } catch (error) {
+      _error = error.toString();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    _events?.cancel();
+    final probe = _probe;
+    if (probe != null) unawaited(probe.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final probe = _probe;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (probe != null)
+          TextField(
+            controller: _draft,
+            minLines: 1,
+            maxLines: 4,
+            maxLength: 16000,
+            decoration: InputDecoration(labelText: t.chatProbeMessage),
+            onChanged: (_) => setState(() {}),
+          ),
+        TextButton(
+          onPressed: _busy || probe?.awaitingReply == true ? null : _advance,
+          child: Text(switch ((probe, _draft.text.trim().isEmpty)) {
+            (null, _) => t.chatProbePair,
+            (_, true) => t.chatProbeSend,
+            _ => t.chatProbeSendMessage,
+          }),
+        ),
+        if (probe != null) ...[
+          Text(t.chatProbeInstructions),
+          _CatalogConfigBlock(
+            json: const JsonEncoder.withIndent('  ').convert({
+              'mcpServers': {
+                'keel-chat-probe': {
+                  'command': widget.executable,
+                  'args': [
+                    '--endpoint',
+                    CatalogEndpointFile.pathIn(probe.directory.path),
+                  ],
+                },
+              },
+            }),
+          ),
+          if (_turn != null)
+            if (probe.dispatchError case final error?)
+              SelectableText(error)
+            else if (probe.reply case final reply?)
+              SelectableText(reply)
+            else
+              Text(switch (_phase) {
+                'completed' => t.chatProbeCompleted,
+                'picked' => t.chatProbePicked,
+                'read' =>
+                  probe.isMessage ? t.chatProbeMessageRead : t.chatProbeRead,
+                'expired' => t.chatProbeExpired,
+                _ => t.chatProbePending,
+              }),
+        ],
+        if (_error case final message?) SelectableText(message),
+      ],
     );
   }
 }

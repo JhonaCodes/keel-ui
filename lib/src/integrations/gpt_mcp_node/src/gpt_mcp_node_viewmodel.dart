@@ -18,7 +18,7 @@ class GptMcpNodeViewModel extends ViewModel<GptMcpNodeState>
 
   /// The chat's own folder on this PC, where it creates its projects, and
   /// the Keel project registered on it. Other folders it asks for.
-  static const _workspaceDir = '/Volumes/Data/GPT-Workspace';
+  static const workspaceDir = '/Volumes/Data/GPT-Workspace';
   static const _workspaceProject = 'gpt-workspace';
 
   Timer? _ticker;
@@ -44,8 +44,8 @@ class GptMcpNodeViewModel extends ViewModel<GptMcpNodeState>
           apiOrigin: KeelAccountState.defaultOrigin,
           relayToken: () => SecretsStore.instance.resolveValue(tokenSecret),
           panelPort: _panelPort,
-          workspaceDir: Directory(_workspaceDir).existsSync()
-              ? _workspaceDir
+          workspaceDir: Directory(workspaceDir).existsSync()
+              ? workspaceDir
               : null,
           workspaceProject: _workspaceProject,
         ),

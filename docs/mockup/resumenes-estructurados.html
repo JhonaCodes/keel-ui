@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resúmenes estructurados</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --void:#0F0F0F; --bg:#181818; --panel:#1F1F1F; --raise:#262626; --rule:#303030; --edge:#3A3A3A;
+    --ink:#ECECEC; --soft:#9A9A9A; --faint:#787878; --brass:#D9A93C; --added:#4E9E6A; --removed:#B85C5C; --err:#E9B4B4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--void); color:var(--ink); font-family:'JetBrains Mono',monospace; font-size:13px; }
+  .stage { display:flex; flex-wrap:wrap; gap:28px; padding:28px; align-items:flex-start; }
+  .label { color:var(--soft); font-size:11.5px; margin:0 0 8px 2px; }
+  .msg { background:var(--bg); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; display:flex; flex-direction:column; gap:12px; }
+  .prose { color:#d6d6d6; line-height:1.65; font-size:12.5px; margin:0; }
+  .prose code { background:var(--raise); color:var(--brass); padding:0 4px; border-radius:4px; font-size:11.5px; }
+  .card { border:1px solid var(--rule); border-radius:10px; background:var(--panel); overflow:hidden; }
+  .ch { display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--rule); font-size:12px; }
+  .ch b { font-weight:600; } .ch .r { margin-left:auto; color:var(--faint); font-size:11px; }
+  .ok { color:var(--added); } .bad { color:var(--err); } .pend { color:var(--brass); } .soft { color:var(--soft); }
+
+  /* tabla que se ajusta */
+  table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; }
+  th { text-align:left; font-weight:600; color:var(--soft); font-size:11px; padding:7px 12px; border-bottom:1px solid var(--rule); background:#1b1b1b; }
+  td { padding:8px 12px; border-top:1px solid #262626; line-height:1.5; vertical-align:top; word-wrap:break-word; }
+  td .q { color:var(--soft); }
+
+  /* filas como tarjetas */
+  .rows { display:flex; flex-direction:column; }
+  .rowc { padding:10px 12px; display:grid; grid-template-columns:22px 1fr; gap:4px 8px; }
+  .rowc + .rowc { border-top:1px solid #262626; }
+  .rowc .t { font-weight:600; font-size:12.5px; } .rowc .f { grid-column:2; font-size:12px; line-height:1.5; }
+  .rowc .f span { color:var(--soft); font-size:11px; display:inline-block; min-width:80px; }
+  .tests { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
+  .tests i { font-style:normal; font-size:11px; border:1px solid #5a2f2f; color:var(--err); border-radius:999px; padding:0 7px; }
+
+  /* evidencia */
+  .ev { display:flex; flex-direction:column; }
+  .evr { display:grid; grid-template-columns:22px 150px 1fr auto; gap:10px; align-items:start; padding:8px 12px; font-size:12px; line-height:1.5; }
+  .evr + .evr { border-top:1px solid #262626; }
+  .evr .k { font-weight:600; }
+  .evr .cmd { background:var(--void); border:1px solid var(--rule); border-radius:6px; padding:1px 7px; color:var(--brass); font-size:11.5px; display:inline-block; margin-bottom:3px; }
+  .pill { font-size:10.5px; border-radius:999px; padding:1px 8px; border:1px solid var(--rule); white-space:nowrap; }
+  .pill.ok { border-color:#2f5a3d; } .pill.bad { border-color:#5a2f2f; } .pill.pend { border-color:#4a3a1a; }
+  .metric { display:flex; gap:14px; flex-wrap:wrap; margin-top:2px; }
+  .metric b { font-weight:600; }
+
+  .notes { width:420px; color:var(--soft); font-size:12px; line-height:1.7; }
+  .notes h2 { color:var(--ink); font-size:14px; margin:0 0 4px; } .notes b { color:var(--ink); font-weight:600; }
+  .notes ul { margin:0 0 12px; padding-left:18px; } .q2 { border-left:2px solid var(--brass); padding-left:10px; }
+  .before { opacity:.55; }
+  .before table { border:1px solid #ddd; } .before th, .before td { border:1px solid #ddd; white-space:nowrap; }
+
+  /* corrida de tests */
+  .call { display:flex; align-items:center; gap:8px; font-size:12px; }
+  .call .ic { width:18px; height:18px; border-radius:4px; display:grid; place-items:center; font-size:10px; background:#2a2a2a; color:var(--soft); }
+  .call .k { font-weight:600; } .call .a { color:var(--soft); } .call .r { margin-left:auto; font-size:11px; }
+  .run { margin:6px 0 0 26px; border:1px solid var(--rule); border-radius:10px; background:var(--panel); overflow:hidden; }
+  .run.live { border-color:#4a3a1a; }
+  .rh { display:flex; align-items:center; gap:10px; padding:10px 12px; font-size:12px; }
+  .rh .big { font-size:18px; font-weight:700; }
+  .rh .r { margin-left:auto; color:var(--faint); font-size:11px; }
+  .seg { display:flex; height:6px; margin:0 12px 10px; border-radius:3px; overflow:hidden; background:#262626; }
+  .seg i { display:block; height:100%; }
+  .counts { display:flex; gap:14px; padding:0 12px 10px; font-size:11.5px; color:var(--soft); }
+  .counts b { font-weight:700; }
+  .grp { border-top:1px solid #262626; }
+  .gh { display:flex; gap:8px; align-items:center; padding:7px 12px; font-size:11.5px; color:var(--soft); }
+  .gh b { color:var(--ink); font-weight:500; } .gh .r { margin-left:auto; }
+  .tr { display:grid; grid-template-columns:18px 1fr auto; gap:8px; padding:4px 12px 4px 22px; font-size:12px; align-items:center; }
+  .tr .ms { color:var(--faint); font-size:11px; }
+  .spin { width:11px; height:11px; border-radius:50%; border:1.6px solid #4a3a1a; border-top-color:var(--brass); display:inline-block; animation:sp 0.9s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .failbox { margin:2px 12px 8px 40px; border:1px solid #5a2f2f; background:rgba(184,92,92,.07); border-radius:8px; padding:8px 10px; font-size:11.5px; line-height:1.55; }
+  .failbox .loc { color:var(--brass); }
+  .failbox pre { margin:6px 0 0; font-family:inherit; color:#d9b3b3; white-space:pre-wrap; }
+  .more { padding:6px 12px 10px 40px; color:var(--brass); font-size:11.5px; }
+
+  .tbar { grid-column:1 / -1; height:1px; margin-top:3px; background:#262626; position:relative; overflow:hidden; }
+  .tbar i { position:absolute; inset:0; }
+  .tbar.ok i { background:rgba(78,158,106,.55); } .tbar.bad i { background:rgba(184,92,92,.7); }
+  .tbar.run i { width:35%; background:var(--brass); animation:ind 1.1s ease-in-out infinite; }
+  @keyframes ind { 0% { left:-35%; } 100% { left:100%; } }
+  .tr { grid-template-columns:18px 1fr auto !important; padding-bottom:5px !important; }
+  .copy { float:right; font-size:10.5px; border:1px solid var(--edge); border-radius:6px; padding:1px 7px; color:var(--soft); margin-left:8px; }
+  /* referencias */
+  .ref { background:var(--raise); color:var(--brass); padding:0 5px; border-radius:4px; font-size:11.5px; cursor:pointer; border-bottom:1px dashed rgba(217,169,60,.5); }
+  .ref.on { background:#3a2f14; }
+  .peek { border:1px solid #4a3a1a; border-radius:10px; background:var(--panel); overflow:hidden; margin:4px 0 2px; }
+  .ph { display:flex; align-items:center; gap:8px; padding:7px 12px; border-bottom:1px solid var(--rule); font-size:11.5px; }
+  .ph .p { color:var(--soft); } .ph .p b { color:var(--ink); font-weight:500; } .ph .r { margin-left:auto; display:flex; gap:6px; }
+  .ph .r span { border:1px solid var(--edge); border-radius:6px; padding:1px 8px; color:var(--soft); font-size:11px; }
+  .pc { display:grid; grid-template-columns:auto 1fr; font-size:11.5px; line-height:1.6; max-height:220px; overflow:auto; }
+  .pc .g { color:var(--faint); text-align:right; padding:0 10px; border-right:1px solid var(--rule); }
+  .pc .l { padding:0 12px; white-space:pre; color:#d6d6d6; }
+  .pc .hit { background:rgba(217,169,60,.12); } .pc .hit.g { color:var(--brass); }
+  .pc .fold { color:var(--faint); font-style:italic; background:#1b1b1b; }
+  .pf { padding:6px 12px; font-size:11px; color:var(--faint); border-top:1px solid var(--rule); }
+
+  .final { border:1px solid #2f5a3d; border-radius:14px; background:linear-gradient(180deg, rgba(78,158,106,.08), rgba(78,158,106,.01)); overflow:hidden; }
+  .fh { display:flex; align-items:center; gap:14px; padding:16px 18px; border-bottom:1px solid var(--rule); }
+  .fh .ttl { font-size:15px; font-weight:700; } .fh .sub { color:var(--soft); font-size:11.5px; margin-top:3px; }
+  .fh .pr { margin-left:auto; display:flex; gap:6px; flex:none; }
+  .fh .pr span { white-space:nowrap; }
+  .fh .ttl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fh > div:nth-child(2) { min-width:0; flex:1; }
+  .fh .sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .final.bad { border-color:#5a2f2f; background:linear-gradient(180deg, rgba(184,92,92,.09), rgba(184,92,92,.01)); }
+  .gauge.bad { background:conic-gradient(var(--removed) 0 34%, #2a2a2a 34% 100%); }
+  .gauge.bad::after { background:#211a1a; }
+  .block { border:1px solid #5a2f2f; border-radius:8px; background:rgba(184,92,92,.06); padding:9px 11px; font-size:12px; line-height:1.55; margin-bottom:6px; }
+  .block b { font-weight:600; } .block .nx { color:var(--brass); font-size:11.5px; margin-top:3px; }
+  .gauge { width:74px; height:74px; border-radius:50%; display:grid; place-items:center; flex:none;
+    background:conic-gradient(var(--added) 0 87%, #2a2a2a 87% 100%); position:relative; }
+  .gauge::after { content:''; position:absolute; inset:7px; border-radius:50%; background:#1a201b; }
+  .gauge b { position:relative; z-index:1; font-size:17px; } .gauge small { position:relative; z-index:1; font-size:9px; color:var(--soft); display:block; text-align:center; margin-top:-2px; }
+  .fgrid { display:grid; grid-template-columns:1fr 1fr; }
+  .fs { padding:12px 18px; border-bottom:1px solid var(--rule); }
+  .fs + .fs { border-left:1px solid var(--rule); }
+  .fs h4 { margin:0 0 8px; font-size:11.5px; color:var(--soft); font-weight:600; }
+  .li { display:grid; grid-template-columns:16px 1fr; gap:6px; font-size:12px; line-height:1.5; margin-bottom:6px; }
+  .li .w { color:var(--soft); font-size:11.5px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .kpi { border:1px solid var(--rule); border-radius:8px; padding:8px 10px; }
+  .kpi b { display:block; font-size:18px; } .kpi span { color:var(--soft); font-size:11px; }
+  .bar { height:8px; background:#262626; border-radius:3px; overflow:hidden; display:flex; }
+  .bar i { display:block; height:100%; }
+  .conf { display:grid; grid-template-columns:150px 1fr 44px; gap:6px 10px; align-items:center; font-size:11.5px; }
+  .ctx { display:flex; flex-wrap:wrap; gap:5px; }
+  .ctx span { font-size:11px; border:1px solid var(--rule); border-radius:999px; padding:1px 8px; color:#d6d6d6; }
+  .ctx span i { font-style:normal; color:var(--faint); margin-left:4px; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div style="width:760px">
+    <p class="label">Hoy · la tabla se sale por la derecha y obliga a scroll horizontal</p>
+    <div class="msg before" style="overflow:hidden">
+      <table style="width:1000px"><tr><th>Qué quité</th><th>Qué falla</th><th>Por qué</th></tr>
+        <tr><td>El valor de la relación</td><td>2 tests: "shows Enquiry", "stays enquiry"</td><td>sin la relación, el tipo vuelve a Order</td></tr></table>
+    </div>
+
+    <p class="label" style="margin-top:22px">1 · Toda tabla: una tarjeta por fila (la primera columna es el título)</p>
+    <div class="msg">
+      <div class="card">
+        <div class="ch">▤ <b>Contrafactuales</b><span class="r">4 cambios · todos restaurados</span></div>
+        <div class="rows">
+          <div class="rowc"><span class="bad">✗</span><span class="t">Quité el valor de la relación</span>
+            <div class="f"><span>rompe</span><div class="tests"><i>shows Enquiry</i><i>stays enquiry</i></div></div>
+            <div class="f"><span>por qué</span>sin la relación el tipo vuelve a Order</div></div>
+          <div class="rowc"><span class="bad">✗</span><span class="t">Quité la vuelta a Order</span>
+            <div class="f"><span>rompe</span><div class="tests"><i>falls back al cambiar</i><i>falls back al quitar</i></div></div></div>
+          <div class="rowc"><span class="bad">✗</span><span class="t">Quité la condición de comprador puro</span>
+            <div class="f"><span>rompe</span><div class="tests"><i>vendedor ve Order</i><i>doble rol ve Order</i></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="label" style="margin-top:22px">2 · El resumen de verificación, estructurado justo donde va</p>
+    <div class="msg">
+      <p class="prose">Quedó verificado así; lo que no se pudo probar está marcado.</p>
+      <div class="card">
+        <div class="ch">✓ <b>Verificación</b><span class="soft">4 hechas · 1 falló sin relación · 1 sin hacer</span></div>
+        <div class="ev">
+          <div class="evr"><span class="ok">✓</span><span class="k">Analizador</span><div><span class="cmd">fvm flutter analyze</span><div class="soft">No issues found!</div></div><span class="pill ok ok">limpio</span></div>
+          <div class="evr"><span class="ok">✓</span><span class="k">Regresión del módulo order</span><div><span class="cmd">fvm flutter test test/order</span><div class="metric"><span><b class="ok">1627</b> unit</span><span><b class="ok">417</b> widget</span><span>con el orquestador original y con el nuevo</span></div></div><span class="pill ok ok">pasa</span></div>
+          <div class="evr"><span class="pend">○</span><span class="k">Goldens</span><div><span class="cmd">golden_order_form_sections_test.dart</span><div class="soft">16 fallan <b>igual con y sin el cambio</b> (0,01 % de píxeles): deriva del render local, va a CI</div></div><span class="pill pend pend">no es de este cambio</span></div>
+          <div class="evr"><span class="ok">✓</span><span class="k">Aislamiento</span><div><div class="metric"><span><b class="ok">9/9</b> con semillas 1, 2 y 3</span></div><div class="soft">OrderFormOrchestrator.reset() limpia el FormContext</div></div><span class="pill ok ok">pasa</span></div>
+          <div class="evr"><span class="soft">–</span><span class="k">Dispositivo</span><div class="soft">no se probó: lo prohíbe la regla <span class="cmd">arreglo-sin-dispositivo</span>; va en HP-14</div><span class="pill">sin hacer</span></div>
+        </div>
+      </div>
+      <p class="prose" style="color:var(--soft)">El texto normal (como «Analizador: fvm flutter analyze → "No issues found!"») sigue funcionando si un agente no usa el bloque.</p>
+    </div>
+
+    <p class="label" style="margin-top:22px">3 · Tests corriendo: dentro del chat, colgado del comando que los lanzó, en vivo</p>
+    <div class="msg">
+      <div class="call"><span class="ic">▸</span><span class="k">Bash</span><span class="a">fvm flutter test test/order</span><span class="r pend">● corriendo · 0:42</span></div>
+      <div class="run live">
+        <div class="rh"><span class="spin"></span><b>Corriendo tests</b><span class="soft">test/order · 1627</span><span class="r">0:42</span></div>
+        <div class="seg"><i style="width:34%;background:var(--added)"></i><i style="width:0.4%;background:var(--removed)"></i><i style="width:2%;background:var(--brass)"></i></div>
+        <div class="counts"><span><b class="ok">552</b> pasan</span><span><b class="bad">2</b> fallan</span><span><b class="pend">3</b> corriendo</span><span>1070 en cola</span></div>
+        <div class="grp"><div class="gh">▾ <b>order_form_orchestrator_test.dart</b><span class="bad">1 falla</span><span class="r">38 / 40</span></div>
+          <div class="tr"><span class="ok">✓</span><span>buyer only shows Enquiry when allowed</span><span class="ms">42 ms</span><div class="tbar ok"><i></i></div></div>
+          <div class="tr"><span class="ok">✓</span><span>buyer only falls back to Order without relation</span><span class="ms">38 ms</span><div class="tbar ok"><i></i></div></div>
+          <div class="tr"><span class="bad">✗</span><span>seller keeps Order after reopening</span><span class="ms">61 ms</span><div class="tbar bad"><i></i></div></div>
+          <div class="failbox"><span class="copy">⧉ copiar</span><span class="loc">order_form_orchestrator_test.dart:214</span> · Expected: OrderType.order · Actual: OrderType.enquiry
+            <pre>at OrderFormOrchestrator.context (order_form_orchestrator.dart:123)</pre></div>
+          <div class="tr"><span class="spin"></span><span>dual role falls back when relation removed</span><span class="ms pend">corriendo</span><div class="tbar run"><i></i></div></div>
+          <div class="tr"><span class="spin"></span><span>reopening an enquiry draft keeps allowEnquiries</span><span class="ms pend">corriendo</span><div class="tbar run"><i></i></div></div>
+        </div>
+        <div class="grp"><div class="gh">▸ <b>order_draft_autosave_test.dart</b><span class="ok">9 / 9 ✓</span><span class="r">0,8 s</span></div></div>
+        <div class="grp"><div class="gh">▸ <b>golden_order_form_sections_test.dart</b><span class="bad">1 falla</span><span class="r">15 / 16</span></div></div>
+        <div class="more">+ 41 archivos más · se abren solos los que fallan</div>
+      </div>
+    </div>
+
+    <p class="label" style="margin-top:22px">4 · Al terminar: queda el resultado, con lo que falló a la vista</p>
+    <div class="msg">
+      <div class="call"><span class="ic">▸</span><span class="k">Bash</span><span class="a">fvm flutter test test/order</span><span class="r bad">✗ 2 fallan · 1:58</span></div>
+      <div class="run">
+        <div class="rh"><span class="big bad">2</span><b>fallan de 1627</b><span class="soft">1625 pasan · 1:58</span><span class="r">ver todos ▸</span></div>
+        <div class="seg"><i style="width:99.8%;background:var(--added)"></i><i style="width:0.2%;min-width:3px;background:var(--removed)"></i></div>
+        <div class="grp"><div class="gh">▾ <b>order_form_orchestrator_test.dart</b><span class="bad">1 falla</span><span class="r">39 / 40 · 2,1 s</span></div>
+          <div class="tr"><span class="bad">✗</span><span>seller keeps Order after reopening</span><span class="ms">61 ms</span><div class="tbar bad"><i></i></div></div>
+          <div class="failbox"><span class="copy">⧉ copiar</span><span class="loc">order_form_orchestrator_test.dart:214</span> · Expected: OrderType.order · Actual: OrderType.enquiry</div>
+          <div class="tr"><span class="ok">✓</span><span>buyer only shows Enquiry when allowed</span><span class="ms">42 ms</span><div class="tbar ok"><i></i></div></div>
+          <div class="tr"><span class="ok">✓</span><span>buyer only falls back to Order without relation</span><span class="ms">38 ms</span><div class="tbar ok"><i></i></div></div>
+          <div class="tr"><span class="ok">✓</span><span>dual role falls back when relation removed</span><span class="ms">55 ms</span><div class="tbar ok"><i></i></div></div>
+          <div class="more" style="padding-left:22px">+ 36 que pasan · ver</div></div>
+        <div class="grp"><div class="gh">▸ <b>golden_order_form_sections_test.dart</b><span class="bad">1 falla</span><span class="r">15 / 16</span></div></div>
+        <div class="grp"><div class="gh">▸ <b>order_draft_autosave_test.dart</b><span class="ok">9 / 9 ✓</span><span class="r">0,8 s</span></div></div>
+        <div class="more">+ 41 archivos, todos ✓ · ver</div>
+      </div>
+    </div>
+
+    <p class="label" style="margin-top:22px">5 · Referencias a archivos y símbolos: un clic y se abren ahí mismo</p>
+    <div class="msg">
+      <p class="prose"><b>Causa:</b> <span class="ref on">form_context.dart:170</span> muestra Enquiry solo si <code>allowEnquiries</code> es verdadero, pero nadie en <span class="ref">lib/</span> lo asignaba. La relación con el vendedor sí lo trae: llega a <span class="ref">DeliveryOptionsState.relationshipAttrs</span> (<span class="ref">delivery_options_viewmodel.dart:159</span>) y ahí se quedaba.</p>
+      <div class="peek">
+        <div class="ph">≡ <span class="p">lib/src/modules/order/form/<b>form_context.dart</b> · línea 170</span><span class="r"><span>⧉ copiar</span><span>todo el archivo</span><span>×</span></span></div>
+        <div class="pc">
+          <div class="g">…</div><div class="l fold">  162 líneas antes · mostrar</div>
+          <div class="g">163</div><div class="l">  /// Lo que el formulario sabe del pedido que se está armando.</div>
+          <div class="g">164</div><div class="l">  bool get showsEnquiry {</div>
+          <div class="g">165</div><div class="l">    final org = linkedOrganization;</div>
+          <div class="g">166</div><div class="l">    if (org == null) return false;</div>
+          <div class="g">167</div><div class="l"></div>
+          <div class="g">168</div><div class="l">    // Solo comprador puro y con la relación que lo permite.</div>
+          <div class="g">169</div><div class="l">    final buyerOnly = org.roles.isBuyerOnly;</div>
+          <div class="g hit">170</div><div class="l hit">    return buyerOnly &amp;&amp; allowEnquiries == true;</div>
+          <div class="g">171</div><div class="l">  }</div>
+          <div class="g">172</div><div class="l"></div>
+          <div class="g">…</div><div class="l fold">  88 líneas después · mostrar</div>
+        </div>
+        <div class="pf">en el repo de #con-app · como está ahora · el cambio de esta sesión en esta línea: ninguno</div>
+      </div>
+      <p class="prose" style="color:var(--soft)">Un símbolo (<code>DeliveryOptionsState.relationshipAttrs</code>) se abre en su definición; si hay varias coincidencias, primero una lista corta para elegir. Una carpeta (<code>lib/</code>) muestra su árbol de un nivel.</p>
+    </div>
+
+    <p class="label" style="margin-top:22px">6 · El cierre: cuando sale el PR o termina la revisión, una tarjeta final con todo</p>
+    <div class="final">
+      <div class="fh">
+        <div class="gauge"><div><b>87%</b><small>confianza</small></div></div>
+        <div><div class="ttl">CON-2798 · listo para revisar</div><div class="sub">#con-app · ticket-linear-a-pr · 4 agentes · 1 h 31 min · PR #812 en draft</div></div>
+        <div class="pr"><span class="btn p" style="background:var(--brass);color:#17120A;border-radius:7px;padding:5px 11px;font-size:11.5px;font-weight:700">Abrir PR</span><span style="border:1px solid var(--edge);border-radius:7px;padding:5px 11px;font-size:11.5px">⧉ copiar resumen</span></div>
+      </div>
+      <div class="fgrid">
+        <div class="fs"><h4>QUÉ SE HIZO Y POR QUÉ</h4>
+          <div class="li"><span class="ok">✓</span><div>El formulario publica <code>allowEnquiries</code> solo para comprador puro<div class="w">porque el vendedor y el doble rol no deben ver Enquiry (pide el ticket)</div></div></div>
+          <div class="li"><span class="ok">✓</span><div>Fixtures de la relación con y sin enquiries<div class="w">para probar los dos lados con datos reales del backend</div></div></div>
+        </div>
+        <div class="fs"><h4>QUÉ NO Y POR QUÉ</h4>
+          <div class="li"><span class="pend">○</span><div>Verificación en el Pixel<div class="w">la regla arreglo-sin-dispositivo lo prohíbe; va en HP-14</div></div></div>
+          <div class="li"><span class="soft">–</span><div>El toast de CON-2799<div class="w">es otro punto del plan, fuera de este ticket</div></div></div>
+        </div>
+      </div>
+      <div class="fs" style="border-left:0"><h4>TESTS</h4>
+        <div class="kpis"><div class="kpi"><b class="ok">1627</b><span>unit, todos pasan</span></div><div class="kpi"><b class="ok">417</b><span>widget, todos pasan</span></div><div class="kpi"><b class="ok">3/3</b><span>mutaciones detectadas</span></div><div class="kpi"><b class="pend">16</b><span>goldens: deriva local, no del cambio</span></div></div>
+        <div class="w" style="color:var(--soft);font-size:11.5px;margin-top:8px">Qué prueban: que el comprador puro ve Enquiry solo con la relación que lo permite; que vendedor y doble rol siguen en Order; que reabrir un draft conserva el valor; que el autosave no se dispara de más.</div>
+      </div>
+      <div class="fs" style="border-left:0"><h4>CONFIANZA · CÓMO SE CALCULA</h4>
+        <div class="conf">
+          <span>Tests del cambio</span><div class="bar"><i style="width:100%;background:var(--added)"></i></div><span class="ok">100</span>
+          <span>Cobertura de áreas</span><div class="bar"><i style="width:100%;background:var(--added)"></i></div><span class="ok">6/6</span>
+          <span>Auditoría</span><div class="bar"><i style="width:100%;background:var(--added)"></i></div><span class="ok">GO</span>
+          <span>Mutaciones</span><div class="bar"><i style="width:100%;background:var(--added)"></i></div><span class="ok">3/3</span>
+          <span>En dispositivo</span><div class="bar"><i style="width:0%;background:var(--brass)"></i></div><span class="pend">—</span>
+        </div>
+        <div style="color:var(--faint);font-size:11px;margin-top:6px">Cada factor pesa lo mismo entre los que aplican; lo que no se probó baja la confianza en vez de ignorarse.</div>
+      </div>
+      <div class="fs" style="border-left:0"><h4>DÓNDE TOCÓ</h4>
+        <div class="graph" style="padding:0"><svg viewBox="0 0 860 120" style="width:100%;height:120px">
+          <g font-family="JetBrains Mono" font-size="11">
+            <rect x="10" y="40" width="230" height="40" rx="7" fill="#1e3326" stroke="#4E9E6A"/><text x="22" y="58" fill="#ECECEC">order_form_orchestrator.ts</text><text x="22" y="72" fill="#4E9E6A">+49 −1</text>
+            <rect x="310" y="10" width="210" height="34" rx="7" fill="#1F1F1F" stroke="#3A3A3A"/><text x="322" y="31" fill="#9A9A9A">form_context.ts · lo usa</text>
+            <rect x="310" y="76" width="210" height="34" rx="7" fill="#1e3326" stroke="#2f5a3d"/><text x="322" y="97" fill="#4E9E6A">2 fixtures nuevos · +118</text>
+            <rect x="600" y="40" width="250" height="40" rx="7" fill="#1e3326" stroke="#2f5a3d"/><text x="612" y="58" fill="#4E9E6A">✓ test/order · 2044</text><text x="612" y="72" fill="#9A9A9A">unit + widget</text>
+            <path d="M240,56 C275,56 275,27 310,27" stroke="#555" fill="none"/><path d="M240,64 C275,64 275,93 310,93" stroke="#555" fill="none"/>
+            <path d="M520,27 C560,27 560,56 600,56" stroke="#555" fill="none"/><path d="M520,93 C560,93 560,64 600,64" stroke="#555" fill="none"/>
+          </g></svg></div>
+        <div style="color:var(--soft);font-size:11.5px">1 archivo de producción · 2 de test · +167 −1 · ninguno fuera del ticket</div>
+      </div>
+      <div class="fs" style="border-left:0;border-bottom:0"><h4>LO QUE SE TUVO EN CUENTA</h4>
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:8px 10px;font-size:11.5px;align-items:start">
+          <span class="soft">Agentes</span><div class="ctx"><span>planner<i>plan</i></span><span>implementador<i>38 min</i></span><span>con-app-preaudit<i>GO</i></span><span>verificador<i>e2e</i></span><span>2 subagentes<i>Explore</i></span></div>
+          <span class="soft">Skills</span><div class="ctx"><span>⚡ react-native-coding-rules</span><span>⚡ tdd-ticket-flujo</span><span>⚡ code-review</span><span>⚡ mcpe2e-usage</span></div>
+          <span class="soft">Reglas</span><div class="ctx"><span>english-on-github</span><span>confirm-commit-and-pr</span><span>arreglo-sin-dispositivo</span></div>
+          <span class="soft">Documentación</span><div class="ctx"><span>TASKS/06-bugs-maestro/13-…md</span><span>docs/order-form.md</span><span>base de saber: nui-docs<i>3 docs</i></span><span>Linear CON-2798</span></div>
+          <span class="soft">Herramientas</span><div class="ctx"><span>Bash 18</span><span>Read 31</span><span>Edit 4</span><span>linear 2<i>MCP</i></span><span>rea 4<i>MCP</i></span><span>mcpe2e 6<i>MCP</i></span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="label" style="margin-top:22px">7 · El cierre cuando termina mal: qué lo frenó, qué hacer, y lo que sí quedó</p>
+    <div class="final bad">
+      <div class="fh">
+        <div class="gauge bad"><div><b>34%</b><small>confianza</small></div></div>
+        <div><div class="ttl" style="color:var(--err)">CON-2801 · NO-GO · sin entregar</div><div class="sub">#con-app · ticket-linear-a-pr · 3 agentes · 2 h 04 min · sin PR · se frenó en «Auditar»</div></div>
+        <div class="pr"><span style="background:var(--brass);color:#17120A;border-radius:7px;padding:5px 11px;font-size:11.5px;font-weight:700">Volver a implementar</span><span style="border:1px solid var(--edge);border-radius:7px;padding:5px 11px;font-size:11.5px">⧉ copiar resumen</span></div>
+      </div>
+      <div class="fs" style="border-left:0"><h4>QUÉ LO FRENÓ</h4>
+        <div class="block"><b>✗ 2 tests de vendedor fallan</b> · order_form_orchestrator_test.dart:214, :241<div class="soft">el getter devuelve Enquiry también con doble rol: el guard isBuyerOnly lee el rol antes de cargar la organización</div><div class="nx">→ qué hacer: leer el rol después de cargar la relación (order_form_orchestrator.ts:118)</div></div>
+        <div class="block"><b>✗ Fuera de alcance</b> · toca 3 archivos que el ticket no pide<div class="soft">delivery_options_viewmodel.ts, order_list_item.tsx, chat_header.tsx</div><div class="nx">→ qué hacer: revertir esos 3 o abrir un ticket aparte</div></div>
+      </div>
+      <div class="fgrid">
+        <div class="fs"><h4>LO QUE SÍ QUEDÓ</h4>
+          <div class="li"><span class="ok">✓</span><div>El comprador puro ve Enquiry con la relación que lo permite<div class="w">sus 4 tests pasan</div></div></div>
+          <div class="li"><span class="ok">✓</span><div>Fixtures de la relación con y sin enquiries</div></div>
+        </div>
+        <div class="fs"><h4>QUÉ NO SE HIZO Y POR QUÉ</h4>
+          <div class="li"><span class="bad">✗</span><div>Entrega (PR)<div class="w">la auditoría dio NO-GO; no se abre PR con tests en rojo</div></div></div>
+          <div class="li"><span class="pend">○</span><div>Verificación en el Pixel<div class="w">no se llegó: va después de un GO</div></div></div>
+        </div>
+      </div>
+      <div class="fs" style="border-left:0"><h4>TESTS</h4>
+        <div class="kpis"><div class="kpi"><b class="bad">2</b><span>fallan de 1627 unit</span></div><div class="kpi"><b class="ok">417</b><span>widget, todos pasan</span></div><div class="kpi"><b class="bad">1/3</b><span>mutaciones detectadas</span></div><div class="kpi"><b class="pend">16</b><span>goldens: deriva local</span></div></div>
+      </div>
+      <div class="fs" style="border-left:0"><h4>CONFIANZA · CÓMO SE CALCULA</h4>
+        <div class="conf">
+          <span>Tests del cambio</span><div class="bar"><i style="width:60%;background:var(--removed)"></i></div><span class="bad">60</span>
+          <span>Cobertura de áreas</span><div class="bar"><i style="width:66%;background:var(--brass)"></i></div><span class="pend">4/6</span>
+          <span>Auditoría</span><div class="bar"><i style="width:0%"></i></div><span class="bad">NO-GO</span>
+          <span>Mutaciones</span><div class="bar"><i style="width:33%;background:var(--removed)"></i></div><span class="bad">1/3</span>
+          <span>En dispositivo</span><div class="bar"><i style="width:0%"></i></div><span class="pend">—</span>
+        </div>
+      </div>
+      <div class="fs" style="border-left:0"><h4>DÓNDE TOCÓ · Y DÓNDE SE ROMPIÓ</h4>
+        <svg viewBox="0 0 860 150" style="width:100%;height:150px"><g font-family="JetBrains Mono" font-size="11">
+          <rect x="10" y="20" width="230" height="40" rx="7" fill="#1e3326" stroke="#4E9E6A"/><text x="22" y="38" fill="#ECECEC">order_form_orchestrator.ts</text><text x="22" y="52" fill="#4E9E6A">+52 −3</text>
+          <rect x="10" y="90" width="230" height="40" rx="7" fill="#2a2116" stroke="#D9A93C"/><text x="22" y="108" fill="#ECECEC">3 archivos fuera del ticket</text><text x="22" y="122" fill="#D9A93C">+41 −12 · alcance</text>
+          <rect x="310" y="20" width="210" height="40" rx="7" fill="#1F1F1F" stroke="#3A3A3A"/><text x="322" y="38" fill="#ECECEC">form_context.ts</text><text x="322" y="52" fill="#9A9A9A">lo usa</text>
+          <rect x="600" y="6" width="250" height="34" rx="7" fill="#1e3326" stroke="#2f5a3d"/><text x="612" y="27" fill="#4E9E6A">✓ buyer only · 4</text>
+          <rect x="600" y="52" width="250" height="34" rx="7" fill="#3a1f1f" stroke="#B85C5C"/><text x="612" y="73" fill="#E9B4B4">✗ seller / dual role · 2</text>
+          <path d="M240,40 C275,40 275,40 310,40" stroke="#555" fill="none"/>
+          <path d="M520,36 C560,36 560,23 600,23" stroke="#555" fill="none"/>
+          <path d="M520,44 C560,44 560,69 600,69" stroke="#B85C5C" stroke-dasharray="4 3" fill="none"/>
+        </g></svg>
+        <div style="color:var(--soft);font-size:11.5px">la línea roja es por dónde llega la falla · en latón lo que se salió del ticket</div>
+      </div>
+      <div class="fs" style="border-left:0;border-bottom:0"><h4>LO QUE SE TUVO EN CUENTA</h4>
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:8px 10px;font-size:11.5px;align-items:start">
+          <span class="soft">Agentes</span><div class="ctx"><span>planner<i>plan</i></span><span>implementador<i>1 h 12 min</i></span><span>con-app-preaudit<i>NO-GO</i></span></div>
+          <span class="soft">Skills</span><div class="ctx"><span>⚡ react-native-coding-rules</span><span>⚡ tdd-ticket-flujo</span><span>⚡ code-review</span></div>
+          <span class="soft">Documentación</span><div class="ctx"><span>TASKS/06-bugs-maestro/14-…md</span><span>Linear CON-2801</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h2>Qué cambia</h2>
+    <ul>
+      <li><b>Tablas, nunca más con scroll horizontal:</b> toda tabla pasa a una tarjeta por fila — la primera columna es el título y el resto va como «etiqueta · valor» debajo; las listas de tests, como fichas.</li>
+      <li><b>Verificación estructurada:</b> un bloque nuevo que los agentes escriben al cerrar (como ya escriben «cobertura» o «keel-outcome»). Una fila por chequeo: estado (✓ ✗ ○ –), qué se verificó, el comando como ficha, el resultado y una pastilla de estado. Va <b>en el lugar del mensaje donde el agente lo escribe</b>, no al final.</li>
+      <li><b>Contrafactuales / mutaciones</b> con el mismo formato de filas: qué se quitó, qué test rompe y por qué.</li>
+      <li><b>Tests en vivo, dentro del chat:</b> colgado de la fila del comando que los lanzó. Una barra que se va llenando (verde pasan, rojo fallan, latón corriendo), los contadores, y la lista por archivo con cada test cargando, pasando o fallando. Lo que falla se abre solo con el error, el archivo:línea y dónde reventó. Al terminar queda el resultado con lo fallido a la vista y «ver todos».</li>
+      <li><b>Cómo se ve en vivo:</b> Keel le pide al agente correr los tests con un reporte a archivo (<code>flutter test --file-reporter json:…</code>) y lo lee mientras se escribe. Dart/Flutter, en vivo; otros (jest, pytest, cargo…), el detalle por test al terminar, leído de la salida.</li>
+      <li><b>Cada test con su barrita de 1 px</b> debajo: latón moviéndose mientras corre, verde/roja al terminar, en tono suave. Al terminar se ven <b>todos</b>: los que fallan primero y abiertos, los que pasan plegados por archivo («+ 36 que pasan · ver»).</li>
+      <li><b>Copiar el error</b> de cada test que falla: nombre, archivo:línea, mensaje y el stack completo.</li>
+      <li><b>Referencias clicables:</b> todo <code>archivo.dart:170</code>, símbolo o carpeta que el agente nombra se abre ahí mismo, debajo del párrafo: la zona del archivo con la línea resaltada, plegando el resto, con copiar, «todo el archivo» y cerrar. Sin pantallas nuevas. Si en esa línea hubo un cambio de la sesión, lo dice.</li>
+      <li><b>El cierre:</b> cuando sale el PR o termina la revisión, una tarjeta final arriba de todo lo demás: confianza en % (y cómo se calculó, factor por factor), qué se hizo y por qué, qué no y por qué, los tests con qué prueban, dónde tocó (el grafo de toda la sesión) y lo que se tuvo en cuenta: agentes, skills, reglas, documentación (TASKS, docs, bases de saber, el ticket) y herramientas. Con «copiar resumen» para pegarlo donde quieras.</li>
+      <li><b>El cierre en malo:</b> rojo, NO-GO en el título y el botón principal es el siguiente paso («Volver a implementar»). Arriba de todo «Qué lo frenó»: cada bloqueo con dónde, por qué y qué hacer. Después lo que sí quedó, lo que no y por qué, los tests, la confianza con lo que la bajó, y el grafo marcando dónde se rompió (rojo) y lo que se salió del ticket (latón).</li>
+      <li><b>Una sola línea:</b> los botones y los títulos nunca se parten en dos renglones; si no entra, el texto secundario se corta con «…».</li>
+      <li>Se le enseña el formato a los agentes en el prompt del sistema; si un agente escribe solo viñetas, se ven como hoy.</li>
+    </ul>
+    <div class="q2"><b>Decidido:</b> la verificación estructurada sale solo del bloque que escriben los agentes (se les enseña en el prompt); las viñetas comunes se ven como hoy, para no malinterpretar un texto.</div>
+  </div>
+</div>
+</body>
+</html>

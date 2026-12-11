@@ -9,8 +9,6 @@ import 'package:keel_core/modules/agents/model/agent.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/agents/model/agent_icon_colors.dart';
-import 'package:keel_core/modules/agents/model/agent_model_option.dart';
-import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_ui/src/modules/agents/service/chat_actions.dart';
 import 'package:keel_core/modules/agents/service/chat_attachment_store.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_attachment_strip.dart';
@@ -22,7 +20,7 @@ import 'package:keel_ui/src/modules/agents/ui/widget/chat_composer_box.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_empty_state.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_live_line.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_message_bubble.dart';
-import 'package:keel_ui/src/modules/agents/ui/widget/chat_model_chip.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/chat_header_controls.dart';
 import 'package:keel_core/modules/agents/model/queued_message.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/queued_message_editor_dialog.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/queued_messages_panel.dart';
@@ -34,7 +32,6 @@ import 'package:keel_ui/src/modules/agents/ui/widget/plan_mode_toggle.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/plan_ready_banner.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/reasoning_panel.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/chat_thread_viewmodel.dart';
-import 'package:keel_ui/src/modules/agents/viewmodel/model_catalog_viewmodel.dart';
 
 export 'package:keel_ui/src/modules/agents/ui/widget/chat_composer_box.dart'
     show ChatSendTone;
@@ -96,8 +93,7 @@ class ChatView extends StatefulWidget {
 
   /// Columna angosta (Keel AI acoplado): sin encabezado propio —lo pone la
   /// columna— y radios y tamaños del compositor angosto. Las fichas de
-  /// referencia y el modo plan siguen en la píldora: la fila se desliza si
-  /// no entran.
+  /// referencia y el modo plan pasan a otra línea si hace falta.
   final bool compact;
 
   /// El foco del compositor, cuando quien monta el chat necesita moverlo
@@ -125,19 +121,6 @@ class _ChatViewState extends State<ChatView> {
   /// [ChatAttachmentStore].
   final List<String> _attachments = [];
   final ScrollController _messageScroll = ScrollController();
-  late Future<List<AgentModelOption>> _modelOptions = _loadModels();
-
-  /// The shared catalog, unless a test handed its own.
-  Future<List<AgentModelOption>> _loadModels() =>
-      widget.catalog?.load(widget.agent.provider) ??
-      ModelCatalogService.instance.notifier.load(widget.agent.provider);
-
-  /// The shared catalog's providers, unless a test handed its own.
-  List<AgentProvider> _providers() =>
-      widget.catalog?.providers(keep: widget.agent.provider) ??
-      ModelCatalogService.instance.notifier.providers(
-        keep: widget.agent.provider,
-      );
 
   /// A drag is hovering the chat, so the drop hint is showing.
   bool _isDragging = false;
@@ -159,9 +142,6 @@ class _ChatViewState extends State<ChatView> {
   @override
   void didUpdateWidget(covariant ChatView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.agent.provider != widget.agent.provider) {
-      _modelOptions = _loadModels();
-    }
     // Contestado el permiso, el hueco que le tenía reservado el hilo se va
     // con él: si no, queda un espacio en blanco abajo hasta el próximo.
     if (widget.agent.pendingPermission == null && _permissionHeight != 0) {
@@ -284,27 +264,6 @@ class _ChatViewState extends State<ChatView> {
     }
   }
 
-  Future<void> _toggleFullFileSystemAccess() async {
-    final agent = widget.agent;
-    final t = AppLocalizations.of(context);
-
-    if (agent.fullFileSystemAccess) {
-      widget.actions.setAgentFullFileSystemAccess(agent.id, false);
-      return;
-    }
-
-    final confirmed = await confirmWithCard(
-      context,
-      title: t.filesystemAccessTitle,
-      body: t.filesystemAccessBody(agent.name),
-      confirmLabel: t.filesystemAccessGrant,
-    );
-
-    if (confirmed) {
-      widget.actions.setAgentFullFileSystemAccess(agent.id, true);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final agent = widget.agent;
@@ -327,8 +286,7 @@ class _ChatViewState extends State<ChatView> {
               if (!compact)
                 _ChatHeader(
                   agent: agent,
-                  onCompact: () => widget.actions.requestCompact(agent.id),
-                  onToggleFileSystem: _toggleFullFileSystemAccess,
+                  actions: widget.actions,
                   onDelete: _confirmAndDelete,
                 ),
               Expanded(
@@ -468,12 +426,12 @@ class _ChatViewState extends State<ChatView> {
                                   .setAgentPlanMode(agent.id, enabled),
                             ),
                             ?widget.composerContext,
-                            _ChatModelSelector(
-                              agent: agent,
-                              modelOptions: _modelOptions,
-                              providers: _providers(),
-                              actions: widget.actions,
-                            ),
+                            if (!compact)
+                              ChatModelPicker(
+                                agent: agent,
+                                actions: widget.actions,
+                                catalog: widget.catalog,
+                              ),
                           ],
                           trailing: [
                             _ChatSendControls(
@@ -506,20 +464,17 @@ class _ChatViewState extends State<ChatView> {
 class _ChatHeader extends StatelessWidget {
   const _ChatHeader({
     required this.agent,
-    required this.onCompact,
-    required this.onToggleFileSystem,
+    required this.actions,
     required this.onDelete,
   });
 
   final Agent agent;
-  final VoidCallback onCompact;
-  final VoidCallback onToggleFileSystem;
+  final ChatActions actions;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 8, 10, 7),
@@ -547,22 +502,10 @@ class _ChatHeader extends StatelessWidget {
           ),
           ContextUsageRing(
             ratio: agent.contextUsageRatio,
-            onCompact: onCompact,
+            onCompact: () => actions.requestCompact(agent.id),
           ),
           const Spacer(),
-          IconButton(
-            tooltip: agent.fullFileSystemAccess
-                ? t.filesystemAccessEnabledTooltip
-                : t.filesystemAccessGrantTooltip,
-            icon: Icon(
-              agent.fullFileSystemAccess
-                  ? Icons.folder_open
-                  : Icons.folder_off_outlined,
-              size: 18,
-              color: agent.fullFileSystemAccess ? scheme.error : null,
-            ),
-            onPressed: onToggleFileSystem,
-          ),
+          FileSystemAccessButton(agent: agent, actions: actions),
           IconButton(
             tooltip: t.buttonDeleteAgent,
             icon: const Icon(Icons.delete_outline, size: 18),
@@ -787,44 +730,6 @@ class _FloatingCard extends StatelessWidget {
       ),
       _ => const SizedBox.shrink(),
     };
-  }
-}
-
-/// La ficha «Opus 5.5 · High ▾» con el catálogo del proveedor del agente.
-///
-/// Each provider runs its own CLI with its own model names: a codex agent
-/// must never be offered `sonnet`. Keyed by provider: a FutureBuilder keeps
-/// the previous future's data while the next one loads, which would offer
-/// Claude's models under Codex for a moment.
-class _ChatModelSelector extends StatelessWidget {
-  const _ChatModelSelector({
-    required this.agent,
-    required this.modelOptions,
-    required this.providers,
-    required this.actions,
-  });
-
-  final Agent agent;
-  final Future<List<AgentModelOption>> modelOptions;
-  final List<AgentProvider> providers;
-  final ChatActions actions;
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<List<AgentModelOption>>(
-      key: ValueKey(agent.provider),
-      future: modelOptions,
-      builder: (context, snapshot) => ChatModelChip(
-        menu: ChatThreadService.instance.notifier.modelMenuOf(
-          agent: agent,
-          loaded: snapshot.data,
-          providers: providers,
-        ),
-        onProvider: (provider) => actions.setAgentProvider(agent.id, provider),
-        onModel: (model) => actions.setAgentModel(agent.id, model),
-        onEffort: (effort) => actions.setAgentEffort(agent.id, effort),
-      ),
-    );
   }
 }
 

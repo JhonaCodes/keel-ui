@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:keel_core/core/store/keel_store.dart';
 
 import 'package:multiselect_field/multiselect_field.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
@@ -7,7 +9,6 @@ import 'package:result_controller/result_controller.dart';
 import 'package:keel_core/modules/automode/model/automode_ticket.dart';
 import 'package:keel_core/modules/automode/model/automode_watcher.dart';
 import 'package:keel_core/modules/automode/repository/automode_repository.dart';
-import 'package:keel_core/modules/automode/service/automode_request.dart';
 import 'package:keel_core/modules/automode/service/ticket_reader.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/shared/shared.dart';
@@ -21,11 +22,12 @@ import 'package:keel_ui/src/modules/secrets/viewmodel/secrets_viewmodel.dart';
 /// El automode: escucha tickets de Linear e issues de GitHub asignados al
 /// dueño, los deja en una lista esperando «Iniciar trabajo» y, al arrancar
 /// uno, abre una conversación de Keel AI con el pedido de resolverlo; Keel AI
-/// lanza la sesión en el proyecto hasta dejar el PR en draft.
+/// lanza la sesión en el proyecto hasta enviar el PR a revisión.
 ///
 /// Solo lee los tickets. Revisa cada [pollEvery] mientras la app está abierta.
 class AutomodeViewModel extends ViewModel<AutomodeState> {
-  AutomodeViewModel() : super(const AutomodeState());
+  AutomodeViewModel({this.reader = const TicketReader()})
+    : super(const AutomodeState());
 
   static const pollEvery = Duration(minutes: 5);
   static const _linearSecret = 'LINEAR_API_KEY';
@@ -42,13 +44,30 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
   static const _startGrace = Duration(minutes: 2);
 
   final _repository = AutomodeRepository();
-  final _reader = const TicketReader();
+  final TicketReader reader;
+  Future<bool> Function(AutomodeWatcher, AutomodeTicket, String)? claim;
+  final _sharedOrigins = <String, String>{};
+
+  Future<void> rememberSharedOrigins(Map<String, String> projects) async {
+    await loaded;
+    if (projects.entries.every((e) => _sharedOrigins[e.key] == e.value)) return;
+    _sharedOrigins.addAll(projects);
+    await KeelStore.instance!.put(
+      'desktop_automode_shared_origins',
+      _sharedOrigins,
+    );
+  }
+
+  final _lastRead = <String, DateTime>{};
+  final _launching = <String>{};
+  final _rules = <String, Map<String, dynamic>>{};
+  late final Future<void> loaded;
   Timer? _timer;
   Timer? _pumpTimer;
 
   @override
   void init() {
-    unawaited(_load());
+    loaded = _load();
   }
 
   @override
@@ -59,19 +78,40 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
   }
 
   Future<void> _load() async {
+    final savedOrigins = await KeelStore.instance!.get(
+      'desktop_automode_shared_origins',
+    );
+    if (savedOrigins != null) {
+      _sharedOrigins.addAll(savedOrigins.cast<String, String>());
+    }
     final watchers = await _repository.loadWatchers();
+    for (final watcher in watchers) {
+      final settings = await KeelStore.instance!.get(
+        'desktop_automode_rule_${watcher.id}',
+      );
+      if (settings != null) _rules[watcher.id] = settings;
+    }
     final tickets = await _repository.loadTickets();
+    final reviews =
+        (await KeelStore.instance!.get(
+          'desktop_automode_review_status',
+        ))?.cast<String, String>() ??
+        {};
     final maxParallel = await _repository.loadMaxParallel();
     updateState(
       data.copyWith(
         watchers: watchers,
         tickets: tickets,
         maxParallel: maxParallel,
+        reviews: reviews,
       ),
     );
-    _timer = Timer.periodic(pollEvery, (_) => unawaited(poll()));
+    _timer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => unawaited(poll(dueOnly: true)),
+    );
     _pumpTimer = Timer.periodic(_pumpEvery, (_) => unawaited(_pump()));
-    await poll();
+    unawaited(poll());
   }
 
   /// Los tickets esperando en todas las escuchas: el número de la barra.
@@ -85,7 +125,15 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
       AutomodeWatcherView(
         watcher: watcher,
         projectName: _projectName(watcher.keelProjectId),
-        filterLabel: _filterLabel(watcher),
+        filterLabel: [
+          _filterLabel(watcher),
+          if (_rules[watcher.id]?['branch'] case final String branch
+              when branch.isNotEmpty)
+            '⎇ $branch',
+          if (_rules[watcher.id]?['workflow'] case final String workflow
+              when workflow.isNotEmpty)
+            workflow,
+        ].join(' · '),
         error: data.errors[watcher.id] ?? '',
         waiting: _ticketsOf(watcher, AutomodeTicketStatus.waiting)
           ..sort((a, b) => b.detectedAt.compareTo(a.detectedAt)),
@@ -206,8 +254,8 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
       ),
     );
     final sources = switch (source) {
-      TicketSource.linear => await _reader.linearTeams(_linearKey),
-      TicketSource.github => await _reader.githubRepos(),
+      TicketSource.linear => await reader.linearTeams(_linearKey),
+      TicketSource.github => await reader.githubRepos(),
     };
     updateState(
       data.copyWith(
@@ -227,12 +275,12 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
       return;
     }
     final states = switch (source) {
-      TicketSource.linear => await _reader.linearStates(_linearKey, name),
+      TicketSource.linear => await reader.linearStates(_linearKey, name),
       TicketSource.github => Ok<List<String>, String>(const []),
     };
     final labels = switch (source) {
-      TicketSource.linear => await _reader.linearLabels(_linearKey, name),
-      TicketSource.github => await _reader.githubLabels(name),
+      TicketSource.linear => await reader.linearLabels(_linearKey, name),
+      TicketSource.github => await reader.githubLabels(name),
     };
     updateState(
       data.copyWith(
@@ -258,21 +306,36 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
   ];
 
   /// Lee todas las escuchas activas y pone al día la lista.
-  Future<void> poll() async {
+  Future<void> poll({bool dueOnly = false}) async {
     if (data.polling) return;
     updateState(data.copyWith(polling: true));
-    final errors = <String, String>{};
-    final apiKey = _linearKey;
     for (final watcher in data.watchers.where((entry) => entry.enabled)) {
-      final result = await _reader.read(watcher, linearApiKey: apiKey);
+      final interval =
+          _rules[watcher.id]?['intervalMinutes'] as int? ?? pollEvery.inMinutes;
+      final previous = _lastRead[watcher.id];
+      final now = DateTime.now();
+      if (dueOnly &&
+          previous != null &&
+          now.difference(previous).inMinutes < interval) {
+        continue;
+      }
+      _lastRead[watcher.id] = now;
+      updateState(
+        data.copyWith(errors: Map.of(data.errors)..remove(watcher.id)),
+      );
+      final result = await reader.read(
+        watcher,
+        linearApiKey: watcher.source == TicketSource.linear ? _linearKey : '',
+      );
+      if (!data.watchers.contains(watcher)) continue;
       await result.when(
         ok: (fetched) => _merge(watcher, fetched),
-        err: (message) async => errors[watcher.id] = message,
+        err: (message) async => updateState(
+          data.copyWith(errors: {...data.errors, watcher.id: message}),
+        ),
       );
     }
-    updateState(
-      data.copyWith(polling: false, errors: errors, lastPollAt: DateTime.now()),
-    );
+    updateState(data.copyWith(polling: false, lastPollAt: DateTime.now()));
     await _pump();
   }
 
@@ -340,6 +403,127 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
     }
   }
 
+  Future<void> reviewStatus(String ticketId, String status) async {
+    await loaded;
+    if (data.reviews[ticketId] == status) return;
+    final reviews = {...data.reviews, ticketId: status};
+    updateState(data.copyWith(reviews: reviews));
+    await KeelStore.instance!.put('desktop_automode_review_status', reviews);
+  }
+
+  Future<Map<String, Object?>> remoteAction(
+    Map<String, Object?> payload, {
+    required String projectId,
+    required String origin,
+    required String node,
+  }) async {
+    await loaded;
+    await rememberSharedOrigins({projectId: origin});
+    final action = payload['action'];
+    final id = action == 'save'
+        ? (payload['watcher'] as Map)['id']
+        : payload['id'];
+    final existing = data.watchers.where((w) => w.id == id).firstOrNull;
+    if (existing != null && existing.keelProjectId != projectId) {
+      throw StateError('Project mismatch');
+    }
+    switch (action) {
+      case 'status':
+        break;
+      case 'save':
+        final raw = Map<String, dynamic>.from(payload['watcher'] as Map);
+        if (raw['keelProjectId'] != projectId ||
+            id is! String ||
+            id.isEmpty ||
+            !TicketSource.values.any((s) => s.name == raw['source'])) {
+          throw const FormatException('Invalid watcher');
+        }
+        final watcher = AutomodeWatcher.fromJson(raw);
+        if (watcher.source == TicketSource.github &&
+            !RegExp(r'^[\w.-]+/[\w.-]+$').hasMatch(watcher.githubRepo)) {
+          throw const FormatException('Invalid repository');
+        }
+        final branch = (raw['branch'] as String? ?? '').trim();
+        if (branch.isNotEmpty &&
+            (branch.startsWith('-') ||
+                (await Process.run('git', [
+                      'check-ref-format',
+                      'refs/heads/$branch',
+                    ])).exitCode !=
+                    0)) {
+          throw const FormatException('Invalid branch');
+        }
+        if (existing != null &&
+            (existing.source != watcher.source ||
+                watcher.githubRepo != existing.githubRepo)) {
+          throw StateError('Source mismatch');
+        }
+        final interval = raw['intervalMinutes'] ?? pollEvery.inMinutes;
+        if (interval is! int || interval < 1 || interval > 1440) {
+          throw const FormatException('Invalid polling interval');
+        }
+        final settings = {
+          'intervalMinutes': interval,
+          'branch': branch,
+          'workflow': (raw['workflow'] as String? ?? '').trim(),
+          'origin': origin,
+          'node': node,
+        };
+        await KeelStore.instance!.put('desktop_automode_rule_$id', settings);
+        _rules[id] = settings;
+        await _repository.saveWatcher(watcher);
+        updateState(
+          data.copyWith(
+            watchers: [
+              for (final w in data.watchers)
+                if (w.id != id) w,
+              watcher,
+            ],
+          ),
+        );
+        unawaited(poll());
+      case 'pause' || 'resume':
+        if (existing == null) throw StateError('Missing watcher');
+        await setEnabled(existing, action == 'resume');
+        if (action == 'resume') unawaited(poll());
+      case 'remove':
+        if (existing == null) break;
+        await removeWatcher(existing);
+      default:
+        throw const FormatException('Unsupported action');
+    }
+    final watchers = data.watchers.where((w) => w.keelProjectId == projectId);
+    final ids = watchers.map((w) => w.id).toSet();
+    return {
+      'automodeVersion': 2,
+      'nodeId': node,
+      'watchers': [
+        for (final w in watchers)
+          {
+            ...w.toJson(),
+            'intervalMinutes':
+                _rules[w.id]?['intervalMinutes'] ?? pollEvery.inMinutes,
+            'branch': _rules[w.id]?['branch'] ?? '',
+            'workflow': _rules[w.id]?['workflow'] ?? '',
+            'owner': node,
+          },
+      ],
+      'errors': {
+        for (final w in watchers)
+          if (data.errors.containsKey(w.id)) w.id: data.errors[w.id],
+      },
+      'tickets': [
+        for (final t in data.tickets)
+          if (ids.contains(t.watcherId))
+            {
+              ...t.toJson(),
+              if (t.status == AutomodeTicketStatus.started)
+                'reviewStatus': data.reviews[t.id] ?? 'Awaiting PR',
+            },
+      ],
+    };
+  }
+
   /// «Iniciar trabajo»: si hay lugar dentro del máximo en paralelo, arranca
   /// ya; si no, el ticket entra a la cola y arranca solo cuando se libere
   /// uno. Con [openConversation] la columna muestra la conversación; el
@@ -371,26 +555,69 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
     final watcher = data.watchers
         .where((entry) => entry.id == ticket.watcherId)
         .firstOrNull;
-    if (watcher == null) return;
-    final agents = AgentsService.instance.notifier;
-    await agents.ready;
-    final agentId = agents.startNewKeelAiSession();
-    if (agentId == null) return;
-    final started = ticket.copyWith(
-      status: AutomodeTicketStatus.started,
-      keelAiAgentId: agentId,
-      startedAt: DateTime.now(),
-    );
-    await _replaceTicket(started);
-    unawaited(
-      agents.sendMessage(
-        agentId,
-        ticket.toKeelAiRequest(
-          projectName: _projectName(watcher.keelProjectId),
+    if (watcher == null || !watcher.enabled || !_launching.add(ticket.id)) {
+      return;
+    }
+    try {
+      final settings = _rules[watcher.id] ?? {};
+      final branch = settings['branch'] as String? ?? '';
+      if (branch.isNotEmpty) {
+        final folder = ProjectsService.instance.notifier.workingDirectoryOf(
+          watcher.keelProjectId,
+        );
+        if (folder == null || folder.isEmpty) {
+          throw StateError('Missing working directory');
+        }
+        final current = await Process.run('git', [
+          '-C',
+          folder,
+          'symbolic-ref',
+          '--short',
+          'HEAD',
+        ]);
+        if (current.exitCode != 0 ||
+            current.stdout.toString().trim() != branch) {
+          throw StateError('Expected checkout on $branch');
+        }
+      }
+      if (settings['origin'] ?? _sharedOrigins[watcher.keelProjectId]
+          case final String origin) {
+        if (await claim?.call(watcher, ticket, origin) != true) {
+          throw StateError('Waiting for ticket claim on the selected node');
+        }
+      }
+      if (!data.watchers.any((w) => w.id == watcher.id && w.enabled)) return;
+      final agents = AgentsService.instance.notifier;
+      await agents.ready;
+      final agentId = agents.startNewKeelAiSession();
+      if (agentId == null) return;
+      final started = ticket.copyWith(
+        status: AutomodeTicketStatus.started,
+        keelAiAgentId: agentId,
+        startedAt: DateTime.now(),
+      );
+      await _replaceTicket(started);
+      unawaited(
+        agents.sendMessage(
+          agentId,
+          [
+            'Resolvé el ticket ${ticket.key} — ${ticket.title} en #${_projectName(watcher.keelProjectId)}.',
+            'Abrí la sesión con open_project_session. Su pedido empieza con «${ticket.key} — ${ticket.title}».',
+            if (branch.isNotEmpty)
+              'Creá un worktree para el ticket desde $branch y usá $branch como base del PR.',
+            if ('${settings['workflow'] ?? ''}'.isNotEmpty)
+              'Workflow: ${settings['workflow']}.',
+            'Al terminar, publicá el PR listo para revisión con la clave del ticket en el título, devolvé su enlace en el resultado para que Keel solicite la revisión a CodeRabbit. Si falla, informá el bloqueo. No hagas merge.',
+            'Ticket de solo lectura: ${ticket.url}\n${ticket.body}',
+          ].join('\n'),
         ),
-      ),
-    );
-    if (openConversation) openTicketConversation(started);
+      );
+      if (openConversation) openTicketConversation(started);
+    } catch (e) {
+      updateState(data.copyWith(errors: {...data.errors, watcher.id: '$e'}));
+    } finally {
+      _launching.remove(ticket.id);
+    }
   }
 
   /// Vuelve a la conversación de Keel AI de un ticket arrancado.
@@ -470,6 +697,8 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
   /// Quita la escucha y lo que tenía esperando; lo arrancado queda.
   Future<void> removeWatcher(AutomodeWatcher watcher) async {
     await _repository.deleteWatcher(watcher.id);
+    await KeelStore.instance!.delete('desktop_automode_rule_${watcher.id}');
+    _rules.remove(watcher.id);
     final dropped = [
       for (final ticket in data.tickets)
         if (ticket.watcherId == watcher.id &&

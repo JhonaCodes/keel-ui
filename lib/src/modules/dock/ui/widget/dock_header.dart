@@ -9,11 +9,13 @@ class DockHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.pill,
+    this.bottom,
     this.actions = const [],
   });
 
   final String title;
   final Widget? pill;
+  final Widget? bottom;
   final List<Widget> actions;
 
   @override
@@ -24,20 +26,40 @@ class DockHeader extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.rule)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: .w600,
-              color: AppColors.ink,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: .w600,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ),
+                    if (pill case final Widget content) ...[
+                      const SizedBox(width: 8),
+                      Flexible(child: content),
+                    ],
+                  ],
+                ),
+              ),
+              ...actions,
+            ],
           ),
-          const SizedBox(width: 8),
-          if (pill case final Widget content) Flexible(child: content),
-          const Spacer(),
-          ...actions,
+          ?bottom,
         ],
       ),
     );

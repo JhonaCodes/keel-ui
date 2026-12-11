@@ -52,6 +52,7 @@ import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_view
 import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
 import 'package:keel_ui/src/modules/catalog_locks/viewmodel/catalog_locks_viewmodel.dart';
 import 'package:keel_core/modules/assistant/model/assistant_action.dart';
+import 'package:keel_ui/src/modules/assistant/repository/keel_ai_defaults_store.dart';
 import 'package:keel_ui/src/modules/assistant/service/assistant_action_executor.dart';
 import 'package:keel_core/modules/assistant/service/assistant_action_parser.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
@@ -277,13 +278,28 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     return _startKeelAiSession(profile);
   }
 
+  KeelAiDefaults? get keelAiDefaults =>
+      KeelAiDefaultsStore.instance.current ??
+      switch (_keelAiProfile()) {
+        final AgentProfile profile => _profileDefaults(profile),
+        null => null,
+      };
+
+  KeelAiDefaults _profileDefaults(AgentProfile profile) => (
+    provider: profile.provider,
+    model: profile.model,
+    effort: profile.effort,
+  );
+
   String _startKeelAiSession(AgentProfile profile) {
+    final defaults =
+        KeelAiDefaultsStore.instance.current ?? _profileDefaults(profile);
     return createAgentSilently(
       profile.name,
-      model: profile.model,
-      fullFileSystemAccess: false,
-      effort: profile.effort,
-      provider: profile.provider,
+      model: defaults.model,
+      fullFileSystemAccess: true,
+      effort: defaults.effort,
+      provider: defaults.provider,
       profileId: profile.id,
     );
   }

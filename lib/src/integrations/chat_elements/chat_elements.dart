@@ -62,6 +62,7 @@ export 'src/code_reference_resolver.dart';
 export 'src/code_reference_viewmodel.dart';
 export 'src/flowchart_scene_cache.dart';
 export 'src/reference_peek_viewmodel.dart';
+export 'src/line_count_cache.dart';
 export 'src/thread_activity_reader.dart';
 export 'src/thread_fold_viewmodel.dart';
 export 'src/ui/agent_badge.dart';

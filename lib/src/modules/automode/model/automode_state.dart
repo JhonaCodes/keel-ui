@@ -10,6 +10,7 @@ class AutomodeState {
     this.watchers = const [],
     this.tickets = const [],
     this.errors = const {},
+    this.reviews = const {},
     this.polling = false,
     this.lastPollAt,
     this.sourceOptions = const [],
@@ -26,6 +27,7 @@ class AutomodeState {
 
   /// Por escucha: por qué falló la última lectura.
   final Map<String, String> errors;
+  final Map<String, String> reviews;
   final bool polling;
   final DateTime? lastPollAt;
 
@@ -49,6 +51,7 @@ class AutomodeState {
     List<AutomodeWatcher>? watchers,
     List<AutomodeTicket>? tickets,
     Map<String, String>? errors,
+    Map<String, String>? reviews,
     bool? polling,
     DateTime? lastPollAt,
     List<String>? sourceOptions,
@@ -62,6 +65,7 @@ class AutomodeState {
     watchers: watchers ?? this.watchers,
     tickets: tickets ?? this.tickets,
     errors: errors ?? this.errors,
+    reviews: reviews ?? this.reviews,
     polling: polling ?? this.polling,
     lastPollAt: lastPollAt ?? this.lastPollAt,
     sourceOptions: sourceOptions ?? this.sourceOptions,
@@ -79,6 +83,8 @@ class AutomodeState {
       other is AutomodeState &&
           CollectionEquality.list(watchers, other.watchers) &&
           CollectionEquality.list(tickets, other.tickets) &&
+          reviews.length == other.reviews.length &&
+          reviews.entries.every((e) => other.reviews[e.key] == e.value) &&
           errors.length == other.errors.length &&
           errors.entries.every(
             (entry) => other.errors[entry.key] == entry.value,
@@ -95,6 +101,9 @@ class AutomodeState {
 
   @override
   int get hashCode => Object.hash(
+    Object.hashAllUnordered(
+      reviews.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
     Object.hashAll(watchers),
     Object.hashAll(tickets),
     Object.hashAll(

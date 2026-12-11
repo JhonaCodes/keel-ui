@@ -494,6 +494,77 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingChatGptCatalog => 'Catálogo para ChatGPT desktop';
 
   @override
+  String get chatPcContext =>
+      'Keel abre tu chat normal de ChatGPT y comparte por Keel-PC esta tarea, hasta ocho mensajes recientes del hilo y cuatro intercambios previos con ChatGPT.';
+
+  @override
+  String get chatPcWaiting => 'Esperando la respuesta por Keel-PC.';
+
+  @override
+  String get chatPcReopen => 'Reintentar desde Keel';
+
+  @override
+  String get chatPcAccess =>
+      'Para el envío automático, activa Keel en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad y vuelve a intentar desde Keel.';
+
+  @override
+  String get chatPcNoDraft =>
+      'Keel no encontró el borrador de este turno con el botón Enviar habilitado. Comprueba que tienes una sesión abierta en ChatGPT y reintenta desde aquí.';
+
+  @override
+  String get chatPcAlreadySent =>
+      'Keel ya intentó enviar este turno. La respuesta aparecerá aquí cuando llegue por Keel-PC.';
+
+  @override
+  String get chatPcAutoMac =>
+      'El envío automático de este turno está disponible en macOS.';
+
+  @override
+  String get chatPcCopy => 'Copiar instrucciones para el chat';
+
+  @override
+  String get chatPcDisconnected =>
+      'Conecta Keel-PC y habilita la escritura en la carpeta del chat en Ajustes de GPT MCP.';
+
+  @override
+  String get chatProbePair => 'Vincular prueba de ChatGPT';
+
+  @override
+  String get chatProbeSend => 'Enviar nueva prueba';
+
+  @override
+  String get chatProbeMessage => 'Mensaje para el chat vinculado (opcional)';
+
+  @override
+  String get chatProbeSendMessage => 'Enviar mensaje';
+
+  @override
+  String get chatProbeMessageRead =>
+      'El chat leyó tu mensaje. Esperando su respuesta.';
+
+  @override
+  String get chatProbeInstructions =>
+      'Mantén estos ajustes abiertos. Agrega este servidor al cliente de escritorio, abre open_keel_probe en un chat normal y conecta la vista antes de enviar la prueba.';
+
+  @override
+  String get chatProbePending => 'Esperando que el chat recoja la prueba';
+
+  @override
+  String get chatProbePicked =>
+      'El componente recogió la prueba. Esperando al modelo.';
+
+  @override
+  String get chatProbeRead =>
+      'El cliente leyó los dos números. Esperando la respuesta.';
+
+  @override
+  String get chatProbeCompleted =>
+      'Keel recibió la suma correcta para este turno.';
+
+  @override
+  String get chatProbeExpired => 'La prueba ya no está activa.';
+
+  @override
   String get settingGptMcp => 'GPT MCP';
 
   @override
@@ -3372,6 +3443,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String chatModelEffort(String model, String effort) {
     return '$model · $effort';
   }
+
+  @override
+  String get keelAiDefaults => 'Valores predeterminados de Keel AI';
+
+  @override
+  String get keelAiDefaultsDescription =>
+      'Se aplican a las conversaciones nuevas de Keel AI.';
+
+  @override
+  String get keelAiDefaultsNoProviders =>
+      'No se encontró ningún proveedor instalado ni una clave de API configurada.';
+
+  @override
+  String get keelAiDefaultsNoModels =>
+      'Este proveedor no devolvió ningún modelo.';
+
+  @override
+  String get keelAiDefaultsAutomatic => 'Automático';
 
   @override
   String get chatModelAndEffortTooltip => 'Modelo y esfuerzo';
@@ -6952,6 +7041,77 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get settingChatGptCatalog => 'Catálogo para ChatGPT desktop';
+
+  @override
+  String get chatPcContext =>
+      'Keel abre tu chat normal de ChatGPT y comparte por Keel-PC esta tarea, hasta ocho mensajes recientes del hilo y cuatro intercambios previos con ChatGPT.';
+
+  @override
+  String get chatPcWaiting => 'Esperando la respuesta por Keel-PC.';
+
+  @override
+  String get chatPcReopen => 'Reintentar desde Keel';
+
+  @override
+  String get chatPcAccess =>
+      'Para el envío automático, activa Keel en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad y vuelve a intentar desde Keel.';
+
+  @override
+  String get chatPcNoDraft =>
+      'Keel no encontró el borrador de este turno con el botón Enviar habilitado. Comprueba que tienes una sesión abierta en ChatGPT y reintenta desde aquí.';
+
+  @override
+  String get chatPcAlreadySent =>
+      'Keel ya intentó enviar este turno. La respuesta aparecerá aquí cuando llegue por Keel-PC.';
+
+  @override
+  String get chatPcAutoMac =>
+      'El envío automático de este turno está disponible en macOS.';
+
+  @override
+  String get chatPcCopy => 'Copiar instrucciones para el chat';
+
+  @override
+  String get chatPcDisconnected =>
+      'Conecta Keel-PC y habilita la escritura en la carpeta del chat en Ajustes de GPT MCP.';
+
+  @override
+  String get chatProbePair => 'Vincular prueba de ChatGPT';
+
+  @override
+  String get chatProbeSend => 'Enviar nueva prueba';
+
+  @override
+  String get chatProbeMessage => 'Mensaje para el chat vinculado (opcional)';
+
+  @override
+  String get chatProbeSendMessage => 'Enviar mensaje';
+
+  @override
+  String get chatProbeMessageRead =>
+      'El chat leyó tu mensaje. Esperando su respuesta.';
+
+  @override
+  String get chatProbeInstructions =>
+      'Mantén estos ajustes abiertos. Agrega este servidor al cliente de escritorio, abre open_keel_probe en un chat normal y conecta la vista antes de enviar la prueba.';
+
+  @override
+  String get chatProbePending => 'Esperando que el chat recoja la prueba';
+
+  @override
+  String get chatProbePicked =>
+      'El componente recogió la prueba. Esperando al modelo.';
+
+  @override
+  String get chatProbeRead =>
+      'El cliente leyó los dos números. Esperando la respuesta.';
+
+  @override
+  String get chatProbeCompleted =>
+      'Keel recibió la suma correcta para este turno.';
+
+  @override
+  String get chatProbeExpired => 'La prueba ya no está activa.';
 
   @override
   String get settingGptMcp => 'GPT MCP';

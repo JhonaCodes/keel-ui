@@ -14,6 +14,12 @@ import 'package:keel_ui/src/integrations/catalog_bridge/catalog_bridge_core.dart
 /// línea de log ahí rompe el handshake del cliente. Los errores de uso van
 /// a stderr, que el cliente muestra aparte.
 Future<void> main(List<String> arguments) async {
+  if (arguments case ['--chat-probe', final directory]) {
+    await CatalogMcpBridge.serve(
+      endpointPath: CatalogEndpointFile.pathIn(directory),
+    );
+    return;
+  }
   final endpointPath = _endpointPathFrom(arguments);
   if (endpointPath == null) {
     stderr.writeln(

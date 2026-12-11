@@ -27,7 +27,6 @@ class DockState {
     this.width = DockState.defaultWidth,
     this.keelAiAgentId,
     this.seenKeelAiReplies = 0,
-    this.withContext = true,
     this.focusRequest = 0,
   });
 
@@ -45,9 +44,6 @@ class DockState {
   /// número de la insignia de la barra cuando la columna muestra otra cosa.
   final int seenKeelAiReplies;
 
-  /// Si el próximo mensaje a Keel AI lleva lo que tenés abierto.
-  final bool withContext;
-
   /// Sube cada vez que algo pide el foco en el compositor de Keel AI (⌘L):
   /// la vista lo ve cambiar y enfoca. Es un número, no un FocusNode, para
   /// que el estado no cargue objetos de la UI.
@@ -58,14 +54,12 @@ class DockState {
     double? width,
     String? keelAiAgentId,
     int? seenKeelAiReplies,
-    bool? withContext,
     int? focusRequest,
   }) => DockState(
     panel: panel ?? this.panel,
     width: width ?? this.width,
     keelAiAgentId: keelAiAgentId ?? this.keelAiAgentId,
     seenKeelAiReplies: seenKeelAiReplies ?? this.seenKeelAiReplies,
-    withContext: withContext ?? this.withContext,
     focusRequest: focusRequest ?? this.focusRequest,
   );
 
@@ -77,16 +71,9 @@ class DockState {
           width == other.width &&
           keelAiAgentId == other.keelAiAgentId &&
           seenKeelAiReplies == other.seenKeelAiReplies &&
-          withContext == other.withContext &&
           focusRequest == other.focusRequest;
 
   @override
-  int get hashCode => Object.hash(
-    panel,
-    width,
-    keelAiAgentId,
-    seenKeelAiReplies,
-    withContext,
-    focusRequest,
-  );
+  int get hashCode =>
+      Object.hash(panel, width, keelAiAgentId, seenKeelAiReplies, focusRequest);
 }

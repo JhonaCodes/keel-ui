@@ -398,6 +398,10 @@ class _StartedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final review =
+        AutomodeService.instance.notifier.data.reviews[ticket.id] ??
+        'Awaiting PR';
+    final sent = review == 'Review requested';
     return InkWell(
       onTap: () =>
           AutomodeService.instance.notifier.openTicketConversation(ticket),
@@ -416,12 +420,16 @@ class _StartedRow extends StatelessWidget {
                 ),
               )
             else
-              const Icon(Icons.check, size: 13, color: AppColors.added),
+              Icon(
+                sent ? Icons.check : Icons.schedule,
+                size: 13,
+                color: sent ? AppColors.added : AppColors.brass,
+              ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                '${ticket.key} · ${ticket.title}',
-                maxLines: 1,
+                '${ticket.key} · ${ticket.title}\n$review',
+                maxLines: 2,
                 overflow: .ellipsis,
                 style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
               ),

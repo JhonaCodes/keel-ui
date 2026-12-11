@@ -6,13 +6,7 @@ import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_composer_box.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/chat_thread_viewmodel.dart';
 
-/// «Opus 5.5 · High ▾»: proveedor, modelo y esfuerzo del chat en una sola
-/// ficha dentro de la píldora.
-///
-/// Antes eran tres selectores en el encabezado. Son decisiones sobre el
-/// próximo mensaje, así que viven donde se escribe. El menú abre tres
-/// submenús —proveedor, modelo, esfuerzo— con el elegido marcado; la lista
-/// de modelos desplaza cuando es larga (un catálogo remoto trae cientos).
+/// Proveedor, modelo y esfuerzo del chat en una ficha con tres submenús.
 class ChatModelChip extends StatelessWidget {
   const ChatModelChip({
     super.key,
@@ -20,6 +14,7 @@ class ChatModelChip extends StatelessWidget {
     required this.onProvider,
     required this.onModel,
     required this.onEffort,
+    this.onEditDefaults,
   });
 
   /// Qué hay para elegir y qué está elegido, ya resuelto por
@@ -28,11 +23,17 @@ class ChatModelChip extends StatelessWidget {
   final ValueChanged<AgentProvider> onProvider;
   final ValueChanged<String> onModel;
   final ValueChanged<String> onEffort;
+  final VoidCallback? onEditDefaults;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final label = t.chatModelEffort(
+      menu.modelLabel,
+      menu.effortLabel.isEmpty ? t.keelAiDefaultsAutomatic : menu.effortLabel,
+    );
 
+    final iconsOnly = ComposerToolbarDensity.iconsOnlyOf(context);
     return MenuAnchor(
       alignmentOffset: const Offset(0, 4),
       menuChildren: [
@@ -69,15 +70,24 @@ class ChatModelChip extends StatelessWidget {
           ],
           child: Text(t.chatEffort),
         ),
+        if (onEditDefaults case final editDefaults?)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.settings_outlined, size: 16),
+            onPressed: editDefaults,
+            child: Text(t.keelAiDefaults),
+          ),
       ],
       builder: (context, controller, _) => ChatComposerChip(
-        label: t.chatModelEffort(menu.modelLabel, menu.effortLabel),
+        label: iconsOnly ? null : label,
+        icon: iconsOnly ? Icons.tune : null,
         outlined: true,
-        tooltip: t.chatModelAndEffortTooltip,
-        trailing: const Text(
-          '▾',
-          style: TextStyle(fontSize: 10, color: AppColors.inkSoft),
-        ),
+        tooltip: '${t.chatModelAndEffortTooltip} · $label',
+        trailing: iconsOnly
+            ? null
+            : const Text(
+                '▾',
+                style: TextStyle(fontSize: 10, color: AppColors.inkSoft),
+              ),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
       ),

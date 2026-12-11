@@ -1,0 +1,789 @@
+<title>Keel AI acoplado</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: documento de una columna; la ventana de Keel (rail · proyectos ·
+     sesión · columna conmutable · barra de herramientas) va a ancho completo
+     y se escala para entrar entera. Tokens = AppColors de
+     lib/src/core/ui/app_theme.dart y kProjectMemberPalette. Regla de texto:
+     ink / inkSoft para todo texto; inkFaint solo para bordes e íconos. */
+  :root {
+    --void:       #0F0F0F;
+    --bg:         #181818;
+    --panel:      #1F1F1F;
+    --raise:      #262626;
+    --rule:       #303030;
+    --ink:        #ECECEC;
+    --ink-soft:   #9A9A9A;
+    --ink-faint:  #787878;
+    --brass:      #D9A93C;
+    --brass-deep: #6B5420;
+    --on-brass:   #17120A;
+    --added:      #4E9E6A;
+    --removed:    #B85C5C;
+    --err-ink:    #E9B4B4;
+    --err-bg:     #3A1F1F;
+    --bubble:     #2E2E2E;
+    --bubble-bd:  #3A3A3A;
+    --m1: #4FA3D9; --m2: #3FA38C; --m3: #9B7BC4; --m4: #C9A227;
+    --m5: #7FB069; --m6: #D98E5A; --m7: #6C8EBF; --m8: #B57EDC;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding-block: 0 96px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: var(--void); color: var(--ink);
+    font-family: var(--ui); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header.doc { padding: 56px 0 26px; border-bottom: 1px solid var(--rule); }
+  .kicker { font-size: 0.85rem; color: var(--ink-soft); margin: 0 0 10px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 12px; text-wrap: balance; }
+  h2 { font-size: 1.35rem; font-weight: 620; margin: 0 0 10px; text-wrap: balance; }
+  h3 { font-size: 1rem; font-weight: 640; margin: 0 0 6px; }
+  p { max-width: 72ch; margin: 0 0 14px; color: var(--ink-soft); }
+  p strong, li strong { color: var(--ink); font-weight: 600; }
+  code { font-family: var(--mono); font-size: 0.86em; color: var(--brass); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 0.06em 0.32em; }
+  .standfirst { font-size: 1.04rem; margin: 0; }
+  section { padding: 40px 0 4px; }
+  section + section { border-top: 1px solid var(--rule); }
+  figure { margin: 16px 0 0; }
+  figcaption { font-size: 0.86rem; color: var(--ink-soft); margin-top: 12px; max-width: 84ch; }
+
+  .controls { display: grid; gap: 8px; margin: 0 0 14px; }
+  .states { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .states > span { font-size: 13px; color: var(--ink-soft); min-width: 72px; }
+  .state-btn { all: unset; cursor: pointer; font-size: 13px; padding: 6px 13px; border-radius: 7px; border: 1px solid var(--rule); color: var(--ink-soft); background: var(--panel); }
+  .state-btn:hover { color: var(--ink); }
+  .state-btn[aria-pressed="true"] { background: var(--brass); color: var(--on-brass); border-color: var(--brass); font-weight: 600; }
+  :is(.state-btn, .tb, .ib, .ri, .cb, .act, .usage, .thought):focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+  .stage { width: 100vw; margin-left: calc(50% - 50vw); padding: 0 16px 8px; overflow-x: auto; }
+  .stage .mac { margin: 0 auto; }
+
+  /* ═══ ventana ═══ */
+  .mac { width: 1600px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--bg); font-size: 13px; line-height: 1.45; color: var(--ink); }
+  .titlebar { height: 30px; background: var(--panel); border-bottom: 1px solid var(--rule); display: flex; align-items: center; padding: 0 12px; color: var(--ink-soft); font-size: 13px; }
+  .lights { display: flex; gap: 7px; margin-right: 14px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .lights i:nth-child(1) { background: #EC6A5E; } .lights i:nth-child(2) { background: #F4BF4F; } .lights i:nth-child(3) { background: #61C554; }
+  .app { position: relative; display: grid; height: 880px; grid-template-columns: 64px 268px minmax(0, 1fr) var(--pw, 400px) 44px; transition: grid-template-columns 180ms ease; }
+  .mac[data-panel="none"] .app { --pw: 0px; }
+
+  /* rail */
+  .rail { background: var(--bg); border-right: 1px solid var(--rule); display: flex; flex-direction: column; padding: 8px 0; }
+  .ri { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; color: var(--ink-soft); position: relative; }
+  .ri:hover { color: var(--ink); }
+  .ri svg { width: 19px; height: 19px; }
+  .ri span { font-size: 10px; line-height: 1.15; }
+  .ri.on { color: var(--brass); }
+  .ri.on::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--brass); border-radius: 0 2px 2px 0; }
+  .grow { flex: 1; }
+  .ver { text-align: center; font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
+
+  /* proyectos */
+  .projects { background: var(--panel); border-right: 1px solid var(--rule); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
+  .ph { display: flex; align-items: center; gap: 6px; padding: 12px 10px 8px 16px; }
+  .ph b { font-size: 13.5px; font-weight: 640; }
+  .ph .acts { margin-left: auto; display: flex; gap: 1px; }
+  .search { margin: 0 12px 6px; display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 9px; color: var(--ink-soft); font-size: 12.5px; }
+  .search svg { color: var(--ink-faint); }
+  .search kbd { margin-left: auto; font-family: var(--ui); font-size: 11px; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; }
+  .plist { overflow: hidden; padding: 2px 8px 8px; }
+  .sec { font-size: 12px; color: var(--ink-soft); padding: 8px 8px 4px; display: flex; align-items: center; gap: 6px; }
+  .sec .chev { font-size: 10px; width: 10px; }
+  .runrow { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 6px; font-size: 12.5px; color: var(--ink-soft); }
+  .runrow:hover { background: var(--raise); color: var(--ink); }
+  .runrow b { font-weight: 500; color: var(--ink); }
+  .runrow small { font-size: 11.5px; color: var(--ink-soft); }
+  .grp { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; color: var(--ink); font-weight: 600; font-size: 12.5px; }
+  .grp:hover { background: var(--raise); }
+  .grp .chev { width: 10px; color: var(--ink-soft); font-size: 10px; }
+  .grp .sw { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  .grp .cnt { margin-left: auto; display: flex; align-items: center; gap: 8px; font-weight: 400; color: var(--ink-soft); font-size: 11.5px; }
+  .gbody { margin-left: 13px; padding-left: 9px; border-left: 2px solid color-mix(in srgb, var(--c) 55%, transparent); }
+  .prj { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 6px; color: var(--ink-soft); }
+  .prj:hover { background: var(--raise); color: var(--ink); }
+  .prj .h { color: var(--ink-faint); }
+  .prj.on { background: var(--raise); color: var(--ink); }
+  .prj.on .h { color: var(--brass); }
+  .run { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--brass); }
+  .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--brass); animation: pulse 1.8s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(217,169,60,.55); } 80%, 100% { box-shadow: 0 0 0 6px rgba(217,169,60,0); } }
+  .more { padding: 4px 8px; font-size: 12px; color: var(--ink-soft); }
+  .tabs3 { display: flex; gap: 2px; margin: 4px 4px 4px 22px; padding: 2px; background: var(--bg); border-radius: 7px; }
+  .tabs3 span { flex: 1; text-align: center; font-size: 11.5px; padding: 5px 0; border-radius: 5px; color: var(--ink-soft); }
+  .tabs3 span.on { background: var(--raise); color: var(--ink); }
+  .tabs3 .warn i { color: var(--removed); font-style: normal; }
+  .srow { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 7px; align-items: center; padding: 5px 8px 5px 24px; border-radius: 6px; color: var(--ink-soft); font-size: 12.5px; }
+  .srow .tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .srow .tt b { font-weight: 600; color: var(--ink); }
+  .srow.on { background: var(--raise); color: var(--ink); }
+  .srow .ic-ok { color: var(--added); }
+  .srow .ic-run { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--brass); border-right-color: transparent; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .mini { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .mini i { display: block; width: 24px; height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; position: relative; }
+  .mini i::after { content: ""; position: absolute; inset: 0; width: var(--v); background: var(--t, var(--added)); }
+  .newsess { padding: 5px 8px 5px 24px; color: var(--brass); font-size: 12.5px; }
+
+  /* uso de planes */
+  .usage { all: unset; display: grid; gap: 9px; border-top: 1px solid var(--rule); padding: 10px 14px 12px; max-height: 240px; overflow-y: auto; cursor: pointer; }
+  .uh { display: flex; align-items: center; font-size: 12px; color: var(--ink-soft); }
+  .uh span { margin-left: auto; color: var(--brass); }
+  .acct { display: grid; gap: 5px; }
+  .acct-h { display: flex; align-items: center; gap: 7px; font-size: 12.5px; }
+  .logo { width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center; font-size: 9.5px; font-weight: 700; color: var(--on-brass); flex: none; }
+  .acct-h small { color: var(--ink-soft); font-size: 11.5px; margin-left: auto; }
+  .tag { font-size: 10.5px; color: var(--on-brass); background: var(--brass); border-radius: 4px; padding: 0 5px; font-weight: 600; }
+  .meter { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 11.5px; color: var(--ink-soft); }
+  .bar { height: 5px; border-radius: 3px; background: var(--rule); position: relative; overflow: hidden; }
+  .bar::after { content: ""; position: absolute; inset: 0; width: var(--v); border-radius: 3px; background: var(--t, var(--added)); }
+  .meter b { text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter.warn { --t: var(--brass); }
+  .meter.crit { --t: var(--removed); }
+  .meter.crit b { color: var(--err-ink); }
+  .reset { font-size: 11px; color: var(--ink-soft); padding-left: 60px; margin-top: -3px; }
+  .acct.folded { grid-template-columns: auto minmax(0, 1fr) auto; display: grid; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-soft); }
+  .acct.folded b { font-weight: 500; color: var(--ink); }
+  .acct.folded .vals { font-variant-numeric: tabular-nums; }
+  .stale { font-size: 11px; color: var(--ink-soft); padding-left: 23px; }
+
+  /* sesión */
+  .session { background: var(--bg); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; overflow: hidden; }
+  .sh { display: flex; align-items: center; gap: 12px; padding: 10px 18px 9px; border-bottom: 1px solid var(--rule); }
+  .sh .t { min-width: 0; }
+  .sh .t b { font-size: 15.5px; font-weight: 640; }
+  .sh .t b i { color: var(--brass); font-style: normal; margin-right: 3px; }
+  .sh .t div { font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sh .right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+  .pill { font-size: 11.5px; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .pill.pr { color: var(--added); }
+  .seg { display: flex; padding: 2px; background: var(--panel); border: 1px solid var(--rule); border-radius: 9px; }
+  .seg span { padding: 4px 12px; font-size: 12.5px; color: var(--ink-soft); border-radius: 7px; }
+  .seg span.on { background: var(--raise); color: var(--ink); }
+  .chips { display: flex; gap: 6px; padding: 8px 18px; overflow: hidden; border-bottom: 1px solid var(--rule); }
+  .chips span { flex: none; font-size: 11.5px; color: var(--ink-soft); background: var(--panel); border-radius: 999px; padding: 3px 10px; }
+  .chips span i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+
+  .scroll { overflow: hidden; }
+  .col { max-width: 760px; margin: 0 auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 22px; }
+  .turn { display: grid; gap: 6px; }
+  .by { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .by .av { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--void); }
+  .by b { font-weight: 600; }
+  .by .step { font-size: 11.5px; color: var(--ink-soft); background: var(--panel); border-radius: 999px; padding: 1px 8px; }
+  .by small { color: var(--ink-soft); }
+  .answer { font-size: 14px; line-height: 1.65; color: var(--ink); }
+  .answer p { color: var(--ink); max-width: none; margin: 0 0 8px; }
+  .answer ul { margin: 0 0 8px; padding-left: 1.2em; }
+  .answer li { margin-bottom: 4px; }
+  .answer a { color: var(--brass); }
+  .answer code { font-size: 12px; }
+  .thought { all: unset; cursor: pointer; align-self: flex-start; font-size: 12px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; }
+  .thought:hover { color: var(--ink); }
+  .thought svg { width: 12px; height: 12px; transition: transform 150ms ease; }
+  .thought[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .reasoning { display: none; font-size: 12.5px; color: var(--ink-soft); border-left: 2px solid var(--rule); padding: 2px 0 2px 10px; }
+  .thought[aria-expanded="true"] + .reasoning { display: block; }
+  .outcome { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 11px; }
+  .outcome .go { color: var(--added); font-weight: 600; }
+  .actions { display: flex; gap: 2px; color: var(--ink-soft); }
+  .act { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; }
+  .act:hover { background: var(--panel); color: var(--ink); }
+  .act svg { width: 14px; height: 14px; }
+  .mine { align-self: flex-end; max-width: 78%; background: var(--bubble); border: 1px solid var(--bubble-bd); border-radius: 18px 18px 6px 18px; padding: 9px 14px; font-size: 14px; }
+  .hand { text-align: center; font-size: 12px; color: var(--ink-soft); display: flex; align-items: center; gap: 10px; }
+  .hand::before, .hand::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+  /* compositores: el activo lleva borde dorado; solo el de la sesión envía en dorado */
+  .compose { padding: 10px 28px 14px; }
+  .box { max-width: 760px; margin: 0 auto; background: var(--panel); border: 1px solid var(--bubble-bd); border-radius: 22px; padding: 12px 12px 8px 16px; display: grid; gap: 8px; transition: border-color 120ms ease; }
+  .box.focus { border-color: var(--brass); }
+  .box .ph2 { color: var(--ink-soft); font-size: 14px; min-height: 22px; display: flex; align-items: center; gap: 8px; }
+  .box .row { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0; }
+  .cb { all: unset; cursor: pointer; height: 30px; min-width: 30px; padding: 0 9px; box-sizing: border-box; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink-soft); font-size: 12px; border: 1px solid transparent; white-space: nowrap; }
+  .cb:hover { color: var(--ink); background: var(--raise); }
+  .cb.o { border-color: var(--rule); }
+  .cb svg { width: 15px; height: 15px; }
+  .cb .x { color: var(--ink-faint); margin-left: 2px; }
+  .sendb { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--brass); color: var(--on-brass); display: grid; place-items: center; flex: none; }
+  .sendb svg { width: 16px; height: 16px; }
+  .sendb.quiet { background: var(--ink); color: var(--bg); }
+  .sendb.stop { background: var(--raise); color: var(--ink); border: 1px solid var(--bubble-bd); }
+  .hint { max-width: 760px; margin: 6px auto 0; font-size: 11.5px; color: var(--ink-soft); text-align: center; }
+  .whois { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--brass); background: color-mix(in srgb, var(--brass) 14%, transparent); border-radius: 999px; padding: 1px 8px 1px 6px; }
+  .whois svg { width: 12px; height: 12px; }
+
+  /* columna derecha */
+  .side { background: var(--panel); border-left: 1px solid var(--rule); min-width: 0; overflow: hidden; position: relative; z-index: 3; }
+  .mac[data-panel="none"] .side { border-left: 0; }
+  .grip { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 4; }
+  .grip::after { content: ""; position: absolute; left: 2px; top: 50%; width: 2px; height: 28px; margin-top: -14px; border-radius: 2px; background: var(--ink-faint); opacity: .6; }
+  .view { display: none; height: 100%; }
+  .mac[data-panel="ai"] .view.ai, .mac[data-panel="flow"] .view.flow { display: grid; }
+  .view.ai { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .view.flow { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .vh { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 16px; border-bottom: 1px solid var(--rule); min-height: 48px; }
+  .vh b { font-size: 13.5px; font-weight: 640; }
+  .vh .sel { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .vh .acts { margin-left: auto; display: flex; gap: 1px; }
+  .ib { all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--ink-soft); }
+  .ib:hover { background: var(--raise); color: var(--ink); }
+  .ib svg { width: 15px; height: 15px; }
+  .aibody { overflow: hidden; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; }
+  .aibody .mine { font-size: 13px; max-width: 88%; }
+  .aibody .answer { font-size: 13px; }
+  .done { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-soft); background: var(--bg); border-radius: 8px; padding: 6px 10px; }
+  .done i { color: var(--added); font-style: normal; }
+  .ctxsep { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-soft); }
+  .ctxsep::before, .ctxsep::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
+  .live .dots { display: inline-flex; gap: 3px; }
+  .live .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--brass); animation: blink 1.2s infinite; }
+  .live .dots i:nth-child(2) { animation-delay: .2s; } .live .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .empty { margin: auto 0; display: grid; gap: 10px; text-align: left; }
+  .empty h4 { margin: 0; font-size: 18px; font-weight: 620; }
+  .empty p { margin: 0 0 4px; font-size: 13px; }
+  .sugg { all: unset; cursor: pointer; display: block; border: 1px solid var(--rule); border-radius: 12px; padding: 9px 12px; font-size: 12.5px; color: var(--ink); }
+  .sugg:hover { background: var(--raise); }
+  .errline { align-self: stretch; display: grid; gap: 6px; background: var(--err-bg); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--err-ink); }
+  .errline .row { display: flex; gap: 8px; }
+  .errline .row span { font-size: 12px; color: var(--ink); border: 1px solid var(--bubble-bd); border-radius: 999px; padding: 2px 10px; }
+  .aicompose { padding: 10px 12px 12px; }
+  .aicompose .box { border-radius: 18px; padding: 10px 10px 6px 13px; }
+  .aicompose .box .ph2 { font-size: 13px; }
+
+  /* flujo */
+  .fbody { overflow: hidden; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
+  .ftop { display: grid; gap: 6px; }
+  .ftop .row { display: flex; align-items: baseline; gap: 8px; }
+  .ftop b { font-size: 14px; }
+  .ftop small { margin-left: auto; color: var(--ink-soft); font-size: 12px; }
+  .segbar { display: flex; gap: 3px; }
+  .segbar i { flex: 1; height: 4px; border-radius: 2px; background: var(--rule); }
+  .segbar i.d { background: var(--added); }
+  .segbar i.r { background: var(--brass); }
+  .segbar i.x { background: var(--removed); }
+  .facts { display: flex; gap: 14px; font-size: 12px; color: var(--ink-soft); }
+  .facts b { color: var(--ink); font-weight: 600; font-size: 12px; }
+  .needs { display: grid; gap: 8px; background: color-mix(in srgb, var(--brass) 10%, var(--panel)); border: 1px solid var(--brass); border-radius: 10px; padding: 10px 12px; }
+  .needs .k { font-size: 12px; color: var(--brass); font-weight: 600; }
+  .needs .q { font-size: 13px; }
+  .needs .row { display: flex; gap: 6px; }
+  .btn { font-size: 12px; padding: 5px 12px; border-radius: 7px; border: 1px solid var(--bubble-bd); color: var(--ink); background: var(--raise); white-space: nowrap; }
+  .btn.pri { background: var(--brass); color: var(--on-brass); border-color: var(--brass); font-weight: 600; }
+  .nodes { display: grid; }
+  .node { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; padding: 7px 0; position: relative; }
+  .node::before { content: ""; position: absolute; left: 10px; top: 26px; bottom: -7px; width: 1px; background: var(--rule); }
+  .node:last-child::before { display: none; }
+  .st { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; position: relative; z-index: 1; background: var(--panel); }
+  .st.ok { background: color-mix(in srgb, var(--added) 24%, var(--panel)); color: var(--added); }
+  .st.run { border: 2px solid var(--brass); border-right-color: transparent; animation: spin 1.1s linear infinite; }
+  .st.pend { border: 1.5px solid var(--ink-soft); }
+  .st.block { background: var(--removed); color: var(--bg); }
+  .st.rec { border: 2px solid var(--removed); border-right-color: transparent; animation: spin 1.1s linear infinite; }
+  .st.skip { border: 1.5px dashed var(--ink-faint); }
+  .st.wait { border: 1.5px solid var(--brass); color: var(--brass); }
+  .st.avail { border: 1.5px dashed var(--brass); }
+  .node .tt { font-size: 13px; }
+  .node.cur .tt { color: var(--ink); font-weight: 600; }
+  .node.sk .tt { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--ink-faint); }
+  .node .who { font-size: 12px; color: var(--ink-soft); }
+  .node .note { font-size: 12px; color: var(--ink-soft); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+  .node .note i { font-style: normal; color: var(--removed); }
+  .node .note.bad { color: var(--err-ink); }
+  .node .when { font-size: 11.5px; color: var(--ink-soft); text-align: right; display: grid; justify-items: end; gap: 4px; }
+  .node .more { padding: 0; color: var(--ink-faint); font-size: 14px; line-height: 1; }
+  .node .actv { font-size: 11.5px; color: var(--brass); border: 1px solid var(--brass); border-radius: 999px; padding: 1px 8px; }
+  .fold { border-top: 1px solid var(--rule); padding: 10px 16px; display: grid; gap: 6px; }
+  .fold .k { font-size: 12px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+  .fold .k span { margin-left: auto; }
+  .li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
+  .li i { width: 6px; height: 6px; border-radius: 2px; background: var(--ink-soft); }
+  .li .lock { margin-left: auto; color: var(--ink-soft); font-size: 11px; }
+  .acct.folded .vals.crit { color: var(--err-ink); }
+  .acct.folded .vals.warn { color: var(--brass); }
+  .fempty { margin: auto; text-align: center; display: grid; gap: 8px; justify-items: center; max-width: 280px; padding: 40px 0; }
+  .fempty b { font-size: 15px; }
+  .fempty p { font-size: 13px; margin: 0; }
+
+  /* barra de herramientas */
+  .toolbar { background: var(--bg); border-left: 1px solid var(--rule); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; position: relative; z-index: 3; }
+  .tb { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--ink-soft); position: relative; }
+  .tb:hover { background: var(--raise); color: var(--ink); }
+  .tb svg { width: 18px; height: 18px; }
+  .tb.on { background: var(--brass); color: var(--on-brass); }
+  .badge { position: absolute; top: -3px; right: -4px; min-width: 15px; height: 15px; border-radius: 8px; display: grid; place-items: center; font-size: 9.5px; font-weight: 700; padding: 0 4px; border: 2px solid var(--bg); }
+  .badge.count { background: var(--ink); color: var(--bg); }
+  .badge.running { min-width: 9px; width: 9px; height: 9px; padding: 0; top: 2px; right: 2px; background: var(--brass); animation: pulse 1.8s ease-out infinite; }
+  .badge.need { background: var(--removed); color: var(--bg); }
+  .badge[hidden] { display: none; }
+
+  /* hojas del rail */
+  .barrier { all: unset; position: absolute; top: 0; bottom: 0; left: 0; right: calc(var(--pw, 400px) + 44px); background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity 180ms ease; z-index: 2; }
+  .sheet { position: absolute; top: 0; bottom: 0; right: calc(var(--pw, 400px) + 44px); width: 560px; background: var(--panel); border-left: 1px solid var(--rule); box-shadow: -14px 0 30px rgba(0,0,0,.45); z-index: 2; transform: translateX(120%); opacity: 0; transition: transform 220ms cubic-bezier(.2,.8,.2,1), opacity 160ms ease, right 180ms ease; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .mac:not([data-sheet="closed"]) .barrier { opacity: 1; pointer-events: auto; cursor: pointer; }
+  .mac[data-sheet="workflows"] .sheet.wfs, .mac[data-sheet="machine"] .sheet.mch { transform: none; opacity: 1; }
+  .sheet-h { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
+  .sheet-h b { font-size: 15px; }
+  .sheet-h .btn { margin-left: auto; }
+  .sheet-h small { color: var(--ink-soft); font-size: 11.5px; }
+  .sheet-b { padding: 14px 18px; display: grid; gap: 8px; align-content: start; overflow: hidden; }
+  .wfr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+  .wfr b { font-size: 13px; }
+  .wfr small { grid-column: 1; color: var(--ink-soft); font-size: 12px; }
+  .wfr .kind { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 11.5px; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 9px; }
+  .wfr.hl { border-color: var(--brass); }
+  .mrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+  .mrow b { font-size: 13px; display: block; }
+  .mrow small { color: var(--ink-soft); font-size: 12px; }
+  .mrow.hl { border-color: var(--brass); }
+
+  /* documento */
+  .grid4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; }
+  .card p { font-size: 14px; margin: 0 0 8px; }
+  .card ul { margin: 0; padding-left: 1.1em; color: var(--ink-soft); font-size: 13.5px; }
+  .card li { margin-bottom: 4px; }
+  @media (max-width: 760px) { .grid4 { grid-template-columns: 1fr; } .states > span { min-width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .app, .sheet, .barrier { transition: none; } .pulse, .ic-run, .st.run, .st.rec, .badge.running, .live .dots i { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header class="doc">
+    <p class="kicker">keel-ui · mockup de rediseño · versión 3</p>
+    <h1>Keel AI y el estado del flujo en la misma columna</h1>
+    <p class="standfirst">A la derecha de Keel queda una sola columna, y una barra de herramientas al borde decide qué muestra: Keel AI o el estado del flujo. Sin ventanas aparte ni doble clic: navegar nunca te saca de la conversación. El chat conversa como Grok, el uso de los planes se lee de un vistazo y la lista de proyectos se ordena.</p>
+  </header>
+
+  <section>
+    <h2>La ventana completa</h2>
+    <p>Cada fila cambia una parte de la ventana. También funciona la barra de la derecha: un clic muestra esa vista y un clic en la activa cierra la columna, como en Android Studio. <strong>Workflows</strong> y <strong>Machine</strong> del rail, o el bloque de uso, abren su panel a la izquierda de la columna; <kbd>Esc</kbd> o un clic en lo oscuro lo cierra y la columna queda como estaba.</p>
+    <div class="controls">
+      <div class="states" role="group" aria-label="Columna">
+        <span>Columna</span>
+        <button class="state-btn" type="button" data-panel="ai">Keel AI</button>
+        <button class="state-btn" type="button" data-panel="flow">Estado del flujo</button>
+        <button class="state-btn" type="button" data-panel="none">Cerrada</button>
+      </div>
+      <div class="states" role="group" aria-label="Keel AI">
+        <span>Keel AI</span>
+        <button class="state-btn" type="button" data-ai="chat">Conversación</button>
+        <button class="state-btn" type="button" data-ai="thinking">Pensando</button>
+        <button class="state-btn" type="button" data-ai="empty">Nueva</button>
+        <button class="state-btn" type="button" data-ai="error">Error</button>
+      </div>
+      <div class="states" role="group" aria-label="Flujo">
+        <span>Flujo</span>
+        <button class="state-btn" type="button" data-flow="ok">En curso</button>
+        <button class="state-btn" type="button" data-flow="trouble">Te necesita</button>
+        <button class="state-btn" type="button" data-flow="empty">Sesión sin flujo</button>
+      </div>
+      <div class="states" role="group" aria-label="Paneles">
+        <span>Panel</span>
+        <button class="state-btn" type="button" data-sheet="closed">Ninguno</button>
+        <button class="state-btn" type="button" data-sheet="workflows">Workflows</button>
+        <button class="state-btn" type="button" data-sheet="machine">Machine</button>
+      </div>
+    </div>
+
+    <figure>
+      <div class="stage">
+        <div class="mac" id="mac" data-panel="ai" data-sheet="closed" data-ai="chat" data-flow="ok">
+          <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span>Keel</div>
+          <div class="app">
+
+            <nav class="rail" aria-label="Rail">
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="6" width="16" height="13" rx="2"/><path d="M9 6V4h6v2M8 12h8M8 15h5"/></svg><span>Agents</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4h6v4h4v6h-4v6H9v-6H5V8h4z"/></svg><span>Skills</span></button>
+              <button class="ri" type="button" data-open="workflows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h4v10"/></svg><span>Workflows</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h10M4 12h16M4 17h8"/></svg><span>Rules</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span>Hooks</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/></svg><span>Tools</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M11 16v4"/></svg><span>Test Board</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg><span>MCP</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg><span>Knowledge</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg><span>Secrets</span></button>
+              <div class="grow"></div>
+              <button class="ri" type="button" data-open="machine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M8 20h8M12 15v5"/></svg><span>Machine</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4 4 0 01-.6-8A6 6 0 0118 9a4 4 0 01-1 9z"/><path d="M12 11v6M9.5 13.5L12 11l2.5 2.5"/></svg><span>Backup</span></button>
+              <button class="ri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>Settings</span></button>
+              <div class="ver">v1.4.10</div>
+            </nav>
+
+            <aside class="projects" aria-label="Projects">
+              <div class="ph"><b>Projects</b>
+                <span class="acts">
+                  <span class="ib" title="New group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h6l2 2h10v10H3z"/></svg></span>
+                  <span class="ib" title="Manage projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+                  <span class="ib" title="New project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+                </span>
+              </div>
+              <div class="search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>Search projects<kbd>⌘K</kbd></div>
+              <div class="plist">
+                <div class="sec"><span class="chev">▾</span>Running now · 3</div>
+                <div class="runrow" title="con-app · CON-2797"><span class="pulse"></span><span><b>con-app</b> · CON-2797</span><small>5/7</small></div>
+                <div class="runrow" title="con-app · CON-2801"><span class="pulse"></span><span><b>con-app</b> · CON-2801</span><small>1/4</small></div>
+                <div class="runrow" title="aulamas-api · Semana 3"><span class="pulse"></span><span><b>aulamas-api</b> · Semana 3</span><small>2/5</small></div>
+
+                <div class="sec">Groups</div>
+                <div class="grp" style="--c:var(--m2)"><span class="chev">▾</span><span class="sw"></span>NUI<span class="cnt"><span class="run"><span class="pulse"></span>2</span>4</span></div>
+                <div class="gbody" style="--c:var(--m2)">
+                  <div class="prj"><span class="h">#</span>nui-app</div>
+                  <div class="prj"><span class="h">#</span>connect-app</div>
+                  <div class="prj on"><span class="h">#</span>con-app<span class="run"><span class="pulse"></span>2</span></div>
+                  <div class="tabs3"><span class="warn" title="2 checks failed"><i>⚠</i> Status 2</span><span>Boards 0</span><span class="on">Sessions 3</span></div>
+                  <div class="srow" title="CON-2791 · Filtro de ubicación en el comprador"><span class="ic-ok">✓</span><span class="tt"><b>CON-2791</b> · Filtro de ubicación</span><span class="mini"><i style="--v:100%"></i>3/3</span></div>
+                  <div class="srow on" title="CON-2797 · A location a buyer picks…"><span class="ic-run"></span><span class="tt"><b>CON-2797</b> · A location a buyer…</span><span class="mini"><i style="--v:71%;--t:var(--brass)"></i>5/7</span></div>
+                  <div class="srow" title="CON-2801 · Paridad del carrito"><span class="ic-run"></span><span class="tt"><b>CON-2801</b> · Paridad del carrito</span><span class="mini"><i style="--v:25%;--t:var(--brass)"></i>1/4</span></div>
+                  <div class="newsess">+ New session</div>
+                  <div class="prj"><span class="h">#</span>nui-workspace</div>
+                </div>
+                <div class="grp" style="--c:var(--m8)"><span class="chev">▾</span><span class="sw"></span>AulaMás<span class="cnt"><span class="run"><span class="pulse"></span>1</span>8</span></div>
+                <div class="gbody" style="--c:var(--m8)">
+                  <div class="prj"><span class="h">#</span>aulamas-api<span class="run"><span class="pulse"></span>1</span></div>
+                  <div class="prj"><span class="h">#</span>aulamas-portal</div>
+                  <div class="more">+ 6 more</div>
+                </div>
+                <div class="grp" style="--c:var(--m6)"><span class="chev">›</span><span class="sw"></span>Kiwio<span class="cnt">4</span></div>
+                <div class="grp" style="--c:var(--m1)"><span class="chev">›</span><span class="sw"></span>TurnosQR<span class="cnt">6</span></div>
+                <div class="grp" style="--c:var(--m7)"><span class="chev">›</span><span class="sw"></span>LoginFlow<span class="cnt">3</span></div>
+              </div>
+              <button class="usage" type="button" data-open="machine" title="Open Machine to switch accounts">
+                <div class="uh">Plan usage<span>Machine</span></div>
+                <div class="acct">
+                  <div class="acct-h"><span class="logo" style="background:var(--m6)">C</span>Claude · work<small><span class="tag">in use</span></small></div>
+                  <div class="meter"><span>Session</span><span class="bar" style="--v:37%"></span><b>37%</b></div>
+                  <div class="meter warn"><span>Week</span><span class="bar" style="--v:74%"></span><b>74%</b></div>
+                  <div class="reset">resets 02:40 · Fri 09:00</div>
+                </div>
+                <div class="acct folded"><span class="logo" style="background:var(--m6)">C</span><span>Claude · <b>personal</b></span><span class="vals">12% · 40%</span></div>
+                <div class="acct folded" title="Codex · session full until 01:15"><span class="logo" style="background:var(--ink)">X</span><span><b>Codex</b> · until 01:15</span><span class="vals crit">100% · 31%</span></div>
+                <div class="acct folded" title="OpenRouter · no data since 18:10"><span class="logo" style="background:var(--m7)">O</span><span><b>OpenRouter</b> · $41/$50</span><span class="vals warn">82% · 18:10</span></div>
+              </button>
+            </aside>
+
+            <main class="session">
+              <div class="sh">
+                <div class="t"><b><i>#</i>con-app</b><div>CON-2797 · A location a buyer picks is lost after login</div></div>
+                <div class="right">
+                  <span class="pill">context 15%</span>
+                  <span class="pill pr">PR #784</span>
+                  <span class="seg"><span class="on">Chat</span><span>Map</span><span>E2E</span></span>
+                </div>
+              </div>
+              <div class="chips">
+                <span><i style="background:var(--m1)"></i>planner</span><span><i style="background:var(--m2)"></i>flutter-expert</span><span><i style="background:var(--m3)"></i>con-app-preaudit</span><span><i style="background:var(--m4)"></i>deliver</span><span><i style="background:var(--m5)"></i>reviewer</span><span><i style="background:var(--m6)"></i>verifier</span>
+              </div>
+              <div class="scroll">
+                <div class="col">
+                  <div class="turn">
+                    <div class="by"><span class="av" style="background:var(--m3)">C</span><b>con-app-preaudit</b><span class="step">Auditar</span><small>19:38</small></div>
+                    <div class="answer"><p>Los tres cambios de golden son los esperados y el código es el auditado. El conteo del informe estaba mal: son <strong>55 comparados, 52 idénticos y 3 cambiados</strong>.</p></div>
+                    <div class="outcome"><span class="go">GO</span>Step result · 6 lines ›</div>
+                  </div>
+                  <div class="hand">back to the owner</div>
+                  <div class="turn">
+                    <div class="by"><span class="av" style="background:var(--m4)">D</span><b>deliver</b><span class="step">Entrega (commit + PR)</span><small>19:41</small></div>
+                    <button class="thought" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>Thought for 14 s</button>
+                    <div class="reasoning">Consulté el estado del PR, comparé los tres PNG del artefacto de CI con los del repo y confirmé que el veredicto GO no depende del conteo del informe.</div>
+                    <div class="answer">
+                      <p>La revisión independiente confirma la entrega y el veredicto sigue en GO. No hace falta tocar el código ni el PR.</p>
+                      <ul>
+                        <li><strong>Goldens:</strong> los tres cambian de verdad, por la razón que dice el PR.</li>
+                        <li><strong>Estado del PR:</strong> sigue en draft con el último commit <code>d2541250</code>. Flutter Tests pasa.</li>
+                      </ul>
+                      <p><a>github.com/nuimarkets/con-app/pull/784</a></p>
+                    </div>
+                    <div class="outcome"><span class="go">GO</span>Step result · 5 lines ›</div>
+                    <div class="actions">
+                      <button class="act" type="button" title="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button>
+                      <button class="act" type="button" title="Copy link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></button>
+                      <button class="act" type="button" title="Retry this step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 0113.7-5.7L20 8M20 4v4h-4M20 12a8 8 0 01-13.7 5.7L4 16M4 20v-4h4"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="mine">Pasá el PR a ready cuando CodeRabbit termine, y avisame.</div>
+                </div>
+              </div>
+              <div class="compose">
+                <div class="box" id="box-session">
+                  <div class="ph2">Message #con-app · changes the course of the flow</div>
+                  <div class="row">
+                    <button class="cb" type="button" title="Attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L14 7"/></svg></button>
+                    <button class="cb o" type="button">@ agent</button>
+                    <button class="cb o" type="button">/ directory</button>
+                    <button class="cb o" type="button">$ skill</button>
+                    <span class="sendb" title="Send to the flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+                  </div>
+                </div>
+                <div class="hint">Recorded on the active step · ⌘L to switch to Keel AI</div>
+              </div>
+            </main>
+
+            <aside class="side" aria-label="Side column">
+              <span class="grip" title="Drag to resize (320–560 px)"></span>
+              <div class="view ai">
+                <div class="vh"><b>Keel AI</b>
+                  <span class="acts">
+                    <button class="ib" type="button" title="Conversations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.4M3 4v4h4M12 7v5l3 2"/></svg></button>
+                    <button class="ib" type="button" title="New conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button class="ib" type="button" title="Open in its own window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></button>
+                  </span>
+                </div>
+                <div class="aibody" id="aibody"></div>
+                <div class="aicompose">
+                  <div class="box focus" id="box-ai">
+                    <div class="ph2"><span class="whois"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/></svg>Keel AI</span>Ask anything</div>
+                    <div class="row">
+                      <button class="cb" type="button" title="Attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L14 7"/></svg></button>
+                      <button class="cb o" type="button" id="ctxchip" title="What Keel AI is looking at; remove to ask without context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="ctxlabel">CON-2797</span><span class="x">×</span></button>
+                      <button class="cb o" type="button" title="Model and effort">Opus 5.5 · High ▾</button>
+                      <span class="sendb quiet" id="ai-send" title="Ask Keel AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="view flow" id="flow"></div>
+            </aside>
+
+            <nav class="toolbar" aria-label="Tool windows">
+              <button class="tb" type="button" data-tool="ai" title="Keel AI  ⌘⇧A" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M13.5 7.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+                <span class="badge count" id="badge-ai" hidden>1</span>
+              </button>
+              <button class="tb" type="button" data-tool="flow" title="Flow status  ⌘⇧F" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v3M6 14v3M11 5h9M11 12h9M11 19h6"/></svg>
+                <span class="badge running" id="badge-flow"></span>
+              </button>
+            </nav>
+
+            <button class="barrier" type="button" id="barrier" aria-label="Close panel"></button>
+            <section class="sheet wfs" aria-label="Workflows">
+              <div class="sheet-h"><b>Workflows</b><small>Esc closes</small><span class="btn pri">+ New workflow</span></div>
+              <div class="sheet-b">
+                <div class="wfr hl"><b>nui-ticket-producto</b><small>Tickets de NUI con paridad de producto · 9 steps</small><span class="kind">general</span></div>
+                <div class="wfr"><b>bug-flutter</b><small>Bugs de Flutter con auditoría independiente · 4 steps</small><span class="kind">bug</span></div>
+                <div class="wfr"><b>migracion-rn</b><small>Migración a React Native con matriz de cobertura · 6 steps</small><span class="kind">migration</span></div>
+                <div class="wfr"><b>roadmap</b><small>Arma y valida la carpeta TASKS · 4 steps</small><span class="kind">roadmap</span></div>
+              </div>
+            </section>
+            <section class="sheet mch" aria-label="Machine">
+              <div class="sheet-h"><b>Machine</b><small>Esc closes</small></div>
+              <div class="sheet-b">
+                <div class="mrow hl"><span class="logo" style="background:var(--m6)">C</span><span><b>Claude · work</b><small>jhona@… · Max · session 37% · week 74%</small></span><span class="btn">In use</span></div>
+                <div class="mrow"><span class="logo" style="background:var(--m6)">C</span><span><b>Claude · personal</b><small>Pro · session 12% · week 40%</small></span><span class="btn">Use this</span></div>
+                <div class="mrow"><span class="logo" style="background:var(--ink)">X</span><span><b>Codex</b><small>Plus · session 100% until 01:15</small></span><span class="btn">Log in again</span></div>
+                <div class="mrow"><span class="logo" style="background:var(--m7)">O</span><span><b>OpenRouter</b><small>$41.20 of $50.00 · key limit none</small></span><span class="btn">Refresh</span></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <figcaption>Ventana a 1600 px con los colores de <code>AppColors</code> y la paleta de proyectos. Proyectos, uso y flujo muestran lo que Keel ya tiene (<code>Project</code>, <code>Session</code>, <code>PlanUsage</code>, el grafo del caso); los textos de las conversaciones son de ejemplo. El borde izquierdo de la columna se arrastra para cambiar su ancho.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Qué cambia y por qué</h2>
+    <div class="grid4">
+      <div class="card">
+        <h3>Una columna, dos vistas</h3>
+        <p>La barra del borde derecho elige qué muestra la columna; un clic en la activa la cierra.</p>
+        <ul>
+          <li>Navegar nunca la toca: los paneles del rail se abren a su izquierda y, al cerrarlos, la columna sigue como estaba.</li>
+          <li>Keel AI tiene un solo hilo. Si cambiás de pantalla, el hilo sigue y aparece una línea «Now viewing…».</li>
+          <li>Señales de la barra: número = respuestas nuevas de Keel AI; punto dorado latiendo = flujo corriendo; «!» rojo = el flujo te necesita.</li>
+          <li>Atajos ⌘⇧A y ⌘⇧F; el primer clic funciona siempre, también en la ventana aparte de Keel AI.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Chat estilo Grok</h3>
+        <p>La conversación se lee como texto, no como una pila de tarjetas.</p>
+        <ul>
+          <li>Respuesta sin caja, tu mensaje en burbuja; «Thought for N s» se despliega con el razonamiento.</li>
+          <li>Mientras piensa: «Thinking… 4 s» y el envío pasa a detener.</li>
+          <li>Modelo y contexto viven dentro del compositor; el contexto se quita con ×.</li>
+          <li>Los dos compositores se distinguen siempre: el de Keel AI lleva su etiqueta y envía en claro; el de la sesión cambia el rumbo del flujo y envía en dorado. El activo tiene borde dorado y ⌘L alterna.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Uso de los planes</h3>
+        <p>Los anillos «S» y «W» del rail pasan a barras legibles al pie de Proyectos.</p>
+        <ul>
+          <li>Sesión y semana con porcentaje y hora de reinicio en 24 h; créditos de OpenRouter en dólares.</li>
+          <li>Verde hasta 69 %, dorado de 70 a 89 %, rojo desde 90 %; «no data since 18:10» cuando la lectura es vieja.</li>
+          <li>La cuenta en uso desplegada, las otras en una línea; el bloque tiene alto máximo y abre Machine.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Proyectos</h3>
+        <p>Menos color de relleno, más información útil.</p>
+        <ul>
+          <li>Búsqueda ⌘K de proyectos y sesiones; «Running now» como atajo plegable, sin duplicar el proyecto abierto.</li>
+          <li>Grupos con muestra de color, guía lateral, cuántos corren y «+ N more»; menú contextual para renombrar, desagrupar y mover.</li>
+          <li>Sesiones con su ticket primero (CON-2797), estado y avance del plan.</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:18px">Pendiente para implementar, sin cambio visual: todos los textos nuevos van a los ARB de <code>AppLocalizations</code>; por debajo de 560 px de sesión la columna pasa a flotar sobre la sesión y Proyectos se pliega. La vista del flujo conserva todo lo que hace el panel actual: activar capacidades opcionales, conocimiento, ajuste por miembro (menú ⋯ de cada paso) y la matriz de cobertura cuando el flujo es de migración.</p>
+  </section>
+</div>
+
+<script>
+  (function () {
+    var mac = document.getElementById('mac');
+    var aibody = document.getElementById('aibody');
+    var flow = document.getElementById('flow');
+    var ctxlabel = document.getElementById('ctxlabel');
+    var aiSend = document.getElementById('ai-send');
+    var badgeAi = document.getElementById('badge-ai');
+    var badgeFlow = document.getElementById('badge-flow');
+    var boxAi = document.getElementById('box-ai');
+    var boxSession = document.getElementById('box-session');
+    var ICON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+    var ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+    var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+    var ACTIONS = '<div class="actions"><button class="act" type="button" title="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button class="act" type="button" title="Regenerate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 0113.7-5.7L20 8M20 4v4h-4"/></svg></button></div>';
+
+    var thread =
+      '<div class="mine">¿Por qué la auditoría corrió con deepseek y no con Opus?</div>' +
+      '<button class="thought" type="button" aria-expanded="false">' + CHEV + 'Thought for 6 s</button>' +
+      '<div class="reasoning">Leí el perfil de con-app-preaudit y la definición del paso en nui-ticket-producto: el paso no fija modelo.</div>' +
+      '<div class="answer"><p>Porque el agente <strong>con-app-preaudit</strong> tiene deepseek-v4.1-flash en su perfil. El workflow no fija el modelo de cada paso: lo toma del agente.</p><p>Si querés Opus en esa auditoría, cambio el perfil del agente.</p></div>' + ACTIONS +
+      '<div class="mine">Sí, pasalo a Opus 5.5 alto.</div>' +
+      '<div class="done"><i>✓</i>Updated agent con-app-preaudit · Opus 5.5 · High</div>';
+    var sheetTail = {
+      workflows:
+        '<div class="ctxsep">Now viewing Workflows › nui-ticket-producto</div>' +
+        '<div class="mine">En este workflow, que la auditoría la haga alguien distinto del que implementó.</div>' +
+        '<div class="done"><i>✓</i>Updated workflow nui-ticket-producto</div>' +
+        '<div class="answer"><p>Listo: <strong>Auditar (paridad + alcance)</strong> ahora exige un dueño independiente. Lo tenés abierto a la izquierda.</p></div>' + ACTIONS,
+      machine:
+        '<div class="ctxsep">Now viewing Machine</div>' +
+        '<div class="mine">Codex está al 100 %. ¿Qué pasos lo usan hoy?</div>' +
+        '<div class="answer"><p>Ninguno de los flujos en curso usa Codex. Se reinicia a las <strong>01:15</strong>; hasta entonces no lo asigno.</p></div>' + ACTIONS
+    };
+    var aiStates = {
+      thinking: thread + '<div class="mine">¿Cuántas sesiones de con-app fallaron esta semana y por qué?</div><div class="live"><span class="dots"><i></i><i></i><i></i></span>Thinking… 4 s · reading the session log</div>',
+      empty: '<div class="empty"><h4>What do you want to change?</h4><p>Keel AI sees what you have open: CON-2797 in con-app.</p>' +
+        '<button class="sugg" type="button">Why did the audit run on deepseek?</button>' +
+        '<button class="sugg" type="button">Summarize what is left in this session</button>' +
+        '<button class="sugg" type="button">Add a manual approval before delivery</button></div>',
+      error: thread + '<div class="mine">Revisá el estado de las cuotas.</div><div class="errline">Claude stopped answering: the session limit of this account is used up until 02:40.<div class="row"><span>Retry</span><span>Use another account in Machine</span></div></div>'
+    };
+
+    var flows = {
+      ok: { badge: 'running', html:
+        '<div class="vh"><b>Flow</b><span class="sel">CON-2797 · nui-ticket-producto ▾</span></div>' +
+        '<div class="fbody">' +
+          '<div class="ftop"><div class="row"><b>5 of 7 steps</b><small>running · 41 min</small></div>' +
+          '<div class="segbar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="r"></i><i></i></div>' +
+          '<div class="facts"><span><b>US$ 3.42</b> spent</span><span><b>0</b> audits failed</span><span><b>1</b> recovery</span></div></div>' +
+          '<div class="nodes">' +
+            node('ok', '✓', 'Producto y paridad con el gemelo', 'con-app-producto · glm-5.2 · Muy alto', '', '6 min') +
+            node('ok', '✓', 'Análisis y plan cerrado', 'planner · glm-5.2 · Alto', '', '4 min') +
+            node('avail', '', 'Diseño reactive_notifier', 'rn-exp · optional, not started', '', '', '', '<span class="actv">Activate</span>') +
+            node('ok', '✓', 'Implementar (mínimo diff, TDD)', 'flutter-expert · Opus 5.5 · Alto', '<div class="note"><i>↻</i>Recovered after 1 round: test fixture path</div>', '18 min') +
+            node('ok', '✓', 'Auditar (paridad + alcance)', 'con-app-preaudit · GO', '', '7 min') +
+            node('run', '', 'Entrega (commit + PR)', 'deliver · working · Opus 5.5 · Normal', '', 'now', 'cur') +
+            node('pend', '', 'Responder la revisión del PR', 'responder · waits for review comments', '', '') +
+          '</div>' +
+        '</div>' + folds() },
+      trouble: { badge: 'need', html:
+        '<div class="vh"><b>Flow</b><span class="sel">CON-2797 · nui-ticket-producto ▾</span></div>' +
+        '<div class="fbody">' +
+          '<div class="needs"><span class="k">Needs you · permission</span><span class="q">deliver wants to run <code>gh pr ready 784</code>.</span><div class="row"><span class="btn pri">Allow once</span><span class="btn">Always for this session</span><span class="btn">Deny</span></div></div>' +
+          '<div class="ftop"><div class="row"><b>5 of 7 steps</b><small>waiting · 52 min</small></div>' +
+          '<div class="segbar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="x"></i><i class="r"></i><i></i></div>' +
+          '<div class="facts"><span><b>US$ 4.10</b> spent</span><span><b>1</b> blocked</span><span><b>2</b> recoveries</span></div></div>' +
+          '<div class="nodes">' +
+            node('ok', '✓', 'Implementar (mínimo diff, TDD)', 'flutter-expert · Opus 5.5 · Alto', '', '18 min') +
+            node('rec', '', 'Auditar (paridad + alcance)', 'con-app-preaudit · recovering, round 2', '<div class="note bad"><i>↻</i>Failed: golden diff tool crashed. Investigating in plan mode.</div>', '3 min', 'cur') +
+            node('wait', '!', 'Entrega (commit + PR)', 'deliver · waiting for your permission', '', 'now') +
+            node('block', '!', 'Matriz de cobertura', 'verifier · blocked: missing area «checkout»', '', '') +
+            node('pend', '', 'Responder la revisión del PR', 'responder · waits for review comments', '', '') +
+          '</div>' +
+        '</div>' + folds() },
+      empty: { badge: 'none', html:
+        '<div class="vh"><b>Flow</b><span class="sel">CON-2801 ▾</span></div>' +
+        '<div class="fbody"><div class="fempty"><b>This session isn’t running a workflow</b><p>Agents answer in the thread one by one. Start a workflow to plan, implement, audit and deliver with a step per agent.</p><span class="btn pri">Start a workflow</span></div></div><div></div>' }
+    };
+
+    function node(st, glyph, title, who, extra, when, cls, side) {
+      return '<div class="node ' + (cls || '') + '"><span class="st ' + st + '">' + glyph + '</span>' +
+        '<div><div class="tt">' + title + '</div><div class="who">' + who + '</div>' + extra + '</div>' +
+        '<span class="when">' + (when || '') + (side || '') + '<span class="more" title="Step options: member tuning, retry, skip">⋯</span></span></div>';
+    }
+    function folds() {
+      return '<div><div class="fold"><div class="k">▾ Knowledge<span>+</span></div><div class="li"><i></i>nui-product-docs</div></div>' +
+        '<div class="fold"><div class="k">▾ Rules on this session<span>+</span></div><div class="li"><i></i>nui-producto-primero<span class="lock">locked</span></div><div class="li"><i></i>reply-in-review-thread<span class="lock">locked</span></div></div></div>';
+    }
+
+    var st = { panel: 'ai', ai: 'chat', flow: 'ok', sheet: 'closed' };
+
+    function render() {
+      mac.dataset.panel = st.panel;
+      mac.dataset.sheet = st.sheet;
+      // Keel AI: un solo hilo; un panel abierto solo agrega su línea de contexto.
+      var html = st.ai === 'chat' ? thread : aiStates[st.ai];
+      if (st.ai === 'chat' && st.sheet !== 'closed') html += sheetTail[st.sheet];
+      aibody.innerHTML = html;
+      ctxlabel.textContent = st.sheet === 'workflows' ? 'nui-ticket-producto' : st.sheet === 'machine' ? 'Machine' : 'CON-2797';
+      aiSend.className = 'sendb ' + (st.ai === 'thinking' ? 'stop' : 'quiet');
+      aiSend.innerHTML = st.ai === 'thinking' ? ICON_STOP : ICON_UP;
+      aiSend.title = st.ai === 'thinking' ? 'Stop' : 'Ask Keel AI';
+      var f = flows[st.flow];
+      flow.innerHTML = f.html;
+      badgeFlow.className = 'badge ' + (f.badge === 'need' ? 'need' : f.badge === 'running' ? 'running' : '');
+      badgeFlow.textContent = f.badge === 'need' ? '!' : '';
+      badgeFlow.hidden = f.badge === 'none';
+      badgeAi.hidden = st.panel === 'ai';
+      boxAi.classList.toggle('focus', st.panel === 'ai');
+      boxSession.classList.toggle('focus', st.panel !== 'ai');
+      document.querySelectorAll('.tb[data-tool]').forEach(function (t) {
+        var on = t.dataset.tool === st.panel;
+        t.classList.toggle('on', on);
+        t.setAttribute('aria-pressed', String(on));
+      });
+      document.querySelectorAll('.ri[data-open]').forEach(function (r) { r.classList.toggle('on', r.dataset.open === st.sheet); });
+      document.querySelectorAll('.state-btn').forEach(function (b) {
+        var key = b.dataset.panel ? 'panel' : b.dataset.ai ? 'ai' : b.dataset.flow ? 'flow' : 'sheet';
+        b.setAttribute('aria-pressed', String(b.dataset[key] === st[key]));
+      });
+    }
+
+    document.querySelectorAll('.state-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.dataset.panel ? 'panel' : b.dataset.ai ? 'ai' : b.dataset.flow ? 'flow' : 'sheet';
+        st[key] = b.dataset[key];
+        render();
+      });
+    });
+    document.querySelectorAll('.tb[data-tool]').forEach(function (t) {
+      t.addEventListener('click', function () { st.panel = st.panel === t.dataset.tool ? 'none' : t.dataset.tool; render(); });
+    });
+    document.querySelectorAll('[data-open]').forEach(function (r) {
+      r.addEventListener('click', function () { st.sheet = st.sheet === r.dataset.open ? 'closed' : r.dataset.open; render(); });
+    });
+    document.getElementById('barrier').addEventListener('click', function () { st.sheet = 'closed'; render(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.sheet !== 'closed') { st.sheet = 'closed'; render(); } });
+    mac.addEventListener('click', function (e) {
+      var t = e.target.closest('.thought');
+      if (t) t.setAttribute('aria-expanded', String(t.getAttribute('aria-expanded') !== 'true'));
+    });
+
+    var stage = document.querySelector('.stage');
+    function fit() {
+      var room = stage.clientWidth - 32;
+      mac.style.zoom = String(Math.max(0.5, Math.min(1, room / 1602)));
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    render();
+  })();
+</script>

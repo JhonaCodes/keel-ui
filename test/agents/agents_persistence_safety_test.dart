@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:keel_core/core/store/keel_store.dart';
+import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_core/modules/agents/model/agent.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
+import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_ui/src/core/services/local_database.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
+import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_viewmodel.dart';
+import 'package:keel_ui/src/modules/assistant/repository/keel_ai_defaults_store.dart';
 
 /// A key/value store in memory, so the test can read what is really
 /// persisted. [agentsGate], while set, holds the agents' load open — the
@@ -78,6 +82,52 @@ void main() {
     store = _MemoryStore();
     KeelStore.instance = store;
   });
+
+  test(
+    'los valores guardados se restauran y se aplican a chats nuevos',
+    () async {
+      final profiles = AgentProfilesService.instance.notifier;
+      await profiles.ready;
+      await profiles.seedReservedProfile(
+        AgentProfile(
+          id: 'keelai-profile',
+          name: kKeelAiHandle,
+          role: 'asistente',
+          systemPrompt: '',
+          model: kDefaultClaudeModelAlias,
+          effort: 'medium',
+          createdAt: DateTime(2026),
+        ),
+      );
+
+      final agents = AgentsViewModel();
+      await agents.ready;
+      final existing = agents.startNewKeelAiSession();
+
+      const defaults = (provider: AgentProvider.codex, model: '', effort: '');
+      await KeelAiDefaultsStore().save(defaults);
+      await KeelAiDefaultsStore.instance.restore();
+
+      expect(agents.keelAiDefaults, defaults);
+      expect(agents.resolveKeelAiSession(), existing);
+      final next = agents.startNewKeelAiSession();
+      final oldChat = agents.data.agents.singleWhere(
+        (agent) => agent.id == existing,
+      );
+      final newChat = agents.data.agents.singleWhere(
+        (agent) => agent.id == next,
+      );
+      expect(oldChat.provider, AgentProvider.claude);
+      expect(oldChat.model, kDefaultClaudeModelAlias);
+      expect(newChat.profileId, oldChat.profileId);
+      expect(newChat.fullFileSystemAccess, isTrue);
+      expect((
+        provider: newChat.provider,
+        model: newChat.model,
+        effort: newChat.effort,
+      ), defaults);
+    },
+  );
 
   group('las conversaciones guardadas sobreviven', () {
     test('un registro ilegible no esconde ni borra las demás', () async {

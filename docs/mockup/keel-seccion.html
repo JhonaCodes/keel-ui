@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sección Keel</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --void:#0F0F0F; --bg:#181818; --panel:#1F1F1F; --raise:#262626; --rule:#303030; --edge:#3A3A3A;
+    --ink:#ECECEC; --soft:#9A9A9A; --faint:#787878; --brass:#D9A93C; --on-brass:#17120A; --added:#4E9E6A; --removed:#B85C5C; --err:#E9B4B4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--void); color:var(--ink); font-family:'JetBrains Mono',monospace; font-size:13px; }
+  .stage { display:flex; flex-wrap:wrap; gap:28px; padding:28px; align-items:flex-start; }
+  .label { color:var(--soft); font-size:11.5px; margin:0 0 8px 2px; }
+  .screen { background:var(--bg); border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
+  header { display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--rule); }
+  header h1 { margin:0; font-size:16px; flex:1; }
+  .pill { font-size:10.5px; font-weight:500; padding:1px 8px; border-radius:999px; border:1px solid var(--rule); color:var(--soft); }
+  .pill.green { border-color:var(--added); color:var(--added); } .pill.brass { border-color:var(--brass); color:var(--brass); } .pill.red { border-color:var(--removed); color:var(--err); }
+  .split { display:grid; grid-template-columns:200px 1fr; min-height:620px; }
+  .side { border-right:1px solid var(--rule); padding:10px 8px; display:flex; flex-direction:column; gap:2px; }
+  .side a { color:var(--soft); padding:7px 10px; border-radius:6px; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; }
+  .side a.on { background:var(--raise); color:var(--ink); }
+  .side .badge { background:var(--brass); color:var(--on-brass); font-size:10.5px; font-weight:700; border-radius:999px; padding:0 6px; }
+  .side small { color:var(--faint); }
+  .side hr { border:0; border-top:1px solid var(--rule); margin:8px 4px; }
+  .pane { padding:16px 18px 22px; display:flex; flex-direction:column; gap:12px; }
+  .pane h2 { margin:0; font-size:15px; }
+  .pane > p { margin:-6px 0 0; color:var(--soft); font-size:12px; line-height:1.6; max-width:68ch; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .chip { padding:3px 10px; border:1px solid var(--rule); border-radius:999px; color:var(--soft); font-size:12px; }
+  .chip.on { border-color:var(--brass); color:var(--ink); background:var(--raise); }
+  .count { margin-left:auto; color:var(--faint); font-size:11.5px; }
+  .group { color:var(--soft); font-size:11.5px; padding:6px 4px 0; }
+  .ap { border:1px solid var(--rule); border-radius:10px; background:var(--panel); padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+  .ap.new { border-color:var(--brass); }
+  .ap .top { display:flex; gap:10px; align-items:flex-start; }
+  .ap .ic { width:26px; height:26px; border-radius:7px; background:var(--raise); display:grid; place-items:center; font-size:12px; flex:none; }
+  .ap .t { font-weight:600; line-height:1.45; }
+  .ap .m { color:var(--soft); font-size:11.5px; margin-top:2px; }
+  .ap .q { background:var(--void); border:1px solid var(--rule); border-radius:6px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; }
+  .ap .acts { display:flex; gap:6px; justify-content:flex-end; align-items:center; }
+  .ap .acts .when { margin-right:auto; color:var(--faint); font-size:11px; }
+  button { font:inherit; font-size:11.5px; border-radius:999px; padding:4px 12px; cursor:pointer; }
+  .b { background:none; border:1px solid var(--edge); color:var(--ink); }
+  .bp { background:var(--brass); border:1px solid var(--brass); color:var(--on-brass); font-weight:700; }
+  .bd { background:none; border:1px solid var(--removed); color:var(--err); }
+  .row { display:flex; gap:10px; align-items:center; padding:9px 8px; border-radius:8px; }
+  .row .n { font-weight:600; } .row .mm { color:var(--soft); font-size:11.5px; }
+  .row .main { flex:1; min-width:0; }
+  .dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+  .card { border:1px solid var(--rule); border-radius:10px; }
+  .set { display:flex; gap:14px; align-items:center; padding:11px 14px; } .set + .set { border-top:1px solid var(--rule); }
+  .set .l { flex:1; } .set .l b { font-weight:500; display:block; } .set .l span { color:var(--soft); font-size:11.5px; }
+  .sw { width:34px; height:19px; border-radius:999px; background:var(--edge); position:relative; flex:none; }
+  .sw::after { content:''; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:var(--soft); }
+  .sw.on { background:var(--brass); } .sw.on::after { left:17px; background:var(--on-brass); }
+
+  /* dock + toast */
+  .app { width:760px; height:430px; position:relative; background:var(--bg); border:1px solid var(--rule); border-radius:12px; overflow:hidden; display:grid; grid-template-columns:1fr 48px; }
+  .work { padding:16px; color:var(--faint); font-size:12px; }
+  .work .fake { height:14px; border-radius:4px; background:var(--panel); margin:10px 0; }
+  .toolbar { border-left:1px solid var(--rule); display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:12px; }
+  .tool { width:32px; height:32px; border-radius:8px; display:grid; place-items:center; color:var(--soft); position:relative; font-size:15px; }
+  .tool.on { background:var(--raise); color:var(--brass); }
+  .tool .bdg { position:absolute; top:-3px; right:-4px; background:var(--brass); color:var(--on-brass); font-size:9.5px; font-weight:700; border-radius:999px; padding:0 5px; }
+  .toast { position:absolute; right:60px; bottom:16px; width:340px; background:var(--panel); border:1px solid var(--brass); border-radius:10px; padding:12px 14px; box-shadow:0 10px 30px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:8px; }
+  .toast .k { color:var(--brass); font-size:11px; }
+  .mac { width:360px; background:rgba(40,40,40,.92); border-radius:14px; padding:12px 14px; display:flex; gap:10px; font-family:-apple-system,system-ui,sans-serif; font-size:13px; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .mac .ico { width:34px; height:34px; border-radius:8px; background:var(--brass); color:var(--on-brass); display:grid; place-items:center; font-weight:800; font-family:'JetBrains Mono'; flex:none; }
+  .mac b { display:block; } .mac span { color:#bbb; font-size:12px; }
+  .mac .btns { display:flex; gap:6px; margin-top:8px; } .mac .btns div { background:rgba(255,255,255,.12); border-radius:6px; padding:3px 10px; font-size:12px; }
+  .notes { width:420px; color:var(--soft); font-size:12px; line-height:1.7; }
+  .notes h2 { color:var(--ink); font-size:14px; margin:0 0 4px; } .notes b { color:var(--ink); font-weight:600; }
+  .notes ul { margin:0 0 10px; padding-left:18px; }
+  .q2 { border-left:2px solid var(--brass); padding-left:10px; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div>
+    <p class="label">1 · La sección Keel · Aprobaciones (de todas tus máquinas)</p>
+    <div class="screen" style="width:900px">
+      <header><h1>Keel</h1><span class="pill green">● conectado · keel.jhonacode.com</span></header>
+      <div class="split">
+        <div class="side">
+          <a class="on">Aprobaciones <span class="badge">3</span></a>
+          <a>Historial</a>
+          <hr>
+          <a>Conexión</a>
+          <a>Esta máquina <small>nodo activo</small></a>
+          <a>Máquinas <small>2</small></a>
+          <hr>
+          <a>Sesiones remotas <small>1 en curso</small></a>
+          <a>Tareas</a>
+          <a>Chat con el servidor</a>
+          <hr>
+          <a>Reglas de aprobación</a>
+        </div>
+        <div class="pane">
+          <h2>Aprobaciones</h2>
+          <p>Lo que tus máquinas esperan que decidas. Lo que decides acá se aplica igual que desde la web o la app, y desaparece de las tres.</p>
+          <div class="chips"><span class="chip on">Pendientes</span><span class="chip">Permisos</span><span class="chip">Pasos</span><span class="chip">GPT</span><span class="count">3 pendientes</span></div>
+
+          <div class="group">Esta máquina · MacBook</div>
+          <div class="ap new">
+            <div class="top"><div class="ic">🔐</div><div style="flex:1"><div class="t">Permiso · #con-app: ejecutar <span style="color:var(--brass)">git push origin feat/CON-2796</span></div>
+              <div class="m">sesión «Ticket Linear CON-2796» · implementador · hace 1 min</div></div><span class="pill brass">nuevo</span></div>
+            <div class="q">Bash(git push origin feat/CON-2796-reseller-seller-name)</div>
+            <div class="acts"><span class="when">Abrir la sesión ↗</span><button class="bd">Denegar</button><button class="b">Aprobar esta vez</button><button class="bp">Aprobar siempre en esta sesión</button></div>
+          </div>
+          <div class="ap">
+            <div class="top"><div class="ic">✓</div><div style="flex:1"><div class="t">Aprobación de paso · #aulamas-api: publicar la semana 13 en prod</div>
+              <div class="m">sesión «Subir semana 13» · nodo «verificador» · hace 12 min</div></div></div>
+            <div class="acts"><span class="when">Abrir la sesión ↗</span><button class="bd">Denegar</button><button class="bp">Aprobar</button></div>
+          </div>
+
+          <div class="group">hp-server</div>
+          <div class="ap">
+            <div class="top"><div class="ic">G</div><div style="flex:1"><div class="t">GPT pide escribir en /home/jhonacode/repos/gpt-workspace/rutas</div>
+              <div class="m">GPT MCP · acceso a carpeta · hace 40 min</div></div></div>
+            <div class="acts"><span class="when">otra máquina: solo aprobar o denegar</span><button class="bd">Denegar</button><button class="bp">Aprobar</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h2>Qué es la sección «Keel»</h2>
+    <ul>
+      <li><b>Todo lo de Keel remoto en un solo lugar:</b> hoy está repartido entre Ajustes (API, GPT MCP, «esta máquina») y el panel de Keel remoto. Pasa a una sección propia en la barra lateral, con su menú.</li>
+      <li><b>Aprobaciones primero:</b> las de <b>todas</b> tus máquinas (esta y el hp-server), agrupadas por máquina, con el mismo botón que la web. Al decidir acá, keel-api se la manda al nodo y se cierra también en la web y la app.</li>
+      <li><b>Tipos:</b> permisos de sesión (una tool que necesita autorización), aprobación de un paso, pedidos de GPT (acceso a carpetas, cambios del catálogo).</li>
+      <li><b>Las de esta máquina</b> se contestan acá mismo con todas las opciones del chat («aprobar esta vez», «siempre en esta sesión»). <b>Las de otra máquina</b> van por keel-api, que hoy solo acepta aprobar o denegar.</li>
+      <li><b>Historial:</b> lo decidido, quién y desde dónde.</li>
+      <li><b>Reglas de aprobación:</b> las auto-aprobaciones de esta máquina, que hoy están escondidas en la tarjeta del nodo.</li>
+    </ul>
+  </div>
+
+  <div>
+    <p class="label">2 · Llega una aprobación: aviso dentro de Keel, sin cambiar de pantalla</p>
+    <div class="app">
+      <div class="work"><div>#con-app · Ticket Linear CON-2797</div><div class="fake" style="width:70%"></div><div class="fake" style="width:90%"></div><div class="fake" style="width:55%"></div><div class="fake" style="width:80%"></div>
+        <div class="toast">
+          <div class="k">🔐 Permiso · #con-app · hace un momento</div>
+          <div style="font-weight:600;line-height:1.45">ejecutar git push origin feat/CON-2796</div>
+          <div style="display:flex;gap:6px;justify-content:flex-end"><button class="b">Ver</button><button class="bd">Denegar</button><button class="bp">Aprobar</button></div>
+        </div>
+      </div>
+      <div class="toolbar"><div class="tool">✦</div><div class="tool">⇢</div><div class="tool">⇩</div><div class="tool on">K<span class="bdg">3</span></div></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="label">3 · Con Keel en segundo plano: notificación de macOS</p>
+    <div class="mac"><div class="ico">K</div><div><b>Keel · permiso en #con-app</b><span>ejecutar git push origin feat/CON-2796</span>
+      <div class="btns"><div>Aprobar</div><div>Denegar</div></div></div></div>
+    <div class="notes" style="margin-top:20px">
+      <h2>Cómo te enteras</h2>
+      <ul>
+        <li><b>Barra derecha:</b> un cuarto ícono «Keel» con el número de pendientes, al lado de Keel AI, Flow y Automode.</li>
+        <li><b>Aviso dentro de la app</b> abajo a la derecha, con Aprobar / Denegar / Ver, sin sacarte de lo que estás haciendo. Se va solo a los 15 s; la aprobación sigue en la lista.</li>
+        <li><b>Notificación de macOS</b> cuando Keel no está al frente, con los mismos botones.</li>
+        <li>Keel revisa cada 10 s mientras hay sesión iniciada; las de esta máquina aparecen al instante porque las abre ella misma.</li>
+      </ul>
+      <div class="q2"><b>A decidir:</b><br>1. Para las de otra máquina, ¿alcanza con Aprobar / Denegar, o amplío keel-api para que acepte también «siempre en esta sesión»?<br>2. ¿La notificación de macOS también para las del hp-server, o solo las de esta máquina?<br>3. Para la notificación nativa hace falta un paquete (local_notifier). ¿Ok?</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

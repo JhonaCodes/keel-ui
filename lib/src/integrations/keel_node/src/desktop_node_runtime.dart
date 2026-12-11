@@ -31,6 +31,7 @@ final class DesktopNodeRuntime {
     KeelApiClient? Function()? api,
   }) => [
     const ServerOnlyTasks(),
+    const DesktopAutomodeTasks(),
     ApprovalTasks(
       sessions: SessionApprovals(HttpApprovalSink(link: api ?? () => null)),
     ),
@@ -67,6 +68,7 @@ final class DesktopNodeRuntime {
   NodeAutoApprove? _autoApprove;
   DesktopKeelAi? _keelAi;
   NodeLink? _link;
+  Timer? _heartbeat;
 
   /// What the last call to each keel-api endpoint answered (`tasks`,
   /// `nodes`, `sessions`…); empty while the link is not running.
@@ -165,13 +167,47 @@ final class DesktopNodeRuntime {
         statePath: tasksFile,
         handlers: handlersFor(() => _keelAi?.chat, api: () => _link?.client),
         work: [NodeKeelAiWork(() => _keelAi?.chat)],
-        reporter: NodeStatusReporter(
-          client: client,
-          snapshot: DesktopNodeSnapshot(
-            projection: () => holder.projection,
-          ).measure,
-          projects: DesktopNodeSnapshot.projects,
-        ),
+      );
+      final snapshot = DesktopNodeSnapshot(projection: () => holder.projection);
+      Future<void> report() async {
+        try {
+          List<Map<String, dynamic>>? projects;
+          try {
+            projects = await sharedDesktopProjects(client);
+            await AutomodeService.instance.notifier.rememberSharedOrigins({
+              for (final p in projects)
+                p['id'] as String: p['origin_node_id'] as String,
+            });
+          } catch (_) {
+            // Keep the last acknowledged catalog when the route is unavailable.
+          }
+          if (!identical(_link, link)) return;
+          await client.api('PUT', 'nodes/${client.nodeId}/status', {
+            'status': await snapshot.measure(),
+            if (projects != null) 'projects': projects.take(200).toList(),
+          });
+        } catch (e) {
+          log.add('node', 'Status report unavailable: $e', level: 'error');
+        }
+      }
+
+      AutomodeService.instance.notifier.claim =
+          (watcher, ticket, origin) async {
+            final result = await client
+                .call('automode', 'POST', 'nodes/automode/claims', {
+                  'projectId': watcher.keelProjectId,
+                  'originNodeId': origin,
+                  'source': watcher.source.name,
+                  'ticketUrl': ticket.url,
+                  'watcherId': watcher.id,
+                });
+            return result.status == 200 &&
+                (jsonDecode(result.text) as Map)['claimed'] == true;
+          };
+      unawaited(report());
+      _heartbeat = Timer.periodic(
+        NodeStatusReporter.interval,
+        (_) => unawaited(report()),
       );
       await link.start();
       link.listenForTasks();
@@ -195,6 +231,8 @@ final class DesktopNodeRuntime {
   Future<void> stop() async {
     final link = _link;
     _link = null;
+    _heartbeat?.cancel();
+    if (link != null) AutomodeService.instance.notifier.claim = null;
     await link?.stop();
     final keelAi = _keelAi;
     _keelAi = null;

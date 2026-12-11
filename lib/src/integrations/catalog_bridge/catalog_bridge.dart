@@ -9,6 +9,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show pid;
 
 import 'package:flutter/material.dart';
@@ -19,6 +20,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/integrations/catalog_bridge/chatgpt_turn_probe.dart';
 import 'package:keel_ui/src/integrations/catalog_bridge/catalog_bridge_core.dart';
 import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
 import 'package:keel_ui/src/modules/settings/ui/widget/settings_parts.dart';

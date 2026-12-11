@@ -8,6 +8,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_core/core/services/external_link_service.dart';
 import 'package:keel_ui/src/integrations/workspace_roots/workspace_roots.dart';
+import 'package:keel_ui/src/integrations/gpt_mcp_node/gpt_mcp_node.dart';
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_viewmodel.dart';
 import 'package:keel_core/modules/agents/service/chat_attachment_store.dart';
@@ -446,6 +447,34 @@ class _ComposerState extends State<_Composer> {
     super.dispose();
   }
 
+  ProjectReferenceScope get _referenceScope =>
+      ProjectReferenceScope(project: widget.project, members: widget.members);
+
+  Future<List<ChatReferenceSuggestion>> _suggestions(
+    ChatReferenceQuery query,
+  ) async {
+    final local = await ChatReferenceService.suggestions(
+      scope: _referenceScope,
+      query: query,
+    );
+    if (query.kind != ChatReferenceKind.directory || !mounted) return local;
+    final term = query.text.toLowerCase();
+    return [
+      ...local,
+      for (final other in ProjectsService.instance.notifier.data.projects)
+        if (other.id != widget.project.id &&
+            other.workingDirectory.trim().isNotEmpty &&
+            other.name.toLowerCase().contains(term))
+          ChatReferenceSuggestion(
+            kind: ChatReferenceKind.directory,
+            title: other.workingDirectory,
+            subtitle: other.name,
+            insertion: other.workingDirectory,
+            searchText: other.name,
+          ),
+    ];
+  }
+
   void _send() {
     final text = _controller.text;
     if (text.trim().isEmpty && _attachments.isEmpty) return;
@@ -612,10 +641,8 @@ class _ComposerState extends State<_Composer> {
                   ),
                   child: ChatComposerBox(
                     controller: _controller,
-                    scope: ProjectReferenceScope(
-                      project: project,
-                      members: widget.members,
-                    ),
+                    scope: _referenceScope,
+                    suggestionsResolver: _suggestions,
                     onSend: _send,
                     enabled: session != null,
                     hintText: switch (composer.placeholder) {
@@ -738,6 +765,16 @@ class _ChannelHeader extends StatelessWidget {
               crew: view.crew,
               onToggle: (profileId) => threads.toggleAuthor(open.id, profileId),
               trailing: [
+                TextButton(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => SessionChatGptDialog(
+                      projectId: project.id,
+                      session: open,
+                    ),
+                  ),
+                  child: const Text('ChatGPT'),
+                ),
                 _ThreadFilterMenu(
                   sessionId: open.id,
                   view: view,

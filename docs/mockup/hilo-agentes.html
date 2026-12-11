@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hilo de agentes</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --void:#0F0F0F; --bg:#181818; --panel:#1F1F1F; --raise:#262626; --rule:#303030; --edge:#3A3A3A;
+    --ink:#ECECEC; --soft:#9A9A9A; --faint:#787878; --brass:#D9A93C; --on-brass:#17120A; --added:#4E9E6A; --removed:#B85C5C; --err:#E9B4B4;
+    --a1:#6FA8DC; --a2:#B48EDB; --a3:#5FB3A1; --a4:#D98F5C; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--void); color:var(--ink); font-family:'JetBrains Mono',monospace; font-size:13px; }
+  .stage { display:flex; gap:28px; padding:28px; align-items:flex-start; }
+  .thread { width:900px; background:var(--bg); border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
+  .notes { width:430px; position:sticky; top:20px; color:var(--soft); font-size:12px; line-height:1.7; }
+  .notes h2 { color:var(--ink); font-size:14px; margin:0 0 4px; } .notes b { color:var(--ink); font-weight:600; }
+  .notes ul { margin:0 0 12px; padding-left:18px; } .notes .q { border-left:2px solid var(--brass); padding-left:10px; }
+
+  /* encabezado de la sesión */
+  .sh { padding:14px 20px; border-bottom:1px solid var(--rule); display:flex; flex-direction:column; gap:10px; }
+  .sh .t { display:flex; gap:10px; align-items:baseline; } .sh h1 { font-size:15px; margin:0; } .sh .m { color:var(--soft); font-size:11.5px; }
+  .crew { display:flex; gap:6px; flex-wrap:wrap; }
+  .who { display:flex; align-items:center; gap:6px; border:1px solid var(--rule); border-radius:8px; padding:3px 8px 3px 3px; font-size:11.5px; }
+  .av { width:20px; height:20px; border-radius:5px; display:grid; place-items:center; font-size:10.5px; font-weight:700; color:var(--void); }
+  .who small { color:var(--faint); }
+  .tabs { display:flex; gap:4px; } .tabs span { padding:4px 10px; border-radius:6px; font-size:12px; color:var(--soft); } .tabs .on { background:var(--raise); color:var(--ink); }
+
+  .body { padding:18px 20px 28px; display:flex; flex-direction:column; gap:18px; }
+
+  /* paso del plan = sección de la línea de tiempo */
+  .step { display:grid; grid-template-columns:22px 1fr; column-gap:10px; }
+  .rail { display:flex; flex-direction:column; align-items:center; }
+  .rail .b { width:12px; height:12px; border-radius:50%; margin-top:3px; flex:none; }
+  .rail .ln { width:1px; flex:1; background:var(--rule); margin-top:4px; }
+  .b.done { background:var(--added); } .b.run { background:var(--brass); box-shadow:0 0 0 3px rgba(217,169,60,.2); } .b.todo { border:1.5px solid var(--faint); }
+  .sth { display:flex; align-items:center; gap:10px; }
+  .sth .n { font-weight:600; font-size:13.5px; flex:1; }
+  .sth .meta { color:var(--faint); font-size:11px; }
+  .owner { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--soft); margin:4px 0 8px; }
+  .owner .av { width:16px; height:16px; font-size:9px; border-radius:4px; }
+  .prose { color:#d6d6d6; line-height:1.65; font-size:12.5px; margin:0 0 8px; max-width:74ch; }
+  .prose code { background:var(--raise); color:var(--brass); padding:0 4px; border-radius:4px; font-size:11.5px; }
+
+  /* llamadas a herramientas */
+  .calls { border-left:1px solid var(--rule); margin:2px 0 8px 2px; padding-left:12px; display:flex; flex-direction:column; gap:3px; }
+  .call { display:flex; align-items:center; gap:8px; font-size:12px; color:#cfcfcf; min-width:0; }
+  .call .ic { width:18px; height:18px; border-radius:4px; display:grid; place-items:center; font-size:10px; flex:none; font-weight:700; }
+  .call .k { color:var(--ink); font-weight:600; flex:none; } .call .a { color:var(--soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .call .r { margin-left:auto; color:var(--faint); font-size:11px; flex:none; }
+  .ic.int { background:#2a2a2a; color:var(--soft); } .ic.skill { background:#3a2f14; color:var(--brass); } .ic.mcp { background:#1d2a3a; color:var(--a1); } .ic.keel { background:#2b2140; color:var(--a2); } .ic.edit { background:#1e3326; color:var(--added); } .ic.bad { background:#3a1f1f; color:var(--err); }
+  .tag { font-size:10px; padding:0 6px; border-radius:999px; border:1px solid var(--rule); color:var(--faint); flex:none; }
+  .tag.mcp { border-color:#2d4660; color:var(--a1); } .tag.ext { border-color:#4a3a1a; color:var(--brass); }
+  .summary { display:flex; gap:6px; flex-wrap:wrap; margin:2px 0 8px; }
+  .summary span { font-size:11px; color:var(--soft); border:1px solid var(--rule); border-radius:999px; padding:1px 8px; }
+  .summary b { color:var(--ink); font-weight:600; }
+
+  /* subagente */
+  .sub { border:1px solid var(--rule); border-left:2px solid var(--a3); border-radius:8px; background:var(--panel); padding:10px 12px; margin:4px 0 8px; display:flex; flex-direction:column; gap:6px; }
+  .sub .h { display:flex; gap:8px; align-items:center; font-size:12px; }
+  .sub .h .k { font-weight:600; } .sub .h .r { margin-left:auto; color:var(--faint); font-size:11px; }
+  .sub .ask { color:var(--soft); font-size:11.5px; }
+  .sub .res { font-size:12px; line-height:1.55; border-top:1px solid var(--rule); padding-top:6px; }
+
+  /* cambios de archivos */
+  .card { border:1px solid var(--rule); border-radius:10px; background:var(--panel); overflow:hidden; margin:4px 0 8px; }
+  .card .ch { display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--rule); font-size:12px; }
+  .card .ch b { font-weight:600; } .card .ch .r { margin-left:auto; color:var(--faint); font-size:11px; }
+  .files { display:flex; flex-direction:column; }
+  .f { display:grid; grid-template-columns:auto 1fr auto 90px; gap:10px; align-items:center; padding:6px 12px; font-size:12px; }
+  .f + .f { border-top:1px solid #262626; } .f.open { background:var(--raise); }
+  .f .p { color:var(--soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .f .p b { color:var(--ink); font-weight:500; }
+  .plus { color:var(--added); } .minus { color:var(--err); }
+  .mini { height:8px; background:#262626; border-radius:2px; position:relative; }
+  .mini i { position:absolute; top:0; bottom:0; width:3px; border-radius:1px; }
+  .code { font-size:11.5px; line-height:1.55; max-height:250px; overflow:auto; display:grid; grid-template-columns:auto 1fr; }
+  .code .g { color:var(--faint); text-align:right; padding:0 10px; user-select:none; border-right:1px solid var(--rule); }
+  .code .l { padding:0 12px; white-space:pre; }
+  .code .add { background:rgba(78,158,106,.14); } .code .add.g { color:var(--added); }
+  .code .del { background:rgba(184,92,92,.14); text-decoration:line-through; color:#b99; }
+  .code .fold { color:var(--faint); background:#1b1b1b; font-style:italic; }
+
+  /* grafo de impacto */
+  .graph { padding:12px; }
+  .graph svg { width:100%; height:190px; display:block; }
+  .legend { display:flex; gap:12px; padding:0 12px 10px; font-size:11px; color:var(--soft); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+
+  /* matriz de cobertura */
+  .cov { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:10px 12px 12px; }
+  .cell { border:1px solid var(--rule); border-radius:8px; padding:7px 9px; font-size:11.5px; display:flex; flex-direction:column; gap:3px; }
+  .cell .s { font-size:10.5px; } .cell.ok { border-color:#2c4a36; } .cell.ok .s { color:var(--added); } .cell.pend { border-color:#4a3a1a; } .cell.pend .s { color:var(--brass); } .cell.na .s { color:var(--faint); }
+  .cell span.w { color:var(--faint); font-size:10.5px; line-height:1.4; }
+
+  /* uso */
+  .usage { padding:10px 12px 12px; display:grid; grid-template-columns:150px 1fr 70px; gap:6px 10px; align-items:center; font-size:11.5px; }
+  .bar { height:8px; background:#262626; border-radius:3px; overflow:hidden; display:flex; }
+  .bar i { display:block; height:100%; }
+
+  /* GO / NO-GO */
+  .verdict { border-radius:12px; padding:14px 16px; display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; }
+  .verdict.go { background:linear-gradient(90deg, rgba(78,158,106,.16), rgba(78,158,106,.04)); border:1px solid #2f5a3d; }
+  .verdict.nogo { background:linear-gradient(90deg, rgba(184,92,92,.16), rgba(184,92,92,.04)); border:1px solid #5a2f2f; }
+  .verdict .big { font-size:22px; font-weight:700; letter-spacing:1px; }
+  .verdict.go .big { color:var(--added); } .verdict.nogo .big { color:var(--err); }
+  .verdict .w { font-size:12px; line-height:1.6; } .verdict .w b { font-weight:600; }
+  .checks { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .checks span { font-size:11px; border:1px solid var(--rule); border-radius:999px; padding:1px 8px; color:var(--soft); }
+  .checks .ok { color:var(--added); border-color:#2f5a3d; } .checks .no { color:var(--err); border-color:#5a2f2f; }
+  .btn { font:inherit; font-size:11.5px; border-radius:7px; padding:5px 11px; border:1px solid var(--edge); background:none; color:var(--ink); }
+  .btn.p { background:var(--brass); border-color:var(--brass); color:var(--on-brass); font-weight:700; }
+
+  .sys { display:flex; gap:10px; align-items:flex-start; border:1px solid #4a3a1a; background:rgba(217,169,60,.06); border-radius:8px; padding:9px 12px; font-size:12px; line-height:1.55; }
+  .sys .ic { color:var(--brass); }
+  .sec { color:var(--faint); font-size:11px; margin:6px 0 4px; }
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="thread">
+  <div class="sh">
+    <div class="t"><h1>#con-app · Ticket Linear CON-2798</h1><span class="m">workflow ticket-linear-a-pr · paso 3 de 5 · 1 h 12 min</span></div>
+    <div class="crew">
+      <span class="who"><span class="av" style="background:var(--a1)">PL</span>planner <small>dueño</small></span>
+      <span class="who"><span class="av" style="background:var(--a3)">IM</span>implementador</span>
+      <span class="who"><span class="av" style="background:var(--a2)">AU</span>con-app-preaudit <small>auditor</small></span>
+      <span class="who"><span class="av" style="background:var(--a4)">VE</span>verificador <small>e2e</small></span>
+    </div>
+    <div class="tabs"><span class="on">Hilo</span><span>Cambios · 3</span><span>Herramientas · 41</span><span>Uso</span><span>Mapa</span></div>
+  </div>
+
+  <div class="body">
+
+    <!-- Paso 1 -->
+    <div class="step"><div class="rail"><div class="b done"></div><div class="ln"></div></div><div>
+      <div class="sth"><span class="n">Analizar el ticket y ubicar el cambio</span><span class="meta">✓ 6 min</span></div>
+      <div class="owner"><span class="av" style="background:var(--a1)">PL</span>planner · 9 herramientas · 1 subagente</div>
+      <p class="prose">El ticket pide que <code>allowEnquiries</code> se publique en el <code>FormContext</code> cuando el vendedor tiene doble rol. Lo único que lo decide es el mixin del orquestador.</p>
+      <div class="calls">
+        <div class="call"><span class="ic skill">⚡</span><span class="k">Skill</span><span class="a">react-native-coding-rules</span></div>
+        <div class="call"><span class="ic mcp">L</span><span class="k">linear · get_issue</span><span class="a">CON-2798</span><span class="tag mcp">MCP</span><span class="r">0,8 s</span></div>
+        <div class="call"><span class="ic int">⌕</span><span class="k">Grep</span><span class="a">"allowEnquiries|isBuyerOnly" en src/order</span><span class="r">14 resultados</span></div>
+        <div class="call"><span class="ic int">≡</span><span class="k">Read</span><span class="a">order_form_orchestrator.ts · form_context.ts · +4</span></div>
+      </div>
+      <div class="sub">
+        <div class="h"><span class="ic int" style="width:18px;height:18px;border-radius:4px;display:grid;place-items:center;background:#1e3330;color:var(--a3)">↳</span><span class="k">Subagente Explore</span><span class="tag">en paralelo</span><span class="r">2 min · 18 herramientas · 31 k tokens</span></div>
+        <div class="ask">«¿Dónde se lee allowEnquiries fuera del formulario?»</div>
+        <div class="res">Lo leen 2 lugares: el autosave (<code>order_draft_autosave_viewmodel.ts:96</code>) y la lista de pedidos. Ninguno escribe. ▸ ver sus 18 herramientas</div>
+      </div>
+    </div></div>
+
+    <!-- Paso 2 -->
+    <div class="step"><div class="rail"><div class="b done"></div><div class="ln"></div></div><div>
+      <div class="sth"><span class="n">Implementar con TDD</span><span class="meta">✓ 38 min</span></div>
+      <div class="owner"><span class="av" style="background:var(--a3)">IM</span>implementador · 22 herramientas</div>
+      <p class="prose">Test RED primero: <code>Expected: false / Actual: true</code> en <code>isEnquiryOrderType</code>. Después el getter en el mixin, sin notifier nuevo.</p>
+      <div class="summary"><span><b>Bash</b> 7</span><span><b>Edit</b> 3</span><span><b>Read</b> 9</span><span><b>rea</b> · 2 <small>MCP</small></span><span><b>keel</b> · check_roadmap_format</span></div>
+      <div class="calls">
+        <div class="call"><span class="ic int">▸</span><span class="k">Bash</span><span class="a">yarn test src/order --testPathPattern formContext</span><span class="r ok" style="color:var(--err)">✗ 2 fallan (RED)</span></div>
+        <div class="call"><span class="ic edit">✎</span><span class="k">Edit</span><span class="a">src/order/form/order_form_orchestrator.ts</span><span class="r"><span class="plus">+49</span> <span class="minus">−1</span></span></div>
+        <div class="call"><span class="ic int">▸</span><span class="k">Bash</span><span class="a">yarn test src/order</span><span class="r" style="color:var(--added)">✓ 1627 pasan</span></div>
+      </div>
+
+      <div class="card">
+        <div class="ch">✎ <b>Cambios de este paso</b><span style="color:var(--soft)">3 archivos</span><span class="plus">+167</span><span class="minus">−1</span><span class="r">se muestran siempre que un paso toca código</span></div>
+        <div class="files">
+          <div class="f open"><span>▾</span><span class="p">src/order/form/<b>order_form_orchestrator.ts</b></span><span><span class="plus">+49</span> <span class="minus">−1</span></span><span class="mini"><i style="left:58%;background:var(--added)"></i><i style="left:61%;background:var(--added)"></i><i style="left:63%;background:var(--removed)"></i></span></div>
+          <div class="code">
+            <div class="g">1</div><div class="l fold">  … 118 líneas sin cambios (import, tipos, constructor) · mostrar</div>
+            <div class="g">119</div><div class="l">  static get context(): FormContext {</div>
+            <div class="g">120</div><div class="l">    const order = OrderFormOrchestrator.order;</div>
+            <div class="g del">121</div><div class="l del">    return { allowEnquiries: order.allowEnquiries };</div>
+            <div class="g add">121</div><div class="l add">    const buyerOnly = order.roles.isBuyerOnly;</div>
+            <div class="g add">122</div><div class="l add">    return {</div>
+            <div class="g add">123</div><div class="l add">      allowEnquiries: buyerOnly ? order.allowEnquiries : false,</div>
+            <div class="g add">124</div><div class="l add">    };</div>
+            <div class="g">125</div><div class="l">  }</div>
+            <div class="g">126</div><div class="l fold">  … 74 líneas sin cambios · mostrar</div>
+          </div>
+          <div class="f"><span>▸</span><span class="p">test/fixtures/<b>linked_org_detail_enquiries_allowed.json</b></span><span><span class="plus">+59</span> <span class="minus">−0</span></span><span class="mini"><i style="left:0;width:100%;background:rgba(78,158,106,.5)"></i></span></div>
+          <div class="f"><span>▸</span><span class="p">test/fixtures/<b>linked_org_detail_enquiries_not_allowed.json</b></span><span><span class="plus">+59</span> <span class="minus">−0</span></span><span class="mini"><i style="left:0;width:100%;background:rgba(78,158,106,.5)"></i></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch">◈ <b>Dónde impacta</b><span style="color:var(--soft)">del archivo cambiado a quien lo usa y a los tests</span><span class="r">desde las búsquedas y los tests del paso</span></div>
+        <div class="graph"><svg viewBox="0 0 860 190">
+          <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+          <g font-family="JetBrains Mono" font-size="11">
+            <rect x="10" y="74" width="210" height="40" rx="7" fill="#1e3326" stroke="#4E9E6A"/><text x="22" y="92" fill="#ECECEC">order_form_orchestrator.ts</text><text x="22" y="106" fill="#4E9E6A">cambiado · +49 −1</text>
+            <rect x="300" y="20" width="200" height="40" rx="7" fill="#1F1F1F" stroke="#3A3A3A"/><text x="312" y="38" fill="#ECECEC">form_context.ts</text><text x="312" y="52" fill="#9A9A9A">lo lee · sin cambios</text>
+            <rect x="300" y="130" width="200" height="40" rx="7" fill="#1F1F1F" stroke="#3A3A3A"/><text x="312" y="148" fill="#ECECEC">order_draft_autosave.ts</text><text x="312" y="162" fill="#9A9A9A">reacciona a toggleStatus</text>
+            <rect x="590" y="6" width="250" height="34" rx="7" fill="#1e3326" stroke="#2f5a3d"/><text x="602" y="27" fill="#4E9E6A">✓ order_form.test · 1627</text>
+            <rect x="590" y="56" width="250" height="34" rx="7" fill="#3a1f1f" stroke="#B85C5C"/><text x="602" y="77" fill="#E9B4B4">✗ golden_order_form_sections · 16</text>
+            <rect x="590" y="140" width="250" height="34" rx="7" fill="#1e3326" stroke="#2f5a3d"/><text x="602" y="161" fill="#4E9E6A">✓ autosave.test · 9/9</text>
+            <path d="M220,88 C260,88 260,40 300,40" stroke="#555" fill="none" marker-end="url(#ar)"/>
+            <path d="M220,100 C260,100 260,150 300,150" stroke="#555" fill="none" marker-end="url(#ar)"/>
+            <path d="M500,36 C545,36 545,23 590,23" stroke="#555" fill="none" marker-end="url(#ar)"/>
+            <path d="M500,44 C545,44 545,73 590,73" stroke="#B85C5C" stroke-dasharray="4 3" fill="none" marker-end="url(#ar)"/>
+            <path d="M500,150 C545,150 545,157 590,157" stroke="#555" fill="none" marker-end="url(#ar)"/>
+          </g></svg></div>
+        <div class="legend"><span><i style="background:#4E9E6A"></i>cambiado / pasa</span><span><i style="background:#B85C5C"></i>falla</span><span><i style="background:#3A3A3A"></i>lo usa, sin cambios</span><span>— — la línea roja es por dónde llega la falla</span></div>
+      </div>
+    </div></div>
+
+    <!-- Paso 3 auditoría -->
+    <div class="step"><div class="rail"><div class="b done"></div><div class="ln"></div></div><div>
+      <div class="sth"><span class="n">Auditar: paridad, alcance, estándares, tests</span><span class="meta">✓ 21 min</span></div>
+      <div class="owner"><span class="av" style="background:var(--a2)">AU</span>con-app-preaudit · 14 herramientas · 3 mutaciones</div>
+      <div class="card">
+        <div class="ch">▦ <b>Cobertura del cambio</b><span style="color:var(--soft)">6 de 8 áreas resueltas · 2 no aplican</span></div>
+        <div class="cov">
+          <div class="cell ok"><b>Modelo</b><span class="s">✓ resuelto</span><span class="w">getter estático en el mixin</span></div>
+          <div class="cell ok"><b>Serialización</b><span class="s">✓ resuelto</span><span class="w">fixtures nuevos</span></div>
+          <div class="cell na"><b>Persistencia</b><span class="s">— no aplica</span><span class="w">no se guarda</span></div>
+          <div class="cell na"><b>Migración de datos</b><span class="s">— no aplica</span></div>
+          <div class="cell ok"><b>Quien lo usa</b><span class="s">✓ resuelto</span><span class="w">autosave y lista revisados</span></div>
+          <div class="cell ok"><b>Compatibilidad</b><span class="s">✓ resuelto</span><span class="w">comprador solo: igual</span></div>
+          <div class="cell ok"><b>Tests</b><span class="s">✓ resuelto</span><span class="w">1627 + 3 mutaciones</span></div>
+          <div class="cell ok"><b>UI</b><span class="s">✓ resuelto</span><span class="w">goldens = base</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">◔ <b>Uso de la sesión</b><span style="color:var(--soft)">contexto y tiempo por agente</span></div>
+        <div class="usage">
+          <span>planner</span><div class="bar"><i style="width:12%;background:var(--a1)"></i></div><span style="color:var(--soft)">12 % · 6 min</span>
+          <span>implementador</span><div class="bar"><i style="width:48%;background:var(--a3)"></i></div><span style="color:var(--soft)">48 % · 38 min</span>
+          <span>con-app-preaudit</span><div class="bar"><i style="width:31%;background:var(--a2)"></i></div><span style="color:var(--soft)">31 % · 21 min</span>
+          <span style="color:var(--faint)">↳ subagentes</span><div class="bar"><i style="width:9%;background:var(--faint)"></i></div><span style="color:var(--soft)">2 · 31 k tok</span>
+        </div>
+      </div>
+      <div class="verdict go">
+        <div class="big">GO</div>
+        <div class="w"><b>Auditoría aprobada</b> · con-app-preaudit · 11:37<br><span style="color:var(--soft)">Un archivo de producción, sin notifier nuevo. Los 16 goldens fallan igual con y sin el cambio: deriva local, va a CI.</span>
+          <div class="checks"><span class="ok">✓ paridad</span><span class="ok">✓ alcance · 1 archivo</span><span class="ok">✓ estándares</span><span class="ok">✓ 1627 tests</span><span class="ok">✓ 3 mutaciones detectadas</span><span>○ dispositivo: en HP-14</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><button class="btn p">Seguir: entregar</button><button class="btn">Ver evidencia</button></div>
+      </div>
+      <div class="sys" style="margin-top:8px"><span class="ic">⚠</span><div><b>El flujo no pudo activar «entregar».</b> El nodo de auditoría pidió activarlo, pero no es un paso opcional del workflow. <span style="color:var(--soft)">Qué hacer: activarlo a mano desde el panel del flujo, o que el planner lo replanifique.</span></div></div>
+    </div></div>
+
+    <!-- Paso 4 corriendo -->
+    <div class="step"><div class="rail"><div class="b run"></div><div class="ln"></div></div><div>
+      <div class="sth"><span class="n">Verificar en dispositivo</span><span class="meta" style="color:var(--brass)">● en curso · 4 min</span></div>
+      <div class="owner"><span class="av" style="background:var(--a4)">VE</span>verificador · mcpe2e</div>
+      <div class="calls">
+        <div class="call"><span class="ic mcp">e2</span><span class="k">mcpe2e · launch_app</span><span class="a">Pixel 6a · com.nui.conapp</span><span class="tag mcp">MCP</span><span class="r" style="color:var(--added)">✓</span></div>
+        <div class="call"><span class="ic mcp">e2</span><span class="k">mcpe2e · tap</span><span class="a">«Nuevo pedido»</span><span class="tag mcp">MCP</span><span class="r" style="color:var(--brass)">…</span></div>
+      </div>
+    </div></div>
+
+    <div class="step"><div class="rail"><div class="b todo"></div></div><div>
+      <div class="sth"><span class="n" style="color:var(--soft)">Entregar: PR en draft</span><span class="meta">pendiente</span></div>
+    </div></div>
+
+    <div class="verdict nogo" style="margin-top:6px">
+      <div class="big">NO-GO</div>
+      <div class="w"><b>Así se vería un NO-GO</b> · el mismo evento, en rojo, con lo que falta para el GO<div class="checks"><span class="ok">✓ estándares</span><span class="no">✗ 2 tests de vendedor fallan</span><span class="no">✗ alcance: toca 3 archivos fuera del ticket</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><button class="btn p">Volver a implementar</button><button class="btn">Ver evidencia</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>Qué cambia en el hilo</h2>
+  <ul>
+    <li><b>El hilo es una línea de tiempo por paso del plan</b> (como Claude Code / la segunda referencia): cada paso con su estado (✓, en curso, pendiente), quién lo hace, cuánto tardó y cuántas herramientas usó.</li>
+    <li><b>Herramientas visibles y clasificadas:</b> una fila por llamada, con ícono por tipo — internas (Read, Grep, Bash), <b>skills</b> ⚡, <b>MCP</b> (con el servidor: linear, rea, mcpe2e) y tools de <b>Keel</b>. Con muchas, arriba un resumen «Bash 7 · Edit 3 · rea 2» y la lista se pliega.</li>
+    <li><b>Subagentes como rama:</b> tarjeta con borde de color, qué se le preguntó, cuánto tardó, sus tokens, y su respuesta resumida; sus herramientas se despliegan.</li>
+    <li><b>Agentes con identidad «enterprise»:</b> cada uno con su sigla y color en la barra de equipo y en su paso, no el texto entero coloreado.</li>
+    <li><b>Cambios de código siempre:</b> cada paso que toca archivos termina con «Cambios de este paso». Abierto, el <b>archivo completo</b> con lo cambiado resaltado y lo que no cambió plegado; el mini-mapa a la derecha dice dónde cayó el cambio en el archivo.</li>
+    <li><b>Dónde impacta:</b> un grafo del archivo cambiado → quien lo usa → los tests; en rojo por dónde llega una falla.</li>
+    <li><b>Reportes como widgets</b>, no bloques «Cobertura de migración · 4 lines · View · Close» repetidos: la cobertura es una matriz de 8 áreas; el uso, barras por agente.</li>
+    <li><b>GO / NO-GO es un evento:</b> franja ancha con el veredicto, qué se cumplió y qué no, y el siguiente paso como botón.</li>
+    <li><b>Avisos del sistema</b> («no pudo activar entregar») como aviso con qué pasó y qué hacer, no texto gris suelto.</li>
+    <li><b>Pestañas</b> arriba: Hilo · Cambios (todos los archivos de la sesión) · Herramientas · Uso · Mapa.</li>
+    <li><b>Diagramas Mermaid:</b> se arregla el salto de scroll (el diagrama reserva su alto antes de dibujarse).</li>
+  </ul>
+  <div class="q"><b>A decidir:</b> «Dónde impacta» se arma con lo que el paso ya buscó y testeó (Grep, Read, resultados de tests). ¿Te sirve así, o quieres que un agente lo genere explícitamente al cerrar cada paso?</div>
+</div>
+</div>
+</body>
+</html>

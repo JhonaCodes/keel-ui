@@ -181,7 +181,6 @@ class _DockSideContent extends StatelessWidget {
                                       _DockColumn(
                                         dock: dock,
                                         flow: viewmodel.flowContent,
-                                        contextLabel: viewmodel.contextLabel,
                                       ),
                                       DockToolbar(
                                         panel: dock.panel,
@@ -210,15 +209,10 @@ class _DockSideContent extends StatelessWidget {
 }
 
 class _DockColumn extends StatelessWidget {
-  const _DockColumn({
-    required this.dock,
-    required this.flow,
-    required this.contextLabel,
-  });
+  const _DockColumn({required this.dock, required this.flow});
 
   final DockState dock;
   final FlowContent flow;
-  final String? contextLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -244,10 +238,7 @@ class _DockColumn extends StatelessWidget {
           children: [
             Positioned.fill(
               child: switch (dock.panel) {
-                DockPanel.keelAi => KeelAiDockView(
-                  dock: dock,
-                  contextLabel: contextLabel,
-                ),
+                DockPanel.keelAi => KeelAiDockView(dock: dock),
                 DockPanel.flow => FlowDockView(content: flow),
                 DockPanel.automode => const AutomodeDockView(),
                 DockPanel.keel => const ApprovalsDockView(),

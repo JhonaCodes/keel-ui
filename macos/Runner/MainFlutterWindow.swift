@@ -12,12 +12,38 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    Self.registerChatSender(flutterViewController)
 
     FlutterMultiWindowPlugin.setOnWindowCreatedCallback { controller in
       RegisterGeneratedPlugins(registry: controller)
+      Self.registerChatSender(controller)
     }
 
     super.awakeFromNib()
+  }
+
+  private static func registerChatSender(_ controller: FlutterViewController) {
+    let channel = FlutterMethodChannel(name: "keel/chatgpt-draft", binaryMessenger: controller.engine.binaryMessenger)
+    channel.setMethodCallHandler { call, result in
+      if call.method == "checkPermission" {
+        do { try ChatGPTDraftSender.checkPermission(); result(nil) }
+        catch { result(FlutterError(code: "accessibility", message: nil, details: nil)) }
+        return
+      }
+      guard call.method == "submitDraft", let draft = call.arguments as? String else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        do {
+          try ChatGPTDraftSender.submit(draft)
+          DispatchQueue.main.async { result(nil) }
+        } catch {
+          let code = (error as? ChatGPTDraftSender.Failure)?.rawValue ?? "uncertain"
+          DispatchQueue.main.async { result(FlutterError(code: code, message: nil, details: nil)) }
+        }
+      }
+    }
   }
 }
 

@@ -11,11 +11,12 @@ import 'package:keel_ui/src/modules/keel_tickets/model/keel_ticket.dart';
 import 'package:keel_ui/src/modules/keel_tickets/model/keel_ticket_group.dart';
 import 'package:keel_ui/src/modules/keel_tickets/model/keel_tickets_state.dart';
 import 'package:keel_ui/src/modules/keel_tickets/ui/keel_tickets_presentation.dart';
+import 'package:keel_ui/src/modules/keel_tickets/ui/widget/keel_ticket_destination_dialog.dart';
 import 'package:keel_ui/src/modules/keel_tickets/viewmodel/keel_tickets_viewmodel.dart';
 import 'package:keel_ui/src/modules/settings/ui/widget/settings_parts.dart';
 
 /// «Por hacer»: the tickets waiting in keel-api, by project, to launch on
-/// this PC for Keel AI or to skip.
+/// the node the person picks for Keel AI or to skip.
 class KeelTicketsView extends StatefulWidget {
   const KeelTicketsView({super.key});
 
@@ -139,6 +140,12 @@ class _TicketRow extends StatelessWidget {
     if (confirmed) await _viewmodel.skip(ticket.id);
   }
 
+  /// Nothing starts until the person picks where it runs.
+  Future<void> _launch(BuildContext context) async {
+    final nodeId = await chooseTicketDestination(context);
+    if (nodeId case final chosen?) await _viewmodel.launch(ticket.id, chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -156,11 +163,11 @@ class _TicketRow extends StatelessWidget {
       actions: [
         if (pending) ...[
           CatalogTextAction(
-            label: state.launchLabel(t),
+            label: t.keelTicketsLaunch,
             primary: true,
-            onPressed: switch (state.canLaunchTicket(ticket.id)) {
-              true => () => _viewmodel.launch(ticket.id),
-              false => null,
+            onPressed: switch (state.isWorking(ticket.id)) {
+              true => null,
+              false => () => _launch(context),
             },
           ),
           CatalogIconAction(

@@ -4351,11 +4351,11 @@
   },
   "keelTicketsLaunch": "Launch",
   "@keelTicketsLaunch": {
-    "description": "Queues the ticket on this PC's node for Keel AI"
+    "description": "Opens the choice of the node the ticket runs on, for Keel AI"
   },
-  "keelTicketsNodeOffline": "Connect this PC as a node",
-  "@keelTicketsNodeOffline": {
-    "description": "Launch button while this PC is not connected as a node"
+  "keelTicketsDestinationTitle": "Where should it run?",
+  "@keelTicketsDestinationTitle": {
+    "description": "Title of the choice of the node, a server or a PC, a ticket launch runs on"
   },
   "keelTicketsSkip": "Skip",
   "@keelTicketsSkip": {

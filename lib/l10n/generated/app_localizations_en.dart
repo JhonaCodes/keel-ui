@@ -5055,7 +5055,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keelTicketsLaunch => 'Launch';
 
   @override
-  String get keelTicketsNodeOffline => 'Connect this PC as a node';
+  String get keelTicketsDestinationTitle => 'Where should it run?';
 
   @override
   String get keelTicketsSkip => 'Skip';

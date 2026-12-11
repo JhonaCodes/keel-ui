@@ -2,28 +2,27 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:result_controller/result_controller.dart';
 
 import 'package:keel_ui/src/integrations/keel_api/keel_api.dart';
-import 'package:keel_ui/src/modules/keel_remote/model/desktop_node_state.dart';
-import 'package:keel_ui/src/modules/keel_remote/viewmodel/desktop_node_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_account_viewmodel.dart';
+import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_nodes_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_tickets/model/keel_ticket.dart';
 import 'package:keel_ui/src/modules/keel_tickets/model/keel_ticket_launch.dart';
 import 'package:keel_ui/src/modules/keel_tickets/model/keel_tickets_state.dart';
 import 'package:keel_ui/src/modules/keel_tickets/repository/keel_tickets_repository.dart';
 
-/// «Por hacer»: the tickets waiting in keel-api, launching one on this PC's
-/// node for Keel AI to work, and skipping one.
+/// «Por hacer»: the tickets waiting in keel-api, launching one on the node
+/// the person chose for Keel AI to work, and skipping one.
 ///
-/// A launch names this PC's node and leaves `workflow` out, so Keel AI picks
-/// it after reading the ticket. While this PC is not connected as a node
-/// nothing is launched: the task would wait for a node that is not here.
+/// A launch names the chosen node and leaves `workflow` out, so Keel AI
+/// picks it after reading the ticket. There is no default node: nothing is
+/// launched on a node that is not online now and taking work.
 class KeelTicketsViewModel extends ViewModel<KeelTicketsState> {
   KeelTicketsViewModel() : super(const KeelTicketsState());
 
-  static const _sources = ['keelAccount', 'desktopNode'];
+  static const _sources = ['keelAccount'];
 
   KeelTicketsRepository get _repository => const KeelTicketsRepository();
   KeelAccountViewModel get _account => KeelAccountService.instance.notifier;
-  DesktopNodeViewModel get _node => DesktopNodeService.instance.notifier;
+  KeelNodesViewModel get _nodes => KeelNodesService.instance.notifier;
 
   /// The note typed for each ticket, sent with its launch.
   final Map<String, String> _notes = {};
@@ -39,7 +38,6 @@ class KeelTicketsViewModel extends ViewModel<KeelTicketsState> {
     List<String> currentListeners = const [],
   }) async {
     _account.addListener(_syncContext);
-    _node.addListener(_syncContext);
     await super.setupListeners(currentListeners: _sources);
   }
 
@@ -48,7 +46,6 @@ class KeelTicketsViewModel extends ViewModel<KeelTicketsState> {
     List<String> currentListeners = const [],
   }) async {
     _account.removeListener(_syncContext);
-    _node.removeListener(_syncContext);
     await super.removeListeners(currentListeners: _sources);
   }
 
@@ -96,11 +93,11 @@ class KeelTicketsViewModel extends ViewModel<KeelTicketsState> {
   /// Keeps what was typed for [id].
   void editNote(String id, String note) => _notes[id] = note;
 
-  /// Launches ticket [id] on this PC's node, to be implemented, with the
-  /// note typed for it. The ticket stays on screen, `queued`, with its task.
-  Future<void> launch(String id) async {
-    final nodeId = data.nodeId;
-    if (nodeId == null) {
+  /// Launches ticket [id] on [nodeId], the node the person chose, to be
+  /// implemented, with the note typed for it. The ticket stays on screen,
+  /// `queued`, with its task.
+  Future<void> launch(String id, String nodeId) async {
+    if (!_nodes.data.isOnlineWorker(nodeId)) {
       transformState(
         (state) => state.copyWith(
           failure: const KeelApiFailure(kind: KeelApiFailureKind.noOnlineNode),
@@ -180,34 +177,21 @@ class KeelTicketsViewModel extends ViewModel<KeelTicketsState> {
             ..sort())
           .toList(growable: false);
 
-  /// Follows the session and this PC's node. Signing out forgets what the
-  /// account showed.
+  /// Follows the session. Signing out forgets what the account showed.
   void _syncContext() {
     final next = _withContext(data);
-    if (next.isSignedIn == data.isSignedIn && next.nodeId == data.nodeId) {
-      return;
-    }
+    if (next.isSignedIn == data.isSignedIn) return;
     if (!next.isSignedIn) {
       _generation++;
       _notes.clear();
-      updateState(KeelTicketsState(nodeId: next.nodeId));
+      updateState(const KeelTicketsState());
       return;
     }
     updateState(next);
   }
 
-  KeelTicketsState _withContext(KeelTicketsState state) {
-    final nodeId = switch (_node.data) {
-      DesktopNodeState(isOn: true, :final nodeId) when nodeId.isNotEmpty =>
-        nodeId,
-      _ => null,
-    };
-    return state.copyWith(
-      isSignedIn: _account.data.isSignedIn,
-      nodeId: nodeId,
-      clearNodeId: nodeId == null,
-    );
-  }
+  KeelTicketsState _withContext(KeelTicketsState state) =>
+      state.copyWith(isSignedIn: _account.data.isSignedIn);
 }
 
 mixin KeelTicketsService {

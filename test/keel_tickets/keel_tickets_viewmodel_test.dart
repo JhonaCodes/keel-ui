@@ -7,9 +7,12 @@ import 'package:http/testing.dart';
 import 'package:keel_ui/src/integrations/keel_api/keel_api.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/desktop_node_state.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/keel_account_state.dart';
+import 'package:keel_ui/src/modules/keel_remote/model/keel_node.dart';
+import 'package:keel_ui/src/modules/keel_remote/model/keel_nodes_state.dart';
 import 'package:keel_ui/src/modules/keel_remote/model/remote_task.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/desktop_node_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_account_viewmodel.dart';
+import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_nodes_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_tickets/model/keel_ticket.dart';
 import 'package:keel_ui/src/modules/keel_tickets/viewmodel/keel_tickets_viewmodel.dart';
 
@@ -72,6 +75,19 @@ void main() {
     ),
   );
 
+  void serverOnline() => KeelNodesService.instance.notifier.updateState(
+    const KeelNodesState(
+      nodes: [
+        KeelNode(
+          id: 'hp-server',
+          kind: KeelNode.serverKind,
+          label: 'hp-server',
+          online: true,
+        ),
+      ],
+    ),
+  );
+
   KeelTicketsViewModel tickets() => KeelTicketsService.instance.notifier;
 
   setUp(() {
@@ -80,6 +96,7 @@ void main() {
     KeelApiService.client.notifier.detach();
     KeelAccountService.instance.notifier.updateState(const KeelAccountState());
     DesktopNodeService.instance.notifier.updateState(const DesktopNodeState());
+    KeelNodesService.instance.notifier.clear();
     sent = [];
     answer = (_) => http.Response(
       jsonEncode([
@@ -129,10 +146,11 @@ void main() {
     });
   });
 
-  test('launching sends this PC node, implement and the note, never a '
+  test('launching sends the chosen node, implement and the note, never a '
       'workflow, and the ticket shows queued with its task', () async {
     signIn();
     nodeOn();
+    serverOnline();
     await tickets().refresh();
     answer = (_) => http.Response(
       jsonEncode(
@@ -143,7 +161,7 @@ void main() {
           task: {
             'id': 'task-9',
             'status': 'todo',
-            'node_id': 'mac-desktop',
+            'node_id': 'hp-server',
             'step': null,
           },
         ),
@@ -152,13 +170,13 @@ void main() {
     );
 
     tickets().editNote('t1', 'Start with the week 13 exercises');
-    await tickets().launch('t1');
+    await tickets().launch('t1', 'hp-server');
 
     final request = sent.last;
     expect(request.method, 'POST');
     expect(request.url.path, '/v1/keel-bot/tickets/t1/queue');
     expect(jsonDecode(request.body), {
-      'node_id': 'mac-desktop',
+      'node_id': 'hp-server',
       'mode': 'implement',
       'note': 'Start with the week 13 exercises',
     });
@@ -169,14 +187,13 @@ void main() {
     expect(tickets().data.isWorking('t1'), isFalse);
   });
 
-  test('with this PC not connected as a node, launching sends nothing and '
-      'says why', () async {
+  test('launching on a node that is not online sends nothing and says why',
+      () async {
     signIn();
     await tickets().refresh();
     final before = sent.length;
 
-    expect(tickets().data.canLaunch, isFalse);
-    await tickets().launch('t1');
+    await tickets().launch('t1', 'mac-desktop');
 
     expect(sent.length, before);
     expect(tickets().data.failure?.kind, KeelApiFailureKind.noOnlineNode);

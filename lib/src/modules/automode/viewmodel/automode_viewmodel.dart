@@ -61,13 +61,17 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
   final _lastRead = <String, DateTime>{};
   final _launching = <String>{};
   final _rules = <String, Map<String, dynamic>>{};
-  late final Future<void> loaded;
   Timer? _timer;
   Timer? _pumpTimer;
 
+  /// Loads once: reactive_notifier runs init() again when the node reached
+  /// this ViewModel before the UI mounted it.
+  Future<void> get loaded => _loaded ??= _load();
+  Future<void>? _loaded;
+
   @override
   void init() {
-    loaded = _load();
+    unawaited(loaded);
   }
 
   @override

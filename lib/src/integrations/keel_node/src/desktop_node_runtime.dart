@@ -169,8 +169,14 @@ final class DesktopNodeRuntime {
         work: [NodeKeelAiWork(() => _keelAi?.chat)],
       );
       final snapshot = DesktopNodeSnapshot(projection: () => holder.projection);
+      var reporting = false;
       Future<void> report() async {
+        if (reporting) return;
+        reporting = true;
         try {
+          if (Platform.environment['KEEL_PUBLISH_WORKSPACE'] == '1') {
+            await enableDesktopWorkspacePublisher(client.nodeId);
+          }
           List<Map<String, dynamic>>? projects;
           try {
             projects = await sharedDesktopProjects(client);
@@ -182,12 +188,39 @@ final class DesktopNodeRuntime {
             // Keep the last acknowledged catalog when the route is unavailable.
           }
           if (!identical(_link, link)) return;
+          if (projects != null &&
+              await isDesktopWorkspacePublisher(client.nodeId)) {
+            try {
+              final manifest = await desktopWorkspaceManifest(projects);
+              final response = await client.call(
+                'workspace-catalog',
+                'PUT',
+                'nodes/workspace-catalog',
+                manifest,
+              );
+              if (response.status != 204 && response.status != 200) {
+                log.add(
+                  'catalog',
+                  'Catalog publication returned HTTP ${response.status}. Retrying on next heartbeat.',
+                  level: 'error',
+                );
+              }
+            } catch (e) {
+              log.add(
+                'catalog',
+                'Catalog publication unavailable: $e',
+                level: 'error',
+              );
+            }
+          }
           await client.api('PUT', 'nodes/${client.nodeId}/status', {
             'status': await snapshot.measure(),
             if (projects != null) 'projects': projects.take(200).toList(),
           });
         } catch (e) {
           log.add('node', 'Status report unavailable: $e', level: 'error');
+        } finally {
+          reporting = false;
         }
       }
 

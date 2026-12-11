@@ -59,7 +59,7 @@ void main() {
       expect(visible(['a', 'c']), ['Grupo(a)', 'c']);
     });
 
-    test('un grupo que se quedó sin miembros presentes no se dibuja', () async {
+    test('la banda de proyectos permanece al borrar sus miembros', () async {
       await layout.drop(
         _kind,
         draggedId: 'b',
@@ -68,7 +68,7 @@ void main() {
         presentIds: ['a', 'b', 'c'],
       );
 
-      expect(visible(['c']), ['c']);
+      expect(visible(['c']), ['Grupo()', 'c']);
     });
   });
 
@@ -165,12 +165,12 @@ void main() {
 
       await layout.moveToRoot(_kind, 'b', presentIds: presentes);
 
-      // El grupo era de dos: sacando uno ya no agrupa nada y se disuelve.
-      expect(visible(presentes), ['a', 'c', 'b']);
+      // La banda conserva su etiqueta y el otro proyecto.
+      expect(visible(presentes), ['Grupo(a)', 'c', 'b']);
       expect(layout.groupOf(_kind, 'b'), isNull);
     });
 
-    test('un grupo que baja a un solo miembro se disuelve', () async {
+    test('una banda con un solo proyecto conserva su identidad', () async {
       final presentes = ['a', 'b'];
       await layout.drop(
         _kind,
@@ -182,8 +182,8 @@ void main() {
 
       await layout.moveToRoot(_kind, 'b', presentIds: presentes);
 
-      expect(visible(presentes), ['a', 'b']);
-      expect(layout.groupOf(_kind, 'a'), isNull);
+      expect(visible(presentes), ['Grupo(a)', 'b']);
+      expect(layout.groupOf(_kind, 'a')?.memberIds, ['a']);
     });
 
     test('deshacer el grupo deja a los miembros en su lugar', () async {

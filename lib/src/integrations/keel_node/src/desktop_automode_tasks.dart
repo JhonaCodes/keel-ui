@@ -4,21 +4,99 @@ part of '../keel_node.dart';
 Future<List<Map<String, dynamic>>> sharedDesktopProjects(
   KeelApiClient api,
 ) async {
-  final raw = await api.api('GET', 'nodes/shared-projects');
-  if (raw == null) throw StateError('Shared project catalog unavailable');
-  final origins = {
-    for (final entry in (jsonDecode(raw) as List).whereType<Map>())
-      if (entry['remote_access'] == true &&
-          entry['id'] is String &&
-          entry['origin_node_id'] is String)
-        entry['id'] as String: entry['origin_node_id'] as String,
+  final store = KeelStore.instance!;
+  final key = 'desktop_shared_catalog_${api.nodeId}';
+  if (await isDesktopWorkspacePublisher(api.nodeId)) {
+    return _localDesktopProjects(api.nodeId, {});
+  }
+  final origins = Map<String, String>.from(await store.get(key) ?? {});
+  try {
+    final raw = await api.api('GET', 'nodes/shared-projects');
+    if (raw != null) {
+      origins.clear();
+      for (final entry in (jsonDecode(raw) as List).whereType<Map>()) {
+        if (entry['remote_access'] == true &&
+            entry['id'] is String &&
+            entry['origin_node_id'] is String) {
+          origins[entry['id'] as String] = entry['origin_node_id'] as String;
+        }
+      }
+      await store.put(key, origins);
+    }
+  } on Exception {
+    // While disconnected, keep serving the explicit local choices and the
+    // last accepted remote identities.
+  }
+  return _localDesktopProjects(api.nodeId, origins);
+}
+
+const _publisherKey = 'desktop_workspace_publisher';
+
+Future<bool> isDesktopWorkspacePublisher(String nodeId) async =>
+    (await KeelStore.instance!.get(_publisherKey))?['origin'] == nodeId;
+
+/// A one-time, owner-initiated migration of the CURRENT unscoped projects.
+/// Later imports and additions continue to need their own sharing decision.
+Future<void> enableDesktopWorkspacePublisher(String nodeId) async {
+  final store = KeelStore.instance!;
+  final projects = ProjectsStore.instance;
+  await projects.ready;
+  if (await isDesktopWorkspacePublisher(nodeId)) return;
+  for (final project in projects.data.projects.toList()) {
+    if (await store.get('$_accessPrefix${project.id}') != null) continue;
+    await recordNewDesktopProjectAccess(
+      project.id,
+      shared: true,
+      origin: nodeId,
+    );
+  }
+  await store.put(_publisherKey, {'origin': nodeId});
+}
+
+Future<Map<String, Object?>> desktopWorkspaceManifest(
+  List<Map<String, dynamic>> projects,
+) async {
+  final allowed = {for (final project in projects) project['id']};
+  final data = await KeelStore.instance!.get('sidebar_layout_project');
+  final slots = data == null
+      ? const <SidebarSlot>[]
+      : SidebarLayout.fromJson(data).slots;
+  final knownShared = {
+    ...allowed,
+    for (final row in await KeelStore.instance!.entriesWithPrefix(
+      _accessPrefix,
+    ))
+      if (row.data['shared'] == true) row.key.substring(_accessPrefix.length),
   };
+  final groups = <Map<String, Object?>>[];
+  for (final group in slots.whereType<SidebarGroupSlot>()) {
+    final members = group.memberIds.where(allowed.contains).toList();
+    if (group.memberIds.isNotEmpty &&
+        !group.memberIds.any(knownShared.contains))
+      continue;
+    final color = memberColorFor(authorPaletteIndex(group.id, const []));
+    groups.add({
+      'id': group.id,
+      'name': group.name,
+      'color':
+          '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
+      'collapsed': group.collapsed,
+      'projects': members,
+    });
+  }
+  return {'projects': projects, 'groups': groups};
+}
+
+Future<List<Map<String, dynamic>>> _localDesktopProjects(
+  String nodeId,
+  Map<String, String> origins,
+) async {
+  await ProjectsStore.instance.ready;
   final records = await KeelStore.instance!.entriesWithPrefix(_accessPrefix);
   for (final record in records) {
     final id = record.key.substring(_accessPrefix.length);
-    if (record.data['origin'] != api.nodeId) continue;
-    if (record.data['shared'] == true) {
-      origins[id] = api.nodeId;
+    if (record.data['shared'] == true && record.data['origin'] == nodeId) {
+      origins[id] = nodeId;
     } else {
       origins.remove(id);
     }

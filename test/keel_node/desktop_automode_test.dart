@@ -67,6 +67,80 @@ void main() {
     },
   );
   test(
+    'publisher snapshots legacy projects once, filters private groups, and publishes deletions offline',
+    () async {
+      final db = _MemoryStore();
+      KeelStore.instance = db;
+      final store = ProjectsStore.instance;
+      await store.ready;
+      Project project(String id) => Project(
+        id: id,
+        name: id,
+        purpose: '',
+        workingDirectory: '',
+        createdAt: DateTime.now(),
+      );
+      final legacy = project('legacy');
+      final private = project('private');
+      final api = _OfflineCatalog();
+      store.updateState(store.data.copyWith(projects: [legacy, private]));
+      await recordNewDesktopProjectAccess(
+        private.id,
+        shared: false,
+        origin: api.nodeId,
+      );
+      expect(await sharedDesktopProjects(api), isEmpty);
+      await enableDesktopWorkspacePublisher(api.nodeId);
+      expect(await isDesktopWorkspacePublisher(api.nodeId), isTrue);
+      await db.put('sidebar_layout_project', {
+        'id': 'project',
+        'kind': 'project',
+        'slots': [
+          {
+            'type': 'group',
+            'id': 'g',
+            'name': 'Team',
+            'memberIds': ['legacy', 'private'],
+            'collapsed': true,
+          },
+          {
+            'type': 'group',
+            'id': 'privateGroup',
+            'name': 'Secret group',
+            'memberIds': ['private'],
+          },
+        ],
+      });
+      store.updateState(
+        store.data.copyWith(projects: [project('new'), legacy, private]),
+      );
+      await enableDesktopWorkspacePublisher(api.nodeId);
+      final visible = await sharedDesktopProjects(api);
+      expect(visible.map((p) => p['id']), ['legacy']);
+      final manifest = await desktopWorkspaceManifest(visible);
+      final group = (manifest['groups'] as List).single;
+      expect(group, containsPair('projects', ['legacy']));
+      expect(group, containsPair('collapsed', true));
+      expect(group['color'], matches(r'^#[0-9A-F]{6}$'));
+      expect(jsonEncode(manifest), isNot(contains('private')));
+      store.updateState(store.data.copyWith(projects: []));
+      final emptyGroup = await desktopWorkspaceManifest(
+        await sharedDesktopProjects(api),
+      );
+      expect(emptyGroup['projects'], isEmpty);
+      expect(
+        (emptyGroup['groups'] as List).single,
+        containsPair('projects', []),
+      );
+      await db.delete('sidebar_layout_project');
+      expect(await desktopWorkspaceManifest(await sharedDesktopProjects(api)), {
+        'projects': [],
+        'groups': [],
+      });
+    },
+  );
+
+  test(
     'desktop keeps its own rule after restart and scopes remote control by project',
     () async {
       KeelStore.instance = _MemoryStore();
@@ -176,4 +250,13 @@ class _Catalog implements KeelApiClient {
   ]) async => '[{"id":"local","remote_access":true,"origin_node_id":"other"}]';
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _OfflineCatalog extends _Catalog {
+  @override
+  Future<String?> api(
+    String method,
+    String path, [
+    Map<String, Object?>? body,
+  ]) async => null;
 }

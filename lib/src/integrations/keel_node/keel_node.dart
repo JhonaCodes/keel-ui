@@ -26,6 +26,8 @@
 library;
 
 import 'dart:async';
+import 'package:keel_ui/src/modules/projects/model/member_color.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
 import 'dart:convert';
 import 'package:keel_ui/src/modules/automode/viewmodel/automode_viewmodel.dart';
 import 'dart:io';

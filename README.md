@@ -67,6 +67,21 @@ Qwen 2.5 1.5B**. Every macOS build embeds the model in
 The database is local (LMDB, via `flutter_local_db`) and lives in the app
 support directory.
 
+### Publish the desktop workspace catalog
+
+The Mac paired as the workspace origin can publish its projects and sidebar groups
+to the mobile app and CLI. Quit Keel and launch it once with the owner's opt-in:
+
+```sh
+open --env KEEL_PUBLISH_WORKSPACE=1 -a Keel
+```
+
+That launch marks existing projects without a sharing choice as shared. Projects
+explicitly marked private stay private. Each new project has its own sharing choice.
+The paired Mac remembers the setting and publishes additions, changes and removals
+on its regular heartbeat, including after restarts. Configure the API to accept
+the workspace catalog from that desktop node.
+
 ## The mental model
 
 Five pieces, and none is optional for understanding the rest.

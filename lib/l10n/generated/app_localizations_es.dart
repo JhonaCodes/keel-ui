@@ -6281,6 +6281,61 @@ class AppLocalizationsEs extends AppLocalizations {
   String get closingOpenPr => 'Abrir PR';
 
   @override
+  String get closingMerged => 'Mergeado';
+
+  @override
+  String get closingCleanupTitle => 'LIMPIEZA DEL WORKTREE';
+
+  @override
+  String get closingCleanupRemoveWorktree =>
+      'Eliminar el worktree de la sesión';
+
+  @override
+  String get closingCleanupPullMain => 'Actualizar main en el árbol principal';
+
+  @override
+  String get closingCleanupDeleteBranch => 'Borrar la rama local mergeada';
+
+  @override
+  String get closingCleanupNoWorktree => 'ningún worktree tiene esta rama';
+
+  @override
+  String get closingCleanupActiveWorktree =>
+      'es la carpeta donde trabaja el proyecto';
+
+  @override
+  String get closingCleanupUncommitted =>
+      'omitido: tiene cambios sin commitear';
+
+  @override
+  String get closingCleanupUnpushed =>
+      'omitido: tiene commits que no están en el remoto';
+
+  @override
+  String get closingCleanupBranchInUse =>
+      'omitido: un worktree todavía la tiene activa';
+
+  @override
+  String get closingCleanupNoBranch => 'la rama ya no existe en local';
+
+  @override
+  String get closingCleanupNotMerged => 'omitido: git no la ve mergeada';
+
+  @override
+  String get closingCleanupNotOnBase =>
+      'omitido: el árbol principal no está en main';
+
+  @override
+  String get closingCleanupMainDirty =>
+      'omitido: el árbol principal tiene cambios sin commitear';
+
+  @override
+  String get closingCleanupNoRemote => 'omitido: el repo no tiene origin';
+
+  @override
+  String get closingCleanupGitError => 'git falló';
+
+  @override
   String get closingRetry => 'Volver a implementar';
 
   @override
@@ -12852,6 +12907,61 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get closingOpenPr => 'Abrir PR';
+
+  @override
+  String get closingMerged => 'Mergeado';
+
+  @override
+  String get closingCleanupTitle => 'LIMPIEZA DEL WORKTREE';
+
+  @override
+  String get closingCleanupRemoveWorktree =>
+      'Eliminar el worktree de la sesión';
+
+  @override
+  String get closingCleanupPullMain => 'Actualizar main en el árbol principal';
+
+  @override
+  String get closingCleanupDeleteBranch => 'Borrar la rama local mergeada';
+
+  @override
+  String get closingCleanupNoWorktree => 'ningún worktree tiene esta rama';
+
+  @override
+  String get closingCleanupActiveWorktree =>
+      'es la carpeta donde trabaja el proyecto';
+
+  @override
+  String get closingCleanupUncommitted =>
+      'omitido: tiene cambios sin commitear';
+
+  @override
+  String get closingCleanupUnpushed =>
+      'omitido: tiene commits que no están en el remoto';
+
+  @override
+  String get closingCleanupBranchInUse =>
+      'omitido: un worktree todavía la tiene activa';
+
+  @override
+  String get closingCleanupNoBranch => 'la rama ya no existe en local';
+
+  @override
+  String get closingCleanupNotMerged => 'omitido: git no la ve mergeada';
+
+  @override
+  String get closingCleanupNotOnBase =>
+      'omitido: el árbol principal no está en main';
+
+  @override
+  String get closingCleanupMainDirty =>
+      'omitido: el árbol principal tiene cambios sin commitear';
+
+  @override
+  String get closingCleanupNoRemote => 'omitido: el repo no tiene origin';
+
+  @override
+  String get closingCleanupGitError => 'git falló';
 
   @override
   String get closingRetry => 'Volver a implementar';

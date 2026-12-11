@@ -6001,6 +6001,70 @@
   "@closingOpenPr": {
     "description": "closingOpenPr"
   },
+  "closingMerged": "Merged",
+  "@closingMerged": {
+    "description": "Badge of the closing card once the session's pull request was merged"
+  },
+  "closingCleanupTitle": "WORKTREE CLEANUP",
+  "@closingCleanupTitle": {
+    "description": "Section of the closing card listing what Keel did after the pull request was merged"
+  },
+  "closingCleanupRemoveWorktree": "Remove the session's worktree",
+  "@closingCleanupRemoveWorktree": {
+    "description": "Cleanup step: remove the worktree of the merged branch"
+  },
+  "closingCleanupPullMain": "Pull main in the main tree",
+  "@closingCleanupPullMain": {
+    "description": "Cleanup step: git pull --ff-only of main in the main worktree"
+  },
+  "closingCleanupDeleteBranch": "Delete the merged local branch",
+  "@closingCleanupDeleteBranch": {
+    "description": "Cleanup step: git branch -d of the merged branch"
+  },
+  "closingCleanupNoWorktree": "no worktree has this branch",
+  "@closingCleanupNoWorktree": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupActiveWorktree": "it is the folder the project works in",
+  "@closingCleanupActiveWorktree": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupUncommitted": "skipped: it has uncommitted changes",
+  "@closingCleanupUncommitted": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupUnpushed": "skipped: it has commits that are not on the remote",
+  "@closingCleanupUnpushed": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupBranchInUse": "skipped: a worktree still has it checked out",
+  "@closingCleanupBranchInUse": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupNoBranch": "the branch no longer exists locally",
+  "@closingCleanupNoBranch": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupNotMerged": "skipped: git does not see it merged",
+  "@closingCleanupNotMerged": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupNotOnBase": "skipped: the main tree is not on main",
+  "@closingCleanupNotOnBase": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupMainDirty": "skipped: the main tree has uncommitted changes",
+  "@closingCleanupMainDirty": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupNoRemote": "skipped: the repo has no origin",
+  "@closingCleanupNoRemote": {
+    "description": "Why a cleanup step was skipped"
+  },
+  "closingCleanupGitError": "git failed",
+  "@closingCleanupGitError": {
+    "description": "Why a cleanup step failed; git's own output follows"
+  },
   "closingRetry": "Implement again",
   "@closingRetry": {
     "description": "closingRetry"

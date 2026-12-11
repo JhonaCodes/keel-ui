@@ -1,10 +1,12 @@
+import 'package:keel_core/integrations/git_worktree/git_worktree.dart';
 import 'package:keel_core/shared/collection_equality.dart';
 
 import 'package:keel_ui/src/modules/projects/model/review/pr_review_comment.dart';
 import 'package:keel_ui/src/modules/projects/model/review/pr_review_notice.dart';
+import 'package:keel_ui/src/modules/projects/model/review/pull_request_state.dart';
 
 /// Keel watching the pull request a session opened, for review comments the
-/// session has not been told about yet.
+/// session has not been told about yet, and for its merge.
 ///
 /// [seenIds] is what makes it idempotent: a comment id that was already sent
 /// (or already there when the watch started) is never sent again. [since]
@@ -18,7 +20,8 @@ class PrReviewWatch {
     required this.pullRequestNumber,
     required this.since,
     this.seenIds = const {},
-    this.isClosed = false,
+    this.state = PullRequestState.open,
+    this.cleanup = const [],
     this.notice,
   });
 
@@ -29,9 +32,20 @@ class PrReviewWatch {
   final DateTime since;
   final Set<String> seenIds;
 
-  /// The pull request was merged or closed: nothing more to watch.
-  final bool isClosed;
+  /// Where the pull request stands. Anything but open ends the watch. A pull
+  /// request opened by another account is kept as [PullRequestState.closed]
+  /// too: it is not this session's to watch.
+  final PullRequestState state;
+
+  /// What the worktree cleanup did when the pull request was merged, step by
+  /// step. Empty until then.
+  final List<MergedCleanupStep> cleanup;
   final PrReviewNotice? notice;
+
+  /// Nothing more to watch.
+  bool get isClosed => !state.isOpen;
+
+  bool get isMerged => state == PullRequestState.merged;
 
   /// The comments in [found] the session has not been sent: not seen
   /// before, not written by [ownLogin] (the session's own replies go out
@@ -51,6 +65,8 @@ class PrReviewWatch {
   PrReviewWatch withSeen(Iterable<String> ids) =>
       copyWith(seenIds: {...seenIds, ...ids});
 
+  /// Watches saved before the merge was told apart only carry `isClosed`:
+  /// they load as closed (or open), never as merged.
   factory PrReviewWatch.fromJson(Map<String, dynamic> json) => PrReviewWatch(
     sessionId: json['id'] as String,
     projectId: json['projectId'] as String,
@@ -58,7 +74,16 @@ class PrReviewWatch {
     pullRequestNumber: json['pullRequestNumber'] as int,
     since: DateTime.parse(json['since'] as String),
     seenIds: {...(json['seenIds'] as List).cast<String>()},
-    isClosed: json['isClosed'] as bool,
+    state: switch ((json['state'], json['isClosed'])) {
+      (final String name, _) => PullRequestState.values.byName(name),
+      (_, true) => PullRequestState.closed,
+      _ => PullRequestState.open,
+    },
+    cleanup: [
+      ...(json['cleanup'] as List? ?? const []).map(
+        (step) => MergedCleanupStep.fromJson(step as Map<String, dynamic>),
+      ),
+    ],
     notice: switch (json['notice']) {
       final Map<String, dynamic> notice => PrReviewNotice.fromJson(notice),
       _ => null,
@@ -72,7 +97,8 @@ class PrReviewWatch {
     'pullRequestNumber': pullRequestNumber,
     'since': since.toIso8601String(),
     'seenIds': seenIds.toList(),
-    'isClosed': isClosed,
+    'state': state.name,
+    'cleanup': [...cleanup.map((step) => step.toJson())],
     'notice': notice?.toJson(),
   };
 
@@ -83,7 +109,8 @@ class PrReviewWatch {
     int? pullRequestNumber,
     DateTime? since,
     Set<String>? seenIds,
-    bool? isClosed,
+    PullRequestState? state,
+    List<MergedCleanupStep>? cleanup,
     PrReviewNotice? notice,
     bool clearNotice = false,
   }) => PrReviewWatch(
@@ -93,7 +120,8 @@ class PrReviewWatch {
     pullRequestNumber: pullRequestNumber ?? this.pullRequestNumber,
     since: since ?? this.since,
     seenIds: seenIds ?? this.seenIds,
-    isClosed: isClosed ?? this.isClosed,
+    state: state ?? this.state,
+    cleanup: cleanup ?? this.cleanup,
     notice: clearNotice ? null : notice ?? this.notice,
   );
 
@@ -107,7 +135,8 @@ class PrReviewWatch {
           pullRequestNumber == other.pullRequestNumber &&
           since == other.since &&
           CollectionEquality.set(seenIds, other.seenIds) &&
-          isClosed == other.isClosed &&
+          state == other.state &&
+          CollectionEquality.list(cleanup, other.cleanup) &&
           notice == other.notice;
 
   @override
@@ -118,7 +147,8 @@ class PrReviewWatch {
     pullRequestNumber,
     since,
     Object.hashAllUnordered(seenIds),
-    isClosed,
+    state,
+    Object.hashAll(cleanup),
     notice,
   );
 }

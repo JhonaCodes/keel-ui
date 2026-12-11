@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:keel_core/core/services/external_link_service.dart';
+import 'package:keel_core/integrations/git_worktree/git_worktree.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
@@ -19,7 +20,8 @@ import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/shared/num_extension.dart';
 
 /// El cierre de una sesión, al final del hilo: verde cuando salió el PR o
-/// la revisión cerró en GO, rojo cuando se frenó.
+/// la revisión cerró en GO, violeta cuando ese PR ya se mergeó, rojo cuando
+/// se frenó.
 ///
 /// Arriba la confianza, el título y los botones (abrir el PR o volver a
 /// implementar, y copiar el resumen). Después, en rojo, qué la frenó; qué
@@ -65,6 +67,7 @@ class SessionClosingCard extends StatelessWidget {
         if (summary.kpis.isNotEmpty) _TestsSection(summary: summary),
         if (summary.factors.isNotEmpty) _ConfidenceSection(summary: summary),
         if (!summary.impact.isEmpty) _TouchedSection(summary: summary),
+        if (summary.cleanup.isNotEmpty) _CleanupSection(summary: summary),
         _ContextSection(summary: summary),
       ],
     ),
@@ -124,12 +127,16 @@ class _ClosingHeader extends StatelessWidget {
           ),
           if (summary.pullRequest case (number: _, url: final url))
             _PrimaryButton(
-              label: t.closingOpenPr,
+              label: summary.toPullRequestLabel(t),
+              color: summary.pullRequestButtonColor,
+              ink: summary.pullRequestButtonInk,
               onPressed: () => openExternalUrl(url),
             )
           else if (summary.retryNodeId case final nodeId?)
             _PrimaryButton(
               label: t.closingRetry,
+              color: AppColors.brass,
+              ink: AppColors.onBrass,
               onPressed: () => unawaited(
                 ProjectsService.instance.notifier.retryWorkNode(
                   projectId,
@@ -197,17 +204,24 @@ class _ConfidenceGauge extends StatelessWidget {
 }
 
 class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton({required this.label, required this.onPressed});
+  const _PrimaryButton({
+    required this.label,
+    required this.color,
+    required this.ink,
+    required this.onPressed,
+  });
 
   final String label;
+  final Color color;
+  final Color ink;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => FilledButton(
     onPressed: onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: AppColors.brass,
-      foregroundColor: AppColors.onBrass,
+      backgroundColor: color,
+      foregroundColor: ink,
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       minimumSize: Size.zero,
       tapTargetSize: .shrinkWrap,
@@ -421,7 +435,7 @@ class _DoneGrid extends StatelessWidget {
             Expanded(
               child: _Section(
                 title: summary.toDoneTitle(t),
-                child: _ItemList(items: summary.done),
+                child: _ItemList(items: summary.done, accent: summary.accent),
               ),
             ),
           if (summary.notDone.isNotEmpty)
@@ -429,7 +443,10 @@ class _DoneGrid extends StatelessWidget {
               child: _Section(
                 title: summary.toNotDoneTitle(t),
                 hasLeftRule: summary.done.isNotEmpty,
-                child: _ItemList(items: summary.notDone),
+                child: _ItemList(
+                  items: summary.notDone,
+                  accent: summary.accent,
+                ),
               ),
             ),
         ],
@@ -439,23 +456,25 @@ class _DoneGrid extends StatelessWidget {
 }
 
 class _ItemList extends StatelessWidget {
-  const _ItemList({required this.items});
+  const _ItemList({required this.items, required this.accent});
 
   final List<ClosingItem> items;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: .stretch,
     spacing: 10,
-    children: [...items.map((item) => _ItemLine(item: item))],
+    children: [...items.map((item) => _ItemLine(item: item, accent: accent))],
   );
 }
 
 /// ✓ / ✗ / ○ / – y el qué; debajo, en tono suave, el por qué.
 class _ItemLine extends StatelessWidget {
-  const _ItemLine({required this.item});
+  const _ItemLine({required this.item, required this.accent});
 
   final ClosingItem item;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -469,7 +488,11 @@ class _ItemLine extends StatelessWidget {
           width: 16,
           child: Text(
             item.mark.symbol,
-            style: TextStyle(fontSize: 12, height: 1.5, color: item.mark.color),
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.5,
+              color: item.mark.colorOn(accent),
+            ),
           ),
         ),
         Expanded(
@@ -522,7 +545,9 @@ class _TestsSection extends StatelessWidget {
               spacing: 8,
               children: [
                 ...summary.kpis.map(
-                  (kpi) => Expanded(child: _KpiTile(kpi: kpi)),
+                  (kpi) => Expanded(
+                    child: _KpiTile(kpi: kpi, accent: summary.accent),
+                  ),
                 ),
                 ...List.filled(
                   summary.kpiGaps,
@@ -547,9 +572,10 @@ class _TestsSection extends StatelessWidget {
 }
 
 class _KpiTile extends StatelessWidget {
-  const _KpiTile({required this.kpi});
+  const _KpiTile({required this.kpi, required this.accent});
 
   final ClosingKpi kpi;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -565,7 +591,11 @@ class _KpiTile extends StatelessWidget {
         Text(
           kpi.value,
           maxLines: 1,
-          style: TextStyle(fontSize: 18, fontWeight: .w700, color: kpi.color),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: .w700,
+            color: kpi.colorOn(accent),
+          ),
         ),
         Text(
           kpi.toLabel(AppLocalizations.of(context)),
@@ -594,7 +624,9 @@ class _ConfidenceSection extends StatelessWidget {
         crossAxisAlignment: .stretch,
         spacing: 6,
         children: [
-          ...summary.factors.map((factor) => _FactorRow(factor: factor)),
+          ...summary.factors.map(
+            (factor) => _FactorRow(factor: factor, accent: summary.accent),
+          ),
           Text(
             t.closingConfidenceNote,
             style: const TextStyle(fontSize: 11, color: AppColors.inkFaint),
@@ -606,9 +638,10 @@ class _ConfidenceSection extends StatelessWidget {
 }
 
 class _FactorRow extends StatelessWidget {
-  const _FactorRow({required this.factor});
+  const _FactorRow({required this.factor, required this.accent});
 
   final ClosingFactor factor;
+  final Color accent;
 
   static const _labelWidth = 150.0;
   static const _valueWidth = 44.0;
@@ -633,7 +666,7 @@ class _FactorRow extends StatelessWidget {
           child: LinearProgressIndicator(
             minHeight: _barHeight,
             value: factor.score,
-            color: factor.color,
+            color: factor.colorOn(accent),
             backgroundColor: AppColors.raise,
           ),
         ),
@@ -643,7 +676,7 @@ class _FactorRow extends StatelessWidget {
         child: Text(
           factor.toValueLabel(),
           maxLines: 1,
-          style: TextStyle(fontSize: 11.5, color: factor.valueColor),
+          style: TextStyle(fontSize: 11.5, color: factor.valueColorOn(accent)),
         ),
       ),
     ],
@@ -672,6 +705,82 @@ class _TouchedSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// «Limpieza del worktree»: qué se eliminó, qué se actualizó y qué se omitió
+/// (y por qué) cuando el PR se mergeó.
+class _CleanupSection extends StatelessWidget {
+  const _CleanupSection({required this.summary});
+
+  final SessionClosingSummary summary;
+
+  @override
+  Widget build(BuildContext context) => _Section(
+    title: AppLocalizations.of(context).closingCleanupTitle,
+    child: Column(
+      crossAxisAlignment: .stretch,
+      spacing: 6,
+      children: [
+        ...summary.cleanup.map(
+          (step) => _CleanupLine(step: step, accent: summary.accent),
+        ),
+      ],
+    ),
+  );
+}
+
+class _CleanupLine extends StatelessWidget {
+  const _CleanupLine({required this.step, required this.accent});
+
+  final MergedCleanupStep step;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final note = step.toNote(t);
+    return Row(
+      crossAxisAlignment: .start,
+      spacing: 6,
+      children: [
+        SizedBox(
+          width: 16,
+          child: Text(
+            step.symbol,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.5,
+              color: step.colorOn(accent),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(
+                step.toLabel(t),
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.5,
+                  color: AppColors.ink,
+                ),
+              ),
+              if (note.isNotEmpty)
+                Text(
+                  note,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    height: 1.5,
+                    color: AppColors.inkSoft,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

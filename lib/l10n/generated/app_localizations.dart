@@ -10263,6 +10263,102 @@ abstract class AppLocalizations {
   /// **'Open PR'**
   String get closingOpenPr;
 
+  /// Badge of the closing card once the session's pull request was merged
+  ///
+  /// In en, this message translates to:
+  /// **'Merged'**
+  String get closingMerged;
+
+  /// Section of the closing card listing what Keel did after the pull request was merged
+  ///
+  /// In en, this message translates to:
+  /// **'WORKTREE CLEANUP'**
+  String get closingCleanupTitle;
+
+  /// Cleanup step: remove the worktree of the merged branch
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the session\'s worktree'**
+  String get closingCleanupRemoveWorktree;
+
+  /// Cleanup step: git pull --ff-only of main in the main worktree
+  ///
+  /// In en, this message translates to:
+  /// **'Pull main in the main tree'**
+  String get closingCleanupPullMain;
+
+  /// Cleanup step: git branch -d of the merged branch
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the merged local branch'**
+  String get closingCleanupDeleteBranch;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'no worktree has this branch'**
+  String get closingCleanupNoWorktree;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'it is the folder the project works in'**
+  String get closingCleanupActiveWorktree;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'skipped: it has uncommitted changes'**
+  String get closingCleanupUncommitted;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'skipped: it has commits that are not on the remote'**
+  String get closingCleanupUnpushed;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'skipped: a worktree still has it checked out'**
+  String get closingCleanupBranchInUse;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'the branch no longer exists locally'**
+  String get closingCleanupNoBranch;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'skipped: git does not see it merged'**
+  String get closingCleanupNotMerged;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'skipped: the main tree is not on main'**
+  String get closingCleanupNotOnBase;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'skipped: the main tree has uncommitted changes'**
+  String get closingCleanupMainDirty;
+
+  /// Why a cleanup step was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'skipped: the repo has no origin'**
+  String get closingCleanupNoRemote;
+
+  /// Why a cleanup step failed; git's own output follows
+  ///
+  /// In en, this message translates to:
+  /// **'git failed'**
+  String get closingCleanupGitError;
+
   /// closingRetry
   ///
   /// In en, this message translates to:

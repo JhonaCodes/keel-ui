@@ -5,12 +5,16 @@ import 'package:result_controller/result_controller.dart';
 
 import 'package:keel_ui/src/modules/agents/model/github_ref.dart';
 import 'package:keel_ui/src/modules/projects/model/review/pr_review_comment.dart';
+import 'package:keel_ui/src/modules/projects/model/review/pull_request_state.dart';
 
-/// A pull request as the review watcher needs it: whether it is still open,
-/// who opened it, and every review comment on it so far.
+/// A pull request as the review watcher needs it: open, merged or closed,
+/// who opened it, its head branch (where the session's worktree is) and
+/// every review comment on it so far. A pull request that is no longer
+/// open comes without comments: nothing reads them anymore.
 typedef PrReviewSnapshot = ({
-  bool isOpen,
+  PullRequestState state,
   String author,
+  String headBranch,
   List<PrReviewComment> comments,
 });
 
@@ -21,8 +25,6 @@ class PrReviewGithubRepository {
   const PrReviewGithubRepository({this.command = GithubRepo.run});
 
   final RepoCommand command;
-
-  static const _openState = 'OPEN';
 
   /// Reviews that carry findings. An approval is not a finding, and a
   /// `COMMENTED` review without a body only groups line comments that are
@@ -117,9 +119,33 @@ class PrReviewGithubRepository {
       '--repo',
       repo,
       '--json',
-      'state,author,comments',
+      'state,mergedAt,author,headRefName,comments',
     ]);
     if (view.exitCode != 0) return Err('gh pr view failed: ${view.output}');
+    final Map<String, dynamic> pull;
+    final PullRequestState state;
+    final String author;
+    try {
+      pull = jsonDecode(view.output) as Map<String, dynamic>;
+      state = PullRequestState.fromGh(
+        pull['state'] as String,
+        mergedAt: pull['mergedAt'] as String?,
+      );
+      author = (pull['author'] as Map<String, dynamic>)['login'] as String;
+    } on FormatException catch (error) {
+      return Err('gh answered something that is not JSON: ${error.message}');
+    } on TypeError catch (error) {
+      return Err('gh answered an unexpected shape: $error');
+    }
+    final headBranch = pull['headRefName'] as String? ?? '';
+    if (!state.isOpen) {
+      return Ok((
+        state: state,
+        author: author,
+        headBranch: headBranch,
+        comments: const <PrReviewComment>[],
+      ));
+    }
     final pulls = 'repos/$repo/pulls/${ref.number}';
     final lines = await command('gh', [
       'api',
@@ -142,11 +168,10 @@ class PrReviewGithubRepository {
       return Err('gh api reviews failed: ${reviews.output}');
     }
     try {
-      final pull = jsonDecode(view.output) as Map<String, dynamic>;
-      final author = pull['author'] as Map<String, dynamic>;
       return Ok((
-        isOpen: pull['state'] == _openState,
-        author: author['login'] as String,
+        state: state,
+        author: author,
+        headBranch: headBranch,
         comments: [
           ..._lineCommentsOf(lines.output),
           ..._reviewsOf(reviews.output),

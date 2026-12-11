@@ -6220,6 +6220,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closingOpenPr => 'Open PR';
 
   @override
+  String get closingMerged => 'Merged';
+
+  @override
+  String get closingCleanupTitle => 'WORKTREE CLEANUP';
+
+  @override
+  String get closingCleanupRemoveWorktree => 'Remove the session\'s worktree';
+
+  @override
+  String get closingCleanupPullMain => 'Pull main in the main tree';
+
+  @override
+  String get closingCleanupDeleteBranch => 'Delete the merged local branch';
+
+  @override
+  String get closingCleanupNoWorktree => 'no worktree has this branch';
+
+  @override
+  String get closingCleanupActiveWorktree =>
+      'it is the folder the project works in';
+
+  @override
+  String get closingCleanupUncommitted => 'skipped: it has uncommitted changes';
+
+  @override
+  String get closingCleanupUnpushed =>
+      'skipped: it has commits that are not on the remote';
+
+  @override
+  String get closingCleanupBranchInUse =>
+      'skipped: a worktree still has it checked out';
+
+  @override
+  String get closingCleanupNoBranch => 'the branch no longer exists locally';
+
+  @override
+  String get closingCleanupNotMerged => 'skipped: git does not see it merged';
+
+  @override
+  String get closingCleanupNotOnBase => 'skipped: the main tree is not on main';
+
+  @override
+  String get closingCleanupMainDirty =>
+      'skipped: the main tree has uncommitted changes';
+
+  @override
+  String get closingCleanupNoRemote => 'skipped: the repo has no origin';
+
+  @override
+  String get closingCleanupGitError => 'git failed';
+
+  @override
   String get closingRetry => 'Implement again';
 
   @override

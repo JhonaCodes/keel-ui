@@ -1,3 +1,4 @@
+import 'package:keel_core/integrations/git_worktree/git_worktree.dart';
 import 'package:keel_core/shared/collection_equality.dart';
 import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/projects/model/closing/closing_blocker.dart';
@@ -47,6 +48,8 @@ class SessionClosingSummary {
     this.rules = const [],
     this.documents = const [],
     this.tools = const [],
+    this.isMerged = false,
+    this.cleanup = const [],
   });
 
   final SessionClosingTone tone;
@@ -86,6 +89,12 @@ class SessionClosingSummary {
   final List<ClosingChip> documents;
   final List<ClosingChip> tools;
 
+  /// El PR de la sesión ya entró: lo dice el vigilante de PR, no la sesión.
+  final bool isMerged;
+
+  /// Lo que hizo la limpieza del worktree al mergearse el PR, paso por paso.
+  final List<MergedCleanupStep> cleanup;
+
   bool get isReady => tone == SessionClosingTone.ready;
 
   /// Hay una arista roja en el grafo: por ahí llega la falla.
@@ -116,6 +125,8 @@ class SessionClosingSummary {
     List<ClosingChip>? rules,
     List<ClosingChip>? documents,
     List<ClosingChip>? tools,
+    bool? isMerged,
+    List<MergedCleanupStep>? cleanup,
   }) => SessionClosingSummary(
     tone: tone ?? this.tone,
     title: title ?? this.title,
@@ -141,6 +152,8 @@ class SessionClosingSummary {
     rules: rules ?? this.rules,
     documents: documents ?? this.documents,
     tools: tools ?? this.tools,
+    isMerged: isMerged ?? this.isMerged,
+    cleanup: cleanup ?? this.cleanup,
   );
 
   @override
@@ -170,7 +183,9 @@ class SessionClosingSummary {
           CollectionEquality.list(skills, other.skills) &&
           CollectionEquality.list(rules, other.rules) &&
           CollectionEquality.list(documents, other.documents) &&
-          CollectionEquality.list(tools, other.tools);
+          CollectionEquality.list(tools, other.tools) &&
+          isMerged == other.isMerged &&
+          CollectionEquality.list(cleanup, other.cleanup);
 
   @override
   int get hashCode => Object.hashAll([
@@ -198,5 +213,7 @@ class SessionClosingSummary {
     Object.hashAll(rules),
     Object.hashAll(documents),
     Object.hashAll(tools),
+    isMerged,
+    Object.hashAll(cleanup),
   ]);
 }

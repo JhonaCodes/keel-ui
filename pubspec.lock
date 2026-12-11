@@ -370,7 +370,7 @@ packages:
     description:
       path: "."
       ref: main
-      resolved-ref: f3aa73bd354b049bfcab3a5e70d9ab6457552035
+      resolved-ref: "5cc0b8ddfc9b26c3cda4289a47e6e670b5b5d2fb"
       url: "git@github.com:JhonaCodes/keel-core.git"
     source: git
     version: "0.1.0"

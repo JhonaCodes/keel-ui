@@ -51,6 +51,12 @@ abstract final class AppColors {
   static const added = Color(0xFF4E9E6A);
   static const removed = Color(0xFFB85C5C);
 
+  /// A pull request that already went in: GitHub's merged violet.
+  static const merged = Color(0xFF8259DD);
+
+  /// Text over [merged]: white clears 4.5:1 there, [ink] does not.
+  static const onMerged = Color(0xFFFFFFFF);
+
   /// Texto de error sobre fondo oscuro: el mismo que `onErrorContainer`.
   static const errInk = Color(0xFFE9B4B4);
 

@@ -12,6 +12,9 @@ class PrReviewWatchState {
   /// The notice the thread of [sessionId] shows, if Keel sent it comments.
   PrReviewNotice? noticeOf(String sessionId) => watches[sessionId]?.notice;
 
+  /// The watch of [sessionId]'s pull request, if it named one.
+  PrReviewWatch? watchOf(String sessionId) => watches[sessionId];
+
   PrReviewWatchState withWatch(PrReviewWatch watch) =>
       copyWith(watches: {...watches, watch.sessionId: watch});
 

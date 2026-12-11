@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keel_core/integrations/git_worktree/git_worktree.dart';
 
 import 'package:keel_ui/src/modules/projects/model/review/pr_review_comment.dart';
 import 'package:keel_ui/src/modules/projects/model/review/pr_review_watch.dart';
+import 'package:keel_ui/src/modules/projects/model/review/pull_request_state.dart';
 
 void main() {
   final since = DateTime.utc(2026, 12, 10, 12);
@@ -43,5 +45,37 @@ void main() {
           .unseenOf(found, ownLogin: 'jhonacode'),
       isEmpty,
     );
+  });
+
+  test('merged and its cleanup survive a restart; a watch saved before '
+      'merged existed loads closed, never merged', () {
+    final merged = PrReviewWatch(
+      sessionId: 's1',
+      projectId: 'p1',
+      pullRequestUrl: 'https://github.com/o/r/pull/7',
+      pullRequestNumber: 7,
+      since: since,
+      state: PullRequestState.merged,
+      cleanup: const [
+        MergedCleanupStep(
+          kind: MergedCleanupStepKind.removeWorktree,
+          result: WorktreeStepResult.skipped,
+          reason: MergedCleanupReason.uncommittedChanges,
+          detail: '/work/r-feat',
+        ),
+      ],
+    );
+
+    final reloaded = PrReviewWatch.fromJson(merged.toJson());
+    expect(reloaded, merged);
+    expect(reloaded.isMerged && reloaded.isClosed, isTrue);
+
+    final legacy = merged.toJson()
+      ..remove('state')
+      ..remove('cleanup')
+      ..['isClosed'] = true;
+    expect(PrReviewWatch.fromJson(legacy).state, PullRequestState.closed);
+    legacy['isClosed'] = false;
+    expect(PrReviewWatch.fromJson(legacy).state, PullRequestState.open);
   });
 }

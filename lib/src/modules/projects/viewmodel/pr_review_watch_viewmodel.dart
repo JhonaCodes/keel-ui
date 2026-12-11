@@ -6,7 +6,9 @@ import 'package:keel_core/modules/automode/model/automode_ticket.dart';
 import 'package:keel_core/modules/automode/repository/automode_repository.dart';
 
 import 'package:flutter/widgets.dart' show Locale;
+import 'package:keel_core/integrations/git_worktree/git_worktree.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
+import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/shared/shared.dart';
 import 'package:logger_rs/logger_rs.dart';
@@ -20,6 +22,7 @@ import 'package:keel_ui/src/modules/projects/model/review/pr_review_comment.dart
 import 'package:keel_ui/src/modules/projects/model/review/pr_review_notice.dart';
 import 'package:keel_ui/src/modules/projects/model/review/pr_review_watch.dart';
 import 'package:keel_ui/src/modules/projects/model/review/pr_review_watch_state.dart';
+import 'package:keel_ui/src/modules/projects/model/review/pull_request_state.dart';
 import 'package:keel_ui/src/modules/projects/repository/pr_review_github_repository.dart';
 import 'package:keel_ui/src/modules/projects/repository/pr_review_watch_repository.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
@@ -161,7 +164,7 @@ class PrReviewWatchViewModel extends ViewModel<PrReviewWatchState> {
             }
           }
         }
-        await _check(watch, login);
+        await _check(project, watch, login);
       }
     }
   }
@@ -196,15 +199,22 @@ class PrReviewWatchViewModel extends ViewModel<PrReviewWatchState> {
     return null;
   }
 
-  Future<void> _check(PrReviewWatch watch, String login) async {
+  Future<void> _check(
+    Project project,
+    PrReviewWatch watch,
+    String login,
+  ) async {
     final ref = GithubRef.tryParse(watch.pullRequestUrl);
     if (ref == null) return;
     switch (await _github.fetch(ref)) {
       case Err(:final error):
         Log.w('pr review watch: ${watch.pullRequestUrl} not read, $error');
+      case Ok(data: final pull) when pull.state == PullRequestState.merged:
+        await _closeMerged(project, watch, pull.headBranch);
       case Ok(data: final pull)
-          when !pull.isOpen || pull.author.toLowerCase() != login.toLowerCase():
-        await _save(watch.copyWith(isClosed: true));
+          when !pull.state.isOpen ||
+              pull.author.toLowerCase() != login.toLowerCase():
+        await _save(watch.copyWith(state: PullRequestState.closed));
       case Ok(data: final pull):
         final unseen = watch.unseenOf(pull.comments, ownLogin: login);
         if (unseen.isEmpty) {
@@ -213,6 +223,22 @@ class PrReviewWatchViewModel extends ViewModel<PrReviewWatchState> {
         }
         await _send(watch, unseen);
     }
+  }
+
+  /// The pull request was merged: the worktree of its head branch goes and
+  /// the main worktree pulls, with keel-core's guards (nothing uncommitted
+  /// or unpushed is touched). Merged and each step are kept: the closing
+  /// card turns violet and lists them, and the watch never asks again.
+  Future<void> _closeMerged(
+    Project project,
+    PrReviewWatch watch,
+    String headBranch,
+  ) async {
+    final steps = await cleanupMergedBranch(
+      repoDir: project.workingDirectory,
+      branch: headBranch,
+    );
+    await _save(watch.copyWith(state: PullRequestState.merged, cleanup: steps));
   }
 
   /// Saves the ids as seen BEFORE sending: a send that fails loses the

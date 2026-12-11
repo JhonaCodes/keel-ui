@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
@@ -9,7 +10,10 @@ import 'package:keel_ui/src/modules/agents/ui/widget/fade_in_entrance.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/keel_outcome_panel.dart';
 import 'package:keel_ui/src/modules/projects/model/closing/session_closing_summary.dart';
 import 'package:keel_ui/src/modules/projects/model/thread/session_timeline_row.dart';
+import 'package:keel_ui/src/modules/projects/model/review/pr_review_watch_state.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/closing/session_closing_card.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/closing/session_closing_presentation.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/pr_review_watch_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_message_bubble.dart';
 import 'package:keel_ui/src/integrations/chat_elements/chat_elements.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/agent_question_card.dart';
@@ -173,7 +177,7 @@ class _SessionTimelineListState extends State<SessionTimelineList> {
               if (closing != null && index == 0) {
                 return Padding(
                   padding: const EdgeInsets.only(top: 6, bottom: 4),
-                  child: SessionClosingCard(
+                  child: _WatchedClosingCard(
                     summary: closing,
                     projectId: widget.projectId,
                     sessionId: widget.sessionId,
@@ -195,6 +199,31 @@ class _SessionTimelineListState extends State<SessionTimelineList> {
       ),
     );
   }
+}
+
+/// La tarjeta de cierre con lo que sabe el vigilante del PR de la sesión:
+/// violeta y la limpieza del worktree cuando el PR se mergeó.
+class _WatchedClosingCard extends StatelessWidget {
+  const _WatchedClosingCard({
+    required this.summary,
+    required this.projectId,
+    required this.sessionId,
+  });
+
+  final SessionClosingSummary summary;
+  final String projectId;
+  final String sessionId;
+
+  @override
+  Widget build(BuildContext context) =>
+      ReactiveViewModelBuilder<PrReviewWatchViewModel, PrReviewWatchState>(
+        viewmodel: PrReviewWatchService.instance.notifier,
+        build: (state, viewmodel, keep) => SessionClosingCard(
+          summary: summary.withWatch(state.watchOf(sessionId)),
+          projectId: projectId,
+          sessionId: sessionId,
+        ),
+      );
 }
 
 class _TimelineRow extends StatelessWidget {

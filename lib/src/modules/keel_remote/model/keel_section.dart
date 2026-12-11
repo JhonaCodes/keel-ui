@@ -5,6 +5,7 @@ enum KeelSection {
   connection,
   thisMachine,
   machines,
+  tickets,
   remoteSessions,
   tasks,
   serverChat,
@@ -14,6 +15,7 @@ enum KeelSection {
   bool get needsSignIn => switch (this) {
     KeelSection.history ||
     KeelSection.machines ||
+    KeelSection.tickets ||
     KeelSection.remoteSessions ||
     KeelSection.tasks ||
     KeelSection.serverChat => true,

@@ -22,6 +22,7 @@ import 'package:keel_ui/src/modules/keel_remote/ui/widget/keel_sessions_tab.dart
 import 'package:keel_ui/src/modules/keel_remote/ui/widget/keel_tasks_tab.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_account_viewmodel.dart';
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_section_viewmodel.dart';
+import 'package:keel_ui/src/modules/keel_tickets/ui/view/keel_tickets_view.dart';
 import 'package:keel_ui/src/modules/settings/ui/widget/settings_parts.dart';
 
 /// Abre la sección Keel desde la barra lateral: un panel a la derecha, en
@@ -94,6 +95,7 @@ class _KeelSectionPane extends StatelessWidget {
           (KeelSection.connection, _) => const KeelAccountTab(),
           (KeelSection.thisMachine, _) => _ThisMachinePane(account: account),
           (KeelSection.machines, _) => const KeelNodesTab(),
+          (KeelSection.tickets, _) => const KeelTicketsView(),
           (KeelSection.remoteSessions, _) => const KeelSessionsTab(),
           (KeelSection.tasks, _) => const KeelTasksTab(),
           (KeelSection.serverChat, _) => const ServerChatView(),

@@ -8535,6 +8535,90 @@ abstract class AppLocalizations {
   /// **'Approval rules'**
   String get keelSectionApprovalRules;
 
+  /// Keel section menu entry: the keel-api tickets waiting to be worked
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get keelSectionTickets;
+
+  /// To do list with no discovered tickets
+  ///
+  /// In en, this message translates to:
+  /// **'No tickets waiting.'**
+  String get keelTicketsEmpty;
+
+  /// Group title of the tickets without a project
+  ///
+  /// In en, this message translates to:
+  /// **'No project'**
+  String get keelTicketsNoProject;
+
+  /// Queues the ticket on this PC's node for Keel AI
+  ///
+  /// In en, this message translates to:
+  /// **'Launch'**
+  String get keelTicketsLaunch;
+
+  /// Launch button while this PC is not connected as a node
+  ///
+  /// In en, this message translates to:
+  /// **'Connect this PC as a node'**
+  String get keelTicketsNodeOffline;
+
+  /// Skips a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get keelTicketsSkip;
+
+  /// Confirmation title before skipping a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this ticket?'**
+  String get keelTicketsSkipTitle;
+
+  /// Ticket without a description
+  ///
+  /// In en, this message translates to:
+  /// **'No description.'**
+  String get keelTicketsNoDescription;
+
+  /// Label of the note sent with a ticket's launch
+  ///
+  /// In en, this message translates to:
+  /// **'Note for Keel AI (optional)'**
+  String get keelTicketsNoteLabel;
+
+  /// Hint of the note sent with a ticket's launch
+  ///
+  /// In en, this message translates to:
+  /// **'Where to start, what to watch out for…'**
+  String get keelTicketsNoteHint;
+
+  /// Ticket status discovered
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get keelTicketsStatusDiscovered;
+
+  /// Ticket status queued
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get keelTicketsStatusQueued;
+
+  /// Ticket status done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get keelTicketsStatusDone;
+
+  /// Ticket status skipped
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get keelTicketsStatusSkipped;
+
   /// keelSectionNodeActive
   ///
   /// In en, this message translates to:

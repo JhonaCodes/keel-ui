@@ -29,7 +29,7 @@ class KeelTicketLaunch {
   /// keel-api takes notes up to this long.
   static const int maxNote = 4000;
 
-  /// The node that takes the task: this PC's.
+  /// The node that takes the task: the one the person chose.
   final String nodeId;
   final KeelTicketMode mode;
   final String? note;

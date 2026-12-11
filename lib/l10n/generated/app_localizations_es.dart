@@ -5075,7 +5075,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keelTicketsLaunch => 'Lanzar';
 
   @override
-  String get keelTicketsNodeOffline => 'Conecta este PC como nodo';
+  String get keelTicketsDestinationTitle => '¿Dónde se ejecuta?';
 
   @override
   String get keelTicketsSkip => 'Descartar';
@@ -11703,7 +11703,7 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   String get keelTicketsLaunch => 'Lanzar';
 
   @override
-  String get keelTicketsNodeOffline => 'Conecta este PC como nodo';
+  String get keelTicketsDestinationTitle => '¿Dónde se ejecuta?';
 
   @override
   String get keelTicketsSkip => 'Descartar';

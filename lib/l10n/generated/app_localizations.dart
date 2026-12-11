@@ -8553,17 +8553,17 @@ abstract class AppLocalizations {
   /// **'No project'**
   String get keelTicketsNoProject;
 
-  /// Queues the ticket on this PC's node for Keel AI
+  /// Opens the choice of the node the ticket runs on, for Keel AI
   ///
   /// In en, this message translates to:
   /// **'Launch'**
   String get keelTicketsLaunch;
 
-  /// Launch button while this PC is not connected as a node
+  /// Title of the choice of the node, a server or a PC, a ticket launch runs on
   ///
   /// In en, this message translates to:
-  /// **'Connect this PC as a node'**
-  String get keelTicketsNodeOffline;
+  /// **'Where should it run?'**
+  String get keelTicketsDestinationTitle;
 
   /// Skips a ticket
   ///

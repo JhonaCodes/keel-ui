@@ -1856,7 +1856,7 @@
   "keelTicketsEmpty": "No hay tickets por hacer.",
   "keelTicketsNoProject": "Sin proyecto",
   "keelTicketsLaunch": "Lanzar",
-  "keelTicketsNodeOffline": "Conecta este PC como nodo",
+  "keelTicketsDestinationTitle": "¿Dónde se ejecuta?",
   "keelTicketsSkip": "Descartar",
   "keelTicketsSkipTitle": "¿Descartar este ticket?",
   "keelTicketsNoDescription": "Sin descripción.",

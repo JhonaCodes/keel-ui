@@ -72,8 +72,9 @@ Future<Map<String, Object?>> desktopWorkspaceManifest(
   for (final group in slots.whereType<SidebarGroupSlot>()) {
     final members = group.memberIds.where(allowed.contains).toList();
     if (group.memberIds.isNotEmpty &&
-        !group.memberIds.any(knownShared.contains))
+        !group.memberIds.any(knownShared.contains)) {
       continue;
+    }
     final color = memberColorFor(authorPaletteIndex(group.id, const []));
     groups.add({
       'id': group.id,

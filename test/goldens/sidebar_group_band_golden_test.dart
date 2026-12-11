@@ -4,13 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/projects/model/member_color.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_band_members.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_group_band.dart';
 
 /// Cómo se ven las bandas de proyectos en la barra: una desplegada con sus
 /// proyectos, una plegada y una vacía.
-final _productFont = File('/System/Library/Fonts/Supplemental/Arial.ttf');
+// Arial Unicode: plain Arial has no «▾», the open band's chevron.
+final _productFont = File(
+  '/System/Library/Fonts/Supplemental/Arial Unicode.ttf',
+);
 final _pubCache =
     Platform.environment['PUB_CACHE'] ??
     '${Platform.environment['HOME']}/.pub-cache';
@@ -53,6 +59,9 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: theme.copyWith(
           textTheme: theme.textTheme.apply(fontFamily: 'GoldenArial'),
         ),
@@ -67,8 +76,12 @@ void main() {
                     name: 'TRABAJO',
                     memberIds: ['a', 'b', 'c'],
                   ),
-                  containsSelection: true,
-                  runningCount: 1,
+                  members: SidebarBandMembers(
+                    shown: const ['a', 'b', 'c'],
+                    runningSessions: 1,
+                    total: 3,
+                    paletteIndex: authorPaletteIndex('trabajo', const []),
+                  ),
                   onToggle: () {},
                   onRename: (_) => null,
                   onRemove: () {},
@@ -83,6 +96,10 @@ void main() {
                     memberIds: ['d', 'e'],
                     collapsed: true,
                   ),
+                  members: SidebarBandMembers(
+                    total: 2,
+                    paletteIndex: authorPaletteIndex('personal-1', const []),
+                  ),
                   onToggle: () {},
                   onRename: (_) => null,
                   onRemove: () {},
@@ -92,6 +109,10 @@ void main() {
                     id: 'ideas',
                     name: 'IDEAS',
                     memberIds: [],
+                  ),
+                  members: SidebarBandMembers(
+                    showsEmptyHint: true,
+                    paletteIndex: authorPaletteIndex('ideas', const []),
                   ),
                   onToggle: () {},
                   onRename: (_) => null,

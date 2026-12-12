@@ -6585,4 +6585,87 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'There are $count new review comments on PR #$number ($url). Attend them following the `github-pr-feedback` skill exactly as it says: investigate each comment against the real code, fix what applies, reply in each thread and push, keeping the skill\'s own preview and approval rules.\n\n$comments';
   }
+
+  @override
+  String get labelRea => 'Rea';
+
+  @override
+  String get reaTitle => 'Rea · implementation fidelity';
+
+  @override
+  String get reaIntro =>
+      'Keel proves that an implementation is faithful to what was proposed — a mockup, a business rule or, in a migration, the origin app — with evidence, not opinions. The keel-rea tools capture and compare screens, run verifiers and keep the obligation ledger in TASKS/.rea of each project.';
+
+  @override
+  String get reaStatusTitle => 'Status';
+
+  @override
+  String get reaServerLabel => 'Server';
+
+  @override
+  String get reaServerRunning => 'keel-rea is running';
+
+  @override
+  String get reaServerIdle =>
+      'Starts with the first step that declares keel-rea';
+
+  @override
+  String get reaWorkflowLabel => 'Workflow';
+
+  @override
+  String get reaWorkflowSeeded => 'rea is registered; edit it in Processes';
+
+  @override
+  String get reaWorkflowMissing => 'The rea workflow is not registered';
+
+  @override
+  String get reaToolsLabel => 'Tools';
+
+  @override
+  String reaToolCounts(int available, int pending) {
+    return '$available compiled, $pending pending';
+  }
+
+  @override
+  String get reaUsageLabel => 'How to use';
+
+  @override
+  String get reaUsage =>
+      'Assign the rea workflow to a project and open a session with it. The first step captures or imports the source and writes the obligations; the second derives tasks in TASKS/ with their screenshots; after implementing, the last steps compare and verify. It only closes with coverage ready.';
+
+  @override
+  String get reaFlowTitle => 'Flow';
+
+  @override
+  String get reaFlowNoDependency => 'Starts the case';
+
+  @override
+  String reaFlowDependsOn(String nodes) {
+    return 'After: $nodes';
+  }
+
+  @override
+  String reaToolsTitle(int count) {
+    return 'Compiled tools · $count';
+  }
+
+  @override
+  String reaPendingTitle(int count) {
+    return 'Pending · $count';
+  }
+
+  @override
+  String get reaToolAvailable => 'available';
+
+  @override
+  String get reaToolPending => 'pending';
+
+  @override
+  String get reaToolUsageLabel => 'Usage';
+
+  @override
+  String get reaToolDependencyLabel => 'Depends on';
+
+  @override
+  String get reaToolTaskLabel => 'Task';
 }

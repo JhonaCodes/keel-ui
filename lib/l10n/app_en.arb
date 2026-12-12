@@ -6506,5 +6506,64 @@
         "type": "String"
       }
     }
-  }
+  },
+  "labelRea": "Rea",
+  "reaTitle": "Rea · implementation fidelity",
+  "reaIntro": "Keel proves that an implementation is faithful to what was proposed — a mockup, a business rule or, in a migration, the origin app — with evidence, not opinions. The keel-rea tools capture and compare screens, run verifiers and keep the obligation ledger in TASKS/.rea of each project.",
+  "reaStatusTitle": "Status",
+  "reaServerLabel": "Server",
+  "reaServerRunning": "keel-rea is running",
+  "reaServerIdle": "Starts with the first step that declares keel-rea",
+  "reaWorkflowLabel": "Workflow",
+  "reaWorkflowSeeded": "rea is registered; edit it in Processes",
+  "reaWorkflowMissing": "The rea workflow is not registered",
+  "reaToolsLabel": "Tools",
+  "reaToolCounts": "{available} compiled, {pending} pending",
+  "@reaToolCounts": {
+    "description": "reaToolCounts",
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "reaUsageLabel": "How to use",
+  "reaUsage": "Assign the rea workflow to a project and open a session with it. The first step captures or imports the source and writes the obligations; the second derives tasks in TASKS/ with their screenshots; after implementing, the last steps compare and verify. It only closes with coverage ready.",
+  "reaFlowTitle": "Flow",
+  "reaFlowNoDependency": "Starts the case",
+  "reaFlowDependsOn": "After: {nodes}",
+  "@reaFlowDependsOn": {
+    "description": "reaFlowDependsOn",
+    "placeholders": {
+      "nodes": {
+        "type": "String"
+      }
+    }
+  },
+  "reaToolsTitle": "Compiled tools · {count}",
+  "@reaToolsTitle": {
+    "description": "reaToolsTitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reaPendingTitle": "Pending · {count}",
+  "@reaPendingTitle": {
+    "description": "reaPendingTitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reaToolAvailable": "available",
+  "reaToolPending": "pending",
+  "reaToolUsageLabel": "Usage",
+  "reaToolDependencyLabel": "Depends on",
+  "reaToolTaskLabel": "Task"
 }

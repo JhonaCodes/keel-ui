@@ -34,6 +34,8 @@ import 'package:keel_ui/src/integrations/gpt_mcp_node/gpt_mcp_node.dart';
 import 'package:keel_ui/src/integrations/jobs_api/jobs_api.dart';
 import 'package:keel_ui/src/integrations/keel_e2e/keel_e2e.dart';
 import 'package:keel_core/integrations/boards_mcp/boards_mcp.dart';
+import 'package:keel_core/integrations/rea/rea.dart'
+    show seedReaSkill, seedReaWorkflow;
 import 'package:keel_core/integrations/laya_mcp/laya_mcp.dart';
 import 'package:keel_core/integrations/requirements_mcp/requirements_mcp.dart';
 import 'package:keel_core/integrations/roadmap_mcp/roadmap_mcp.dart';
@@ -142,6 +144,11 @@ Future<void> main(List<String> rawArgs) async {
       await Future.wait([seedKeelAi(), KeelAiDefaultsStore.instance.restore()]);
       await seedRoadmapFormatSkill();
       await seedRoadmapFormatWorkflow();
+      // REA: la skill y el workflow de fidelidad. Solo se crean si faltan:
+      // el usuario los edita en Procesos. El servidor arranca solo cuando
+      // un turno lo pide.
+      await seedReaSkill();
+      await seedReaWorkflow();
       await seedE2eDeviceWorkflow();
       await AssistantMcpServer.start();
       // Deja escrito dónde escuchar el catálogo de ESTA instancia, para que

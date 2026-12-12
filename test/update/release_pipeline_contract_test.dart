@@ -124,6 +124,7 @@ void main() {
             onOpenMcpServers: () async {},
             onOpenKnowledge: () async {},
             onOpenWorkflows: () async {},
+            onOpenRea: () async {},
             onOpenBoards: () async {},
             onOpenMachine: () async {},
           ),

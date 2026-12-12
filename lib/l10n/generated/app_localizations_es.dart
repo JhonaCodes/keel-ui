@@ -6648,6 +6648,88 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return 'Hay $count comentarios nuevos de revisión en el PR #$number ($url). Atiéndelos siguiendo la skill `github-pr-feedback` exactamente como lo dice: investiga cada comentario contra el código real, corrige lo que aplique, responde en cada hilo y haz push, respetando sus propias reglas de vista previa y aprobación.\n\n$comments';
   }
+
+  @override
+  String get labelRea => 'Rea';
+
+  @override
+  String get reaTitle => 'Rea · fidelidad de la implementación';
+
+  @override
+  String get reaIntro =>
+      'Keel prueba que una implementación es fiel a lo propuesto —un mockup, una regla de negocio o, en una migración, la app de origen— con evidencia, no con opiniones. Las tools de keel-rea capturan y comparan pantallas, corren verificadores y llevan el ledger de obligaciones en TASKS/.rea de cada proyecto.';
+
+  @override
+  String get reaStatusTitle => 'Estado';
+
+  @override
+  String get reaServerLabel => 'Servidor';
+
+  @override
+  String get reaServerRunning => 'keel-rea está arrancado';
+
+  @override
+  String get reaServerIdle => 'Arranca con el primer paso que declara keel-rea';
+
+  @override
+  String get reaWorkflowLabel => 'Workflow';
+
+  @override
+  String get reaWorkflowSeeded => 'rea está registrado; edítalo en Procesos';
+
+  @override
+  String get reaWorkflowMissing => 'El workflow rea no está registrado';
+
+  @override
+  String get reaToolsLabel => 'Tools';
+
+  @override
+  String reaToolCounts(int available, int pending) {
+    return '$available compiladas, $pending pendientes';
+  }
+
+  @override
+  String get reaUsageLabel => 'Cómo se usa';
+
+  @override
+  String get reaUsage =>
+      'Asigna el workflow rea a un proyecto y abre una sesión con él. El primer paso captura o importa la fuente y escribe las obligaciones; el segundo deriva tareas en TASKS/ con sus capturas; después de implementar, los últimos pasos comparan y verifican. Solo cierra con cobertura ready.';
+
+  @override
+  String get reaFlowTitle => 'Flujo';
+
+  @override
+  String get reaFlowNoDependency => 'Arranca el caso';
+
+  @override
+  String reaFlowDependsOn(String nodes) {
+    return 'Después de: $nodes';
+  }
+
+  @override
+  String reaToolsTitle(int count) {
+    return 'Tools compiladas · $count';
+  }
+
+  @override
+  String reaPendingTitle(int count) {
+    return 'Pendientes · $count';
+  }
+
+  @override
+  String get reaToolAvailable => 'disponible';
+
+  @override
+  String get reaToolPending => 'pendiente';
+
+  @override
+  String get reaToolUsageLabel => 'Uso';
+
+  @override
+  String get reaToolDependencyLabel => 'Depende de';
+
+  @override
+  String get reaToolTaskLabel => 'Tarea';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -13276,4 +13358,86 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   ) {
     return 'Hay $count comentarios nuevos de revisión en el PR #$number ($url). Atiéndelos siguiendo la skill `github-pr-feedback` exactamente como lo dice: investiga cada comentario contra el código real, corrige lo que aplique, responde en cada hilo y haz push, respetando sus propias reglas de vista previa y aprobación.\n\n$comments';
   }
+
+  @override
+  String get labelRea => 'Rea';
+
+  @override
+  String get reaTitle => 'Rea · fidelidad de la implementación';
+
+  @override
+  String get reaIntro =>
+      'Keel prueba que una implementación es fiel a lo propuesto —un mockup, una regla de negocio o, en una migración, la app de origen— con evidencia, no con opiniones. Las tools de keel-rea capturan y comparan pantallas, corren verificadores y llevan el ledger de obligaciones en TASKS/.rea de cada proyecto.';
+
+  @override
+  String get reaStatusTitle => 'Estado';
+
+  @override
+  String get reaServerLabel => 'Servidor';
+
+  @override
+  String get reaServerRunning => 'keel-rea está arrancado';
+
+  @override
+  String get reaServerIdle => 'Arranca con el primer paso que declara keel-rea';
+
+  @override
+  String get reaWorkflowLabel => 'Workflow';
+
+  @override
+  String get reaWorkflowSeeded => 'rea está registrado; edítalo en Procesos';
+
+  @override
+  String get reaWorkflowMissing => 'El workflow rea no está registrado';
+
+  @override
+  String get reaToolsLabel => 'Tools';
+
+  @override
+  String reaToolCounts(int available, int pending) {
+    return '$available compiladas, $pending pendientes';
+  }
+
+  @override
+  String get reaUsageLabel => 'Cómo se usa';
+
+  @override
+  String get reaUsage =>
+      'Asigna el workflow rea a un proyecto y abre una sesión con él. El primer paso captura o importa la fuente y escribe las obligaciones; el segundo deriva tareas en TASKS/ con sus capturas; después de implementar, los últimos pasos comparan y verifican. Solo cierra con cobertura ready.';
+
+  @override
+  String get reaFlowTitle => 'Flujo';
+
+  @override
+  String get reaFlowNoDependency => 'Arranca el caso';
+
+  @override
+  String reaFlowDependsOn(String nodes) {
+    return 'Después de: $nodes';
+  }
+
+  @override
+  String reaToolsTitle(int count) {
+    return 'Tools compiladas · $count';
+  }
+
+  @override
+  String reaPendingTitle(int count) {
+    return 'Pendientes · $count';
+  }
+
+  @override
+  String get reaToolAvailable => 'disponible';
+
+  @override
+  String get reaToolPending => 'pendiente';
+
+  @override
+  String get reaToolUsageLabel => 'Uso';
+
+  @override
+  String get reaToolDependencyLabel => 'Depende de';
+
+  @override
+  String get reaToolTaskLabel => 'Tarea';
 }

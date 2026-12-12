@@ -57,6 +57,7 @@ class AgentRail extends StatefulWidget {
     required this.onOpenMcpServers,
     required this.onOpenKnowledge,
     required this.onOpenWorkflows,
+    required this.onOpenRea,
     required this.onOpenBoards,
     required this.onOpenMachine,
   });
@@ -72,6 +73,9 @@ class AgentRail extends StatefulWidget {
   final Future<void> Function() onOpenMcpServers;
   final Future<void> Function() onOpenKnowledge;
   final Future<void> Function() onOpenWorkflows;
+
+  /// La sección «Rea»: las tools de fidelidad, su uso, el flujo y el estado.
+  final Future<void> Function() onOpenRea;
   final Future<void> Function() onOpenBoards;
   final Future<void> Function() onOpenMachine;
 
@@ -184,6 +188,12 @@ class _AgentRailState extends State<AgentRail> {
                       onPressed: () =>
                           _open('workflows', widget.onOpenWorkflows),
                       selected: _openPanel == 'workflows',
+                    ),
+                    _RailButton(
+                      label: t.labelRea,
+                      icon: Icons.fact_check_outlined,
+                      onPressed: () => _open('rea', widget.onOpenRea),
+                      selected: _openPanel == 'rea',
                     ),
                     _RailButton(
                       label: t.labelRules,

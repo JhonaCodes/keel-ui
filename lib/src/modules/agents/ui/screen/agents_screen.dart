@@ -34,6 +34,7 @@ import 'package:keel_ui/src/modules/projects/ui/view/projects_sidebar.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/tools/ui/screen/tools_screen.dart';
 import 'package:keel_ui/src/modules/workflows/ui/screen/workflows_screen.dart';
+import 'package:keel_ui/src/modules/rea/ui/screen/rea_screen.dart';
 import 'package:keel_ui/src/modules/workspace/model/workspace_lens.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 
@@ -95,6 +96,11 @@ class AgentsScreen extends StatelessWidget {
                         onOpenWorkflows: () => showFormPanel(
                           context,
                           child: const WorkflowsScreen(),
+                        ),
+                        onOpenRea: () => showFormPanel(
+                          context,
+                          width: 820,
+                          child: const ReaScreen(),
                         ),
                         onOpenBoards: () => showFormPanel(
                           context,

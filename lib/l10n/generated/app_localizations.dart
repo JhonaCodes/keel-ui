@@ -10861,6 +10861,150 @@ abstract class AppLocalizations {
     String url,
     String comments,
   );
+
+  /// No description provided for @labelRea.
+  ///
+  /// In en, this message translates to:
+  /// **'Rea'**
+  String get labelRea;
+
+  /// No description provided for @reaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rea · implementation fidelity'**
+  String get reaTitle;
+
+  /// No description provided for @reaIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Keel proves that an implementation is faithful to what was proposed — a mockup, a business rule or, in a migration, the origin app — with evidence, not opinions. The keel-rea tools capture and compare screens, run verifiers and keep the obligation ledger in TASKS/.rea of each project.'**
+  String get reaIntro;
+
+  /// No description provided for @reaStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get reaStatusTitle;
+
+  /// No description provided for @reaServerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get reaServerLabel;
+
+  /// No description provided for @reaServerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'keel-rea is running'**
+  String get reaServerRunning;
+
+  /// No description provided for @reaServerIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts with the first step that declares keel-rea'**
+  String get reaServerIdle;
+
+  /// No description provided for @reaWorkflowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get reaWorkflowLabel;
+
+  /// No description provided for @reaWorkflowSeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'rea is registered; edit it in Processes'**
+  String get reaWorkflowSeeded;
+
+  /// No description provided for @reaWorkflowMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The rea workflow is not registered'**
+  String get reaWorkflowMissing;
+
+  /// No description provided for @reaToolsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get reaToolsLabel;
+
+  /// reaToolCounts
+  ///
+  /// In en, this message translates to:
+  /// **'{available} compiled, {pending} pending'**
+  String reaToolCounts(int available, int pending);
+
+  /// No description provided for @reaUsageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How to use'**
+  String get reaUsageLabel;
+
+  /// No description provided for @reaUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign the rea workflow to a project and open a session with it. The first step captures or imports the source and writes the obligations; the second derives tasks in TASKS/ with their screenshots; after implementing, the last steps compare and verify. It only closes with coverage ready.'**
+  String get reaUsage;
+
+  /// No description provided for @reaFlowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow'**
+  String get reaFlowTitle;
+
+  /// No description provided for @reaFlowNoDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts the case'**
+  String get reaFlowNoDependency;
+
+  /// reaFlowDependsOn
+  ///
+  /// In en, this message translates to:
+  /// **'After: {nodes}'**
+  String reaFlowDependsOn(String nodes);
+
+  /// reaToolsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Compiled tools · {count}'**
+  String reaToolsTitle(int count);
+
+  /// reaPendingTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Pending · {count}'**
+  String reaPendingTitle(int count);
+
+  /// No description provided for @reaToolAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'available'**
+  String get reaToolAvailable;
+
+  /// No description provided for @reaToolPending.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get reaToolPending;
+
+  /// No description provided for @reaToolUsageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage'**
+  String get reaToolUsageLabel;
+
+  /// No description provided for @reaToolDependencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Depends on'**
+  String get reaToolDependencyLabel;
+
+  /// No description provided for @reaToolTaskLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get reaToolTaskLabel;
 }
 
 class _AppLocalizationsDelegate

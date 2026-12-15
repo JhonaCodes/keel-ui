@@ -80,6 +80,7 @@ class _SettingsSectionPane extends StatelessWidget {
     SettingsSection.agents => const _AgentsSection(),
     SettingsSection.codex => const _CodexSection(),
     SettingsSection.laya => const _LayaSection(),
+    SettingsSection.rea => const _ReaSection(),
     SettingsSection.jobsApi => const _JobsApiSection(),
     SettingsSection.chatGpt => const ChatGptCatalogSection(),
     SettingsSection.gptMcp => const GptMcpSection(),
@@ -320,6 +321,40 @@ class _LayaSection extends StatelessWidget {
                   Switch(
                     value: settings.layaForAgents,
                     onChanged: viewmodel.setLayaForAgents,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// REA: si los agentes lo reciben. Apagado, ningún turno lo tiene, ni los
+/// pasos del workflow `rea` ni un MCP externo llamado `rea`.
+class _ReaSection extends StatelessWidget {
+  const _ReaSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return ReactiveViewModelBuilder<SettingsViewModel, AppSettings>(
+      viewmodel: SettingsService.instance.notifier,
+      build: (settings, viewmodel, keep) => SettingsPane(
+        title: t.settingRea,
+        description: t.descriptionReaSettings,
+        children: [
+          SettingsCard(
+            children: [
+              SettingsRow(
+                label: t.reaForAgents,
+                help: t.reaForAgentsHelp,
+                controls: [
+                  Switch(
+                    value: settings.reaForAgents,
+                    onChanged: viewmodel.setReaForAgents,
                   ),
                 ],
               ),

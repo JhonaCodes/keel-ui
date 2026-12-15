@@ -1654,6 +1654,10 @@
   "descriptionLayaSettings": "Your Laya decision engine (secrets LAYA_URL and LAYA_API_KEY). You can always use it from the app.",
   "layaForAgents": "Laya for agents",
   "layaForAgentsHelp": "Agents get the ask_laya tool to validate concrete, closed questions. Off: only you use it.",
+  "settingRea": "REA",
+  "descriptionReaSettings": "The REA analyzer (reverse engineering, captures and fidelity checks). It runs commands and writes, so agents only get it when you turn it on.",
+  "reaForAgents": "REA for agents",
+  "reaForAgentsHelp": "On: the rea workflow's steps and the agents assigned the rea MCP get it. Off: no turn has it.",
   "dockToolKeelAi": "Keel AI  ⌘⇧A",
   "@dockToolKeelAi": {
     "description": "dockToolKeelAi"

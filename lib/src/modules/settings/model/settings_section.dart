@@ -4,6 +4,7 @@ enum SettingsSection {
   agents,
   codex,
   laya,
+  rea,
   jobsApi,
   chatGpt,
   gptMcp,

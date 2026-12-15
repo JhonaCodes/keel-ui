@@ -21,6 +21,7 @@ class SettingsNavigationViewModel extends ViewModel<SettingsNavigationState> {
       SettingsSection.agents,
       SettingsSection.codex,
       SettingsSection.laya,
+      SettingsSection.rea,
     ],
     [SettingsSection.jobsApi, SettingsSection.chatGpt, SettingsSection.gptMcp],
     [SettingsSection.backup, SettingsSection.locks, SettingsSection.about],

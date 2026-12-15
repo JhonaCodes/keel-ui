@@ -13,6 +13,7 @@ extension SettingsSectionText on SettingsSection {
     SettingsSection.agents => t.labelAgents,
     SettingsSection.codex => t.settingCodex,
     SettingsSection.laya => t.settingLaya,
+    SettingsSection.rea => t.settingRea,
     SettingsSection.jobsApi => t.settingsSectionJobsApi,
     SettingsSection.chatGpt => t.settingsSectionChatGpt,
     SettingsSection.gptMcp => t.settingGptMcp,
@@ -34,6 +35,7 @@ extension SettingsNavigationStateText on SettingsNavigationState {
         SettingsSection.agents ||
         SettingsSection.codex ||
         SettingsSection.laya ||
+        SettingsSection.rea ||
         SettingsSection.jobsApi ||
         SettingsSection.gptMcp ||
         SettingsSection.backup ||

@@ -3075,6 +3075,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los agentes reciben la tool ask_laya para validar preguntas concretas y cerradas. Apagado: solo la usas tú.';
 
   @override
+  String get settingRea => 'REA';
+
+  @override
+  String get descriptionReaSettings =>
+      'El analizador REA (ingeniería inversa, capturas y verificación de fidelidad). Corre comandos y escribe, así que solo lo reciben los agentes cuando lo enciendes.';
+
+  @override
+  String get reaForAgents => 'REA para los agentes';
+
+  @override
+  String get reaForAgentsHelp =>
+      'Encendido: los pasos del workflow rea y los agentes que tienen asignado el MCP rea lo reciben. Apagado: ningún turno lo tiene.';
+
+  @override
   String get dockToolKeelAi => 'Keel AI  ⌘⇧A';
 
   @override
@@ -9801,6 +9815,20 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   @override
   String get layaForAgentsHelp =>
       'Los agentes reciben la tool ask_laya para validar preguntas concretas y cerradas. Apagado: solo la usas tú.';
+
+  @override
+  String get settingRea => 'REA';
+
+  @override
+  String get descriptionReaSettings =>
+      'El analizador REA (ingeniería inversa, capturas y verificación de fidelidad). Corre comandos y escribe, así que solo lo reciben los agentes cuando lo enciendes.';
+
+  @override
+  String get reaForAgents => 'REA para los agentes';
+
+  @override
+  String get reaForAgentsHelp =>
+      'Encendido: los pasos del workflow rea y los agentes que tienen asignado el MCP rea lo reciben. Apagado: ningún turno lo tiene.';
 
   @override
   String get dockToolKeelAi => 'Keel AI  ⌘⇧A';

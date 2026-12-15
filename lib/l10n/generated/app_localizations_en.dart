@@ -3059,6 +3059,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Agents get the ask_laya tool to validate concrete, closed questions. Off: only you use it.';
 
   @override
+  String get settingRea => 'REA';
+
+  @override
+  String get descriptionReaSettings =>
+      'The REA analyzer (reverse engineering, captures and fidelity checks). It runs commands and writes, so agents only get it when you turn it on.';
+
+  @override
+  String get reaForAgents => 'REA for agents';
+
+  @override
+  String get reaForAgentsHelp =>
+      'On: the rea workflow\'s steps and the agents assigned the rea MCP get it. Off: no turn has it.';
+
+  @override
   String get dockToolKeelAi => 'Keel AI  ⌘⇧A';
 
   @override

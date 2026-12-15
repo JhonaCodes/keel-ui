@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -5366,6 +5363,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agents get the ask_laya tool to validate concrete, closed questions. Off: only you use it.'**
   String get layaForAgentsHelp;
+
+  /// No description provided for @settingRea.
+  ///
+  /// In en, this message translates to:
+  /// **'REA'**
+  String get settingRea;
+
+  /// No description provided for @descriptionReaSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'The REA analyzer (reverse engineering, captures and fidelity checks). It runs commands and writes, so agents only get it when you turn it on.'**
+  String get descriptionReaSettings;
+
+  /// No description provided for @reaForAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'REA for agents'**
+  String get reaForAgents;
+
+  /// No description provided for @reaForAgentsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On: the rea workflow\'s steps and the agents assigned the rea MCP get it. Off: no turn has it.'**
+  String get reaForAgentsHelp;
 
   /// dockToolKeelAi
   ///

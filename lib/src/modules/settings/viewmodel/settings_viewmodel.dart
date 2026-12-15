@@ -73,6 +73,9 @@ class SettingsViewModel extends StoreMirrorViewModel<AppSettings> {
   void setLayaForAgents(bool enabled) =>
       SettingsStore.instance.setLayaForAgents(enabled);
 
+  void setReaForAgents(bool enabled) =>
+      SettingsStore.instance.setReaForAgents(enabled);
+
   void setExtraToolEnabled(String tool, bool enabled) =>
       SettingsStore.instance.setExtraToolEnabled(tool, enabled);
 }

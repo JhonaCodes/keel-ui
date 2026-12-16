@@ -14,6 +14,7 @@ import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/shared/shared.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
 import 'package:keel_ui/src/modules/automode/model/automode_state.dart';
+import 'package:keel_ui/src/modules/automode/model/automode_ticket_session.dart';
 import 'package:keel_ui/src/modules/dock/model/dock_state.dart';
 import 'package:keel_ui/src/modules/dock/viewmodel/dock_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
@@ -204,7 +205,7 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
     return project?.sessions.any(
           (session) =>
               session.status == SessionStatus.running &&
-              session.request.contains(ticket.key) &&
+              ticket.isRequestedBy(session.request) &&
               (startedAt == null || !session.createdAt.isBefore(startedAt)),
         ) ??
         false;

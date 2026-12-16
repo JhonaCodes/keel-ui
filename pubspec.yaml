@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.4.19+100
+version: 1.4.20+101
 environment:
   sdk: ^3.12.2
 
@@ -73,7 +73,10 @@ dependencies:
   desktop_drop: ^0.8.0
   archive: ^4.1.0
   keel_e2e_panel:
-    path: ../keel-e2e/packages/keel_e2e_panel
+    git:
+      url: git@github.com:JhonaCodes/keel-e2e.git
+      path: packages/keel_e2e_panel
+      ref: 12413564cd17bb7d83da524dd55a2592b49f9eb4
   local_notifier: ^0.1.6
   # Logos de marca (CC0) empaquetados como fuente: el ícono de una tool MCP
   # se dibuja sin salir a la red.

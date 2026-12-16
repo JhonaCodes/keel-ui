@@ -4999,6 +4999,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionGrantFullDisk => 'Grant full disk access';
 
   @override
+  String get permissionExitPlanMode => 'Leave plan mode and continue';
+
+  @override
   String permissionGrantTool(String tool) {
     return 'Allow $tool';
   }

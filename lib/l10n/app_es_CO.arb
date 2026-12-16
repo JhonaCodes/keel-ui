@@ -1835,6 +1835,7 @@
   "sessionDecisionAnswerHint": "Tu respuesta",
   "sessionDecisionAnswerSubmit": "Responder",
   "permissionGrantFullDisk": "Dar acceso a todo el disco",
+  "permissionExitPlanMode": "Salir del modo plan y continuar",
   "permissionGrantTool": "Permitir {tool}",
   "permissionCatalogTitle": "Cambio sobre un elemento bloqueado",
   "permissionCatalogItem": "Elemento: {kind} · {name}",

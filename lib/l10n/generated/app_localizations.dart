@@ -8460,6 +8460,12 @@ abstract class AppLocalizations {
   /// **'Grant full disk access'**
   String get permissionGrantFullDisk;
 
+  /// Grant button of a tool refused because the conversation is in plan mode: granting leaves plan mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave plan mode and continue'**
+  String get permissionExitPlanMode;
+
   /// permissionGrantTool
   ///
   /// In en, this message translates to:

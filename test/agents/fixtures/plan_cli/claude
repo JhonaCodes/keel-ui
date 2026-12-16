@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""A claude kept alive across turns (--input-format stream-json) whose
+permission mode is fixed for the life of the process, like the real CLI:
+started with --permission-mode plan, it refuses keelai-actions until it
+exits. Logs each process with its mode, and every stdin line it read, in
+$KEEL_PLAN_FIXTURE_DIR."""
+import json
+import os
+import select
+import sys
+import time
+from pathlib import Path
+
+ARGS = sys.argv[1:]
+MODE = ('plan' if '--permission-mode' in ARGS
+        and ARGS[ARGS.index('--permission-mode') + 1] == 'plan' else 'normal')
+PID = os.getpid()
+OUT = Path(os.environ['KEEL_PLAN_FIXTURE_DIR'])
+TOOL = 'mcp__keelai-actions__list_projects'
+DENIAL = f'Cannot call {TOOL} while in plan mode.'
+
+
+def line(timeout):
+    ready, _, _ = select.select([sys.stdin], [], [], timeout)
+    if not ready:
+        return None
+    return sys.stdin.readline() or None
+
+
+def emit(event):
+    print(json.dumps(event), flush=True)
+
+
+def log(name, text):
+    flat = text.replace('\n', ' ')[:80]
+    with (OUT / name).open('a') as out:
+        out.write(f'{PID} {MODE} {flat}\n')
+
+
+def content(raw):
+    return json.loads(raw)['message']['content']
+
+
+def answer(text):
+    emit({'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': text}]}})
+    emit({'type': 'result', 'subtype': 'success', 'is_error': False, 'result': text,
+          'session_id': 'fake-plan', 'total_cost_usd': 0.01})
+
+
+def wait_for_steer(signal):
+    """A tool "runs" for a few seconds: a line written now enters this turn."""
+    (OUT / signal).write_text('1')
+    steered = line(4)
+    if steered:
+        log('stdin.log', 'STEERED ' + content(steered))
+
+
+log('invocations.log', '')
+while True:
+    raw = line(30)
+    if raw is None:
+        break
+    prompt = content(raw)
+    log('stdin.log', prompt)
+    emit({'type': 'system', 'subtype': 'init', 'session_id': 'fake-plan', 'model': 'sonnet'})
+    if MODE == 'plan' and 'DENIEGA' in prompt:
+        emit({'type': 'assistant', 'message': {'content': [
+            {'type': 'tool_use', 'id': 't1', 'name': TOOL, 'input': {}}]}})
+        emit({'type': 'system', 'subtype': 'permission_denied', 'tool_name': TOOL,
+              'message': DENIAL})
+        emit({'type': 'user', 'message': {'content': [
+            {'type': 'tool_result', 'tool_use_id': 't1', 'is_error': True,
+             'content': DENIAL}]}})
+        wait_for_steer('turn-waiting')
+        answer('Plan: renombrar foo a bar.')
+    elif MODE == 'plan' and 'ESPONTANEO' in prompt:
+        answer('Plan: renombrar foo a bar.')
+        # A background task finishes and re-invokes the model with nobody
+        # sending anything: a turn the app did not open.
+        time.sleep(1.5)
+        emit({'type': 'assistant', 'message': {'content': [
+            {'type': 'tool_use', 'id': 't2', 'name': 'Bash', 'input': {'command': 'true'}}]}})
+        wait_for_steer('spontaneous-waiting')
+        emit({'type': 'user', 'message': {'content': [
+            {'type': 'tool_result', 'tool_use_id': 't2', 'content': 'ok'}]}})
+        answer('Sigo con el plan.')
+    else:
+        answer(f'HECHO en modo {MODE}')

@@ -204,9 +204,12 @@ class _GrantActions extends StatelessWidget {
 
 /// Los textos de un pedido de permiso.
 extension _PermissionRequestPresentation on PermissionRequest {
-  String toGrantLabel(AppLocalizations t) => switch (isSandboxRestriction) {
-    true => t.permissionGrantFullDisk,
-    false => t.permissionGrantTool(toolName),
+  /// A plan-mode refusal is not a missing grant: its button leaves plan mode,
+  /// and says so.
+  String toGrantLabel(AppLocalizations t) => switch (this) {
+    PermissionRequest(isSandboxRestriction: true) => t.permissionGrantFullDisk,
+    PermissionRequest(isPlanModeRestriction: true) => t.permissionExitPlanMode,
+    _ => t.permissionGrantTool(toolName),
   };
 
   /// Qué se toca, para qué, por qué y quién lo pide: una lista en markdown,

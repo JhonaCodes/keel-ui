@@ -4249,6 +4249,10 @@
   "@permissionGrantFullDisk": {
     "description": "permissionGrantFullDisk"
   },
+  "permissionExitPlanMode": "Leave plan mode and continue",
+  "@permissionExitPlanMode": {
+    "description": "Grant button of a tool refused because the conversation is in plan mode: granting leaves plan mode."
+  },
   "permissionGrantTool": "Allow {tool}",
   "@permissionGrantTool": {
     "description": "permissionGrantTool",

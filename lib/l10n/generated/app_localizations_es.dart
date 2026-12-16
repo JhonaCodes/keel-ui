@@ -5019,6 +5019,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permissionGrantFullDisk => 'Dar acceso a todo el disco';
 
   @override
+  String get permissionExitPlanMode => 'Salir del modo plan y continuar';
+
+  @override
   String permissionGrantTool(String tool) {
     return 'Permitir $tool';
   }
@@ -11741,6 +11744,9 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get permissionGrantFullDisk => 'Dar acceso a todo el disco';
+
+  @override
+  String get permissionExitPlanMode => 'Salir del modo plan y continuar';
 
   @override
   String permissionGrantTool(String tool) {

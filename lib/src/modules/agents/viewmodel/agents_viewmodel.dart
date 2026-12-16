@@ -85,6 +85,12 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   /// es lo que saca del hilo de la interfaz el parseo de cada línea del
   /// stream —el trabajo que ponía la app pastosa mientras se conversaba.
   final Map<String, TaskRun> _runningTurns = {};
+
+  /// The plan mode each turn's process started in. A process keeps its
+  /// permission mode for life (`--permission-mode plan` is a launch flag), so
+  /// a message cannot be steered into a turn whose mode no longer matches the
+  /// conversation's — see [_steerQueuedMessage].
+  final Expando<bool> _planModeOfRun = Expando('planModeOfRun');
   final Map<String, Completer<CatalogPermissionOutcome>>
   _catalogChangePermissions = {};
 
@@ -450,6 +456,19 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     }
     if (!grant) return;
 
+    if (request.isPlanModeRestriction) {
+      // Plan mode refuses by mode, not by grant: enabling the tool changed
+      // nothing and the retry hit the same wall. Granting it is leaving plan
+      // mode, and the follow-up runs on a process started without it.
+      setAgentPlanMode(agentId, false);
+      unawaited(
+        sendMessage(
+          agentId,
+          'Salí del modo plan: ya puedes usar ${request.toolName}, continúa.',
+        ),
+      );
+      return;
+    }
     if (request.isSandboxRestriction) {
       setAgentFullFileSystemAccess(agentId, true);
     } else {
@@ -1020,6 +1039,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     final assistantTextBuffer = StringBuffer();
     var toolSinceText = false;
     _runningTurns[agentId] = run;
+    _planModeOfRun[run] = target.planMode;
 
     var wasStopped = false;
     // Si el turno llegó a dejar su fila en el ledger, y si el proveedor
@@ -1459,13 +1479,19 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   /// when the turn cannot take it.
   Future<bool> _steerQueuedMessage(String agentId, String messageId) async {
     final run = _runningTurns[agentId];
-    final message = data.agents
-        .where((agent) => agent.id == agentId)
-        .firstOrNull
-        ?.queuedMessages
+    final agent = data.agents.where((agent) => agent.id == agentId).firstOrNull;
+    final message = agent?.queuedMessages
         .where((queued) => queued.id == messageId)
         .firstOrNull;
-    if (run == null || !run.canSteer || message == null) return false;
+    if (run == null || !run.canSteer || agent == null || message == null) {
+      return false;
+    }
+    // The conversation left (or entered) plan mode after this turn's process
+    // started, and that process keeps its mode: steered in, an approved plan
+    // would still get "Cannot call X while in plan mode". The message waits
+    // for the turn to end and goes out on a process started in the current
+    // mode.
+    if (_planModeOfRun[run] != agent.planMode) return false;
     final prompt = await _promptForModel(message.text, message.imagePaths);
     // Resolving references waits: the turn may have ended meanwhile.
     if (!identical(_runningTurns[agentId], run) || !run.steer(prompt)) {

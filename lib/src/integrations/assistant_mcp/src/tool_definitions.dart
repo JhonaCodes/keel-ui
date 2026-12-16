@@ -4,7 +4,9 @@ part of '../assistant_mcp_server.dart';
 /// see `assistant_action_executor.dart`. Deliberately no new scope here:
 /// changing transport and scope in the same step would be hard to diagnose
 /// if something broke.
-final List<Tool> keelAiTools = _withCatalogChangeParameters([
+final List<Tool> keelAiTools = _withReadOnlyHints(_catalogTools);
+
+final List<Tool> _catalogTools = _withCatalogChangeParameters([
   ..._layaFormTools,
   Tool(
     name: 'list_locked_items',
@@ -1390,6 +1392,22 @@ const _catalogMutationToolNames = {
   'request_secret',
   'restore_system',
 };
+
+/// The tools that only read ([_readOnlyTools]) carry `readOnlyHint`. The
+/// claude CLI in plan mode lets an MCP tool through only with that hint:
+/// without it `list_projects` was refused like a write.
+List<Tool> _withReadOnlyHints(List<Tool> tools) => [
+  for (final tool in tools)
+    if (!_readOnlyTools.contains(tool.name))
+      tool
+    else
+      Tool(
+        name: tool.name,
+        description: tool.description,
+        inputSchema: tool.inputSchema,
+        annotations: ToolAnnotations(readOnlyHint: true),
+      ),
+];
 
 /// The fields stay optional for the unchanged unlocked path. They are part
 /// of every write schema so a model can provide the required explanation

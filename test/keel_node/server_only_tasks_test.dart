@@ -75,7 +75,7 @@ final class _FakeKeelApi {
     return taken;
   }
 
-  Future<void> stop() => _server.close(force: true);
+  Future<void> stop() => _server.close();
 }
 
 void main() {
@@ -128,6 +128,7 @@ void main() {
       statePath: '${dir.path}/tasks.json',
       handlers: DesktopNodeRuntime.handlersFor(() => null),
     );
+    addTearDown(link.stop);
 
     await link.pollOnce();
 
@@ -186,9 +187,20 @@ void main() {
       statePath: '${dir.path}/tasks.json',
       handlers: DesktopNodeRuntime.handlersFor(() => keelAi),
     );
+    // The HTTP reply can arrive before the link finishes saving its state.
+    // Drain it before the earlier teardown removes the fixture directory.
+    addTearDown(link.stop);
 
     await link.pollOnce();
     final end = await api.ending('k-0').timeout(const Duration(seconds: 5));
+    // The server has sent the reply. Wait for the client to consume it
+    // before closing the link and removing its state directory.
+    final wait = Stopwatch()..start();
+    while (link.client.calls['report'] == null &&
+        wait.elapsed < const Duration(seconds: 5)) {
+      await pumpEventQueue();
+    }
+    expect(link.client.calls['report']?.ok, isTrue);
 
     expect(end.failed, isFalse, reason: 'keelai.send must not be refused');
     expect(end.result, {

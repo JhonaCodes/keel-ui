@@ -89,8 +89,8 @@ class ApprovalsViewModel extends ViewModel<ApprovalsState> {
   bool _remotePrimed = false;
   bool _reading = false;
 
-  /// Sube con cada inicio y cierre de sesión: una lectura de otra sesión no
-  /// aterriza.
+  /// Invalida las lecturas previas a un cambio de cuenta o a una decisión
+  /// aceptada. Un sondeo atrasado podría volver a ofrecer la misma tarjeta.
   int _generation = 0;
 
   @override
@@ -149,12 +149,13 @@ class ApprovalsViewModel extends ViewModel<ApprovalsState> {
       status: ApprovalStatus.pending.wire,
       limit: _pendingLimit,
     );
+    if (generation != _generation || isDisposed) return;
     final recent = await _repository.list(
       status: ApprovalsRepository.allStatuses,
       limit: _historyLimit,
     );
-    _reading = false;
     if (generation != _generation || isDisposed) return;
+    _reading = false;
     pending.when(
       ok: (page) {
         _remote = page.approvals;
@@ -241,6 +242,11 @@ class ApprovalsViewModel extends ViewModel<ApprovalsState> {
     if (isDisposed) return;
     decided.when(
       ok: (record) {
+        if (_reading) {
+          _generation++;
+          _reading = false;
+          transformState((state) => state.copyWith(loading: false));
+        }
         _remote = _remote
             .where((pending) => pending.id != record.id)
             .toList(growable: false);

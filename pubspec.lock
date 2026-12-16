@@ -370,23 +370,27 @@ packages:
     description:
       path: "."
       ref: main
-      resolved-ref: ea075ca75803be54ffb7d898cd5cab81aa377da5
+      resolved-ref: c569952a5d4c218c07b8d5d5e0405b2a2b845d82
       url: "git@github.com:JhonaCodes/keel-core.git"
     source: git
     version: "0.1.0"
   keel_e2e_panel:
     dependency: "direct main"
     description:
-      path: "../keel-e2e/packages/keel_e2e_panel"
-      relative: true
-    source: path
+      path: "packages/keel_e2e_panel"
+      ref: "12413564cd17bb7d83da524dd55a2592b49f9eb4"
+      resolved-ref: "12413564cd17bb7d83da524dd55a2592b49f9eb4"
+      url: "git@github.com:JhonaCodes/keel-e2e.git"
+    source: git
     version: "0.1.0"
   keel_e2e_protocol:
     dependency: transitive
     description:
-      path: "../keel-e2e/packages/keel_e2e_protocol"
-      relative: true
-    source: path
+      path: "packages/keel_e2e_protocol"
+      ref: "12413564cd17bb7d83da524dd55a2592b49f9eb4"
+      resolved-ref: "12413564cd17bb7d83da524dd55a2592b49f9eb4"
+      url: "git@github.com:JhonaCodes/keel-e2e.git"
+    source: git
     version: "0.1.0"
   leak_tracker:
     dependency: transitive

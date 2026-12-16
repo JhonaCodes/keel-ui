@@ -50,6 +50,7 @@ import 'package:keel_core/modules/agents/model/file_editor_window_arguments.dart
 import 'package:keel_ui/src/modules/agents/ui/screen/agents_screen.dart';
 import 'package:keel_ui/src/modules/agents/ui/screen/file_editor_window.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
+import 'package:keel_ui/src/modules/projects/service/session_survival.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/pr_review_watch_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/app_status/ui/widget/app_busy_overlay.dart';
@@ -176,6 +177,9 @@ Future<void> main(List<String> rawArgs) async {
       // window only — sub-windows never reach this branch.
       DesktopNodeQuitHook.install();
       unawaited(DesktopNodeService.instance.notifier.resume());
+      // After every MCP server a turn talks to is up: saves the running
+      // sessions on quit and resumes on launch the ones a quit cut mid-node.
+      SessionSurvival.instance.install();
       _registerAgentBridgeHandler();
 
       // Los catálogos se cargan mientras la app ya se ve, con la barra de

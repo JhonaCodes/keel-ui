@@ -50,6 +50,59 @@ void main() {
     },
   );
 
+  testWidgets('the live thread is not inside a selection area, each message '
+      'keeps its own', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: _ChatHarness(
+            onActionsReady: (_) {},
+            messages: [
+              ChatMessage(
+                role: ChatRole.user,
+                text: 'hola equipo',
+                timestamp: _epoch,
+              ),
+              ChatMessage(
+                role: ChatRole.assistant,
+                text: 'respuesta lista',
+                timestamp: _epoch.add(const Duration(seconds: 1)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final thread = find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) => widget is ListView && widget.reverse,
+      ),
+      matching: find.byType(Scrollable),
+    );
+    // Flutter 3.50's selection delegate for a scrollable loses track of its
+    // selectables when a live, lazy list changes under a selection, and
+    // crashes every frame (RangeError in _updateHandleLayersAndOwners).
+    expect(
+      SelectionContainer.maybeOf(tester.element(thread.first)),
+      isNull,
+      reason: 'no selection registrar above the live list',
+    );
+    expect(
+      find.ancestor(
+        of: find.textContaining('respuesta lista', findRichText: true).first,
+        matching: find.byType(SelectableRegion),
+      ),
+      findsWidgets,
+      reason: 'the message text is still selectable',
+    );
+  });
+
   testWidgets('OpenRouter y DeepSeek aparecen como proveedores del chat', (
     tester,
   ) async {

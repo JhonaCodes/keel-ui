@@ -54,9 +54,10 @@ import 'package:keel_core/shared/shared.dart';
 ///   sesión, un chat), un `código` que nombra un archivo, una carpeta o un
 ///   símbolo que existe se abre ahí mismo, debajo de su párrafo.
 ///
-/// No trae `SelectionArea`: eso lo pone la pantalla, una sola vez, alrededor
-/// de todo lo que se lee de corrido — si no, seleccionar cruzando dos
-/// mensajes no funciona.
+/// No trae `SelectionArea`: lo pone quien lo muestra. En un hilo vivo va uno
+/// por mensaje, nunca alrededor de la lista: el delegado de selección de un
+/// `Scrollable` pierde la cuenta de sus hijos cuando una lista perezosa
+/// cambia bajo una selección, y rompe en cada frame.
 class MarkdownText extends StatelessWidget {
   const MarkdownText(
     this.text, {

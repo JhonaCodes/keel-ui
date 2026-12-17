@@ -161,40 +161,45 @@ class _SessionTimelineListState extends State<SessionTimelineList> {
     final closing = widget.closing;
     // La lista va invertida: la tarjeta de cierre es la fila 0, la de abajo.
     final offset = closing == null ? 0 : 1;
-    return SelectionArea(
-      child: CodeReferenceScope(
-        context: widget.references,
-        child: LayoutBuilder(
-          builder: (context, constraints) => ListView.builder(
-            controller: _scroll,
-            reverse: true,
-            padding: EdgeInsets.symmetric(
-              horizontal: TimelineColumn.sideInset(constraints.maxWidth),
-              vertical: 18,
-            ),
-            itemCount: widget.rows.length + offset,
-            itemBuilder: (context, index) {
-              if (closing != null && index == 0) {
-                return Padding(
+    // Selection lives in each row, never around the list: Flutter's
+    // selection delegate for a scrollable loses track of a live, lazy list's
+    // children under a selection and crashes every frame.
+    return CodeReferenceScope(
+      context: widget.references,
+      child: LayoutBuilder(
+        builder: (context, constraints) => ListView.builder(
+          controller: _scroll,
+          reverse: true,
+          padding: EdgeInsets.symmetric(
+            horizontal: TimelineColumn.sideInset(constraints.maxWidth),
+            vertical: 18,
+          ),
+          itemCount: widget.rows.length + offset,
+          itemBuilder: (context, index) {
+            if (closing != null && index == 0) {
+              return SelectionArea(
+                child: Padding(
                   padding: const EdgeInsets.only(top: 6, bottom: 4),
                   child: _WatchedClosingCard(
                     summary: closing,
                     projectId: widget.projectId,
                     sessionId: widget.sessionId,
                   ),
-                );
-              }
-              final row = widget.rows[index - offset];
-              return _TimelineRow(
-                key: ValueKey(row.key),
+                ),
+              );
+            }
+            final row = widget.rows[index - offset];
+            return SelectionArea(
+              key: ValueKey(row.key),
+              child: _TimelineRow(
                 anchorKey: row.isHeadOf(target) ? _focusKey : null,
                 projectId: widget.projectId,
                 sessionId: widget.sessionId,
                 row: row,
                 isHighlighted: row.isHeadOf(_highlightedStep),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -228,7 +233,6 @@ class _WatchedClosingCard extends StatelessWidget {
 
 class _TimelineRow extends StatelessWidget {
   const _TimelineRow({
-    super.key,
     required this.projectId,
     required this.sessionId,
     required this.row,

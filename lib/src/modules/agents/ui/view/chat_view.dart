@@ -561,41 +561,44 @@ class _ChatConversation extends StatelessWidget {
 
     return Stack(
       children: [
-        SelectionArea(
-          // Un chat suelto corre en la carpeta de inicio: ahí se resuelven
-          // las rutas que nombra el agente; los cambios son los de cada
-          // mensaje.
-          child: CodeReferenceScope(
-            context: CodeReferenceContext(
-              workingDirectory:
-                  CodeReferenceService.instance.notifier.looseWorkingDirectory,
-              changeScope: .message,
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Columna centrada de 760 a pantalla completa; en la columna
-                // angosta, el margen fijo del panel.
-                final side = compact
-                    ? 16.0
-                    : ChatColumn.sideInset(constraints.maxWidth);
-                final vertical = compact ? 16.0 : 22.0;
-                return ListView.separated(
-                  controller: scrollController,
-                  reverse: true,
-                  padding: EdgeInsets.fromLTRB(
-                    side,
-                    vertical,
-                    side,
-                    vertical + bottomInset,
-                  ),
-                  itemCount: thread.entries.length,
-                  separatorBuilder: (context, index) =>
-                      SizedBox(height: compact ? 14 : 22),
-                  itemBuilder: (context, index) {
-                    final entry = thread.entries[index];
-                    final message = entry.message;
-                    return FadeInEntrance(
-                      key: ValueKey(message.timestamp.microsecondsSinceEpoch),
+        // Selection lives in each message, never around the list: Flutter's
+        // selection delegate for a scrollable loses track of a live, lazy
+        // list's children under a selection and crashes every frame.
+        // Un chat suelto corre en la carpeta de inicio: ahí se resuelven
+        // las rutas que nombra el agente; los cambios son los de cada
+        // mensaje.
+        CodeReferenceScope(
+          context: CodeReferenceContext(
+            workingDirectory:
+                CodeReferenceService.instance.notifier.looseWorkingDirectory,
+            changeScope: .message,
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Columna centrada de 760 a pantalla completa; en la columna
+              // angosta, el margen fijo del panel.
+              final side = compact
+                  ? 16.0
+                  : ChatColumn.sideInset(constraints.maxWidth);
+              final vertical = compact ? 16.0 : 22.0;
+              return ListView.separated(
+                controller: scrollController,
+                reverse: true,
+                padding: EdgeInsets.fromLTRB(
+                  side,
+                  vertical,
+                  side,
+                  vertical + bottomInset,
+                ),
+                itemCount: thread.entries.length,
+                separatorBuilder: (context, index) =>
+                    SizedBox(height: compact ? 14 : 22),
+                itemBuilder: (context, index) {
+                  final entry = thread.entries[index];
+                  final message = entry.message;
+                  return FadeInEntrance(
+                    key: ValueKey(message.timestamp.microsecondsSinceEpoch),
+                    child: SelectionArea(
                       child: ChatMessageBubble(
                         message: message,
                         agentId: agent.id,
@@ -610,11 +613,11 @@ class _ChatConversation extends StatelessWidget {
                               )
                             : null,
                       ),
-                    );
-                  },
-                );
-              },
-            ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ),
         if (!atLatest)

@@ -115,8 +115,9 @@ class _RequirementThreadViewState extends State<RequirementThreadView> {
         ),
         const Divider(height: 1),
         Expanded(
-          // Una sola para todo el hilo, como en el chat: seleccionar cruzando
-          // dos franjas tiene que funcionar.
+          // Una sola para todo el hilo: seleccionar cruzando dos franjas
+          // tiene que funcionar. Vale porque no es una lista perezosa; un
+          // hilo vivo lleva una por mensaje (ver `MarkdownText`).
           child: SelectionArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),

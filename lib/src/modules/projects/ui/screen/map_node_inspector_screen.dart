@@ -105,9 +105,10 @@ class _MapNodeInspectorScreenState extends State<MapNodeInspectorScreen> {
         children: [
           _Header(node: _node, owner: _owner),
           const Divider(height: 1),
-          // Una sola por toda la ficha, como en el chat: seleccionar cruzando
-          // dos secciones tiene que funcionar, y con un `SelectableText` por
-          // bloque cada uno es una isla.
+          // Una sola por toda la ficha: seleccionar cruzando dos secciones
+          // tiene que funcionar, y con un `SelectableText` por bloque cada uno
+          // es una isla. Vale porque la ficha no cambia de hijos; un hilo vivo
+          // lleva una por mensaje (ver `MarkdownText`).
           Expanded(
             child: SelectionArea(
               child: ListView(

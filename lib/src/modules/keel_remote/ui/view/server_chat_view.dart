@@ -73,9 +73,7 @@ class _ServerChatViewState extends State<ServerChatView> {
                                 ? t.keelApiChatNoServer
                                 : t.keelApiChatEmpty,
                           )
-                        : SelectionArea(
-                            child: _ServerChatThread(messages: chat.messages),
-                          ),
+                        : _ServerChatThread(messages: chat.messages),
                   ),
                   if (chat.waiting)
                     _ServerChatProgress(text: chat.progressLine(t)),
@@ -172,8 +170,14 @@ class _ServerChatThread extends StatelessWidget {
           reverse: true,
           padding: EdgeInsets.fromLTRB(inset, 20, inset, 20),
           itemCount: messages.length,
-          itemBuilder: (context, index) =>
-              _ServerChatEntry(message: messages[messages.length - 1 - index]),
+          // Selection lives in each message, never around the list: Flutter's
+          // selection delegate for a scrollable loses track of a live, lazy
+          // list's children under a selection and crashes every frame.
+          itemBuilder: (context, index) => SelectionArea(
+            child: _ServerChatEntry(
+              message: messages[messages.length - 1 - index],
+            ),
+          ),
         );
       },
     );

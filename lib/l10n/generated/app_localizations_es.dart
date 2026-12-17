@@ -6747,6 +6747,86 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reaToolTaskLabel => 'Tarea';
+
+  @override
+  String get engineChainTitle => 'Motores de respaldo';
+
+  @override
+  String get engineChainStepTitle => 'Motores del paso';
+
+  @override
+  String get engineChainHelp =>
+      'Si falla el proveedor del motor anterior (créditos, límites, autenticación, caída o CLI ausente), el mismo turno se repite con el siguiente, en este orden. Un error del trabajo nunca cambia de motor.';
+
+  @override
+  String get engineChainEmpty => 'Sin motores de respaldo.';
+
+  @override
+  String get engineChainStepEmpty =>
+      'Sin motores propios: el paso usa los del miembro.';
+
+  @override
+  String get engineChainAdd => 'Agregar motor';
+
+  @override
+  String get engineChainPrimary => 'Principal';
+
+  @override
+  String engineChainFallback(int number) {
+    return 'Respaldo $number';
+  }
+
+  @override
+  String get engineChainMoveUp => 'Subir';
+
+  @override
+  String get engineChainMoveDown => 'Bajar';
+
+  @override
+  String get engineChainRemove => 'Quitar';
+
+  @override
+  String get engineChainProviderLabel => 'Proveedor';
+
+  @override
+  String get engineChainEffortLabel => 'Esfuerzo';
+
+  @override
+  String get engineChainNone => 'ninguno';
+
+  @override
+  String get memberEngineInheritFallbacks => 'Usar los respaldos del agente';
+
+  @override
+  String memberEngineAgentFallbacks(Object engines) {
+    return 'Los del agente: $engines';
+  }
+
+  @override
+  String get dockFlowStepEngines => 'Motores de este paso';
+
+  @override
+  String dockFlowFallbacks(Object engines) {
+    return 'respaldo: $engines';
+  }
+
+  @override
+  String stepEnginesTitle(Object step) {
+    return 'Motores de «$step»';
+  }
+
+  @override
+  String stepEnginesScope(Object project) {
+    return 'Vale solo para este paso en #$project: manda sobre el motor del miembro y sobre el del agente.';
+  }
+
+  @override
+  String get stepEnginesInherit => 'Usar los del miembro';
+
+  @override
+  String stepEnginesMemberChain(Object engines) {
+    return 'El miembro corre en: $engines';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -13474,4 +13554,84 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get reaToolTaskLabel => 'Tarea';
+
+  @override
+  String get engineChainTitle => 'Motores de respaldo';
+
+  @override
+  String get engineChainStepTitle => 'Motores del paso';
+
+  @override
+  String get engineChainHelp =>
+      'Si falla el proveedor del motor anterior (créditos, límites, autenticación, caída o CLI ausente), el mismo turno se repite con el siguiente, en este orden. Un error del trabajo nunca cambia de motor.';
+
+  @override
+  String get engineChainEmpty => 'Sin motores de respaldo.';
+
+  @override
+  String get engineChainStepEmpty =>
+      'Sin motores propios: el paso usa los del miembro.';
+
+  @override
+  String get engineChainAdd => 'Agregar motor';
+
+  @override
+  String get engineChainPrimary => 'Principal';
+
+  @override
+  String engineChainFallback(int number) {
+    return 'Respaldo $number';
+  }
+
+  @override
+  String get engineChainMoveUp => 'Subir';
+
+  @override
+  String get engineChainMoveDown => 'Bajar';
+
+  @override
+  String get engineChainRemove => 'Quitar';
+
+  @override
+  String get engineChainProviderLabel => 'Proveedor';
+
+  @override
+  String get engineChainEffortLabel => 'Esfuerzo';
+
+  @override
+  String get engineChainNone => 'ninguno';
+
+  @override
+  String get memberEngineInheritFallbacks => 'Usar los respaldos del agente';
+
+  @override
+  String memberEngineAgentFallbacks(Object engines) {
+    return 'Los del agente: $engines';
+  }
+
+  @override
+  String get dockFlowStepEngines => 'Motores de este paso';
+
+  @override
+  String dockFlowFallbacks(Object engines) {
+    return 'respaldo: $engines';
+  }
+
+  @override
+  String stepEnginesTitle(Object step) {
+    return 'Motores de «$step»';
+  }
+
+  @override
+  String stepEnginesScope(Object project) {
+    return 'Vale solo para este paso en #$project: manda sobre el motor del miembro y sobre el del agente.';
+  }
+
+  @override
+  String get stepEnginesInherit => 'Usar los del miembro';
+
+  @override
+  String stepEnginesMemberChain(Object engines) {
+    return 'El miembro corre en: $engines';
+  }
 }

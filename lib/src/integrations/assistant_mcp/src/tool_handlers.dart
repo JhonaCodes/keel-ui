@@ -728,6 +728,8 @@ Future<(bool, String)> _runKeelAiTool(
       return (true, 'Secrets registrados:\n${lines.join('\n')}');
 
     case 'create_or_update_agent':
+      final fallbacks = _enginesArgument(arguments['fallback_engines']);
+      if (fallbacks.error case final error?) return (false, error);
       final result = executeAgentAction(
         CreateAgentAction(
           handle: arguments['handle'] as String,
@@ -745,6 +747,7 @@ Future<(bool, String)> _runKeelAiTool(
           effort: arguments['effort'] as String?,
           systemBuilder: arguments['system_builder'] as bool?,
         ),
+        fallbackEngines: fallbacks.engines,
       );
       return (result.ok, result.message);
 
@@ -1713,6 +1716,11 @@ Future<(bool, String)> _ungroupProject(String project) async {
       warnings.add('proveedor inválido $providerAlias para @$handle');
       continue;
     }
+    final fallbacks = _enginesArgument(data['fallbacks']);
+    if (fallbacks.error case final error?) {
+      warnings.add('@$handle: $error');
+      continue;
+    }
     final model = (data['model'] as String? ?? '').trim();
     final effort = (data['effort'] as String? ?? '').trim();
     projects.setMemberTuning(
@@ -1721,6 +1729,7 @@ Future<(bool, String)> _ungroupProject(String project) async {
       provider: provider,
       model: model.isEmpty ? null : model,
       effort: effort.isEmpty ? null : effort,
+      fallbackEngines: fallbacks.engines,
     );
   }
 
@@ -1736,6 +1745,27 @@ Future<(bool, String)> _ungroupProject(String project) async {
               entry.name == workflowName && workflowIds.contains(entry.id),
         )
         .firstOrNull;
+    final stepEngines = _enginesArgument(data['engines']);
+    if (stepEngines.error case final error?) {
+      warnings.add('$workflowName/$nodeId: $error');
+      continue;
+    }
+    if (stepEngines.engines case final engines?) {
+      // Dropping a step's engines does not need the step to exist, like
+      // dropping its agent: it cleans exactly what no longer governs.
+      final enginesError = switch (workflow) {
+        final flow?
+            when engines.isEmpty ||
+                flow.capabilities.any((entry) => entry.id == nodeId) =>
+          projects.setWorkflowNodeEngines(project.id, flow.id, nodeId, engines),
+        _ => 'el paso no existe en un workflow del proyecto',
+      };
+      if (enginesError != null) {
+        warnings.add('motores de $workflowName/$nodeId: $enginesError');
+      }
+      // An entry that only carries engines leaves the step's agent alone.
+      if (!data.containsKey('handle')) continue;
+    }
     // Un handle vacío BORRA, y un borrado no necesita que el nodo exista:
     // se borra JUSTAMENTE porque ya no existe. Exigirlo también acá dejaba
     // la fila huérfana sin forma de limpiarse. El workflow sí sigue
@@ -1771,6 +1801,38 @@ Future<(bool, String)> _ungroupProject(String project) async {
 
   final suffix = warnings.isEmpty ? '' : ' (${warnings.join('; ')})';
   return (true, 'Actualicé el proyecto "${project.name}"$suffix.');
+}
+
+/// The engines a call lists, or null engines when the field is absent. An
+/// entry with an unknown provider is an error: a chain with a hole would
+/// silently skip the engine the caller asked for.
+({List<AgentEngine>? engines, String? error}) _enginesArgument(Object? raw) {
+  if (raw is! List) return (engines: null, error: null);
+  final engines = <AgentEngine>[];
+  for (final entry in raw.whereType<Map>()) {
+    final data = entry.cast<String, Object?>();
+    final alias = (data['provider'] as String? ?? '').trim();
+    final provider = AgentProvider.tryFromAlias(alias);
+    if (provider == null) {
+      return (
+        engines: null,
+        error:
+            'Proveedor "$alias" desconocido en la cadena de motores — '
+            'válidos: '
+            '${AgentProvider.values.map((value) => value.alias).join(', ')}.',
+      );
+    }
+    final model = (data['model'] as String? ?? '').trim();
+    final effort = (data['effort'] as String? ?? '').trim();
+    engines.add(
+      AgentEngine(
+        provider: provider,
+        model: model.isEmpty ? defaultModelFor(provider) : model,
+        effort: effort.isEmpty ? kDefaultEffortAlias : effort,
+      ),
+    );
+  }
+  return (engines: engines, error: null);
 }
 
 (bool, String) _openProjectSession({

@@ -1,6 +1,7 @@
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_viewmodel.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/effort_level.dart';
@@ -141,9 +142,12 @@ AssistantActionResult executeToolAction(
   );
 }
 
+/// [fallbackEngines] replaces the agent's fallbacks, an empty list clears
+/// them and null keeps them (none for a new agent).
 AssistantActionResult executeAgentAction(
   CreateAgentAction action, {
   AppLocalizations? l10n,
+  List<AgentEngine>? fallbackEngines,
 }) {
   final providerAlias = action.providerAlias;
   final provider = providerAlias == null
@@ -240,6 +244,7 @@ AssistantActionResult executeAgentAction(
       effort: action.effort?.trim().isNotEmpty == true
           ? action.effort!.trim()
           : kDefaultEffortAlias,
+      fallbackEngines: fallbackEngines ?? const [],
       // Not attributed to keelai: this agent isn't spawned inside a project
       // session, so a "spawn" edge in a project's map view would be spurious.
       createdByProfileId: null,
@@ -302,6 +307,7 @@ AssistantActionResult executeAgentAction(
     effort: requestedEffort?.isNotEmpty == true
         ? requestedEffort!
         : existing.effort,
+    fallbackEngines: fallbackEngines,
   );
   return AssistantActionResult(
     action: action,

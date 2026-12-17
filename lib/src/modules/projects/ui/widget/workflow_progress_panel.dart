@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
-import 'package:keel_core/modules/agents/model/agent_model_option.dart';
-import 'package:keel_core/modules/agents/model/agent_provider.dart';
-import 'package:keel_core/modules/agents/model/effort_level.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/modules/projects/model/work_node.dart';
@@ -11,9 +8,11 @@ import 'package:keel_core/modules/workflows/model/workflow.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_localizations_validation.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/modules/agents/ui/agent_engine_presentation.dart';
 import 'package:keel_ui/src/modules/knowledge/ui/screen/knowledge_base_form_screen.dart';
 import 'package:keel_ui/src/modules/projects/model/flow_progress.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/member_engine_panel.dart';
+import 'package:keel_ui/src/modules/projects/ui/widget/step_engines_panel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/rules/ui/screen/rule_form_screen.dart';
 import 'package:keel_ui/src/modules/secrets/ui/widget/provider_credential_card.dart';
@@ -182,6 +181,19 @@ class _FlowActions {
     await openMemberEnginePanel(context, project: project, member: owner);
   }
 
+  Future<void> editStepEngines(BuildContext context, FlowStep step) async {
+    final owner = step.owner;
+    if (owner == null) return;
+    await openStepEnginesPanel(
+      context,
+      project: project,
+      member: owner,
+      workflowId: workflow.id,
+      stepId: step.capability.id,
+      stepTitle: step.toTitle(AppLocalizations.of(context)),
+    );
+  }
+
   Future<void> activate(BuildContext context, FlowStep step) async {
     final open = session;
     if (open == null) return;
@@ -326,12 +338,13 @@ extension on FlowStep {
 }
 
 extension on AgentProfile {
-  String toEngineLabel() {
-    final level = provider == AgentProvider.codex
-        ? ''
-        : ' · ${effortLabel(effort)}';
-    return '${modelLabelFor(provider, model)}$level · ${provider.label}';
-  }
+  String toEngineLabel() => primaryEngine.toEngineLabel();
+}
+
+extension on List<AgentProfile> {
+  String toChainLabel(AppLocalizations t) => [
+    for (final running in this) running.primaryEngine,
+  ].toChainLabel(none: t.engineChainNone);
 }
 
 extension on double {
@@ -541,6 +554,10 @@ class _CapabilityRow extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (step.fallbacks.isNotEmpty)
+                    _SmallNote(
+                      text: t.dockFlowFallbacks(step.fallbacks.toChainLabel(t)),
+                    ),
                   if (step.capability.executor ==
                       WorkflowExecutor.manualApproval)
                     _SmallNote(text: t.panelExecutorManualApproval),
@@ -585,6 +602,7 @@ class _CapabilityRow extends StatelessWidget {
                     onAssign: () => actions.assignAgent(context, step),
                     onSharedRole: () => actions.changeSharedRole(context, step),
                     onTuneEngine: () => actions.tuneEngine(context, step),
+                    onStepEngines: () => actions.editStepEngines(context, step),
                   ),
               ],
             ),
@@ -718,17 +736,20 @@ class _ActivatePill extends StatelessWidget {
   }
 }
 
-/// El menú ⋯ de un paso: cambiar el agente, el rol por defecto o el modelo.
+/// El menú ⋯ de un paso: cambiar el agente, el rol por defecto, el modelo o
+/// los motores propios del paso.
 class _StepMenu extends StatelessWidget {
   const _StepMenu({
     required this.onAssign,
     required this.onSharedRole,
     required this.onTuneEngine,
+    required this.onStepEngines,
   });
 
   final VoidCallback onAssign;
   final VoidCallback onSharedRole;
   final VoidCallback onTuneEngine;
+  final VoidCallback onStepEngines;
 
   @override
   Widget build(BuildContext context) {
@@ -746,6 +767,7 @@ class _StepMenu extends StatelessWidget {
           child: Text(t.panelChangeDefaultRole),
         ),
         PopupMenuItem(value: onTuneEngine, child: Text(t.dockFlowTuneModel)),
+        PopupMenuItem(value: onStepEngines, child: Text(t.dockFlowStepEngines)),
       ],
     );
   }

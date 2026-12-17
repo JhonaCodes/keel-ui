@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:keel_ui/src/integrations/assistant_mcp/keel_catalog_inspector.dart';
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/projects/model/member_tuning.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
@@ -193,6 +194,68 @@ void main() {
     expect(inventory, contains('missing-workflow [REFERENCIA INVÁLIDA]'));
     expect(inventory, contains('retired-workflow-id [REFERENCIA INVÁLIDA]'));
     expect(inventory, contains('No encontrados: missing-project'));
+  });
+
+  test('describe shows the engine chain of agents, members and steps', () {
+    const openRouter = AgentEngine(
+      provider: AgentProvider.openRouter,
+      model: 'vendor/model',
+      effort: 'high',
+    );
+    const opus = AgentEngine(
+      provider: AgentProvider.claude,
+      model: 'opus',
+      effort: 'max',
+    );
+    final chained = writer.copyWith(fallbackEngines: const [openRouter]);
+    final project = Project(
+      id: 'project-id',
+      name: 'generic-project',
+      purpose: '',
+      workingDirectory: '/workspace/generic',
+      profileIds: [chained.id],
+      workflowIds: [workflow.id],
+      workflowNodeEngines: const {
+        'workflow-id': {
+          'implementation': [opus, openRouter],
+          'retired-step': [opus],
+        },
+      },
+      createdAt: now,
+    );
+    final inspector = KeelCatalogInspector(
+      profiles: [chained],
+      workflows: [workflow],
+      projects: [project],
+      skillNames: const {'turn-skill', 'domain-skill'},
+      ruleNames: const {'safe-change'},
+      knowledgeBaseNames: const {'product-docs'},
+      hookNames: const {'no-secrets'},
+    );
+
+    expect(
+      inspector.describeAgent(chained),
+      contains('Motores de respaldo: openrouter/vendor/model/high'),
+    );
+    final text = inspector.describeProject(project);
+    expect(
+      text,
+      contains(
+        '@writer · implementer · claude/sonnet/high › '
+        'openrouter/vendor/model/high',
+      ),
+    );
+    expect(
+      text,
+      contains(
+        'Motores por nodo: adaptive-change/implementation → '
+        'claude/opus/max › openrouter/vendor/model/high',
+      ),
+    );
+    expect(
+      inspector.integrityIssues.join('\n'),
+      contains('los motores del paso retired-step'),
+    );
   });
 
   test('catalog integrity reports every dangling or missing requirement', () {

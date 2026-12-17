@@ -1,6 +1,11 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
+import 'package:keel_core/modules/agents/model/agent_provider.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/services/local_database.dart';
+import 'package:keel_ui/src/core/ui/app_localizations_validation.dart';
 import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_ui/src/core/services/flutter_local_db_store.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
@@ -33,6 +38,87 @@ void main() {
     expect(project.toJson()['workflowNodeAssignments'], {
       'migration': {'implementation': 'flutter-expert'},
     });
+  });
+
+  test('el paso con motores propios muestra esa cadena y queda como ajustado; '
+      'el otro paso sigue con la del miembro', () {
+    final now = DateTime(2026);
+    const opus = AgentEngine(
+      provider: AgentProvider.claude,
+      model: 'opus',
+      effort: 'high',
+    );
+    const haiku = AgentEngine(
+      provider: AgentProvider.claude,
+      model: 'haiku',
+      effort: 'low',
+    );
+    final workflow = Workflow(
+      id: 'workflow',
+      name: 'fix',
+      whenToApply: '',
+      createdAt: now,
+      capabilities: const [
+        WorkflowCapability(
+          id: 'implementation',
+          title: 'Implementar',
+          instruction: 'Implementar.',
+          role: 'implementador',
+        ),
+        WorkflowCapability(
+          id: 'audit',
+          title: 'Auditar',
+          instruction: 'Auditar.',
+          role: 'implementador',
+        ),
+      ],
+    );
+    final dev = AgentProfile(
+      id: 'dev',
+      name: 'dev',
+      role: 'implementador',
+      systemPrompt: '',
+      model: 'sonnet',
+      effort: 'medium',
+      fallbackEngines: const [haiku],
+      createdAt: now,
+    );
+    final project = Project(
+      id: 'p',
+      name: 'keel-ui',
+      purpose: '',
+      workingDirectory: '/tmp/keel',
+      profileIds: [dev.id],
+      workflowIds: [workflow.id],
+      workflowNodeEngines: const {
+        'workflow': {
+          'implementation': [opus, haiku],
+        },
+      },
+      createdAt: now,
+    );
+
+    final steps = ProjectsViewModel().flowProgressOf(
+      project,
+      null,
+      workflow,
+      [dev],
+      l10n: AppLocalizationsValidation(
+        lookupAppLocalizations(const Locale('es')),
+      ),
+    ).steps;
+
+    final implementation = steps.first;
+    expect(
+      [for (final running in implementation.engines) running.primaryEngine],
+      [opus, haiku],
+    );
+    expect(implementation.isTuned, isTrue);
+    final audit = steps.last;
+    expect([
+      for (final running in audit.engines) running.primaryEngine,
+    ], dev.engines);
+    expect(audit.isTuned, isFalse);
   });
 
   test('cambia pendientes del proyecto y bloquea el nodo que corre', () {

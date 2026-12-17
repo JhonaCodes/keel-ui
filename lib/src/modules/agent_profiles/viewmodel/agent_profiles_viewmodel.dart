@@ -2,6 +2,7 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_core/modules/agent_profiles/service/agent_profiles_store.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/catalog_locks/model/catalog_lock.dart';
 import 'package:keel_ui/src/core/services/store_mirror_view_model.dart';
@@ -79,6 +80,7 @@ class AgentProfilesViewModel extends StoreMirrorViewModel<AgentProfilesState> {
     List<String> knowledgeBaseNames = const [],
     bool canManageSystem = false,
     AgentProvider provider = AgentProvider.claude,
+    List<AgentEngine> fallbackEngines = const [],
     String? createdByProfileId,
   }) => AgentProfilesStore.instance.createProfile(
     name: name,
@@ -94,6 +96,7 @@ class AgentProfilesViewModel extends StoreMirrorViewModel<AgentProfilesState> {
     knowledgeBaseNames: knowledgeBaseNames,
     canManageSystem: canManageSystem,
     provider: provider,
+    fallbackEngines: fallbackEngines,
     createdByProfileId: createdByProfileId,
   );
 
@@ -112,6 +115,7 @@ class AgentProfilesViewModel extends StoreMirrorViewModel<AgentProfilesState> {
     List<String>? knowledgeBaseNames,
     bool? canManageSystem,
     AgentProvider? provider,
+    List<AgentEngine>? fallbackEngines,
   }) => AgentProfilesStore.instance.updateProfile(
     id,
     name: name,
@@ -127,6 +131,7 @@ class AgentProfilesViewModel extends StoreMirrorViewModel<AgentProfilesState> {
     knowledgeBaseNames: knowledgeBaseNames,
     canManageSystem: canManageSystem,
     provider: provider,
+    fallbackEngines: fallbackEngines,
   );
 
   bool keelAiUsesMcpServer(String serverName) =>

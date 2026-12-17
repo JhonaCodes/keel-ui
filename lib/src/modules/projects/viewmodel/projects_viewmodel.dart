@@ -1,4 +1,5 @@
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
@@ -419,12 +420,16 @@ class ProjectsViewModel extends StoreMirrorViewModel<ProjectsState> {
     AgentProvider? provider,
     String? model,
     String? effort,
+    List<AgentEngine>? fallbackEngines,
+    bool inheritFallbackEngines = false,
   }) => ProjectsStore.instance.setMemberTuning(
     projectId,
     profileId,
     provider: provider,
     model: model,
     effort: effort,
+    fallbackEngines: fallbackEngines,
+    inheritFallbackEngines: inheritFallbackEngines,
   );
 
   void setProjectWorkingDirectory(String id, String path) =>
@@ -462,6 +467,40 @@ class ProjectsViewModel extends StoreMirrorViewModel<ProjectsState> {
     nodeId,
     profileId,
   );
+
+  /// The engines step [nodeId] of [workflowId] runs on in this project, in
+  /// order; an empty list drops them and the step goes back to the member's.
+  String? setWorkflowNodeEngines(
+    String projectId,
+    String workflowId,
+    String nodeId,
+    List<AgentEngine> engines,
+  ) => ProjectsStore.instance.setWorkflowNodeEngines(
+    projectId,
+    workflowId,
+    nodeId,
+    engines,
+  );
+
+  /// Whether the step keeps a chain of its own instead of the member's.
+  bool hasStepEngines(Project project, String workflowId, String nodeId) =>
+      project.workflowNodeEngines[workflowId]?[nodeId]?.isNotEmpty ?? false;
+
+  /// The engines [member] runs a turn on in [project], in the order they are
+  /// tried: the step's own when [workflowId]/[nodeId] has them.
+  List<AgentEngine> engineChainOf(
+    Project project,
+    AgentProfile member, {
+    String? workflowId,
+    String? nodeId,
+  }) => [
+    for (final running in project.engineChain(
+      member,
+      workflowId: workflowId,
+      nodeId: nodeId,
+    ))
+      running.primaryEngine,
+  ];
 
   void showProjectState(String projectId) =>
       ProjectsStore.instance.showProjectState(projectId);
@@ -609,6 +648,7 @@ class ProjectsViewModel extends StoreMirrorViewModel<ProjectsState> {
       for (final (index, capability) in capabilities.indexed)
         _flowStep(
           project: project,
+          workflowId: workflow.id,
           capability: capability,
           node: nodeOf(capability.id),
           state: stateOf(capability),
@@ -634,7 +674,10 @@ class ProjectsViewModel extends StoreMirrorViewModel<ProjectsState> {
     ];
 
     final preflight = resolution?.preflight;
-    final engines = {for (final step in steps) ?step.engine?.provider};
+    final engines = {
+      for (final step in steps)
+        for (final engine in step.engines) engine.provider,
+    };
     return FlowProgress(
       steps: steps,
       phase: _flowPhaseOf(session),
@@ -732,6 +775,7 @@ class ProjectsViewModel extends StoreMirrorViewModel<ProjectsState> {
 
   FlowStep _flowStep({
     required Project project,
+    required String workflowId,
     required WorkflowCapability capability,
     required WorkNode? node,
     required FlowStepState state,
@@ -751,8 +795,17 @@ class ProjectsViewModel extends StoreMirrorViewModel<ProjectsState> {
       nodeKind: node == null || node.title.isNotEmpty ? null : node.kind,
       state: state,
       owner: owner,
-      engine: owner == null ? null : project.tuned(owner),
-      isTuned: project.memberTuning.containsKey(owner?.id),
+      engines: switch (owner) {
+        final member? => project.engineChain(
+          member,
+          workflowId: workflowId,
+          nodeId: capability.id,
+        ),
+        null => const [],
+      },
+      isTuned:
+          project.memberTuning.containsKey(owner?.id) ||
+          hasStepEngines(project, workflowId, capability.id),
       consultedNames: consultedNames,
       findings: findings,
       gates: gates,

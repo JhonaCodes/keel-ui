@@ -6685,4 +6685,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reaToolTaskLabel => 'Task';
+
+  @override
+  String get engineChainTitle => 'Fallback engines';
+
+  @override
+  String get engineChainStepTitle => 'Step engines';
+
+  @override
+  String get engineChainHelp =>
+      'If the provider of the engine before fails (credits, limits, authentication, outage or missing CLI), the same turn runs again on the next one, in this order. A work failure never switches engines.';
+
+  @override
+  String get engineChainEmpty => 'No fallback engines.';
+
+  @override
+  String get engineChainStepEmpty =>
+      'No engines of its own: the step uses the member\'s.';
+
+  @override
+  String get engineChainAdd => 'Add engine';
+
+  @override
+  String get engineChainPrimary => 'Primary';
+
+  @override
+  String engineChainFallback(int number) {
+    return 'Fallback $number';
+  }
+
+  @override
+  String get engineChainMoveUp => 'Move up';
+
+  @override
+  String get engineChainMoveDown => 'Move down';
+
+  @override
+  String get engineChainRemove => 'Remove';
+
+  @override
+  String get engineChainProviderLabel => 'Provider';
+
+  @override
+  String get engineChainEffortLabel => 'Effort';
+
+  @override
+  String get engineChainNone => 'none';
+
+  @override
+  String get memberEngineInheritFallbacks => 'Use the agent\'s fallbacks';
+
+  @override
+  String memberEngineAgentFallbacks(Object engines) {
+    return 'The agent\'s: $engines';
+  }
+
+  @override
+  String get dockFlowStepEngines => 'Engines for this step';
+
+  @override
+  String dockFlowFallbacks(Object engines) {
+    return 'fallback: $engines';
+  }
+
+  @override
+  String stepEnginesTitle(Object step) {
+    return 'Engines for \"$step\"';
+  }
+
+  @override
+  String stepEnginesScope(Object project) {
+    return 'Only for this step in #$project: it wins over the member\'s engine and the agent\'s.';
+  }
+
+  @override
+  String get stepEnginesInherit => 'Use the member\'s engines';
+
+  @override
+  String stepEnginesMemberChain(Object engines) {
+    return 'The member runs on: $engines';
+  }
 }

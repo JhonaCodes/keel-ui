@@ -4,6 +4,7 @@ import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/integrations/llm/openai_compatible/remote_model_catalog.dart';
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/agents/model/effort_level.dart';
@@ -11,6 +12,8 @@ import 'package:keel_core/modules/projects/model/member_tuning.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/secrets/ui/widget/provider_credential_card.dart';
+import 'package:keel_ui/src/modules/agents/ui/agent_engine_presentation.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/engine_chain_editor.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/model_catalog_viewmodel.dart';
 
 /// Abre el panel para elegir con qué motor corre [member] en [project].
@@ -72,7 +75,11 @@ class _MemberEnginePanelState extends State<MemberEnginePanel> {
 
   void _changeProvider(AgentProvider? value) {
     setState(() {
-      _tuning = MemberTuning(provider: value, effort: _tuning.effort);
+      _tuning = MemberTuning(
+        provider: value,
+        effort: _tuning.effort,
+        fallbackEngines: _tuning.fallbackEngines,
+      );
       _manualModel.clear();
       _models = _loadModels();
     });
@@ -114,8 +121,27 @@ class _MemberEnginePanelState extends State<MemberEnginePanel> {
         provider: _tuning.provider,
         model: value,
         effort: _tuning.effort,
+        fallbackEngines: _tuning.fallbackEngines,
       );
     });
+  }
+
+  /// Inheriting leaves the fallbacks to the agent (null); not inheriting
+  /// starts the project's own list from the agent's, so an empty one means
+  /// no fallback at all here.
+  void _inheritFallbacks(bool inherit) {
+    setState(() {
+      _tuning = MemberTuning(
+        provider: _tuning.provider,
+        model: _tuning.model,
+        effort: _tuning.effort,
+        fallbackEngines: inherit ? null : [...widget.member.fallbackEngines],
+      );
+    });
+  }
+
+  void _setFallbacks(List<AgentEngine> engines) {
+    setState(() => _tuning = _tuning.copyWith(fallbackEngines: engines));
   }
 
   void _save() {
@@ -125,6 +151,9 @@ class _MemberEnginePanelState extends State<MemberEnginePanel> {
       provider: _tuning.provider,
       model: _tuning.model,
       effort: _tuning.effort,
+      fallbackEngines: _tuning.fallbackEngines,
+      // Passing neither keeps what the project had: inheriting is explicit.
+      inheritFallbackEngines: _tuning.fallbackEngines == null,
     );
     Navigator.of(context).pop();
   }
@@ -139,6 +168,7 @@ class _MemberEnginePanelState extends State<MemberEnginePanel> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final member = widget.member;
     final preview = _preview;
@@ -229,6 +259,7 @@ class _MemberEnginePanelState extends State<MemberEnginePanel> {
                 provider: _tuning.provider,
                 model: _tuning.model,
                 effort: value,
+                fallbackEngines: _tuning.fallbackEngines,
               );
             }),
           ),
@@ -255,6 +286,26 @@ class _MemberEnginePanelState extends State<MemberEnginePanel> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          SwitchListTile(
+            contentPadding: .zero,
+            title: Text(t.memberEngineInheritFallbacks),
+            subtitle: Text(
+              t.memberEngineAgentFallbacks(
+                member.fallbackEngines.toChainLabel(none: t.engineChainNone),
+              ),
+            ),
+            value: _tuning.fallbackEngines == null,
+            onChanged: _inheritFallbacks,
+          ),
+          if (_tuning.fallbackEngines case final engines?) ...[
+            const SizedBox(height: 8),
+            EngineChainEditor(
+              engines: engines,
+              catalog: widget.catalog,
+              onChanged: _setFallbacks,
+            ),
+          ],
           const SizedBox(height: 20),
           Row(
             children: [

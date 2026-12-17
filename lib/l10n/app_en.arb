@@ -6573,5 +6573,113 @@
   "reaToolPending": "pending",
   "reaToolUsageLabel": "Usage",
   "reaToolDependencyLabel": "Depends on",
-  "reaToolTaskLabel": "Task"
+  "reaToolTaskLabel": "Task",
+  "engineChainTitle": "Fallback engines",
+  "@engineChainTitle": {
+    "description": "Engine chain editor: title when every row is a fallback"
+  },
+  "engineChainStepTitle": "Step engines",
+  "@engineChainStepTitle": {
+    "description": "Engine chain editor: title when the first row is the primary engine"
+  },
+  "engineChainHelp": "If the provider of the engine before fails (credits, limits, authentication, outage or missing CLI), the same turn runs again on the next one, in this order. A work failure never switches engines.",
+  "@engineChainHelp": {
+    "description": "Engine chain editor: when the next engine takes over"
+  },
+  "engineChainEmpty": "No fallback engines.",
+  "@engineChainEmpty": {
+    "description": "Engine chain editor: empty list of fallbacks"
+  },
+  "engineChainStepEmpty": "No engines of its own: the step uses the member's.",
+  "@engineChainStepEmpty": {
+    "description": "Engine chain editor: empty chain of a workflow step"
+  },
+  "engineChainAdd": "Add engine",
+  "@engineChainAdd": {
+    "description": "Engine chain editor: append an engine"
+  },
+  "engineChainPrimary": "Primary",
+  "@engineChainPrimary": {
+    "description": "Engine chain editor: label of the engine that runs the turn"
+  },
+  "engineChainFallback": "Fallback {number}",
+  "@engineChainFallback": {
+    "description": "Engine chain editor: label of a fallback row",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "engineChainMoveUp": "Move up",
+  "@engineChainMoveUp": {
+    "description": "Engine chain editor: try this engine earlier"
+  },
+  "engineChainMoveDown": "Move down",
+  "@engineChainMoveDown": {
+    "description": "Engine chain editor: try this engine later"
+  },
+  "engineChainRemove": "Remove",
+  "@engineChainRemove": {
+    "description": "Engine chain editor: remove this engine"
+  },
+  "engineChainProviderLabel": "Provider",
+  "@engineChainProviderLabel": {
+    "description": "Engine chain editor: provider field"
+  },
+  "engineChainEffortLabel": "Effort",
+  "@engineChainEffortLabel": {
+    "description": "Engine chain editor: effort field"
+  },
+  "engineChainNone": "none",
+  "@engineChainNone": {
+    "description": "An engine chain with nothing in it"
+  },
+  "memberEngineInheritFallbacks": "Use the agent's fallbacks",
+  "@memberEngineInheritFallbacks": {
+    "description": "Member engine panel: inherit the agent's fallback engines"
+  },
+  "memberEngineAgentFallbacks": "The agent's: {engines}",
+  "@memberEngineAgentFallbacks": {
+    "description": "Member engine panel: the fallback engines the agent has",
+    "placeholders": {
+      "engines": {}
+    }
+  },
+  "dockFlowStepEngines": "Engines for this step",
+  "@dockFlowStepEngines": {
+    "description": "Workflow step menu: edit the step's own engine chain"
+  },
+  "dockFlowFallbacks": "fallback: {engines}",
+  "@dockFlowFallbacks": {
+    "description": "Workflow step: the engines that take the turn over",
+    "placeholders": {
+      "engines": {}
+    }
+  },
+  "stepEnginesTitle": "Engines for \"{step}\"",
+  "@stepEnginesTitle": {
+    "description": "Step engines panel: title",
+    "placeholders": {
+      "step": {}
+    }
+  },
+  "stepEnginesScope": "Only for this step in #{project}: it wins over the member's engine and the agent's.",
+  "@stepEnginesScope": {
+    "description": "Step engines panel: where the chain applies",
+    "placeholders": {
+      "project": {}
+    }
+  },
+  "stepEnginesInherit": "Use the member's engines",
+  "@stepEnginesInherit": {
+    "description": "Step engines panel: the step keeps no chain of its own"
+  },
+  "stepEnginesMemberChain": "The member runs on: {engines}",
+  "@stepEnginesMemberChain": {
+    "description": "Step engines panel: the member's effective chain",
+    "placeholders": {
+      "engines": {}
+    }
+  }
 }

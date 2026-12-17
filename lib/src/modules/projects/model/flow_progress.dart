@@ -19,7 +19,7 @@ class FlowStep {
     required this.nodeKind,
     required this.state,
     required this.owner,
-    required this.engine,
+    required this.engines,
     required this.isTuned,
     required this.consultedNames,
     required this.findings,
@@ -39,9 +39,12 @@ class FlowStep {
   final FlowStepState state;
   final AgentProfile? owner;
 
-  /// El dueño con el ajuste del proyecto aplicado: modelo, esfuerzo y
-  /// proveedor con los que corre de verdad.
-  final AgentProfile? engine;
+  /// The owner on each engine this step runs on, in the order they are
+  /// tried: the step's own chain or the member's as the project tunes it.
+  /// Empty when no member owns the step.
+  final List<AgentProfile> engines;
+
+  /// The project or the step changes the engines the agent has.
   final bool isTuned;
   final List<String> consultedNames;
   final List<ResolutionFinding> findings;
@@ -64,6 +67,12 @@ class FlowStep {
 
   bool get hasCoverage => coverageTotal > 0;
 
+  /// The engine the turn starts on.
+  AgentProfile? get engine => engines.firstOrNull;
+
+  /// The engines that take the turn over when the provider before fails.
+  List<AgentProfile> get fallbacks => engines.skip(1).toList();
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -72,7 +81,7 @@ class FlowStep {
           nodeKind == other.nodeKind &&
           state == other.state &&
           owner == other.owner &&
-          engine == other.engine &&
+          CollectionEquality.list(engines, other.engines) &&
           isTuned == other.isTuned &&
           CollectionEquality.list(consultedNames, other.consultedNames) &&
           CollectionEquality.list(findings, other.findings) &&
@@ -90,7 +99,7 @@ class FlowStep {
     nodeKind,
     state,
     owner,
-    engine,
+    Object.hashAll(engines),
     isTuned,
     Object.hashAll(consultedNames),
     Object.hashAll(findings),

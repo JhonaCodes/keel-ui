@@ -6,6 +6,22 @@ part of '../assistant_mcp_server.dart';
 /// if something broke.
 final List<Tool> keelAiTools = _withReadOnlyHints(_catalogTools);
 
+/// One engine of a chain: as many as wanted, in order, each tried only when
+/// the provider before it fails (credits, authentication, outage, missing
+/// CLI). A work failure never changes the engine.
+final _engineSchema = ObjectSchema(
+  properties: {
+    'provider': Schema.string(
+      description: 'claude, codex, opencode, openrouter o deepseek.',
+    ),
+    'model': Schema.string(
+      description: 'ID exacto; vacío usa el default del proveedor.',
+    ),
+    'effort': Schema.string(description: 'Esfuerzo; vacío usa el default.'),
+  },
+  required: ['provider'],
+);
+
 final List<Tool> _catalogTools = _withCatalogChangeParameters([
   ..._layaFormTools,
   Tool(
@@ -698,6 +714,13 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
               'clear': Schema.bool(
                 description: 'True elimina el override completo.',
               ),
+              'fallbacks': Schema.list(
+                items: _engineSchema,
+                description:
+                    'Motores de respaldo del miembro en este proyecto, en '
+                    'orden y sin tope. [] lo deja sin respaldo; omitir '
+                    'conserva los que tenga; `clear` vuelve a los del agente.',
+              ),
             },
             required: ['handle'],
           ),
@@ -709,13 +732,23 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
               'workflow': Schema.string(),
               'node_id': Schema.string(),
               'handle': Schema.string(
-                description: 'Vacío elimina el override.',
+                description:
+                    'Vacío elimina el override. Omitilo junto con `engines` '
+                    'para cambiar solo los motores del paso.',
+              ),
+              'engines': Schema.list(
+                items: _engineSchema,
+                description:
+                    'Motores del paso, en orden y sin tope; mandan sobre los '
+                    'del miembro y los del agente. [] los quita; omitir los '
+                    'conserva.',
               ),
             },
             required: ['workflow', 'node_id'],
           ),
           description:
-              'Overrides concretos workflow/capacidad/agente del proyecto.',
+              'Overrides concretos workflow/capacidad/agente/motores del '
+              'proyecto.',
         ),
         'new_name': Schema.string(description: 'Renombrar (opcional).'),
       },
@@ -1047,6 +1080,14 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
         'effort': Schema.string(
           description:
               'Esfuerzo de razonamiento cuando el proveedor lo admita.',
+        ),
+        'fallback_engines': Schema.list(
+          items: _engineSchema,
+          description:
+              'Motores de respaldo, en orden y sin tope: toman el mismo turno '
+              'si falla el PROVEEDOR del principal (créditos, autenticación, '
+              'caída, CLI ausente), nunca por un error del trabajo. '
+              'Reemplazan a los actuales; [] los quita; omitir los conserva.',
         ),
         'system_builder': Schema.bool(
           description:

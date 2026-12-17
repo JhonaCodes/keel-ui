@@ -12,15 +12,152 @@ import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_ui/src/core/services/flutter_local_db_store.dart';
 import 'package:keel_core/integrations/llm/openai_compatible/remote_model_catalog.dart';
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
+import 'package:keel_core/modules/projects/model/member_tuning.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/member_engine_panel.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   LocalDatabase.markUnavailable();
   KeelStore.instance = const FlutterLocalDbStore();
+
+  group('motores de respaldo del miembro en el proyecto', () {
+    final epoch = DateTime(2026);
+    final codex = AgentEngine(
+      provider: AgentProvider.codex,
+      model: defaultModelFor(AgentProvider.codex),
+      effort: 'medium',
+    );
+    final member = AgentProfile(
+      id: 'agent',
+      name: 'coder',
+      role: 'implementador',
+      systemPrompt: '',
+      model: 'sonnet',
+      effort: 'medium',
+      fallbackEngines: [codex],
+      createdAt: epoch,
+    );
+
+    // A load still in flight would overwrite the project a test seeds.
+    setUp(() => ProjectsService.instance.notifier.ready);
+
+    /// Seeds [project], opens the panel over a route (saving pops it) and
+    /// returns once it settled.
+    Future<void> openPanel(WidgetTester tester, Project project) async {
+      tester.view.physicalSize = const Size(1200, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final home = Directory.systemTemp.createTempSync('claude_home');
+      addTearDown(() => home.deleteSync(recursive: true));
+      final catalog = RemoteModelCatalog(
+        homeDirectory: home.path,
+        codexHome: home.path,
+        observedModels: () async => const [],
+        codexCatalog: () async => null,
+        liteRtInstalled: () => false,
+      );
+      await tester.runAsync(() async {
+        await catalog.load(AgentProvider.claude);
+        await catalog.load(AgentProvider.codex);
+      });
+      ProjectsService.instance.notifier.updateState(
+        ProjectsState(projects: [project], selectedProjectId: project.id),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MemberEnginePanel(
+                      project: project,
+                      member: member,
+                      catalog: catalog,
+                    ),
+                  ),
+                ),
+                child: const Text('abrir'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+    }
+
+    MemberTuning? savedTuning() => ProjectsService
+        .instance
+        .notifier
+        .data
+        .projects
+        .single
+        .memberTuning[member.id];
+
+    testWidgets('dejar de heredar y quitar todos guarda «ninguno», no hereda', (
+      tester,
+    ) async {
+      await openPanel(
+        tester,
+        Project(
+          id: 'p',
+          name: 'keel-ui',
+          purpose: '',
+          workingDirectory: '/tmp/keel',
+          profileIds: [member.id],
+          createdAt: epoch,
+        ),
+      );
+
+      await tester.tap(find.text('Usar los respaldos del agente'));
+      await tester.pumpAndSettle();
+      // Own list starts as a copy of the agent's.
+      expect(find.text('Respaldo 1'), findsOneWidget);
+      await tester.tap(find.byTooltip('Quitar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(savedTuning()?.fallbackEngines, isNotNull);
+      expect(savedTuning()?.fallbackEngines, isEmpty);
+    });
+
+    testWidgets('volver a heredar borra los respaldos propios del proyecto', (
+      tester,
+    ) async {
+      await openPanel(
+        tester,
+        Project(
+          id: 'p',
+          name: 'keel-ui',
+          purpose: '',
+          workingDirectory: '/tmp/keel',
+          profileIds: [member.id],
+          memberTuning: const {
+            'agent': MemberTuning(effort: 'high', fallbackEngines: []),
+          },
+          createdAt: epoch,
+        ),
+      );
+
+      await tester.tap(find.text('Usar los respaldos del agente'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(savedTuning()?.effort, 'high');
+      expect(savedTuning()?.fallbackEngines, isNull);
+    });
+  });
 
   testWidgets('OpenRouter normaliza modelo, carga catálogo y enlaza Secrets', (
     tester,

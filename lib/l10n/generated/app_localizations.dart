@@ -11032,6 +11032,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Task'**
   String get reaToolTaskLabel;
+
+  /// Engine chain editor: title when every row is a fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback engines'**
+  String get engineChainTitle;
+
+  /// Engine chain editor: title when the first row is the primary engine
+  ///
+  /// In en, this message translates to:
+  /// **'Step engines'**
+  String get engineChainStepTitle;
+
+  /// Engine chain editor: when the next engine takes over
+  ///
+  /// In en, this message translates to:
+  /// **'If the provider of the engine before fails (credits, limits, authentication, outage or missing CLI), the same turn runs again on the next one, in this order. A work failure never switches engines.'**
+  String get engineChainHelp;
+
+  /// Engine chain editor: empty list of fallbacks
+  ///
+  /// In en, this message translates to:
+  /// **'No fallback engines.'**
+  String get engineChainEmpty;
+
+  /// Engine chain editor: empty chain of a workflow step
+  ///
+  /// In en, this message translates to:
+  /// **'No engines of its own: the step uses the member\'s.'**
+  String get engineChainStepEmpty;
+
+  /// Engine chain editor: append an engine
+  ///
+  /// In en, this message translates to:
+  /// **'Add engine'**
+  String get engineChainAdd;
+
+  /// Engine chain editor: label of the engine that runs the turn
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get engineChainPrimary;
+
+  /// Engine chain editor: label of a fallback row
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback {number}'**
+  String engineChainFallback(int number);
+
+  /// Engine chain editor: try this engine earlier
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get engineChainMoveUp;
+
+  /// Engine chain editor: try this engine later
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get engineChainMoveDown;
+
+  /// Engine chain editor: remove this engine
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get engineChainRemove;
+
+  /// Engine chain editor: provider field
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get engineChainProviderLabel;
+
+  /// Engine chain editor: effort field
+  ///
+  /// In en, this message translates to:
+  /// **'Effort'**
+  String get engineChainEffortLabel;
+
+  /// An engine chain with nothing in it
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get engineChainNone;
+
+  /// Member engine panel: inherit the agent's fallback engines
+  ///
+  /// In en, this message translates to:
+  /// **'Use the agent\'s fallbacks'**
+  String get memberEngineInheritFallbacks;
+
+  /// Member engine panel: the fallback engines the agent has
+  ///
+  /// In en, this message translates to:
+  /// **'The agent\'s: {engines}'**
+  String memberEngineAgentFallbacks(Object engines);
+
+  /// Workflow step menu: edit the step's own engine chain
+  ///
+  /// In en, this message translates to:
+  /// **'Engines for this step'**
+  String get dockFlowStepEngines;
+
+  /// Workflow step: the engines that take the turn over
+  ///
+  /// In en, this message translates to:
+  /// **'fallback: {engines}'**
+  String dockFlowFallbacks(Object engines);
+
+  /// Step engines panel: title
+  ///
+  /// In en, this message translates to:
+  /// **'Engines for \"{step}\"'**
+  String stepEnginesTitle(Object step);
+
+  /// Step engines panel: where the chain applies
+  ///
+  /// In en, this message translates to:
+  /// **'Only for this step in #{project}: it wins over the member\'s engine and the agent\'s.'**
+  String stepEnginesScope(Object project);
+
+  /// Step engines panel: the step keeps no chain of its own
+  ///
+  /// In en, this message translates to:
+  /// **'Use the member\'s engines'**
+  String get stepEnginesInherit;
+
+  /// Step engines panel: the member's effective chain
+  ///
+  /// In en, this message translates to:
+  /// **'The member runs on: {engines}'**
+  String stepEnginesMemberChain(Object engines);
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:keel_core/integrations/llm/openai_compatible/remote_model_catalo
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
 import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_viewmodel.dart';
 import 'package:keel_ui/src/modules/agent_profiles/ui/widget/role_field.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_ui/src/modules/mcp_servers/ui/widget/mcp_server_multi_select.dart';
@@ -15,6 +16,7 @@ import 'package:keel_ui/src/modules/hooks/ui/widget/hook_multi_select.dart';
 import 'package:keel_ui/src/modules/rules/ui/widget/rule_multi_select.dart';
 import 'package:keel_ui/src/modules/skills/ui/widget/skill_multi_select.dart';
 import 'package:keel_ui/src/modules/tools/ui/widget/tool_multi_select.dart';
+import 'package:keel_ui/src/modules/agents/ui/widget/engine_chain_editor.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/model_catalog_viewmodel.dart';
 
 Future<void> openAgentProfileFormScreen(
@@ -64,6 +66,9 @@ class _AgentProfileFormScreenState extends State<AgentProfileFormScreen> {
     widget.initial?.model ?? kDefaultClaudeModelAlias,
   );
   late String _effort = widget.initial?.effort ?? kDefaultEffortAlias;
+  late List<AgentEngine> _fallbackEngines = [
+    ...?widget.initial?.fallbackEngines,
+  ];
   late Future<List<AgentModelOption>> _models = _loadModels(_provider);
   String? _nameError;
   String? _formError;
@@ -120,6 +125,7 @@ class _AgentProfileFormScreenState extends State<AgentProfileFormScreen> {
             provider: _provider,
             model: _model,
             effort: _effort,
+            fallbackEngines: _fallbackEngines,
           )
         : viewmodel.updateProfile(
             initial.id,
@@ -135,6 +141,7 @@ class _AgentProfileFormScreenState extends State<AgentProfileFormScreen> {
             provider: _provider,
             model: _model,
             effort: _effort,
+            fallbackEngines: _fallbackEngines,
           );
 
     if (error != null) {
@@ -325,6 +332,13 @@ class _AgentProfileFormScreenState extends State<AgentProfileFormScreen> {
                     if (value == null) return;
                     setState(() => _effort = value);
                   },
+                ),
+                const SizedBox(height: 20),
+                EngineChainEditor(
+                  engines: _fallbackEngines,
+                  catalog: widget.catalog,
+                  onChanged: (engines) =>
+                      setState(() => _fallbackEngines = engines),
                 ),
                 if (_formError != null) ...[
                   const SizedBox(height: 12),

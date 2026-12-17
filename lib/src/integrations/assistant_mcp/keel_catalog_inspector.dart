@@ -1,4 +1,5 @@
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
 
@@ -111,6 +112,7 @@ class KeelCatalogInspector {
     'Proveedor: ${profile.provider.alias}',
     'Modelo: ${profile.model}',
     'Esfuerzo: ${profile.effort}',
+    'Motores de respaldo: ${_orNone(profile.fallbackEngines.map(_engineLabel))}',
     'Constructor del sistema: ${profile.canManageSystem ? 'sí' : 'no'}',
     'Creado por: ${_profileName(profile.createdByProfileId)}',
     'Skills: ${_orNone(profile.skills)}',
@@ -150,6 +152,12 @@ class KeelCatalogInspector {
         );
       }
     }
+    final stepEngines = [
+      for (final workflowEntry in project.workflowNodeEngines.entries)
+        for (final step in workflowEntry.value.entries)
+          '${_workflowById(workflowEntry.key)?.name ?? workflowEntry.key}/'
+              '${step.key} → ${step.value.map(_engineLabel).join(' › ')}',
+    ];
     final activeWorkflow = project.activeWorkflowId == null
         ? 'ninguno'
         : _workflowById(project.activeWorkflowId!)?.name ??
@@ -172,6 +180,7 @@ class KeelCatalogInspector {
       'Workflows disponibles: ${_orNone(availableWorkflows)}',
       'Workflow activo: $activeWorkflow',
       'Asignaciones por nodo: ${_orNone(assignments)}',
+      'Motores por nodo: ${_orNone(stepEngines)}',
       'Reglas: ${_orNone(project.ruleNames)}',
       'Hooks: ${_orNone(project.hookNames)}',
       'Conocimiento: ${_orNone(project.knowledgeBaseNames)}',
@@ -315,6 +324,19 @@ class KeelCatalogInspector {
         }
       }
     }
+    for (final workflowEntry in project.workflowNodeEngines.entries) {
+      final workflow = _workflowById(workflowEntry.key);
+      for (final stepId in workflowEntry.value.keys) {
+        if (workflow?.capabilities.any((entry) => entry.id == stepId) ??
+            false) {
+          continue;
+        }
+        issues.add(
+          'Proyecto ${project.name}: los motores del paso $stepId apuntan a '
+          'un paso que no existe en ${workflow?.name ?? workflowEntry.key}.',
+        );
+      }
+    }
     for (final workflowId in project.workflowIds) {
       final workflow = _workflowById(workflowId);
       if (workflow == null) continue;
@@ -370,13 +392,17 @@ class KeelCatalogInspector {
   }
 
   String _memberLine(Project project, AgentProfile profile) {
-    final effective = project.tuned(profile);
+    final chain = project.engineChain(profile);
     final tuned = project.memberTuning.containsKey(profile.id)
         ? ' · override de proyecto'
         : '';
     return '@${profile.name} · ${profile.role} · '
-        '${effective.provider.alias}/${effective.model}/${effective.effort}$tuned';
+        '${chain.map((running) => _engineLabel(running.primaryEngine)).join(' › ')}'
+        '$tuned';
   }
+
+  String _engineLabel(AgentEngine engine) =>
+      '${engine.provider.alias}/${engine.model}/${engine.effort}';
 
   AgentProfile? _profileById(String id) =>
       profiles.where((profile) => profile.id == id).firstOrNull;

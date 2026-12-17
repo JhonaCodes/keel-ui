@@ -3,18 +3,131 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 
+import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_core/modules/agent_profiles/model/agent_profile.dart';
+import 'package:keel_core/modules/agents/model/agent_engine.dart';
+import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/resolution_case.dart';
 import 'package:keel_core/modules/projects/model/resolution_preflight.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/modules/projects/model/work_node.dart';
+import 'package:keel_ui/src/core/services/flutter_local_db_store.dart';
+import 'package:keel_ui/src/core/services/local_database.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/workflow_progress_panel.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
 
 final _epoch = DateTime(2026, 8, 24);
 
 void main() {
+  LocalDatabase.markUnavailable();
+  KeelStore.instance = const FlutterLocalDbStore();
+
+  group('motores propios de un paso', () {
+    // A load still in flight would overwrite the project the test seeds.
+    setUp(() => ProjectsService.instance.notifier.ready);
+
+    testWidgets('el menú del paso fija su cadena y el paso la muestra', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 2000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final workflow = Workflow(
+        id: 'adaptive',
+        name: 'adaptive',
+        whenToApply: '',
+        createdAt: _epoch,
+        capabilities: const [
+          WorkflowCapability(
+            id: 'implementation',
+            title: 'Implementar',
+            instruction: 'Corregir.',
+            role: 'resolver',
+          ),
+        ],
+      );
+      final member = AgentProfile(
+        id: 'resolver',
+        name: 'resolver',
+        role: 'resolver',
+        systemPrompt: '',
+        model: 'sonnet',
+        effort: 'medium',
+        createdAt: _epoch,
+      );
+      final project = Project(
+        id: 'p',
+        name: 'nui-app',
+        purpose: '',
+        workingDirectory: '/tmp',
+        profileIds: [member.id],
+        workflowIds: [workflow.id],
+        createdAt: _epoch,
+      );
+      ProjectsService.instance.notifier.updateState(
+        ProjectsState(projects: [project], selectedProjectId: project.id),
+      );
+      Widget panelOf(Project shown) => MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              // The product golden's width: the summary row of the panel
+              // overflows 272 px under the test font.
+              width: 460,
+              child: WorkflowProgressPanel(
+                project: shown,
+                session: null,
+                workflow: workflow,
+                members: [member],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(panelOf(project));
+
+      await tester.tap(find.byTooltip('Opciones del paso'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Motores de este paso'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Usar los del miembro'));
+      await tester.pumpAndSettle();
+      // The step's own chain starts from what it runs on today.
+      expect(find.text('Principal'), findsOneWidget);
+      await tester.tap(find.text('Agregar motor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sonnet').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Opus').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+
+      final saved = ProjectsService.instance.notifier.data.projects.single;
+      expect(saved.workflowNodeEngines['adaptive']?['implementation'], const [
+        AgentEngine(
+          provider: AgentProvider.claude,
+          model: 'sonnet',
+          effort: 'medium',
+        ),
+        AgentEngine(
+          provider: AgentProvider.claude,
+          model: 'opus',
+          effort: 'medium',
+        ),
+      ]);
+
+      await tester.pumpWidget(panelOf(saved));
+      expect(find.text('Sonnet · Normal · Claude'), findsOneWidget);
+      expect(find.text('respaldo: Opus · Normal · Claude'), findsOneWidget);
+    });
+  });
+
   testWidgets('muestra los agentes y el contexto configurado del workflow', (
     tester,
   ) async {

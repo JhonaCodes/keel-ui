@@ -2440,6 +2440,10 @@
   "@automodeSourceGithub": {
     "description": "automodeSourceGithub"
   },
+  "automodeSourceTasks": "Tasks",
+  "@automodeSourceTasks": {
+    "description": "Automode source: the TASKS/ folder of the chosen Keel project"
+  },
   "automodeProject": "Keel project to work them in",
   "@automodeProject": {
     "description": "automodeProject"

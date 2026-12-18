@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:io';
 import 'package:keel_core/core/store/keel_store.dart';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:multiselect_field/multiselect_field.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 import 'package:result_controller/result_controller.dart';
 
+import 'package:keel_core/integrations/roadmap/roadmap_reading.dart';
 import 'package:keel_core/modules/automode/model/automode_ticket.dart';
 import 'package:keel_core/modules/automode/model/automode_watcher.dart';
 import 'package:keel_core/modules/automode/repository/automode_repository.dart';
@@ -21,9 +23,11 @@ import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/secrets/viewmodel/secrets_viewmodel.dart';
 
 /// El automode: escucha tickets de Linear e issues de GitHub asignados al
-/// dueño, los deja en una lista esperando «Iniciar trabajo» y, al arrancar
-/// uno, abre una conversación de Keel AI con el pedido de resolverlo; Keel AI
-/// lanza la sesión en el proyecto hasta enviar el PR a revisión.
+/// dueño, o las tareas libres de TASKS/ de un proyecto, los deja en una lista
+/// esperando «Iniciar trabajo» y, al arrancar uno, abre una conversación de
+/// Keel AI con el pedido de resolverlo; Keel AI lanza la sesión en el
+/// proyecto hasta enviar el PR a revisión (una tarea, hasta donde lo pida el
+/// workflow).
 ///
 /// Solo lee los tickets. Revisa cada [pollEvery] mientras la app está abierta.
 class AutomodeViewModel extends ViewModel<AutomodeState> {
@@ -261,6 +265,7 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
     final sources = switch (source) {
       TicketSource.linear => await reader.linearTeams(_linearKey),
       TicketSource.github => await reader.githubRepos(),
+      TicketSource.tasks => Ok<List<String>, String>(const []),
     };
     updateState(
       data.copyWith(
@@ -281,11 +286,13 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
     }
     final states = switch (source) {
       TicketSource.linear => await reader.linearStates(_linearKey, name),
-      TicketSource.github => Ok<List<String>, String>(const []),
+      TicketSource.github ||
+      TicketSource.tasks => Ok<List<String>, String>(const []),
     };
     final labels = switch (source) {
       TicketSource.linear => await reader.linearLabels(_linearKey, name),
       TicketSource.github => await reader.githubLabels(name),
+      TicketSource.tasks => Ok<List<String>, String>(const []),
     };
     updateState(
       data.copyWith(
@@ -331,6 +338,9 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
       final result = await reader.read(
         watcher,
         linearApiKey: watcher.source == TicketSource.linear ? _linearKey : '',
+        projectPath: watcher.source == TicketSource.tasks
+            ? _folderOf(watcher)
+            : '',
       );
       if (!data.watchers.contains(watcher)) continue;
       await result.when(
@@ -451,6 +461,17 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
       case 'options':
         final source = TicketSource.values.byName(payload['source'] as String);
         final scope = (payload['scopeName'] as String? ?? '').trim();
+        // TASKS/ no tiene equipo, repo, estados ni labels que elegir.
+        if (source == TicketSource.tasks) {
+          if (scope.isNotEmpty) throw StateError('Unknown team or repository');
+          return {
+            'nodeId': node,
+            'teams': <String>[],
+            'repos': <String>[],
+            'states': <String>[],
+            'labels': <String>[],
+          };
+        }
         final scopes = source == TicketSource.linear
             ? await reader.linearTeams(_linearKey)
             : await reader.githubRepos();
@@ -490,6 +511,13 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
         if (watcher.source == TicketSource.github &&
             !RegExp(r'^[\w.-]+/[\w.-]+$').hasMatch(watcher.githubRepo)) {
           throw const FormatException('Invalid repository');
+        }
+        if (watcher.source == TicketSource.tasks &&
+            (watcher.githubRepo.isNotEmpty ||
+                watcher.linearTeam.isNotEmpty ||
+                watcher.labels.isNotEmpty ||
+                watcher.states.isNotEmpty)) {
+          throw const FormatException('Tasks watchers take no filters');
         }
         final branch = (raw['branch'] as String? ?? '').trim();
         if (branch.isNotEmpty &&
@@ -628,38 +656,42 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
           throw StateError('Expected checkout on $branch');
         }
       }
-      if (settings['origin'] ?? _sharedOrigins[watcher.keelProjectId]
-          case final String origin) {
-        if (await claim?.call(watcher, ticket, origin) != true) {
-          throw StateError('Waiting for ticket claim on the selected node');
+      final isTask = watcher.source == TicketSource.tasks;
+      // Una tarea no pasa por el claim remoto: TASKS/ es la libreta local de
+      // este nodo y su propio archivo es el candado (ver abajo).
+      if (!isTask) {
+        if (settings['origin'] ?? _sharedOrigins[watcher.keelProjectId]
+            case final String origin) {
+          if (await claim?.call(watcher, ticket, origin) != true) {
+            throw StateError('Waiting for ticket claim on the selected node');
+          }
         }
       }
       if (!data.watchers.any((w) => w.id == watcher.id && w.enabled)) return;
-      final agents = AgentsService.instance.notifier;
-      await agents.ready;
-      final agentId = agents.startNewKeelAiSession();
-      if (agentId == null) return;
+      // Antes de abrir nada: si otro ya la tomó, no se lanza ni queda una
+      // conversación vacía; la próxima lectura la saca de la lista.
+      if (isTask) {
+        startRoadmapTask(
+          _folderOf(watcher),
+          ticket.key,
+        ).when(ok: (_) {}, err: (why) => throw StateError(why));
+      }
+      final agentId = await openKeelAiConversation();
+      if (agentId == null) {
+        if (isTask) {
+          throw StateError(
+            'Keel AI is unavailable; ${ticket.url} was left en-curso',
+          );
+        }
+        return;
+      }
       final started = ticket.copyWith(
         status: AutomodeTicketStatus.started,
         keelAiAgentId: agentId,
         startedAt: DateTime.now(),
       );
       await _replaceTicket(started);
-      unawaited(
-        agents.sendMessage(
-          agentId,
-          [
-            'Resolvé el ticket ${ticket.key} — ${ticket.title} en #${_projectName(watcher.keelProjectId)}.',
-            'Abrí la sesión con open_project_session. Su pedido empieza con «${ticket.key} — ${ticket.title}».',
-            if (branch.isNotEmpty)
-              'Creá un worktree para el ticket desde $branch y usá $branch como base del PR.',
-            if ('${settings['workflow'] ?? ''}'.isNotEmpty)
-              'Workflow: ${settings['workflow']}.',
-            'Al terminar, publicá el PR listo para revisión con la clave del ticket en el título, devolvé su enlace en el resultado para que Keel solicite la revisión a CodeRabbit. Si falla, informá el bloqueo. No hagas merge.',
-            'Ticket de solo lectura: ${ticket.url}\n${ticket.body}',
-          ].join('\n'),
-        ),
-      );
+      sendToKeelAi(agentId, _request(ticket, watcher, settings));
       if (openConversation) openTicketConversation(started);
     } catch (e) {
       updateState(data.copyWith(errors: {...data.errors, watcher.id: '$e'}));
@@ -667,6 +699,53 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
       _launching.remove(ticket.id);
     }
   }
+
+  /// El pedido que recibe Keel AI. Un ticket de Linear o GitHub llega hasta
+  /// el PR listo para CodeRabbit; una tarea de TASKS/ llega hasta donde lo
+  /// pida el workflow de la escucha, sin PR obligatorio.
+  String _request(
+    AutomodeTicket ticket,
+    AutomodeWatcher watcher,
+    Map<String, dynamic> settings,
+  ) {
+    final branch = settings['branch'] as String? ?? '';
+    final workflow = '${settings['workflow'] ?? ''}';
+    final project = _projectName(watcher.keelProjectId);
+    final opening = 'Su pedido empieza con «${ticket.key} — ${ticket.title}».';
+    return switch (watcher.source) {
+      TicketSource.tasks => [
+        'Trabaja la tarea ${ticket.key} — ${ticket.title} de TASKS/ en #$project.',
+        'Abre la sesión con open_project_session. $opening',
+        if (branch.isNotEmpty) 'Crea un worktree para la tarea desde $branch.',
+        if (workflow.isNotEmpty) 'Workflow: $workflow.',
+        'Pásale la tarea completa y trabájala hasta donde lo pida el workflow. Keel ya la marcó en-curso en su archivo; la marca de hecho la pone el flujo según su regla.',
+        'Tarea ${ticket.url}:\n${ticket.body}',
+      ],
+      TicketSource.linear || TicketSource.github => [
+        'Resolvé el ticket ${ticket.key} — ${ticket.title} en #$project.',
+        'Abrí la sesión con open_project_session. $opening',
+        if (branch.isNotEmpty)
+          'Creá un worktree para el ticket desde $branch y usá $branch como base del PR.',
+        if (workflow.isNotEmpty) 'Workflow: $workflow.',
+        'Al terminar, publicá el PR listo para revisión con la clave del ticket en el título, devolvé su enlace en el resultado para que Keel solicite la revisión a CodeRabbit. Si falla, informá el bloqueo. No hagas merge.',
+        'Ticket de solo lectura: ${ticket.url}\n${ticket.body}',
+      ],
+    }.join('\n');
+  }
+
+  /// Abre una conversación nueva de Keel AI. Null solo si su perfil todavía
+  /// no existe.
+  @visibleForTesting
+  Future<String?> openKeelAiConversation() async {
+    final agents = AgentsService.instance.notifier;
+    await agents.ready;
+    return agents.startNewKeelAiSession();
+  }
+
+  /// Le manda el pedido a la conversación, sin esperar el turno.
+  @visibleForTesting
+  void sendToKeelAi(String agentId, String request) =>
+      unawaited(AgentsService.instance.notifier.sendMessage(agentId, request));
 
   /// Vuelve a la conversación de Keel AI de un ticket arrancado.
   void openTicketConversation(AutomodeTicket ticket) {
@@ -794,6 +873,13 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
     );
   }
 
+  /// La carpeta de trabajo del proyecto de la escucha; vacía si no tiene.
+  String _folderOf(AutomodeWatcher watcher) =>
+      ProjectsService.instance.notifier.workingDirectoryOf(
+        watcher.keelProjectId,
+      ) ??
+      '';
+
   String _projectName(String projectId) =>
       ProjectsService.instance.notifier.data.projects
           .where((project) => project.id == projectId)
@@ -812,6 +898,7 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
       TicketSource.linear =>
         'Linear${watcher.linearTeam.isEmpty ? '' : ' · ${watcher.linearTeam}'}$states$tags',
       TicketSource.github => 'GitHub · ${watcher.githubRepo}$tags',
+      TicketSource.tasks => 'TASKS/',
     };
   }
 }

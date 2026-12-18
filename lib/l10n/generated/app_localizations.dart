@@ -6312,6 +6312,12 @@ abstract class AppLocalizations {
   /// **'GitHub'**
   String get automodeSourceGithub;
 
+  /// Automode source: the TASKS/ folder of the chosen Keel project
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get automodeSourceTasks;
+
   /// automodeProject
   ///
   /// In en, this message translates to:

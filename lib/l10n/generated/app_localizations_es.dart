@@ -3634,6 +3634,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get automodeSourceGithub => 'GitHub';
 
   @override
+  String get automodeSourceTasks => 'Tareas';
+
+  @override
   String get automodeProject => 'Proyecto de Keel donde se trabajan';
 
   @override
@@ -10439,6 +10442,9 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get automodeSourceGithub => 'GitHub';
+
+  @override
+  String get automodeSourceTasks => 'Tareas';
 
   @override
   String get automodeProject => 'Proyecto de Keel donde se trabajan';

@@ -3614,6 +3614,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get automodeSourceGithub => 'GitHub';
 
   @override
+  String get automodeSourceTasks => 'Tasks';
+
+  @override
   String get automodeProject => 'Keel project to work them in';
 
   @override

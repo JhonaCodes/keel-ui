@@ -1482,6 +1482,7 @@
   "automodeEmptyBody": "Agregá una escucha de Linear o GitHub: Keel trae los tickets asignados a vos con los tags que elijas y los deja acá esperando «Iniciar trabajo». Solo los lee.",
   "automodeSourceLinear": "Linear",
   "automodeSourceGithub": "GitHub",
+  "automodeSourceTasks": "Tareas",
   "automodeProject": "Proyecto de Keel donde se trabajan",
   "automodeLinearProject": "Equipo de Linear (sin elegir = todos)",
   "automodeGithubRepo": "Repo de GitHub",

@@ -258,6 +258,7 @@ class _SourceBadge extends StatelessWidget {
         switch (source) {
           TicketSource.linear => 'L',
           TicketSource.github => 'GH',
+          TicketSource.tasks => 'T',
         },
         style: const TextStyle(
           fontSize: 10,
@@ -587,6 +588,7 @@ class _WatcherFormState extends State<_WatcherForm> {
       _sourceName = switch (initial.source) {
         TicketSource.linear => initial.linearTeam,
         TicketSource.github => initial.githubRepo,
+        TicketSource.tasks => '',
       };
       _labels = initial.labels;
       _states = initial.states;
@@ -676,6 +678,10 @@ class _WatcherFormState extends State<_WatcherForm> {
                 value: TicketSource.github,
                 label: Text(t.automodeSourceGithub),
               ),
+              ButtonSegment(
+                value: TicketSource.tasks,
+                label: Text(t.automodeSourceTasks),
+              ),
             ],
             selected: {_source},
             showSelectedIcon: false,
@@ -697,7 +703,10 @@ class _WatcherFormState extends State<_WatcherForm> {
             onChanged: (value) => setState(() => _projectId = value ?? ''),
           ),
           const SizedBox(height: 8),
-          if (options.loadingOptions)
+          // TASKS/ del proyecto elegido: no hay equipo, repo ni labels.
+          if (_source == TicketSource.tasks)
+            const SizedBox.shrink()
+          else if (options.loadingOptions)
             const LinearProgressIndicator(minHeight: 2)
           else if (options.optionsError.isNotEmpty)
             Text(
@@ -723,6 +732,7 @@ class _WatcherFormState extends State<_WatcherForm> {
                   switch (_source) {
                     TicketSource.linear => t.automodeLinearProject,
                     TicketSource.github => t.automodeGithubRepo,
+                    TicketSource.tasks => t.automodeSourceTasks,
                   },
                   style: const TextStyle(
                     fontSize: 11.5,

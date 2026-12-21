@@ -36,6 +36,7 @@ void main() {
       homeDirectory: home.path,
       codexHome: home.path,
       codexCatalog: () async => null,
+      claudeCatalog: () async => null,
       observedModels: () async => const [],
       liteRtInstalled: () => false,
     );
@@ -101,6 +102,7 @@ void main() {
       homeDirectory: home.path,
       codexHome: home.path,
       codexCatalog: () async => null,
+      claudeCatalog: () async => null,
       observedModels: () async => ['claude-opus-5-5'],
     );
     // Real I/O does not advance under the fake clock of a widget test.

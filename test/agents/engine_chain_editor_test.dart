@@ -23,6 +23,7 @@ void main() {
     final catalog = RemoteModelCatalog(
       homeDirectory: home.path,
       codexHome: home.path,
+      claudeCatalog: () async => null,
       observedModels: () async => const [],
       codexCatalog: () async => null,
       liteRtInstalled: () => false,

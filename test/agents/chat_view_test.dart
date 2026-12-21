@@ -420,6 +420,7 @@ class _ChatHarnessState extends State<_ChatHarness> {
       actions: _actions,
       // A provider switch loads its models; never from the real CLI here.
       catalog: RemoteModelCatalog(
+        claudeCatalog: () async => null,
         codexCatalog: () async => null,
         liteRtInstalled: () => widget.liteRtInstalled,
       ),

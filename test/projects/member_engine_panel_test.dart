@@ -57,6 +57,7 @@ void main() {
       final catalog = RemoteModelCatalog(
         homeDirectory: home.path,
         codexHome: home.path,
+        claudeCatalog: () async => null,
         observedModels: () async => const [],
         codexCatalog: () async => null,
         liteRtInstalled: () => false,
@@ -173,6 +174,7 @@ void main() {
         ),
       ),
       homeDirectory: home.path,
+      claudeCatalog: () async => null,
       observedModels: () async => const [],
     );
     // The panel opens on the member's Claude catalog, which reads the CLI's

@@ -110,7 +110,45 @@ void main() {
     setUp(() => home = Directory.systemTemp.createTempSync('claude_home'));
     tearDown(() => home.deleteSync(recursive: true));
 
-    test('etiqueta cada familia con la versión más nueva que corrió y suma '
+    test('ofrece solo los modelos vigentes que lista el CLI', () async {
+      final answer = jsonEncode({
+        'type': 'control_response',
+        'response': {
+          'subtype': 'success',
+          'response': {
+            'models': [
+              {'value': 'default', 'displayName': 'Default (recommended)'},
+              {
+                'value': 'opus',
+                'displayName': 'Opus 5.6',
+                'supportedEffortLevels': ['low', 'high'],
+              },
+              {'value': 'sonnet', 'displayName': 'Sonnet 5.6'},
+              {
+                'value': 'claude-opus-5-5',
+                'displayName': 'Opus 5.5',
+                'overflow': true,
+              },
+            ],
+          },
+        },
+      });
+      final catalog = RemoteModelCatalog(
+        homeDirectory: home.path,
+        claudeCatalog: () async => '{"type":"system"}\n$answer\n',
+      );
+
+      expect(await catalog.load(AgentProvider.claude), const [
+        AgentModelOption(
+          alias: 'opus',
+          label: 'Opus 5.6',
+          efforts: ['low', 'high'],
+        ),
+        AgentModelOption(alias: 'sonnet', label: 'Sonnet 5.6'),
+      ]);
+    });
+
+    test('sin respuesta del CLI, etiqueta cada familia con la versión más nueva que corrió y suma '
         'las opciones extra que el CLI cachea para la cuenta', () async {
       File('${home.path}/.claude.json').writeAsStringSync(
         jsonEncode({
@@ -132,6 +170,7 @@ void main() {
         homeDirectory: home.path,
         // Neither first nor last: the ledger is chronological, and the
         // newest version must win wherever it falls.
+        claudeCatalog: () async => null,
         observedModels: () async => [
           'claude-opus-5',
           'claude-opus-5-5',
@@ -158,6 +197,7 @@ void main() {
     test('sin historial ni config del CLI quedan las familias', () async {
       final catalog = RemoteModelCatalog(
         homeDirectory: home.path,
+        claudeCatalog: () async => null,
         observedModels: () async => const [],
       );
 

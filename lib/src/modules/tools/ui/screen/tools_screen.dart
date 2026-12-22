@@ -12,6 +12,7 @@ import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
 import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_viewmodel.dart';
 import 'package:keel_ui/src/modules/hooks/viewmodel/hooks_viewmodel.dart';
 import 'package:keel_ui/src/modules/tools/ui/screen/tool_form_screen.dart';
+import 'package:keel_ui/src/modules/tools/ui/screen/tool_suggestions_screen.dart';
 import 'package:keel_ui/src/modules/tools/ui/widget/tool_tile.dart';
 import 'package:keel_ui/src/modules/tools/viewmodel/tools_viewmodel.dart';
 
@@ -72,6 +73,15 @@ class ToolsScreen extends StatelessWidget {
                                     ),
                                   ],
                                   actions: [
+                                    IconButton(
+                                      tooltip: t.toolSuggestionsTitle,
+                                      icon: const Icon(
+                                        Icons.lightbulb_outline,
+                                        size: 18,
+                                      ),
+                                      onPressed: () =>
+                                          openToolSuggestionsScreen(context),
+                                    ),
                                     IconButton(
                                       tooltip: t.tooltipRegisterNew,
                                       icon: const Icon(Icons.add, size: 18),

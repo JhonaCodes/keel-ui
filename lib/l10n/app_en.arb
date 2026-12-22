@@ -6854,5 +6854,95 @@
   "memoryEmptyBody": "The agents save here what will matter in another conversation: decisions, how you like the work done, where things are. You can add your own.",
   "@memoryEmptyBody": {
     "description": "memoryEmptyBody"
+  },
+  "toolSuggestionsTitle": "Repeated work",
+  "@toolSuggestionsTitle": {
+    "description": "toolSuggestionsTitle"
+  },
+  "toolSuggestionsIntro": "Keel looked at the commands your agents ran, on this machine and without a model. Each one below could be a tool. Nothing is created until you register it.",
+  "@toolSuggestionsIntro": {
+    "description": "toolSuggestionsIntro"
+  },
+  "toolSuggestionsEmptyTitle": "Nothing repeats enough yet",
+  "@toolSuggestionsEmptyTitle": {
+    "description": "toolSuggestionsEmptyTitle"
+  },
+  "toolSuggestionsEmptyBody": "A suggestion appears when at least 5 sessions did the same work by hand.",
+  "@toolSuggestionsEmptyBody": {
+    "description": "toolSuggestionsEmptyBody"
+  },
+  "toolSuggestionMeta": "{calls} times in {sessions} sessions",
+  "@toolSuggestionMeta": {
+    "description": "toolSuggestionMeta",
+    "placeholders": {
+      "calls": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "sessions": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "toolSuggestionReads": "only reads",
+  "@toolSuggestionReads": {
+    "description": "toolSuggestionReads"
+  },
+  "toolSuggestionWrites": "makes changes",
+  "@toolSuggestionWrites": {
+    "description": "toolSuggestionWrites"
+  },
+  "toolSuggestionCovered": "{tool} does it",
+  "@toolSuggestionCovered": {
+    "description": "toolSuggestionCovered",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "toolSuggestionCreate": "Create tool",
+  "@toolSuggestionCreate": {
+    "description": "toolSuggestionCreate"
+  },
+  "toolSuggestionStepsLabel": "Steps",
+  "@toolSuggestionStepsLabel": {
+    "description": "toolSuggestionStepsLabel"
+  },
+  "toolSuggestionCostLabel": "Typed by hand",
+  "@toolSuggestionCostLabel": {
+    "description": "toolSuggestionCostLabel"
+  },
+  "toolSuggestionCost": "About {tokens} tokens so far. Projects: {projects}",
+  "@toolSuggestionCost": {
+    "description": "toolSuggestionCost",
+    "placeholders": {
+      "tokens": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "projects": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "toolSuggestionResultLabel": "Result",
+  "@toolSuggestionResultLabel": {
+    "description": "toolSuggestionResultLabel"
+  },
+  "toolSuggestionTry": "Try in {project}",
+  "@toolSuggestionTry": {
+    "description": "toolSuggestionTry",
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "toolSuggestionNoTrial": "It makes changes, so Keel does not try it. Review the script before you register it.",
+  "@toolSuggestionNoTrial": {
+    "description": "toolSuggestionNoTrial"
   }
 }

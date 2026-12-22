@@ -1902,7 +1902,10 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   ) async {
     switch (ContextMcpServer.contextModeFor(target.provider.alias)) {
       case LlmOnDemandContext.full:
-        final registration = ContextMcpServer.register(items);
+        final registration = ContextMcpServer.register(
+          items,
+          pageChars: ContextMcpServer.pageCharsFor(target.provider.alias),
+        );
         return (
           entry: registration?.entry,
           manifest: registration?.manifest,
@@ -1922,7 +1925,11 @@ class AgentsViewModel extends ViewModel<AgentsState> {
         }
         await ContextMcpServer.start();
         final registration =
-            ContextMcpServer.register(skills, scope: 'chat/${target.id}') ??
+            ContextMcpServer.register(
+              skills,
+              scope: 'chat/${target.id}',
+              pageChars: ContextMcpServer.pageCharsFor(target.provider.alias),
+            ) ??
             (throw StateError('keel-context did not start'));
         return (
           entry: registration.entry,

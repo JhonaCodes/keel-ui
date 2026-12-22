@@ -6778,4 +6778,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get usageLocalClearTooltip =>
       'Unloads the model from Ollama: its context and memory are freed. A chat keeps its own history.';
+
+  @override
+  String get ruleActivationTitle => 'When it applies';
+
+  @override
+  String get ruleActivationAlways => 'Always';
+
+  @override
+  String get ruleActivationOnDemand => 'On demand';
+
+  @override
+  String get ruleActivationByFiles => 'By files';
+
+  @override
+  String get ruleActivationAlwaysHelp =>
+      'Travels whole on every turn. For prohibitions and whatever must always hold.';
+
+  @override
+  String get ruleActivationOnDemandHelp =>
+      'The agent sees one line and reads the rule when its area comes up. For long guides.';
+
+  @override
+  String get ruleActivationByFilesHelp =>
+      'Keel does not let the agent change those files with its edit tools until it has read the rule.';
+
+  @override
+  String get ruleDescriptionLabel => 'What it is for, in one line';
+
+  @override
+  String get ruleFilesLabel => 'Files';
+
+  @override
+  String get ruleFilesHelp => 'Separated by commas: lib/**.dart, *.sql';
+
+  @override
+  String get stepContextTitle => 'Context of this step';
+
+  @override
+  String get stepContextInherited => 'Uses the skills and tools of its agent';
+
+  @override
+  String get stepContextHelp =>
+      'Skills and tools replace the agent\'s in this step. Rules are added to the agent\'s and the project\'s.';
+
+  @override
+  String stepContextSummary(int skills, int rules, int tools) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skills,
+      locale: localeName,
+      other: '$skills skills',
+      one: '1 skill',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      rules,
+      locale: localeName,
+      other: '$rules rules',
+      one: '1 rule',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      tools,
+      locale: localeName,
+      other: '$tools tools',
+      one: '1 tool',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
 }

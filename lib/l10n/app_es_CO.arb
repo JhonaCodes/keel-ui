@@ -2288,5 +2288,19 @@
   "stepEnginesMemberChain": "El miembro corre en: {engines}",
   "usageLocalContext": "Contexto",
   "usageLocalClear": "Limpiar",
-  "usageLocalClearTooltip": "Saca el modelo de Ollama: libera su contexto y su memoria. Cada chat conserva su propio historial."
+  "usageLocalClearTooltip": "Saca el modelo de Ollama: libera su contexto y su memoria. Cada chat conserva su propio historial.",
+  "ruleActivationTitle": "Cuándo se aplica",
+  "ruleActivationAlways": "Siempre",
+  "ruleActivationOnDemand": "Bajo demanda",
+  "ruleActivationByFiles": "Por archivos",
+  "ruleActivationAlwaysHelp": "Viaja entera en cada turno. Para prohibiciones y lo que siempre se debe cumplir.",
+  "ruleActivationOnDemandHelp": "El agente ve una línea y lee la regla cuando toca su área. Para guías largas.",
+  "ruleActivationByFilesHelp": "Keel no deja que el agente cambie esos archivos con sus herramientas de edición hasta que lea la regla.",
+  "ruleDescriptionLabel": "Para qué sirve, en una línea",
+  "ruleFilesLabel": "Archivos",
+  "ruleFilesHelp": "Separados por coma: lib/**.dart, *.sql",
+  "stepContextTitle": "Contexto de este paso",
+  "stepContextInherited": "Usa las skills y tools de su agente",
+  "stepContextHelp": "Las skills y las tools reemplazan a las del agente en este paso. Las reglas se suman a las del agente y del proyecto.",
+  "stepContextSummary": "{skills, plural, =1{1 skill} other{{skills} skills}} · {rules, plural, =1{1 regla} other{{rules} reglas}} · {tools, plural, =1{1 tool} other{{tools} tools}}"
 }

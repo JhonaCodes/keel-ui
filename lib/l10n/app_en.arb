@@ -6697,5 +6697,72 @@
   "usageLocalClearTooltip": "Unloads the model from Ollama: its context and memory are freed. A chat keeps its own history.",
   "@usageLocalClearTooltip": {
     "description": "usageLocalClearTooltip"
+  },
+  "ruleActivationTitle": "When it applies",
+  "@ruleActivationTitle": {
+    "description": "ruleActivationTitle"
+  },
+  "ruleActivationAlways": "Always",
+  "@ruleActivationAlways": {
+    "description": "ruleActivationAlways"
+  },
+  "ruleActivationOnDemand": "On demand",
+  "@ruleActivationOnDemand": {
+    "description": "ruleActivationOnDemand"
+  },
+  "ruleActivationByFiles": "By files",
+  "@ruleActivationByFiles": {
+    "description": "ruleActivationByFiles"
+  },
+  "ruleActivationAlwaysHelp": "Travels whole on every turn. For prohibitions and whatever must always hold.",
+  "@ruleActivationAlwaysHelp": {
+    "description": "ruleActivationAlwaysHelp"
+  },
+  "ruleActivationOnDemandHelp": "The agent sees one line and reads the rule when its area comes up. For long guides.",
+  "@ruleActivationOnDemandHelp": {
+    "description": "ruleActivationOnDemandHelp"
+  },
+  "ruleActivationByFilesHelp": "Keel does not let the agent change those files with its edit tools until it has read the rule.",
+  "@ruleActivationByFilesHelp": {
+    "description": "ruleActivationByFilesHelp"
+  },
+  "ruleDescriptionLabel": "What it is for, in one line",
+  "@ruleDescriptionLabel": {
+    "description": "ruleDescriptionLabel"
+  },
+  "ruleFilesLabel": "Files",
+  "@ruleFilesLabel": {
+    "description": "ruleFilesLabel"
+  },
+  "ruleFilesHelp": "Separated by commas: lib/**.dart, *.sql",
+  "@ruleFilesHelp": {
+    "description": "ruleFilesHelp"
+  },
+  "stepContextTitle": "Context of this step",
+  "@stepContextTitle": {
+    "description": "stepContextTitle"
+  },
+  "stepContextInherited": "Uses the skills and tools of its agent",
+  "@stepContextInherited": {
+    "description": "stepContextInherited"
+  },
+  "stepContextHelp": "Skills and tools replace the agent's in this step. Rules are added to the agent's and the project's.",
+  "@stepContextHelp": {
+    "description": "stepContextHelp"
+  },
+  "stepContextSummary": "{skills, plural, =1{1 skill} other{{skills} skills}} · {rules, plural, =1{1 rule} other{{rules} rules}} · {tools, plural, =1{1 tool} other{{tools} tools}}",
+  "@stepContextSummary": {
+    "description": "stepContextSummary",
+    "placeholders": {
+      "skills": {
+        "type": "int"
+      },
+      "rules": {
+        "type": "int"
+      },
+      "tools": {
+        "type": "int"
+      }
+    }
   }
 }

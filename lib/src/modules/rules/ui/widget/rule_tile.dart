@@ -9,6 +9,7 @@ import 'package:keel_ui/src/core/ui/catalog/catalog_row.dart';
 import 'package:keel_ui/src/core/ui/confirm_card.dart';
 import 'package:keel_ui/src/modules/catalog_locks/ui/widget/catalog_lock_button.dart';
 import 'package:keel_ui/src/modules/rules/ui/screen/rule_form_screen.dart';
+import 'package:keel_ui/src/modules/rules/ui/widget/rule_activation_field.dart';
 import 'package:keel_ui/src/modules/rules/viewmodel/rules_viewmodel.dart';
 
 /// Una regla en la lista: una línea con «primera frase · agentes · hook»;
@@ -46,6 +47,8 @@ class RuleTile extends StatelessWidget {
         children: [
           TextSpan(
             text: [
+              if (rule.activation != RuleActivation.always)
+                ruleActivationLabel(rule.activation, t),
               if (summary.isNotEmpty) summary,
               if (agents.isNotEmpty) t.ruleAgentCount(agents.length),
             ].join(' · '),

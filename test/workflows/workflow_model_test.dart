@@ -66,6 +66,9 @@ void main() {
           'requiresIndependentOwner': false,
           'approvalRequired': false,
           'mcpServers': <String>[],
+          'skillNames': <String>[],
+          'ruleNames': <String>[],
+          'toolNames': <String>[],
           'e2eScenarios': {'kind': 'all'},
         },
         {
@@ -82,6 +85,9 @@ void main() {
           'requiresIndependentOwner': true,
           'approvalRequired': false,
           'mcpServers': <String>[],
+          'skillNames': <String>[],
+          'ruleNames': <String>[],
+          'toolNames': <String>[],
           'e2eScenarios': {'kind': 'all'},
         },
       ]);

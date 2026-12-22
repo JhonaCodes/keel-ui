@@ -310,6 +310,21 @@ Future<(bool, String)> _runKeelAiTool(
       return (result.ok, result.message);
 
     case 'create_rule':
+      final rules = RulesService.instance.notifier;
+      final name = arguments['name'] as String;
+      // The typed action only knows a name and a text. An existing rule still
+      // goes through it, which reuses it as always.
+      if (arguments['activation'] != null &&
+          !rules.data.rules.any((rule) => rule.name == name)) {
+        final error = rules.createRule(
+          name: name,
+          content: arguments['content'] as String,
+          activation: RuleActivation.fromName(arguments['activation']),
+          description: arguments['description'] as String? ?? '',
+          globs: _stringList(arguments['files']),
+        );
+        return (error == null, error ?? 'Creé la regla "$name".');
+      }
       final result = executeRuleAction(
         CreateRuleAction(
           name: arguments['name'] as String,
@@ -543,6 +558,13 @@ Future<(bool, String)> _runKeelAiTool(
             ? (arguments['new_name'] as String).trim()
             : rule.name,
         content: arguments['content'] as String,
+        activation: arguments['activation'] == null
+            ? null
+            : RuleActivation.fromName(arguments['activation']),
+        description: arguments['description'] as String?,
+        globs: arguments['files'] == null
+            ? null
+            : _stringList(arguments['files']),
       );
       return (error == null, error ?? 'Actualicé la regla "${rule.name}".');
 
@@ -2301,6 +2323,9 @@ List<WorkflowCapability>? _workflowCapabilities(Object? value) {
         approvalRequired: data['approval_required'] as bool? ?? false,
         outputContract: (data['output_contract'] as String? ?? '').trim(),
         mcpServers: _stringList(data['mcp_servers']),
+        skillNames: _stringList(data['skills']),
+        ruleNames: _stringList(data['rules']),
+        toolNames: _stringList(data['tools']),
         e2eScenarios: _e2eScenarioSelection(data['e2e_scenarios']),
       ),
     );

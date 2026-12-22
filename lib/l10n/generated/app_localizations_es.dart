@@ -6840,6 +6840,72 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get usageLocalClearTooltip =>
       'Saca el modelo de Ollama: libera su contexto y su memoria. Cada chat conserva su propio historial.';
+
+  @override
+  String get ruleActivationTitle => 'Cuándo se aplica';
+
+  @override
+  String get ruleActivationAlways => 'Siempre';
+
+  @override
+  String get ruleActivationOnDemand => 'Bajo demanda';
+
+  @override
+  String get ruleActivationByFiles => 'Por archivos';
+
+  @override
+  String get ruleActivationAlwaysHelp =>
+      'Viaja entera en cada turno. Para prohibiciones y lo que siempre se debe cumplir.';
+
+  @override
+  String get ruleActivationOnDemandHelp =>
+      'El agente ve una línea y lee la regla cuando toca su área. Para guías largas.';
+
+  @override
+  String get ruleActivationByFilesHelp =>
+      'Keel no deja que el agente cambie esos archivos con sus herramientas de edición hasta que lea la regla.';
+
+  @override
+  String get ruleDescriptionLabel => 'Para qué sirve, en una línea';
+
+  @override
+  String get ruleFilesLabel => 'Archivos';
+
+  @override
+  String get ruleFilesHelp => 'Separados por coma: lib/**.dart, *.sql';
+
+  @override
+  String get stepContextTitle => 'Contexto de este paso';
+
+  @override
+  String get stepContextInherited => 'Usa las skills y tools de su agente';
+
+  @override
+  String get stepContextHelp =>
+      'Las skills y las tools reemplazan a las del agente en este paso. Las reglas se suman a las del agente y del proyecto.';
+
+  @override
+  String stepContextSummary(int skills, int rules, int tools) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skills,
+      locale: localeName,
+      other: '$skills skills',
+      one: '1 skill',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      rules,
+      locale: localeName,
+      other: '$rules reglas',
+      one: '1 regla',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      tools,
+      locale: localeName,
+      other: '$tools tools',
+      one: '1 tool',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -13660,4 +13726,70 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   @override
   String get usageLocalClearTooltip =>
       'Saca el modelo de Ollama: libera su contexto y su memoria. Cada chat conserva su propio historial.';
+
+  @override
+  String get ruleActivationTitle => 'Cuándo se aplica';
+
+  @override
+  String get ruleActivationAlways => 'Siempre';
+
+  @override
+  String get ruleActivationOnDemand => 'Bajo demanda';
+
+  @override
+  String get ruleActivationByFiles => 'Por archivos';
+
+  @override
+  String get ruleActivationAlwaysHelp =>
+      'Viaja entera en cada turno. Para prohibiciones y lo que siempre se debe cumplir.';
+
+  @override
+  String get ruleActivationOnDemandHelp =>
+      'El agente ve una línea y lee la regla cuando toca su área. Para guías largas.';
+
+  @override
+  String get ruleActivationByFilesHelp =>
+      'Keel no deja que el agente cambie esos archivos con sus herramientas de edición hasta que lea la regla.';
+
+  @override
+  String get ruleDescriptionLabel => 'Para qué sirve, en una línea';
+
+  @override
+  String get ruleFilesLabel => 'Archivos';
+
+  @override
+  String get ruleFilesHelp => 'Separados por coma: lib/**.dart, *.sql';
+
+  @override
+  String get stepContextTitle => 'Contexto de este paso';
+
+  @override
+  String get stepContextInherited => 'Usa las skills y tools de su agente';
+
+  @override
+  String get stepContextHelp =>
+      'Las skills y las tools reemplazan a las del agente en este paso. Las reglas se suman a las del agente y del proyecto.';
+
+  @override
+  String stepContextSummary(int skills, int rules, int tools) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skills,
+      locale: localeName,
+      other: '$skills skills',
+      one: '1 skill',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      rules,
+      locale: localeName,
+      other: '$rules reglas',
+      one: '1 regla',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      tools,
+      locale: localeName,
+      other: '$tools tools',
+      one: '1 tool',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
 }

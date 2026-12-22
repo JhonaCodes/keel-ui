@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_core/modules/rules/model/rule.dart';
+import 'package:keel_ui/src/modules/rules/ui/widget/rule_activation_field.dart';
 import 'package:keel_ui/src/modules/rules/viewmodel/rules_viewmodel.dart';
 
 Future<void> openRuleFormScreen(BuildContext context, {Rule? initial}) {
@@ -25,6 +26,14 @@ class _RuleFormScreenState extends State<RuleFormScreen> {
   late final _contentController = TextEditingController(
     text: widget.initial?.content,
   );
+  late final _descriptionController = TextEditingController(
+    text: widget.initial?.description,
+  );
+  late final _filesController = TextEditingController(
+    text: widget.initial?.globs.join(', '),
+  );
+  late RuleActivation _activation =
+      widget.initial?.activation ?? RuleActivation.always;
   String? _nameError;
   String? _formError;
 
@@ -32,6 +41,8 @@ class _RuleFormScreenState extends State<RuleFormScreen> {
   void dispose() {
     _nameController.dispose();
     _contentController.dispose();
+    _descriptionController.dispose();
+    _filesController.dispose();
     super.dispose();
   }
 
@@ -52,12 +63,25 @@ class _RuleFormScreenState extends State<RuleFormScreen> {
 
     final viewmodel = RulesService.instance.notifier;
     final initial = widget.initial;
+    final globs = [
+      for (final glob in _filesController.text.split(','))
+        if (glob.trim().isNotEmpty) glob.trim(),
+    ];
     final error = initial == null
-        ? viewmodel.createRule(name: name, content: _contentController.text)
+        ? viewmodel.createRule(
+            name: name,
+            content: _contentController.text,
+            activation: _activation,
+            description: _descriptionController.text,
+            globs: globs,
+          )
         : viewmodel.updateRule(
             initial.id,
             name: name,
             content: _contentController.text,
+            activation: _activation,
+            description: _descriptionController.text,
+            globs: globs,
           );
 
     if (error != null) {
@@ -106,6 +130,16 @@ class _RuleFormScreenState extends State<RuleFormScreen> {
                       borderRadius: BorderRadius.all(Radius.circular(16)),
                     ),
                   ),
+                ),
+                const SizedBox(height: 16),
+                RuleActivationField(
+                  activation: _activation,
+                  onChanged: (value) => setState(() {
+                    _activation = value;
+                    _formError = null;
+                  }),
+                  description: _descriptionController,
+                  files: _filesController,
                 ),
                 const SizedBox(height: 16),
                 Expanded(

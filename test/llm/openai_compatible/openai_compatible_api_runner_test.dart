@@ -429,7 +429,15 @@ void main() {
         'type': 'toolUse',
         'name': 'Read',
         'input': {'path': 'README.md'},
+        'id': 'call_1',
       });
+      expect(
+        events.where((event) => event['type'] == 'toolResult').single,
+        allOf(
+          containsPair('toolUseId', 'call_1'),
+          containsPair('isError', false),
+        ),
+      );
       expect(events.where((event) => event['type'] == 'assistantText').single, {
         'type': 'assistantText',
         'text': 'Contenido leido.',

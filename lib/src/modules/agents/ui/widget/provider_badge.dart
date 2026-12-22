@@ -18,6 +18,7 @@ class ProviderBadge extends StatelessWidget {
       AgentProvider.openRouter => const Color(0xFF6E56CF),
       AgentProvider.deepSeek => const Color(0xFF3D82F6),
       AgentProvider.liteRt => const Color(0xFF8B5CF6),
+      AgentProvider.ollama => const Color(0xFF64748B),
     };
 
     return Tooltip(

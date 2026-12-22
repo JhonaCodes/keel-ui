@@ -11170,6 +11170,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The member runs on: {engines}'**
   String stepEnginesMemberChain(Object engines);
+
+  /// usageLocalContext
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get usageLocalContext;
+
+  /// usageLocalClear
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get usageLocalClear;
+
+  /// usageLocalClearTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Unloads the model from Ollama: its context and memory are freed. A chat keeps its own history.'**
+  String get usageLocalClearTooltip;
 }
 
 class _AppLocalizationsDelegate

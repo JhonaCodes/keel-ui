@@ -2290,5 +2290,8 @@
   "stepEnginesTitle": "Motores de «{step}»",
   "stepEnginesScope": "Vale solo para este paso en #{project}: manda sobre el motor del miembro y sobre el del agente.",
   "stepEnginesInherit": "Usar los del miembro",
-  "stepEnginesMemberChain": "El miembro corre en: {engines}"
+  "stepEnginesMemberChain": "El miembro corre en: {engines}",
+  "usageLocalContext": "Contexto",
+  "usageLocalClear": "Limpiar",
+  "usageLocalClearTooltip": "Saca el modelo de Ollama: libera su contexto y su memoria. Cada chat conserva su propio historial."
 }

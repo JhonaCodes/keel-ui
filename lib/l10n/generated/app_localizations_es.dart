@@ -6830,6 +6830,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String stepEnginesMemberChain(Object engines) {
     return 'El miembro corre en: $engines';
   }
+
+  @override
+  String get usageLocalContext => 'Contexto';
+
+  @override
+  String get usageLocalClear => 'Limpiar';
+
+  @override
+  String get usageLocalClearTooltip =>
+      'Saca el modelo de Ollama: libera su contexto y su memoria. Cada chat conserva su propio historial.';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -13640,4 +13650,14 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   String stepEnginesMemberChain(Object engines) {
     return 'El miembro corre en: $engines';
   }
+
+  @override
+  String get usageLocalContext => 'Contexto';
+
+  @override
+  String get usageLocalClear => 'Limpiar';
+
+  @override
+  String get usageLocalClearTooltip =>
+      'Saca el modelo de Ollama: libera su contexto y su memoria. Cada chat conserva su propio historial.';
 }

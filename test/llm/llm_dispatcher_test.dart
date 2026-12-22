@@ -27,6 +27,7 @@ void main() {
             baseUrl: 'https://openrouter.ai/api/v1',
             secretRef: 'OPENROUTER_API_KEY',
             dialect: OpenAiCompatibleDialect.openRouter,
+            toolCatalog: OpenAiToolCatalog.compact,
           ),
         ),
       );

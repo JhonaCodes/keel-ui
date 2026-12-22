@@ -13,9 +13,12 @@ import 'package:keel_ui/src/modules/dock/ui/view/keel_ai_dock_view.dart';
 import 'package:keel_ui/src/modules/dock/ui/widget/dock_header.dart';
 import 'package:keel_ui/src/modules/dock/viewmodel/dock_viewmodel.dart';
 
+import '../support/offline_services.dart';
+
 void main() {
   setUpAll(LocalDatabase.markUnavailable);
   setUpAll(() => KeelStore.instance = const FlutterLocalDbStore());
+  setUp(seedOfflineModelCatalog);
 
   testWidgets('el encabezado angosto permite cambiar de modelo y compactar', (
     tester,

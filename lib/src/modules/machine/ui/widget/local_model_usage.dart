@@ -92,7 +92,11 @@ abstract final class LocalModelServer {
 /// its context bar and a button that clears it. Nothing when Ollama is not
 /// running or has nothing loaded.
 class LocalModelUsage extends StatefulWidget {
-  const LocalModelUsage({super.key});
+  const LocalModelUsage({super.key, required this.gap});
+
+  /// The space above the block. It is drawn here, and not by the column that
+  /// holds it, so that with nothing loaded there is no space either.
+  final double gap;
 
   @override
   State<LocalModelUsage> createState() => _LocalModelUsageState();
@@ -135,17 +139,20 @@ class _LocalModelUsageState extends State<LocalModelUsage> {
   @override
   Widget build(BuildContext context) {
     if (_models.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: .stretch,
-      spacing: 5,
-      children: [
-        for (final model in _models)
-          _LocalModelLine(
-            model: model,
-            clearing: _clearing.contains(model.name),
-            onClear: () => _clear(model.name),
-          ),
-      ],
+    return Padding(
+      padding: EdgeInsets.only(top: widget.gap),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 5,
+        children: [
+          for (final model in _models)
+            _LocalModelLine(
+              model: model,
+              clearing: _clearing.contains(model.name),
+              onClear: () => _clear(model.name),
+            ),
+        ],
+      ),
     );
   }
 }

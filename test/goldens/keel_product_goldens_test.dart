@@ -20,7 +20,10 @@ import 'package:keel_ui/src/modules/projects/ui/view/session_chat_view.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/workflow_progress_panel.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_ui/src/modules/agents/ui/screen/agents_screen.dart';
+import 'package:keel_ui/src/modules/laya/viewmodel/laya_viewmodel.dart';
+import 'package:keel_ui/src/modules/machine/viewmodel/plan_accounts_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
+import 'package:keel_ui/src/modules/projects/viewmodel/session_thread_viewmodel.dart';
 import 'package:keel_core/modules/rules/model/rule.dart';
 import 'package:keel_ui/src/modules/rules/viewmodel/rules_viewmodel.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
@@ -33,6 +36,9 @@ import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart
 import 'package:keel_ui/src/core/services/local_database.dart';
 import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_ui/src/core/services/flutter_local_db_store.dart';
+
+import '../support/golden_fonts.dart';
+import '../support/offline_services.dart';
 
 final _date = DateTime.utc(2026, 8, 31, 12);
 final _productFont = File('/System/Library/Fonts/Supplemental/Arial.ttf');
@@ -515,9 +521,17 @@ void _seedProductWorkspace() {
 }
 
 void main() {
+  // The session of the fixture is running: its elapsed time is counted up to
+  // a fixed moment, not up to the day the test runs.
+  setUp(
+    () => SessionThreadService.instance.notifier.now = () =>
+        _date.add(const Duration(minutes: 14)),
+  );
+
   late Directory supportRoot;
 
   setUpAll(() async {
+    await loadAppMonoFont();
     LocalDatabase.markUnavailable();
     KeelStore.instance = const FlutterLocalDbStore();
     // KnowledgeViewModel resolves Application Support through path_provider
@@ -656,6 +670,9 @@ void main() {
     'complete product workspace uses the real Keel screen',
     (tester) async {
       _seedProductWorkspace();
+      // The rail and the foot of the sidebar poll these two.
+      freezeAfterTest(() => LayaService.instance.notifier);
+      freezeAfterTest(() => PlanAccountsService.instance.notifier);
       await _goldenSurface(
         tester,
         const AgentsScreen(),

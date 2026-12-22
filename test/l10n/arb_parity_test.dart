@@ -57,16 +57,65 @@ void main() {
     }
   });
 
+  test('the text of a plural branch is not taken for a placeholder', () {
+    expect(
+      _placeholdersOf('{count, plural, =1 {falla} other {fallan}} de {total}'),
+      {'count', 'total'},
+    );
+    expect(_placeholdersOf('{count, plural, =1 {una} other {{count} de {n}}}'), {
+      'count',
+      'n',
+    });
+  });
+
   test('placeholders match between English and Spanish', () {
-    final placeholder = RegExp(r'\{(\w+)\}');
     for (final key in keysOf(en)) {
-      Set<String> names(String value) =>
-          placeholder.allMatches(value).map((m) => m.group(1)!).toSet();
       expect(
-        names(es[key] as String),
-        names(en[key] as String),
+        _placeholdersOf(es[key] as String),
+        _placeholdersOf(en[key] as String),
         reason: '$key uses different placeholders in Spanish',
       );
     }
   });
+}
+
+/// The argument names an ICU message reads.
+///
+/// The braces of a plural or select branch hold translated text, not an
+/// argument: in `{count, plural, =1 {falla} other {fallan}} de {total}` the
+/// names are `count` and `total`, whatever words the branches use.
+Set<String> _placeholdersOf(String message) {
+  final names = <String>{};
+  final argument = RegExp(r'\{\s*(\w+)\s*(,|\})');
+  var index = 0;
+
+  void readMessage() {
+    while (index < message.length && message[index] != '}') {
+      if (message[index] != '{') {
+        index++;
+        continue;
+      }
+      final match = argument.matchAsPrefix(message, index);
+      if (match == null) {
+        throw FormatException('Malformed ICU message', message, index);
+      }
+      names.add(match.group(1)!);
+      index = match.end;
+      if (match.group(2) == '}') continue;
+
+      // `{name, plural, selector {message} …}`: each branch is a message of
+      // its own, with its own arguments.
+      while (index < message.length && message[index] != '}') {
+        if (message[index] == '{') {
+          index++;
+          readMessage();
+        }
+        index++;
+      }
+      index++;
+    }
+  }
+
+  readMessage();
+  return names;
 }

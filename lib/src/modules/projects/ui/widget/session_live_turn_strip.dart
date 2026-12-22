@@ -37,6 +37,9 @@ class SessionLiveTurnStrip extends StatelessWidget {
             children: [
               Semantics(
                 label: t.sessionTurnOpen,
+                // The avatar's initial would be read as part of the label,
+                // right before the full name.
+                excludeSemantics: true,
                 child: TurnAuthorAvatar(
                   color: memberColorFor(turn.memberIndex),
                   name: turn.name,

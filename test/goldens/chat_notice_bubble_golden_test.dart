@@ -12,6 +12,8 @@ import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_core/modules/agents/model/chat_message.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/chat_notice_bubble.dart';
 
+import '../support/golden_fonts.dart';
+
 /// Cómo se ve un informe largo dentro de una nota del hilo.
 ///
 /// El golden existe por una razón concreta: el diseño anterior sólo se veía
@@ -67,7 +69,10 @@ class _DiskAssetBundle extends CachingAssetBundle {
   Future<ByteData> load(String key) async {
     final file = File(key);
     if (file.existsSync()) {
-      return ByteData.sublistView(await file.readAsBytes());
+      // Synchronous on purpose: the widget asks for the image inside the fake
+      // clock of the test, where a real file read never completes, and
+      // `precacheImage` would then wait for it forever.
+      return ByteData.sublistView(file.readAsBytesSync());
     }
     // `AssetImage` pide primero el manifiesto para elegir la variante de
     // resolución; eso no es un archivo del repo, lo resuelve el bundle real.
@@ -81,6 +86,7 @@ void main() {
   KeelStore.instance = const FlutterLocalDbStore();
 
   setUpAll(() async {
+    await loadAppMonoFont();
     if (!await _productFont.exists() || !await _materialIconsFont.exists()) {
       return;
     }
@@ -98,12 +104,9 @@ void main() {
       final monoBytes = ByteData.sublistView(await _monoFont.readAsBytes());
       // El nombre con prefijo `packages/` es el que resuelve una fuente que
       // vive dentro de otro paquete.
-      for (final family in [
-        'JetBrainsMono',
+      await (FontLoader(
         'packages/gpt_markdown/JetBrainsMono',
-      ]) {
-        await (FontLoader(family)..addFont(Future.value(monoBytes))).load();
-      }
+      )..addFont(Future.value(monoBytes))).load();
     }
   });
 

@@ -10,6 +10,9 @@ import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_ui/src/core/services/flutter_local_db_store.dart';
 import 'package:keel_ui/src/integrations/app_update/app_update.dart';
 import 'package:keel_ui/src/modules/agents/ui/view/agent_rail.dart';
+import 'package:keel_ui/src/modules/laya/viewmodel/laya_viewmodel.dart';
+
+import '../support/offline_services.dart';
 
 void main() {
   setUpAll(LocalDatabase.markUnavailable);
@@ -103,6 +106,8 @@ void main() {
         const AppUpdateState(),
       ),
     );
+    // The rail shows a Laya button.
+    freezeAfterTest(() => LayaService.instance.notifier);
     await tester.binding.setSurfaceSize(const Size(900, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 

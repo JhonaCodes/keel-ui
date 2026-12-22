@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_core/core/services/file_edit_collector.dart';
@@ -242,6 +243,11 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
 
   final _activity = ThreadActivityReader();
   final _closing = SessionClosingReader();
+
+  /// The clock the open steps are measured against. A golden of a running
+  /// session pins it: with the real one the image changes every minute.
+  @visibleForTesting
+  DateTime Function() now = DateTime.now;
 
   @override
   void init() => LineCountCache.addListener(_onExactLineCounts);
@@ -504,7 +510,7 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
     final messages = session.messages;
     final startedAt = messages.firstOrNull?.timestamp;
     final endedAt = session.isRunning
-        ? DateTime.now()
+        ? now()
         : messages.lastOrNull?.timestamp.add(
             Duration(milliseconds: messages.lastOrNull?.durationMs ?? 0),
           );
@@ -621,7 +627,7 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
                 memberIds,
               ),
               siblings: session.subagents,
-              now: DateTime.now(),
+              now: now(),
             ),
           ),
         );
@@ -712,7 +718,7 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
                 context.memberIds,
               ),
               siblings: step.subagents,
-              now: DateTime.now(),
+              now: now(),
             ),
           ),
         );
@@ -1019,7 +1025,7 @@ class SessionThreadViewModel extends ViewModel<SessionThreadState> {
     final lastSegmentOfNode = {
       for (final (index, segment) in segments.indexed) segment.nodeId: index,
     };
-    final now = DateTime.now();
+    final now = this.now();
 
     final steps = [
       for (final (index, segment) in segments.indexed)

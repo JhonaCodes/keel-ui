@@ -25,6 +25,9 @@ class LayaViewModel extends ViewModel<LayaState> {
   void init() {
     updateSilently(const LayaState());
     unawaited(checkConfigured());
+    // `init` runs again when the ViewModel was created before there was a
+    // context: without this the first timer would never stop.
+    _timer?.cancel();
     _timer = Timer.periodic(_recheck, (_) => unawaited(checkConfigured()));
   }
 

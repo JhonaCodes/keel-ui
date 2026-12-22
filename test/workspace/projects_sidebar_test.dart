@@ -8,17 +8,20 @@ import 'package:keel_ui/src/core/services/local_database.dart';
 import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_ui/src/core/services/flutter_local_db_store.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
-import 'package:keel_ui/src/core/ui/sidebar_section_row.dart';
 import 'package:keel_core/modules/boards/model/board.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_ui/src/modules/boards/viewmodel/boards_viewmodel.dart';
+import 'package:keel_ui/src/modules/machine/viewmodel/plan_accounts_viewmodel.dart';
 import 'package:keel_ui/src/modules/projects/ui/view/projects_sidebar.dart';
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
-import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_group_row.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_group_band.dart';
+import 'package:keel_ui/src/modules/sidebar_layout/ui/widget/sidebar_project_tabs.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/viewmodel/sidebar_layout_viewmodel.dart';
 import 'package:keel_ui/src/modules/workspace/model/workspace_lens.dart';
 import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
+
+import '../support/offline_services.dart';
 
 final _epoch = DateTime(2026, 8, 23);
 
@@ -36,18 +39,12 @@ String _project(String name) {
   return projects.data.projects.firstWhere((entry) => entry.name == name).id;
 }
 
-/// Abre una sección del proyecto (Tableros / Sesiones), que ahora arrancan
-/// plegadas: entrar a un proyecto no es pedir que se despliegue todo.
-Future<void> _abrirSeccion(WidgetTester tester, String label) async {
-  final fila = find.ancestor(
-    of: find.text(label),
-    matching: find.byType(SidebarSectionRow),
-  );
-  await tester.tap(
-    find.descendant(of: fila, matching: find.byIcon(Icons.arrow_right)),
-  );
-  await tester.pumpAndSettle();
-}
+/// A tab of the open project, by the word its label starts with: the rest of
+/// the label is a count («Tableros 1») that each test checks on its own.
+Finder _tab(String word) => find.descendant(
+  of: find.byType(SidebarProjectTabs),
+  matching: find.textContaining(RegExp('^$word ')),
+);
 
 void _board(String projectId, String name) {
   BoardsService.instance.notifier.upsert(
@@ -59,6 +56,12 @@ void _board(String projectId, String name) {
       updatedAt: _epoch,
     ),
   );
+}
+
+Future<void> _pumpSidebar(WidgetTester tester) {
+  // The plan usage block at the foot of the sidebar.
+  freezeAfterTest(() => PlanAccountsService.instance.notifier);
+  return tester.pumpWidget(_app());
 }
 
 /// El sidebar suscripto de verdad al navegador, como en la app.
@@ -81,6 +84,7 @@ Widget _app() => MaterialApp(
                   onNewProject: () {},
                   onManageProjects: () {},
                   onManageAgents: () {},
+                  onOpenMachine: () {},
                 ),
               ),
         ),
@@ -126,20 +130,24 @@ void main() {
     }
   });
 
-  group('las tres secciones son hermanas', () {
-    testWidgets('Estado, Tableros y Sesiones, escritas igual', (tester) async {
+  group('Estado, Tableros y Sesiones son las pestañas del proyecto', () {
+    testWidgets('las tres, en ese orden', (tester) async {
       final projectId = _project('portal');
       WorkspaceService.instance.notifier.openProject(projectId);
 
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pump();
 
-      expect(find.byType(SidebarSectionRow), findsNWidgets(3));
-      final rows = tester
-          .widgetList<SidebarSectionRow>(find.byType(SidebarSectionRow))
-          .map((row) => row.label)
+      final labels = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(SidebarProjectTabs),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((text) => text.data!.split(' ').first)
           .toList();
-      expect(rows, ['Estado', 'Tableros', 'Sesiones']);
+      expect(labels, ['Estado', 'Tableros', 'Sesiones']);
     });
 
     testWidgets('sin tableros el menú no gasta cuatro líneas diciéndolo', (
@@ -148,69 +156,49 @@ void main() {
       final projectId = _project('portal');
       WorkspaceService.instance.notifier.openProject(projectId);
 
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pump();
 
-      await _abrirSeccion(tester, 'Tableros');
-
       expect(find.textContaining('Pedíselo a un agente'), findsNothing);
-      expect(find.text('Nuevo tablero'), findsOneWidget);
+      expect(find.text('Tableros 0'), findsOneWidget);
     });
-  });
 
-  group('las secciones del proyecto arrancan plegadas', () {
-    testWidgets('abrir un proyecto no despliega Tableros ni Sesiones', (
+    testWidgets('los tableros se cuentan en la pestaña, no se listan', (
       tester,
     ) async {
-      // Antes el estado arrancaba en `true` y no se guardaba, así que entrar
-      // a un proyecto abría las dos secciones solo.
       final projectId = _project('portal');
       WorkspaceService.instance.notifier.openNewSession(projectId);
       _board(projectId, 'Lanzar oferta');
 
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pumpAndSettle();
 
+      expect(find.text('Tableros 1'), findsOneWidget);
       expect(find.text('Lanzar oferta'), findsNothing);
-      expect(find.text('Sesión nueva'), findsNothing);
+      // Las sesiones sí: son la lista que cuelga del proyecto abierto.
+      expect(find.text('Sesiones 1'), findsOneWidget);
+      expect(find.text('Sesión nueva'), findsOneWidget);
     });
 
-    testWidgets('lo que abriste queda abierto', (tester) async {
-      final projectId = _project('portal');
-      WorkspaceService.instance.notifier.openProject(projectId);
-      _board(projectId, 'Lanzar oferta');
-
-      await tester.pumpWidget(_app());
-      await tester.pumpAndSettle();
-      await _abrirSeccion(tester, 'Tableros');
-
-      expect(
-        SidebarLayoutService.instance.notifier.isSectionOpen(
-          'boards:$projectId',
-        ),
-        isTrue,
-      );
-      expect(find.text('Lanzar oferta'), findsOneWidget);
-    });
-
-    testWidgets('y es de cada proyecto, no de la barra entera', (tester) async {
-      // Antes los dos flags eran uno solo para todo el sidebar: abrir
-      // Tableros en un proyecto los abría en todos.
+    testWidgets('y la cuenta es de cada proyecto, no de la barra entera', (
+      tester,
+    ) async {
       final portal = _project('portal');
       final tienda = _project('tienda');
       _board(portal, 'Lanzar oferta');
+      _board(portal, 'Medir oferta');
       _board(tienda, 'Otro tablero');
       WorkspaceService.instance.notifier.openProject(portal);
 
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pumpAndSettle();
-      await _abrirSeccion(tester, 'Tableros');
-      expect(find.text('Lanzar oferta'), findsOneWidget);
+      expect(find.text('Tableros 2'), findsOneWidget);
 
       WorkspaceService.instance.notifier.openProject(tienda);
       await tester.pumpAndSettle();
 
-      expect(find.text('Otro tablero'), findsNothing);
+      expect(find.text('Tableros 1'), findsOneWidget);
+      expect(find.text('Tableros 2'), findsNothing);
     });
   });
 
@@ -220,13 +208,9 @@ void main() {
       final projectId = _project('portal');
       navigator.openNewSession(projectId);
       _board(projectId, 'Lanzar oferta');
+      navigator.openBoard('board-Lanzar oferta');
 
-      await tester.pumpWidget(_app());
-      await tester.pump();
-      await _abrirSeccion(tester, 'Tableros');
-      await _abrirSeccion(tester, 'Sesiones');
-
-      await tester.tap(find.text('Lanzar oferta'));
+      await _pumpSidebar(tester);
       await tester.pump();
       expect(navigator.data.lens, WorkspaceLens.board);
 
@@ -241,15 +225,15 @@ void main() {
       expect(navigator.data.lens, WorkspaceLens.session);
     });
 
-    testWidgets('la sección Tableros lleva a su pantalla', (tester) async {
+    testWidgets('la pestaña Tableros lleva a su pantalla', (tester) async {
       final navigator = WorkspaceService.instance.notifier;
       final projectId = _project('portal');
       navigator.openNewSession(projectId);
 
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pump();
 
-      await tester.tap(find.text('Tableros'));
+      await tester.tap(_tab('Tableros'));
       await tester.pump();
       expect(navigator.data.lens, WorkspaceLens.boards);
       expect(navigator.data.boardId, isNull);
@@ -261,64 +245,33 @@ void main() {
       _board(projectId, 'Lanzar oferta');
       navigator.openBoard('board-Lanzar oferta');
 
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pump();
 
-      await tester.tap(find.text('Estado'));
+      await tester.tap(_tab('Estado'));
       await tester.pump();
       expect(navigator.data.lens, WorkspaceLens.projectState);
     });
   });
 
-  group('las listas se pliegan', () {
-    testWidgets('el galón cierra los tableros sin navegar', (tester) async {
-      final navigator = WorkspaceService.instance.notifier;
+  group('el proyecto abierto se pliega', () {
+    testWidgets('tocarlo de nuevo guarda sus pestañas y sus sesiones', (
+      tester,
+    ) async {
       final projectId = _project('portal');
-      navigator.openProjectState(projectId);
-      _board(projectId, 'Lanzar oferta');
+      WorkspaceService.instance.notifier.openNewSession(projectId);
 
-      await tester.pumpWidget(_app());
-      await tester.pump();
-      await _abrirSeccion(tester, 'Tableros');
-      expect(find.text('Lanzar oferta'), findsOneWidget);
-
-      final tableros = find.ancestor(
-        of: find.text('Tableros'),
-        matching: find.byType(SidebarSectionRow),
-      );
-      await tester.tap(
-        find.descendant(
-          of: tableros,
-          matching: find.byIcon(Icons.arrow_drop_down),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.text('Lanzar oferta'), findsNothing);
-      expect(navigator.data.lens, WorkspaceLens.projectState);
-    });
-  });
-
-  group('borrar un tablero', () {
-    testWidgets('se puede desde el menú, sin entrar al banco', (tester) async {
-      final projectId = _project('portal');
-      WorkspaceService.instance.notifier.openProject(projectId);
-      _board(projectId, 'Lanzar oferta');
-
-      await tester.pumpWidget(_app());
-      await tester.pump();
-      await _abrirSeccion(tester, 'Tableros');
-
-      await tester.tap(find.byTooltip('Eliminar tablero'));
+      await _pumpSidebar(tester);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+      expect(find.byType(SidebarProjectTabs), findsOneWidget);
+
+      await tester.tap(find.text('portal'));
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
-      expect(find.text('Lanzar oferta'), findsNothing);
-      expect(
-        BoardsService.instance.notifier.data.forProject(projectId),
-        isEmpty,
-      );
+      expect(find.text('portal'), findsOneWidget);
+      expect(find.byType(SidebarProjectTabs), findsNothing);
+      expect(find.text('Sesión nueva'), findsNothing);
     });
   });
 
@@ -351,7 +304,7 @@ void main() {
     /// La fila del grupo también renombra con doble click, así que un tap
     /// simple no cuenta hasta que vence el plazo del doble.
     Future<void> plegar(WidgetTester tester) async {
-      await tester.tap(find.byType(SidebarGroupRow));
+      await tester.tap(find.byType(SidebarGroupBand));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
     }
@@ -361,12 +314,12 @@ void main() {
     ) async {
       _project('alfa');
       _project('beta');
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pumpAndSettle();
 
       await arrastrarSobre(tester, desde: 'beta', hasta: 'alfa');
 
-      expect(find.byType(SidebarGroupRow), findsOneWidget);
+      expect(find.byType(SidebarGroupBand), findsOneWidget);
       final grupo = SidebarLayoutService.instance.notifier.groupOf(
         SidebarSectionKind.project,
         'alfa',
@@ -391,34 +344,48 @@ void main() {
     testWidgets('el galón del grupo lo pliega sin borrar nada', (tester) async {
       _project('alfa');
       _project('beta');
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pumpAndSettle();
       await arrastrarSobre(tester, desde: 'beta', hasta: 'alfa');
 
       await plegar(tester);
 
       expect(find.text('alfa'), findsNothing);
-      expect(find.byType(SidebarGroupRow), findsOneWidget);
+      expect(find.byType(SidebarGroupBand), findsOneWidget);
 
       await plegar(tester);
       expect(find.text('alfa'), findsOneWidget);
     });
 
-    testWidgets('plegado, lo que está abierto se sigue viendo', (tester) async {
-      // Al estilo Slack: plegar es dejar de mirar el resto, no perder de
-      // vista dónde estás parado. Sin esto, la fila abierta desaparecía de
-      // la barra y no había forma de saber en qué grupo buscarla.
+    testWidgets('plegado, el grupo marca que adentro está lo abierto', (
+      tester,
+    ) async {
+      // Plegar es dejar de mirar el resto, no perder de vista dónde estás
+      // parado. Cerrado no asoma ninguna fila, así que lo dice el
+      // encabezado: sin esa marca no había forma de saber en qué grupo
+      // buscar lo que tenés abierto.
       final alfa = _project('alfa');
       _project('beta');
       WorkspaceService.instance.notifier.openProject(alfa);
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pumpAndSettle();
       await arrastrarSobre(tester, desde: 'beta', hasta: 'alfa');
 
+      bool marcado() => tester
+          .widget<SidebarGroupBand>(find.byType(SidebarGroupBand))
+          .members
+          .holdsSelection;
+      expect(marcado(), isFalse, reason: 'abierto, lo dice la fila');
+
       await plegar(tester);
 
-      expect(find.text('alfa'), findsOneWidget, reason: 'es el abierto');
+      expect(find.text('alfa'), findsNothing);
       expect(find.text('beta'), findsNothing);
+      expect(marcado(), isTrue);
+
+      WorkspaceService.instance.notifier.closeProject();
+      await tester.pumpAndSettle();
+      expect(marcado(), isFalse, reason: 'ya no hay nada abierto adentro');
     });
 
     testWidgets('el click derecho abre un menú y no borra el grupo', (
@@ -428,11 +395,11 @@ void main() {
       // fila desaparecía y los miembros quedaban sueltos.
       _project('alfa');
       _project('beta');
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pumpAndSettle();
       await arrastrarSobre(tester, desde: 'beta', hasta: 'alfa');
 
-      final centro = tester.getCenter(find.byType(SidebarGroupRow));
+      final centro = tester.getCenter(find.byType(SidebarGroupBand));
       final gesto = await tester.startGesture(
         centro,
         buttons: kSecondaryButton,
@@ -440,15 +407,15 @@ void main() {
       await gesto.up();
       await tester.pumpAndSettle();
 
-      expect(find.text('Deshacer el grupo'), findsOneWidget);
+      expect(find.textContaining('Quitar el grupo'), findsOneWidget);
       expect(find.text('Renombrar'), findsOneWidget);
-      expect(find.byType(SidebarGroupRow), findsOneWidget);
+      expect(find.byType(SidebarGroupBand), findsOneWidget);
     });
 
     testWidgets('el doble click renombra el grupo', (tester) async {
       _project('alfa');
       _project('beta');
-      await tester.pumpWidget(_app());
+      await _pumpSidebar(tester);
       await tester.pumpAndSettle();
       await arrastrarSobre(tester, desde: 'beta', hasta: 'alfa');
 

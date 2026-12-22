@@ -11188,6 +11188,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unloads the model from Ollama: its context and memory are freed. A chat keeps its own history.'**
   String get usageLocalClearTooltip;
+
+  /// ruleActivationTitle
+  ///
+  /// In en, this message translates to:
+  /// **'When it applies'**
+  String get ruleActivationTitle;
+
+  /// ruleActivationAlways
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get ruleActivationAlways;
+
+  /// ruleActivationOnDemand
+  ///
+  /// In en, this message translates to:
+  /// **'On demand'**
+  String get ruleActivationOnDemand;
+
+  /// ruleActivationByFiles
+  ///
+  /// In en, this message translates to:
+  /// **'By files'**
+  String get ruleActivationByFiles;
+
+  /// ruleActivationAlwaysHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Travels whole on every turn. For prohibitions and whatever must always hold.'**
+  String get ruleActivationAlwaysHelp;
+
+  /// ruleActivationOnDemandHelp
+  ///
+  /// In en, this message translates to:
+  /// **'The agent sees one line and reads the rule when its area comes up. For long guides.'**
+  String get ruleActivationOnDemandHelp;
+
+  /// ruleActivationByFilesHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Keel does not let the agent change those files with its edit tools until it has read the rule.'**
+  String get ruleActivationByFilesHelp;
+
+  /// ruleDescriptionLabel
+  ///
+  /// In en, this message translates to:
+  /// **'What it is for, in one line'**
+  String get ruleDescriptionLabel;
+
+  /// ruleFilesLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get ruleFilesLabel;
+
+  /// ruleFilesHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Separated by commas: lib/**.dart, *.sql'**
+  String get ruleFilesHelp;
+
+  /// stepContextTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Context of this step'**
+  String get stepContextTitle;
+
+  /// stepContextInherited
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the skills and tools of its agent'**
+  String get stepContextInherited;
+
+  /// stepContextHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Skills and tools replace the agent\'s in this step. Rules are added to the agent\'s and the project\'s.'**
+  String get stepContextHelp;
+
+  /// stepContextSummary
+  ///
+  /// In en, this message translates to:
+  /// **'{skills, plural, =1{1 skill} other{{skills} skills}} · {rules, plural, =1{1 rule} other{{rules} rules}} · {tools, plural, =1{1 tool} other{{tools} tools}}'**
+  String stepContextSummary(int skills, int rules, int tools);
 }
 
 class _AppLocalizationsDelegate

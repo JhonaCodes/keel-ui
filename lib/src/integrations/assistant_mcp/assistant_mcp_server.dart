@@ -40,6 +40,7 @@ import 'package:keel_core/modules/assistant/model/assistant_action.dart';
 import 'package:keel_ui/src/modules/assistant/service/assistant_action_executor.dart';
 import 'package:keel_core/modules/mcp_servers/model/mcp_server_config.dart';
 import 'package:keel_ui/src/modules/mcp_servers/viewmodel/mcp_servers_viewmodel.dart';
+import 'package:keel_core/modules/rules/model/rule.dart';
 import 'package:keel_ui/src/modules/rules/viewmodel/rules_viewmodel.dart';
 import 'package:keel_ui/src/modules/secrets/viewmodel/secrets_viewmodel.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';

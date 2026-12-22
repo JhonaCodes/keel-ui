@@ -55,7 +55,9 @@ class RulesViewModel extends StoreMirrorViewModel<RulesState> {
   ];
 
   /// La primera frase del contenido, para la línea de la lista.
-  String summaryOf(Rule rule) => firstSentenceOf(rule.content);
+  String summaryOf(Rule rule) => rule.description.isEmpty
+      ? firstSentenceOf(rule.content)
+      : rule.description;
 
   Set<String> _tagsOf(Rule rule) => {
     if (enforcersOf(rule).isNotEmpty) filterWithHook,
@@ -64,14 +66,35 @@ class RulesViewModel extends StoreMirrorViewModel<RulesState> {
 
   String _searchText(Rule rule) => [rule.name, rule.content].join(' ');
 
-  String? createRule({required String name, required String content}) =>
-      RulesStore.instance.createRule(name: name, content: content);
+  String? createRule({
+    required String name,
+    required String content,
+    RuleActivation activation = RuleActivation.always,
+    String description = '',
+    List<String> globs = const [],
+  }) => RulesStore.instance.createRule(
+    name: name,
+    content: content,
+    activation: activation,
+    description: description,
+    globs: globs,
+  );
 
   String? updateRule(
     String id, {
     required String name,
     required String content,
-  }) => RulesStore.instance.updateRule(id, name: name, content: content);
+    RuleActivation? activation,
+    String? description,
+    List<String>? globs,
+  }) => RulesStore.instance.updateRule(
+    id,
+    name: name,
+    content: content,
+    activation: activation,
+    description: description,
+    globs: globs,
+  );
 
   void deleteRule(String id) => RulesStore.instance.deleteRule(id);
 }

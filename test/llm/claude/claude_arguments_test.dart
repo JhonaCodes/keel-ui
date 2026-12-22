@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:keel_core/core/services/cli_turn_contract.dart';
 import 'package:keel_core/integrations/llm/claude/claude_arguments.dart';
 
 void main() {
@@ -37,6 +38,10 @@ void main() {
         'sonnet',
         '--effort',
         'high',
+        '--tools',
+        kClaudeBuiltInTools.join(','),
+        '--autocompact',
+        '$kClaudeAutoCompactTokens',
         '--allowedTools',
         'Read,Glob',
         '--append-system-prompt',

@@ -9,6 +9,46 @@ final List<Tool> keelAiTools = _withReadOnlyHints(_catalogTools);
 /// One engine of a chain: as many as wanted, in order, each tried only when
 /// the provider before it fails (credits, authentication, outage, missing
 /// CLI). A work failure never changes the engine.
+/// What a workflow step works with, the same for create and update.
+final Map<String, Schema> _stepContextSchema = {
+  'skills': Schema.list(
+    items: Schema.string(),
+    description:
+        'Skills con las que trabaja este paso, por nombre. Vacío: las del '
+        'agente y las del workflow.',
+  ),
+  'rules': Schema.list(
+    items: Schema.string(),
+    description:
+        'Reglas que se suman en este paso a las del agente y el proyecto.',
+  ),
+  'tools': Schema.list(
+    items: Schema.string(),
+    description:
+        'Tools registradas que recibe este paso. Vacío: las del agente.',
+  ),
+};
+
+/// When a rule is in front of the agent, the same for create and update.
+final Map<String, Schema> _ruleActivationSchema = {
+  'activation': Schema.string(
+    description:
+        '"always" (entera en cada turno: prohibiciones y lo que siempre debe '
+        'cumplirse), "onDemand" (una línea; se lee cuando toca su área) o '
+        '"byFiles" (se lee antes de cambiar un archivo de `files`). Al crear, '
+        'por defecto always; al actualizar, omitir conserva la actual.',
+  ),
+  'description': Schema.string(
+    description:
+        'Para qué sirve, en una línea. Es lo único que el agente ve de una '
+        'regla que no es always.',
+  ),
+  'files': Schema.list(
+    items: Schema.string(),
+    description: 'Patrones para byFiles, por ejemplo lib/**.dart o *.sql.',
+  ),
+};
+
 final _engineSchema = ObjectSchema(
   properties: {
     'provider': Schema.string(
@@ -90,6 +130,7 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
       properties: {
         'name': Schema.string(description: 'Nombre único de la regla.'),
         'content': Schema.string(description: 'Contenido de la regla.'),
+        ..._ruleActivationSchema,
       },
       required: ['name', 'content'],
     ),
@@ -478,6 +519,7 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
       properties: {
         'name': Schema.string(description: 'Nombre de la regla.'),
         'content': Schema.string(description: 'Contenido nuevo, completo.'),
+        ..._ruleActivationSchema,
         'new_name': Schema.string(description: 'Renombrar (opcional).'),
       },
       required: ['name', 'content'],
@@ -598,6 +640,7 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
               'output_contract': Schema.string(
                 description: 'Contrato de salida, por ejemplo audit-feedback.',
               ),
+              ..._stepContextSchema,
               'mcp_servers': Schema.list(
                 items: Schema.string(),
                 description:
@@ -1200,6 +1243,7 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
               'output_contract': Schema.string(
                 description: 'Contrato de salida, por ejemplo audit-feedback.',
               ),
+              ..._stepContextSchema,
               'mcp_servers': Schema.list(
                 items: Schema.string(),
                 description:

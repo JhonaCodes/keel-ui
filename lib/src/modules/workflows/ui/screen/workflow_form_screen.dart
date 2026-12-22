@@ -9,6 +9,7 @@ import 'package:keel_ui/src/modules/agent_profiles/viewmodel/agent_profiles_view
 import 'package:keel_ui/src/modules/skills/ui/widget/skill_multi_select.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
 import 'package:keel_ui/src/modules/workflows/viewmodel/workflows_viewmodel.dart';
+import 'package:keel_ui/src/modules/workflows/ui/widget/step_context_field.dart';
 import 'package:keel_ui/src/modules/laya/viewmodel/laya_forms_viewmodel.dart';
 
 Future<void> openWorkflowFormScreen(BuildContext context, {Workflow? initial}) {
@@ -557,6 +558,10 @@ class _CapabilityEditorTileState extends State<_CapabilityEditorTile> {
             ),
             value: widget.capability.approvalRequired,
             onChanged: (value) => _emit(approvalRequired: value),
+          ),
+          StepContextField(
+            step: widget.capability,
+            onChanged: widget.onChanged,
           ),
         ],
       ),

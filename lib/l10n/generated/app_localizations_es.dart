@@ -10425,6 +10425,24 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   }
 
   @override
+  String get keelAiDefaults => 'Valores predeterminados de Keel AI';
+
+  @override
+  String get keelAiDefaultsDescription =>
+      'Se aplican a las conversaciones nuevas de Keel AI.';
+
+  @override
+  String get keelAiDefaultsNoProviders =>
+      'No se encontró ningún proveedor instalado ni una clave de API configurada.';
+
+  @override
+  String get keelAiDefaultsNoModels =>
+      'Este proveedor no devolvió ningún modelo.';
+
+  @override
+  String get keelAiDefaultsAutomatic => 'Automático';
+
+  @override
   String get chatModelAndEffortTooltip => 'Modelo y esfuerzo';
 
   @override

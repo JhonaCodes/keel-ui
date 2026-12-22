@@ -18,6 +18,8 @@ import 'package:keel_ui/src/modules/projects/ui/widget/workflow_progress_panel.d
 import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
 
+import '../support/offline_services.dart';
+
 final _epoch = DateTime(2026, 8, 24);
 
 void main() {
@@ -27,6 +29,7 @@ void main() {
   group('motores propios de un paso', () {
     // A load still in flight would overwrite the project the test seeds.
     setUp(() => ProjectsService.instance.notifier.ready);
+    setUp(seedOfflineModelCatalog);
 
     testWidgets('el menú del paso fija su cadena y el paso la muestra', (
       tester,
@@ -181,6 +184,7 @@ void main() {
                 id: 's',
                 title: 'Nueva sesión',
                 createdAt: _epoch,
+                isRunning: true,
                 resolutionCase: const ResolutionCase(
                   id: 'case',
                   ownerRole: 'resolver',
@@ -207,18 +211,19 @@ void main() {
       ),
     );
 
-    expect(find.text('WORKFLOW EN CURSO'), findsOneWidget);
+    expect(find.text('0 de 4 pasos'), findsOneWidget);
+    expect(find.text('corriendo'), findsOneWidget);
     expect(find.text('Triage y contrato'), findsOneWidget);
-    expect(find.text('flutter-expert'), findsWidgets);
+    // Each step says who does it and how it is going, in one line.
+    expect(find.text('flutter-expert · ahora'), findsOneWidget);
     // Family label: the version is only known once a turn reports it.
     expect(find.textContaining('Sonnet · '), findsWidgets);
-    expect(find.text('ahora'), findsOneWidget);
     expect(find.text('Skills'), findsOneWidget);
     expect(find.text('flutter-dart-expert'), findsOneWidget);
-    expect(find.text('Reglas'), findsOneWidget);
+    expect(find.text('Reglas de esta sesión'), findsOneWidget);
     expect(find.text('nui-rules'), findsOneWidget);
     expect(find.text('project-rules'), findsOneWidget);
-    expect(find.text('Conocimiento y documentación'), findsOneWidget);
+    expect(find.text('Conocimiento'), findsOneWidget);
     expect(find.text('NUI'), findsOneWidget);
     expect(find.text('NUI Docs'), findsOneWidget);
   });
@@ -304,8 +309,10 @@ void main() {
         ),
       ),
     );
-    expect(find.text('bloqueado'), findsOneWidget);
-    expect(find.text('disponible'), findsOneWidget);
+    expect(find.text('resolver · bloqueado'), findsOneWidget);
+    expect(find.text('resolver · disponible'), findsOneWidget);
+    // Only the optional step that is available offers to be activated.
+    expect(find.text('Activar'), findsOneWidget);
   });
 
   testWidgets('al cerrar marca la capacidad opcional como no requerida', (
@@ -388,8 +395,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('listo'), findsOneWidget);
-    expect(find.text('no requerido'), findsOneWidget);
+    expect(find.text('resolver · listo'), findsOneWidget);
+    expect(find.text('resolver · no requerido'), findsOneWidget);
+    expect(find.text('Activar'), findsNothing);
   });
 
   testWidgets('muestra contexto faltante y bloqueo persistido del preflight', (

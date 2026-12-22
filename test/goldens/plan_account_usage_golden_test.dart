@@ -10,6 +10,8 @@ import 'package:keel_ui/src/modules/machine/ui/widget/plan_account_form.dart';
 import 'package:keel_ui/src/modules/machine/ui/widget/plan_account_usage.dart';
 import 'package:keel_ui/src/modules/machine/ui/widget/plan_usage_rail.dart';
 
+import '../support/golden_fonts.dart';
+
 /// Cómo se ven las cuentas en Máquina y en el riel: Claude con dos cuentas
 /// (una en uso, otra cerca del límite), Codex con una sesión cerrada y
 /// OpenRouter con sus créditos.
@@ -114,6 +116,7 @@ const _openRouter = PlanUsage(
 
 void main() {
   setUpAll(() async {
+    await loadAppMonoFont();
     if (!await _productFont.exists()) return;
     final bytes = ByteData.sublistView(await _productFont.readAsBytes());
     for (final family in ['GoldenArial', 'monospace']) {

@@ -18,6 +18,8 @@ import 'package:keel_ui/src/modules/projects/viewmodel/projects_viewmodel.dart';
 import 'package:keel_core/modules/workflows/model/workflow.dart';
 import 'package:keel_ui/src/modules/workflows/viewmodel/workflows_viewmodel.dart';
 
+import '../support/golden_fonts.dart';
+
 /// Cómo se ve la cabecera del canal con la tercera pestaña E2E (mockup
 /// `06-cabecera-condicional`): `[Chat | Mapa | E2E]` cuando la sesión corre
 /// un workflow que declara keel-e2e.
@@ -36,6 +38,7 @@ void main() {
   KeelStore.instance = const FlutterLocalDbStore();
 
   setUpAll(() async {
+    await loadAppMonoFont();
     if (!await _productFont.exists() || !await _materialIconsFont.exists()) {
       return;
     }
@@ -114,7 +117,9 @@ void main() {
       ProjectsState(projects: [project], selectedProjectId: project.id),
     );
 
-    tester.view.physicalSize = const Size(1238, 200);
+    // Tall enough for the title, the crew bar and the tabs plus the composer:
+    // the header is what this golden shows, and it takes three rows now.
+    tester.view.physicalSize = const Size(1238, 420);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

@@ -17,19 +17,45 @@ const _spec = LlmTurnSpec(
   effort: 'medium',
 );
 
+/// A fake codex that runs [body] as its turn.
+///
+/// Keel runs the newest codex installed, so the fake has to answer
+/// `--version` with one no real release reaches. Without that answer the
+/// machine's own codex wins and the test starts a real turn.
+String _fakeCodex(String body) =>
+    '#!/bin/sh\n'
+    r'if [ "$1" = "--version" ]; then echo "codex-cli 9999.0.0"; exit 0; fi'
+    '\n$body\n';
+
+/// A turn that says it is running and then outlasts every timeout here.
+/// `exec` keeps it in the process the runner started.
+const _longTurn = r'touch "$(dirname "$0")/running"; exec sleep 5';
+
 void main() {
+  // One directory for the whole file: `CodexBinary` remembers the binary it
+  // chose for a minute, so a new directory per test would leave the runner
+  // pointing at one that is already deleted.
+  late Directory fakeBin;
+
+  setUpAll(() => fakeBin = createFakeCliBin('codex', _fakeCodex('exit 0')));
+  tearDownAll(() => fakeBin.deleteSync(recursive: true));
+
+  /// Makes the fake codex run [body] on its next turn. What an earlier turn
+  /// left goes away: a test must only read what its own turn received.
+  void installCodex(String body) {
+    for (final name in ['argv.log', 'env.log', 'running']) {
+      final file = File('${fakeBin.path}/$name');
+      if (file.existsSync()) file.deleteSync();
+    }
+    File('${fakeBin.path}/codex').writeAsStringSync(_fakeCodex(body));
+  }
+
   group('CodexCliRunner — cancelación', () {
-    late Directory fakeBin;
-
-    tearDown(() {
-      if (fakeBin.existsSync()) fakeBin.deleteSync(recursive: true);
-    });
-
     test(
       'un cancel pedido apenas se empieza a escuchar el turno igual lo corta '
       '(no se pierde mientras el runner arma el workspace o levanta el proceso)',
       () async {
-        fakeBin = createFakeCliBin('codex', '#!/bin/sh\nsleep 5\n');
+        installCodex(_longTurn);
 
         final cancelController = StreamController<void>.broadcast();
         addTearDown(cancelController.close);
@@ -65,7 +91,8 @@ void main() {
 
     test('un cancel pedido mientras el proceso ya está corriendo lo corta sin '
         'esperar a que termine solo', () async {
-      fakeBin = createFakeCliBin('codex', '#!/bin/sh\nsleep 5\n');
+      installCodex(_longTurn);
+      final running = File('${fakeBin.path}/running');
 
       final cancelController = StreamController<void>.broadcast();
       addTearDown(cancelController.close);
@@ -73,6 +100,8 @@ void main() {
       final done = Completer<void>();
       int? pid;
 
+      // «Ya está corriendo» is the turn itself, not the shell on its way to
+      // it: the pid is known before the fake has started its turn.
       final subscription = runner
           .run(
             _spec,
@@ -83,7 +112,7 @@ void main() {
           .listen((_) {}, onDone: done.complete, onError: done.completeError);
 
       final started = DateTime.now();
-      while (pid == null) {
+      while (pid == null || !running.existsSync()) {
         if (DateTime.now().difference(started) > const Duration(seconds: 5)) {
           fail('el proceso fake nunca arrancó');
         }
@@ -104,16 +133,7 @@ void main() {
     () async {
       // `exec resume` no acepta `-s`, pero sí `-c sandbox_mode=...`: el
       // aviso de «reanudó sin sandbox» dejó de ser verdad y se fue.
-      final fakeBin = createFakeCliBin(
-        'codex',
-        r'#!/bin/sh'
-        '\n'
-        r'printf "%s\n" "$@" > "$(dirname "$0")/argv.log"'
-        '\nexit 0\n',
-      );
-      addTearDown(() {
-        if (fakeBin.existsSync()) fakeBin.deleteSync(recursive: true);
-      });
+      installCodex(r'printf "%s\n" "$@" > "$(dirname "$0")/argv.log"');
       const resumeSpec = LlmTurnSpec(
         prompt: 'seguí',
         workingDirectory: '.',
@@ -139,23 +159,14 @@ void main() {
   );
 
   group('CodexCliRunner — configuración por -c (codex 0.153)', () {
-    late Directory fakeBin;
-
     setUp(() {
       // El fake vuelca argv y entorno: el oráculo es lo que el binario
       // recibiría de verdad, no lo que el runner cree que manda.
-      fakeBin = createFakeCliBin(
-        'codex',
-        r'#!/bin/sh'
-        '\n'
+      installCodex(
         r'printf "%s\n" "$@" > "$(dirname "$0")/argv.log"'
         '\n'
-        r'env > "$(dirname "$0")/env.log"'
-        '\nexit 0\n',
+        r'env > "$(dirname "$0")/env.log"',
       );
-    });
-    tearDown(() {
-      if (fakeBin.existsSync()) fakeBin.deleteSync(recursive: true);
     });
 
     Future<({List<String> argv, Map<String, String> env})> run(

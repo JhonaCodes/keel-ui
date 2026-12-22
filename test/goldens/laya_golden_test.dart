@@ -12,6 +12,8 @@ import 'package:keel_ui/src/modules/laya/model/laya_templates.dart';
 import 'package:keel_ui/src/modules/laya/ui/screen/laya_chat_panel.dart';
 import 'package:keel_ui/src/modules/laya/ui/widget/laya_task_review.dart';
 
+import '../support/golden_fonts.dart';
+
 /// Cómo se ve Laya: una tarea demorada con sus opciones, y el mini chat
 /// con una respuesta segura y una dudosa.
 final _productFont = File('/System/Library/Fonts/Supplemental/Arial.ttf');
@@ -25,6 +27,7 @@ final _materialIconsFont = File(
 
 void main() {
   setUpAll(() async {
+    await loadAppMonoFont();
     if (!await _productFont.exists()) return;
     final bytes = ByteData.sublistView(await _productFont.readAsBytes());
     for (final family in ['GoldenArial', 'monospace']) {

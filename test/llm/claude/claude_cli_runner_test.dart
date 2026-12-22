@@ -67,6 +67,14 @@ Object? _decoded(String line) {
   }
 }
 
+/// A turn that says it is running and then outlasts every timeout here.
+/// `exec` keeps it in the process the runner started: a `sleep` forked while
+/// the cancel was already on its way would outlive it and hold the output.
+const _longTurn = '''#!/bin/sh
+touch "\$(dirname "\$0")/running"
+exec sleep 5
+''';
+
 void main() {
   group('ClaudeCliRunner — cancelación', () {
     late Directory fakeBin;
@@ -79,7 +87,7 @@ void main() {
       'un cancel pedido apenas se empieza a escuchar el turno igual lo corta '
       '(no se pierde mientras el runner arma el workspace o levanta el proceso)',
       () async {
-        fakeBin = createFakeCliBin('claude', '#!/bin/sh\nsleep 5\n');
+        fakeBin = createFakeCliBin('claude', _longTurn);
 
         final cancelController = StreamController<void>.broadcast();
         addTearDown(cancelController.close);
@@ -115,7 +123,8 @@ void main() {
 
     test('un cancel pedido mientras el proceso ya está corriendo lo corta sin '
         'esperar a que termine solo', () async {
-      fakeBin = createFakeCliBin('claude', '#!/bin/sh\nsleep 5\n');
+      fakeBin = createFakeCliBin('claude', _longTurn);
+      final running = File('${fakeBin.path}/running');
 
       final cancelController = StreamController<void>.broadcast();
       addTearDown(cancelController.close);
@@ -133,7 +142,7 @@ void main() {
           .listen((_) {}, onDone: done.complete, onError: done.completeError);
 
       final started = DateTime.now();
-      while (pid == null) {
+      while (pid == null || !running.existsSync()) {
         if (DateTime.now().difference(started) > const Duration(seconds: 5)) {
           fail('el proceso fake nunca arrancó');
         }

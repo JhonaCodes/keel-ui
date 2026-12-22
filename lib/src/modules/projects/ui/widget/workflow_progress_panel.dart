@@ -367,16 +367,22 @@ class _FlowSummary extends StatelessWidget {
         Row(
           crossAxisAlignment: .baseline,
           textBaseline: .alphabetic,
+          spacing: 8,
           children: [
-            Text(
-              t.dockFlowStepsOf(progress.doneCount, progress.totalCount),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: .w600,
-                color: AppColors.ink,
+            // At the dock's minimum width both phrases may not fit: the
+            // count gives way and the phase stays whole.
+            Expanded(
+              child: Text(
+                t.dockFlowStepsOf(progress.doneCount, progress.totalCount),
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: .w600,
+                  color: AppColors.ink,
+                ),
               ),
             ),
-            const Spacer(),
             Text(
               progress.phase.toLabel(t),
               style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),

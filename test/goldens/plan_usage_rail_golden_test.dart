@@ -8,6 +8,8 @@ import 'package:keel_core/integrations/plan_usage/plan_usage.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/modules/machine/ui/widget/plan_usage_rail.dart';
 
+import '../support/golden_fonts.dart';
+
 /// El riel de consumo solo, con los números que no entraban: tres cifras
 /// (una clave de OpenRouter que gastó casi nueve veces su tope), un límite
 /// justo en 100 y uno de cuatro cifras.
@@ -106,6 +108,7 @@ Widget _rail() {
 
 void main() {
   setUpAll(() async {
+    await loadAppMonoFont();
     Future<void> load(String family, File font) async {
       if (!await font.exists()) return;
       final bytes = ByteData.sublistView(await font.readAsBytes());

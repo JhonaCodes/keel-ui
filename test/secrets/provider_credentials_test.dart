@@ -26,11 +26,12 @@ void main() {
       ));
     await tester.pump();
 
-    expect(find.text('OpenRouter'), findsOneWidget);
     expect(find.text('OPENROUTER_API_KEY'), findsOneWidget);
-    expect(find.text('DeepSeek'), findsOneWidget);
+    expect(find.text('OpenRouter'), findsOneWidget);
     expect(find.text('DEEPSEEK_API_KEY'), findsOneWidget);
-    expect(find.text('Configurar'), findsNWidgets(2));
+    expect(find.text('DeepSeek'), findsOneWidget);
+    expect(find.text('pendiente'), findsNWidgets(2));
+    expect(find.text('Cargar valor'), findsNWidgets(2));
   });
 
   testWidgets('una clave configurada nunca muestra ni precarga su valor', (
@@ -52,8 +53,19 @@ void main() {
       ));
     await tester.pump();
 
-    expect(find.text('configurada'), findsOneWidget);
-    expect(find.text('Reemplazar'), findsOneWidget);
+    expect(find.text('cargado · OpenRouter'), findsOneWidget);
+    // One provider left to load: the one that has its key no longer asks.
+    expect(find.text('Cargar valor'), findsOneWidget);
     expect(find.textContaining(token), findsNothing);
+
+    // Editing it opens the form without the value.
+    await tester.tap(find.byTooltip('Editar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsWidgets);
+    for (final field in tester.widgetList<EditableText>(
+      find.byType(EditableText),
+    )) {
+      expect(field.controller.text, isNot(contains(token)));
+    }
   });
 }

@@ -37,6 +37,9 @@ class PlanAccountsViewModel extends ViewModel<PlanAccountsState> {
   void init() {
     updateSilently(const PlanAccountsState());
     unawaited(refresh());
+    // `init` runs again when the ViewModel was created before there was a
+    // context: without this the first timer would never stop.
+    _timer?.cancel();
     _timer = Timer.periodic(_tick, (_) => unawaited(refresh()));
   }
 

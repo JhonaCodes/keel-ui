@@ -1,60 +1,87 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:keel_ui/l10n/generated/app_localizations.dart';
-
-import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_core/integrations/mcp_catalog/mcp_catalog.dart';
 import 'package:keel_core/modules/mcp_servers/model/mcp_probe_result.dart';
 import 'package:keel_core/modules/mcp_servers/model/mcp_server_config.dart';
-import 'package:keel_ui/src/modules/mcp_servers/ui/widget/installed_integration_card.dart';
+import 'package:keel_core/modules/mcp_servers/service/mcp_servers_store.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/core/services/flutter_local_db_store.dart';
+import 'package:keel_ui/src/core/services/local_database.dart';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_list_viewmodel.dart';
+import 'package:keel_ui/src/core/ui/catalog/catalog_parts.dart';
 import 'package:keel_ui/src/modules/mcp_servers/ui/widget/catalog_entry_card.dart';
+import 'package:keel_ui/src/modules/mcp_servers/ui/widget/installed_integration_card.dart';
 
-/// Una tarjeta del catálogo, en la caja EXACTA que le da la grilla.
-///
-/// El alto lo fija `mainAxisExtent` en la pantalla; si cambia allá y no acá,
-/// este test deja de probar lo que dice probar.
-const _tileWidth = 280.0;
-const _tileHeight = 102.0;
+/// The widths the integrations panel can take: it opens at 1000, but
+/// `showFormPanel` caps it to `window - 120` when the window is smaller.
+const _panelWidths = [1000.0, 780.0, 620.0];
+
+/// The narrowest one: the worst case for a row that keeps its actions inline.
+const _narrowest = 620.0;
+
+/// [card] inside the same scrolling list the screen puts it in.
+Future<void> _pumpInPanel(
+  WidgetTester tester,
+  Widget card, {
+  double width = _narrowest,
+}) async {
+  await tester.binding.setSurfaceSize(Size(width, 800));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    MaterialApp(
+      // The widgets under test read AppLocalizations; without the
+      // delegates `AppLocalizations.of` returns null and build throws.
+      locale: const Locale('es'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildAppTheme(),
+      home: Scaffold(body: CatalogListBody(children: [card])),
+    ),
+  );
+}
 
 void main() {
-  _instaladas();
+  setUpAll(LocalDatabase.markUnavailable);
+  setUpAll(() => KeelStore.instance = const FlutterLocalDbStore());
 
-  group('las tarjetas del catálogo entran en su caja', () {
-    // El bug que motivó esto: con el tagline en dos líneas la tarjeta
-    // desbordaba por un pixel. No se ve hasta que alguien abre la pantalla,
-    // así que se prueba fichas por ficha.
+  // Which row is open lives in a singleton: without resetting it, a row
+  // opened by one test starts open in the next one. Not `cleanState`: this
+  // ViewModel's `init` does not put the initial state back.
+  setUp(
+    () => CatalogListService.instance.notifier.updateState(
+      const CatalogListsState(),
+    ),
+  );
+
+  group('las tarjetas del catálogo entran en el panel', () {
     for (final entry in kMcpCatalog) {
-      testWidgets('${entry.id} no desborda', (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            // The widgets under test read AppLocalizations; without the
-            // delegates `AppLocalizations.of` returns null and build throws.
-            locale: const Locale('es'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            theme: buildAppTheme(),
-            home: Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: _tileWidth,
-                  height: _tileHeight,
-                  child: CatalogEntryCard(entry: entry, onTap: () {}),
-                ),
-              ),
-            ),
-          ),
-        );
+      testWidgets('${entry.id} no desborda, ni cerrada ni abierta', (
+        tester,
+      ) async {
+        await _pumpInPanel(tester, CatalogEntryCard(entry: entry));
 
         expect(tester.takeException(), isNull);
         expect(find.text(entry.name), findsOneWidget);
+
+        await tester.tap(find.text(entry.name));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(CatalogDetailGrid), findsOneWidget);
       });
     }
 
-    testWidgets('tampoco con un tagline mucho más largo', (tester) async {
+    testWidgets('tampoco con un nombre y un tagline mucho más largos', (
+      tester,
+    ) async {
       const largo = McpCatalogEntry(
         id: 'largo',
-        name: 'Un servicio con nombre bastante largo también',
+        name:
+            'Un servicio con un nombre deliberadamente largo, más largo que '
+            'cualquiera del catálogo, para que no entre en la fila',
         tagline:
             'Una descripción deliberadamente larga que no entra en dos '
             'líneas ni en tres, para ver qué hace la tarjeta cuando el '
@@ -70,107 +97,64 @@ void main() {
         colorIndex: 0,
       );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          // The widgets under test read AppLocalizations; without the
-          // delegates `AppLocalizations.of` returns null and build throws.
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: buildAppTheme(),
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: _tileWidth,
-                height: _tileHeight,
-                child: CatalogEntryCard(entry: largo, onTap: () {}),
-              ),
-            ),
-          ),
-        ),
-      );
-
+      await _pumpInPanel(tester, const CatalogEntryCard(entry: largo));
       expect(tester.takeException(), isNull);
-    });
 
-    testWidgets('ni en la columna más angosta que puede darle la grilla', (
-      tester,
-    ) async {
-      // maxCrossAxisExtent es 280, así que con un panel apenas más ancho que
-      // dos columnas cada tarjeta queda cerca de 140.
-      await tester.pumpWidget(
-        MaterialApp(
-          // The widgets under test read AppLocalizations; without the
-          // delegates `AppLocalizations.of` returns null and build throws.
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: buildAppTheme(),
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 140,
-                height: _tileHeight,
-                child: CatalogEntryCard(entry: kMcpCatalog.first, onTap: () {}),
-              ),
-            ),
-          ),
-        ),
-      );
-
+      await tester.tap(find.text(largo.name));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      expect(find.byType(CatalogDetailGrid), findsOneWidget);
     });
   });
-}
-
-/// La tarjeta de una integración instalada, en el panel más angosto que
-/// puede quedar: el panel mide 1000, pero se achica solo cuando la ventana
-/// no le da (`showFormPanel` lo acota a `ancho - 120`).
-void _instaladas() {
-  const anchos = [1000.0, 780.0, 620.0];
 
   group('la tarjeta de una instalada aguanta el panel angosto', () {
-    for (final ancho in anchos) {
-      testWidgets('a $ancho de ancho', (tester) async {
-        final server = McpServerConfig(
-          id: 'x',
-          name: 'atlassian-search-con-nombre-largo',
-          transport: McpTransport.stdio,
-          command: 'uvx',
-          args: const ['mcp-atlassian', '--transport', 'stdio'],
-          createdAt: DateTime(2026),
-          catalogId: 'atlassian',
-        );
+    final server = McpServerConfig(
+      id: 'x',
+      name: 'atlassian-search-con-nombre-largo',
+      transport: McpTransport.stdio,
+      command: 'uvx',
+      args: const ['mcp-atlassian', '--transport', 'stdio'],
+      createdAt: DateTime(2026),
+      catalogId: 'atlassian',
+    );
 
-        await tester.pumpWidget(
-          MaterialApp(
-            // The widgets under test read AppLocalizations; without the
-            // delegates `AppLocalizations.of` returns null and build throws.
-            locale: const Locale('es'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            theme: buildAppTheme(),
-            home: Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: ancho,
-                  child: InstalledIntegrationCard(
-                    server: server,
-                    probe: McpProbeResult(
-                      ok: true,
-                      at: DateTime.now(),
-                      serverName: 'mcp-atlassian',
-                      tools: List.generate(98, (i) => 'tool_$i'),
-                    ),
-                    probing: false,
-                  ),
-                ),
-              ),
+    // The card reads its probe from the store, so the 98 tools have to be
+    // seeded there; the disk load is awaited first or it would overwrite them.
+    setUp(() async {
+      await McpServersStore.instance.ready;
+      McpServersStore.instance.updateState(
+        McpServersState(
+          servers: [server],
+          probes: {
+            server.id: McpProbeResult(
+              ok: true,
+              at: DateTime.now(),
+              serverName: 'mcp-atlassian',
+              tools: List.generate(98, (i) => 'tool_$i'),
             ),
-          ),
+          },
+        ),
+      );
+    });
+    tearDown(
+      () => McpServersStore.instance.updateState(const McpServersState()),
+    );
+
+    for (final width in _panelWidths) {
+      testWidgets('a $width de ancho, cerrada y abierta', (tester) async {
+        await _pumpInPanel(
+          tester,
+          InstalledIntegrationCard(server: server),
+          width: width,
         );
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.text(server.name));
+        await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
+        // The probe reached the card: its tools are on screen.
+        expect(find.text('tool_0'), findsOneWidget);
       });
     }
   });

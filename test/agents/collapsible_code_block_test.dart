@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gpt_markdown/custom_widgets/code_field.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 
+import 'package:keel_ui/src/modules/agents/ui/widget/collapsible_code_block.dart';
 import 'package:keel_ui/src/modules/agents/ui/widget/markdown_text.dart';
 
 /// TEST_CHARTER
@@ -179,7 +180,15 @@ skills: nui-app-tdd-orchestrator, nui-test-agent
       await tester.pumpAndSettle();
 
       expect(find.byType(CodeField), findsNothing);
-      expect(find.text('nuiapp-tdd'), findsOneWidget);
+      // Inside the panel: the card left behind in the thread names the
+      // workflow too.
+      expect(
+        find.descendant(
+          of: find.byType(CodeBlockPanel),
+          matching: find.text('nuiapp-tdd'),
+        ),
+        findsOneWidget,
+      );
       final documents = tester
           .widgetList<GptMarkdown>(find.byType(GptMarkdown))
           .map((widget) => widget.data);

@@ -54,8 +54,8 @@ void main() {
     await bloquear(tester, CatalogLockKind.skill, 'formato-de-tareas');
     await abrir(tester);
 
-    expect(find.text('REGLA'), findsOneWidget);
-    expect(find.text('SKILL'), findsOneWidget);
+    expect(find.text('Reglas · 1'), findsOneWidget);
+    expect(find.text('Skills · 1'), findsOneWidget);
     expect(find.text('tdd-obligatorio'), findsOneWidget);
     expect(find.text('formato-de-tareas'), findsOneWidget);
   });
@@ -64,7 +64,7 @@ void main() {
     await bloquear(tester, CatalogLockKind.rule, 'tdd-obligatorio');
     await abrir(tester);
 
-    await tester.tap(find.byTooltip('Desbloquear'));
+    await tester.tap(find.text('Desbloquear'));
     await tester.pump();
 
     expect(find.text('tdd-obligatorio'), findsNothing);
@@ -77,9 +77,10 @@ void main() {
     await bloquear(tester, CatalogLockKind.rule, 'tdd-obligatorio');
     await abrir(tester);
 
-    expect(find.text('DEL SISTEMA'), findsOneWidget);
-    expect(find.textContaining('El registro de candados'), findsOneWidget);
+    // Two texts say «Del sistema»: the filter and the title of the group.
+    expect(find.text('Del sistema'), findsNWidgets(2));
+    expect(find.text('Registro de candados'), findsOneWidget);
     // Un solo botón: el de la regla. El registro no tiene con qué sacarse.
-    expect(find.byTooltip('Desbloquear'), findsOneWidget);
+    expect(find.text('Desbloquear'), findsOneWidget);
   });
 }

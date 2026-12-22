@@ -69,15 +69,23 @@ class PlanUsageBlock extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
                 child: Column(
                   crossAxisAlignment: .stretch,
-                  spacing: _UsageMetrics.gap,
                   children: [
-                    const _UsageHeader(),
-                    if (digest.isReading) _UsageNote(label: t.usageReading),
-                    if (digest.isEmpty) _UsageNote(label: t.usageNoAccounts),
-                    if (digest.featured case final line?)
-                      _FeaturedAccount(line: line),
-                    ...digest.folded.map((line) => _FoldedAccount(line: line)),
-                    const LocalModelUsage(),
+                    Column(
+                      crossAxisAlignment: .stretch,
+                      spacing: _UsageMetrics.gap,
+                      children: [
+                        const _UsageHeader(),
+                        if (digest.isReading) _UsageNote(label: t.usageReading),
+                        if (digest.isEmpty)
+                          _UsageNote(label: t.usageNoAccounts),
+                        if (digest.featured case final line?)
+                          _FeaturedAccount(line: line),
+                        ...digest.folded.map(
+                          (line) => _FoldedAccount(line: line),
+                        ),
+                      ],
+                    ),
+                    const LocalModelUsage(gap: _UsageMetrics.gap),
                   ],
                 ),
               ),

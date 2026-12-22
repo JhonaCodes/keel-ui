@@ -119,11 +119,10 @@ void main() {
       ],
     );
 
-    await tester.tap(find.text('tickets').first);
-    await tester.pumpAndSettle();
-
     // Cambiarlo a mitad de camino dejaría medio hilo hecho por otra fila de
-    // agentes: la ficha queda como cartel.
-    expect(find.text('Con qué workflow corre'), findsNothing);
+    // agentes: la ficha se va del encabezado y con ella la única forma de
+    // abrir el selector.
+    expect(find.text('tickets'), findsNothing);
+    expect(find.byIcon(Icons.unfold_more), findsNothing);
   });
 }

@@ -6906,4 +6906,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get memoryEmptyBody =>
       'The agents save here what will matter in another conversation: decisions, how you like the work done, where things are. You can add your own.';
+
+  @override
+  String get toolSuggestionsTitle => 'Repeated work';
+
+  @override
+  String get toolSuggestionsIntro =>
+      'Keel looked at the commands your agents ran, on this machine and without a model. Each one below could be a tool. Nothing is created until you register it.';
+
+  @override
+  String get toolSuggestionsEmptyTitle => 'Nothing repeats enough yet';
+
+  @override
+  String get toolSuggestionsEmptyBody =>
+      'A suggestion appears when at least 5 sessions did the same work by hand.';
+
+  @override
+  String toolSuggestionMeta(int calls, int sessions) {
+    final intl.NumberFormat callsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String callsString = callsNumberFormat.format(calls);
+    final intl.NumberFormat sessionsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sessionsString = sessionsNumberFormat.format(sessions);
+
+    return '$callsString times in $sessionsString sessions';
+  }
+
+  @override
+  String get toolSuggestionReads => 'only reads';
+
+  @override
+  String get toolSuggestionWrites => 'makes changes';
+
+  @override
+  String toolSuggestionCovered(String tool) {
+    return '$tool does it';
+  }
+
+  @override
+  String get toolSuggestionCreate => 'Create tool';
+
+  @override
+  String get toolSuggestionStepsLabel => 'Steps';
+
+  @override
+  String get toolSuggestionCostLabel => 'Typed by hand';
+
+  @override
+  String toolSuggestionCost(int tokens, int projects) {
+    final intl.NumberFormat tokensNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String tokensString = tokensNumberFormat.format(tokens);
+    final intl.NumberFormat projectsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String projectsString = projectsNumberFormat.format(projects);
+
+    return 'About $tokensString tokens so far. Projects: $projectsString';
+  }
+
+  @override
+  String get toolSuggestionResultLabel => 'Result';
+
+  @override
+  String toolSuggestionTry(String project) {
+    return 'Try in $project';
+  }
+
+  @override
+  String get toolSuggestionNoTrial =>
+      'It makes changes, so Keel does not try it. Review the script before you register it.';
 }

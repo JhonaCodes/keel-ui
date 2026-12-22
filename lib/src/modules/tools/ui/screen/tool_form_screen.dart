@@ -10,14 +10,32 @@ import 'package:keel_core/modules/tools/model/tool.dart';
 import 'package:keel_ui/src/modules/tools/viewmodel/tools_viewmodel.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 
-Future<void> openToolFormScreen(BuildContext context, {Tool? initial}) {
-  return showFormPanel<void>(context, child: ToolFormScreen(initial: initial));
-}
+/// What the form opens with when the tool does not exist yet.
+typedef ToolDraft = ({
+  String name,
+  String description,
+  ToolRuntime runtime,
+  String code,
+});
+
+/// True when the tool was registered or saved; null when it was closed.
+Future<bool?> openToolFormScreen(
+  BuildContext context, {
+  Tool? initial,
+  ToolDraft? draft,
+}) => showFormPanel<bool>(
+  context,
+  child: ToolFormScreen(initial: initial, draft: draft),
+);
 
 class ToolFormScreen extends StatefulWidget {
-  const ToolFormScreen({super.key, this.initial});
+  const ToolFormScreen({super.key, this.initial, this.draft});
 
+  /// The tool being edited.
   final Tool? initial;
+
+  /// The starting point of a new one.
+  final ToolDraft? draft;
 
   @override
   State<ToolFormScreen> createState() => _ToolFormScreenState();
@@ -25,19 +43,19 @@ class ToolFormScreen extends StatefulWidget {
 
 class _ToolFormScreenState extends State<ToolFormScreen> {
   late final _nameController = TextEditingController(
-    text: widget.initial?.name,
+    text: widget.initial?.name ?? widget.draft?.name,
   );
   late final _descriptionController = TextEditingController(
-    text: widget.initial?.description,
+    text: widget.initial?.description ?? widget.draft?.description,
   );
 
   /// Pinta la sintaxis mientras se edita, en vez de dejar el script como un
   /// bloque de texto plano: es código, y leerlo sin colores es lo que hace
   /// que un `fi` de más pase desapercibido.
   late final _codeController = CodeEditingController(
-    language: _languageOf(widget.initial?.runtime ?? ToolRuntime.bash),
+    language: _languageOf(_runtime),
     theme: codeHighlightTheme(Brightness.dark),
-    text: widget.initial?.code,
+    text: widget.initial?.code ?? widget.draft?.code,
   );
 
   static String _languageOf(ToolRuntime runtime) =>
@@ -46,7 +64,8 @@ class _ToolFormScreenState extends State<ToolFormScreen> {
     text: (widget.initial?.timeoutSeconds ?? kDefaultToolTimeoutSeconds)
         .toString(),
   );
-  late ToolRuntime _runtime = widget.initial?.runtime ?? ToolRuntime.bash;
+  late ToolRuntime _runtime =
+      widget.initial?.runtime ?? widget.draft?.runtime ?? ToolRuntime.bash;
   late List<String> _secretNames = [...?widget.initial?.secretNames];
   String? _nameError;
   String? _formError;
@@ -104,7 +123,7 @@ class _ToolFormScreenState extends State<ToolFormScreen> {
       setState(() => _formError = error);
       return;
     }
-    Navigator.of(context).pop();
+    Navigator.of(context).pop(true);
   }
 
   @override

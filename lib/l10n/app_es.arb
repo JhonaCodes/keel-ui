@@ -2325,5 +2325,20 @@
   "memoryAuthorPerson": "ti",
   "memoryWrittenBy": "Escrita por {author} el {date}",
   "memoryEmptyTitle": "Todavía no hay nada guardado",
-  "memoryEmptyBody": "Aquí los agentes guardan lo que servirá en otra conversación: decisiones, cómo te gusta el trabajo, dónde están las cosas. También puedes agregar las tuyas."
+  "memoryEmptyBody": "Aquí los agentes guardan lo que servirá en otra conversación: decisiones, cómo te gusta el trabajo, dónde están las cosas. También puedes agregar las tuyas.",
+  "toolSuggestionsTitle": "Trabajo repetido",
+  "toolSuggestionsIntro": "Keel revisó los comandos que corrieron tus agentes, en este equipo y sin usar un modelo. Cada uno de estos podría ser una tool. Nada se crea hasta que la registres.",
+  "toolSuggestionsEmptyTitle": "Todavía no hay nada que se repita lo suficiente",
+  "toolSuggestionsEmptyBody": "Una propuesta aparece cuando al menos 5 sesiones hicieron el mismo trabajo a mano.",
+  "toolSuggestionMeta": "{calls} veces en {sessions} sesiones",
+  "toolSuggestionReads": "solo lee",
+  "toolSuggestionWrites": "hace cambios",
+  "toolSuggestionCovered": "ya lo hace {tool}",
+  "toolSuggestionCreate": "Crear tool",
+  "toolSuggestionStepsLabel": "Pasos",
+  "toolSuggestionCostLabel": "Escrito a mano",
+  "toolSuggestionCost": "Unos {tokens} tokens hasta hoy. Proyectos: {projects}",
+  "toolSuggestionResultLabel": "Resultado",
+  "toolSuggestionTry": "Probar en {project}",
+  "toolSuggestionNoTrial": "Hace cambios, así que Keel no la prueba. Revisa el script antes de registrarla."
 }

@@ -11380,6 +11380,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The agents save here what will matter in another conversation: decisions, how you like the work done, where things are. You can add your own.'**
   String get memoryEmptyBody;
+
+  /// toolSuggestionsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated work'**
+  String get toolSuggestionsTitle;
+
+  /// toolSuggestionsIntro
+  ///
+  /// In en, this message translates to:
+  /// **'Keel looked at the commands your agents ran, on this machine and without a model. Each one below could be a tool. Nothing is created until you register it.'**
+  String get toolSuggestionsIntro;
+
+  /// toolSuggestionsEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing repeats enough yet'**
+  String get toolSuggestionsEmptyTitle;
+
+  /// toolSuggestionsEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'A suggestion appears when at least 5 sessions did the same work by hand.'**
+  String get toolSuggestionsEmptyBody;
+
+  /// toolSuggestionMeta
+  ///
+  /// In en, this message translates to:
+  /// **'{calls} times in {sessions} sessions'**
+  String toolSuggestionMeta(int calls, int sessions);
+
+  /// toolSuggestionReads
+  ///
+  /// In en, this message translates to:
+  /// **'only reads'**
+  String get toolSuggestionReads;
+
+  /// toolSuggestionWrites
+  ///
+  /// In en, this message translates to:
+  /// **'makes changes'**
+  String get toolSuggestionWrites;
+
+  /// toolSuggestionCovered
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} does it'**
+  String toolSuggestionCovered(String tool);
+
+  /// toolSuggestionCreate
+  ///
+  /// In en, this message translates to:
+  /// **'Create tool'**
+  String get toolSuggestionCreate;
+
+  /// toolSuggestionStepsLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get toolSuggestionStepsLabel;
+
+  /// toolSuggestionCostLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Typed by hand'**
+  String get toolSuggestionCostLabel;
+
+  /// toolSuggestionCost
+  ///
+  /// In en, this message translates to:
+  /// **'About {tokens} tokens so far. Projects: {projects}'**
+  String toolSuggestionCost(int tokens, int projects);
+
+  /// toolSuggestionResultLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get toolSuggestionResultLabel;
+
+  /// toolSuggestionTry
+  ///
+  /// In en, this message translates to:
+  /// **'Try in {project}'**
+  String toolSuggestionTry(String project);
+
+  /// toolSuggestionNoTrial
+  ///
+  /// In en, this message translates to:
+  /// **'It makes changes, so Keel does not try it. Review the script before you register it.'**
+  String get toolSuggestionNoTrial;
 }
 
 class _AppLocalizationsDelegate

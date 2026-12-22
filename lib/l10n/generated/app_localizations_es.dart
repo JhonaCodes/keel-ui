@@ -6968,6 +6968,77 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get memoryEmptyBody =>
       'Aquí los agentes guardan lo que servirá en otra conversación: decisiones, cómo te gusta el trabajo, dónde están las cosas. También puedes agregar las tuyas.';
+
+  @override
+  String get toolSuggestionsTitle => 'Trabajo repetido';
+
+  @override
+  String get toolSuggestionsIntro =>
+      'Keel revisó los comandos que corrieron tus agentes, en este equipo y sin usar un modelo. Cada uno de estos podría ser una tool. Nada se crea hasta que la registres.';
+
+  @override
+  String get toolSuggestionsEmptyTitle =>
+      'Todavía no hay nada que se repita lo suficiente';
+
+  @override
+  String get toolSuggestionsEmptyBody =>
+      'Una propuesta aparece cuando al menos 5 sesiones hicieron el mismo trabajo a mano.';
+
+  @override
+  String toolSuggestionMeta(int calls, int sessions) {
+    final intl.NumberFormat callsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String callsString = callsNumberFormat.format(calls);
+    final intl.NumberFormat sessionsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sessionsString = sessionsNumberFormat.format(sessions);
+
+    return '$callsString veces en $sessionsString sesiones';
+  }
+
+  @override
+  String get toolSuggestionReads => 'solo lee';
+
+  @override
+  String get toolSuggestionWrites => 'hace cambios';
+
+  @override
+  String toolSuggestionCovered(String tool) {
+    return 'ya lo hace $tool';
+  }
+
+  @override
+  String get toolSuggestionCreate => 'Crear tool';
+
+  @override
+  String get toolSuggestionStepsLabel => 'Pasos';
+
+  @override
+  String get toolSuggestionCostLabel => 'Escrito a mano';
+
+  @override
+  String toolSuggestionCost(int tokens, int projects) {
+    final intl.NumberFormat tokensNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String tokensString = tokensNumberFormat.format(tokens);
+    final intl.NumberFormat projectsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String projectsString = projectsNumberFormat.format(projects);
+
+    return 'Unos $tokensString tokens hasta hoy. Proyectos: $projectsString';
+  }
+
+  @override
+  String get toolSuggestionResultLabel => 'Resultado';
+
+  @override
+  String toolSuggestionTry(String project) {
+    return 'Probar en $project';
+  }
+
+  @override
+  String get toolSuggestionNoTrial =>
+      'Hace cambios, así que Keel no la prueba. Revisa el script antes de registrarla.';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -13934,4 +14005,75 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   @override
   String get memoryEmptyBody =>
       'Aquí los agentes guardan lo que servirá en otra conversación: decisiones, cómo te gusta el trabajo, dónde están las cosas. También puedes agregar las tuyas.';
+
+  @override
+  String get toolSuggestionsTitle => 'Trabajo repetido';
+
+  @override
+  String get toolSuggestionsIntro =>
+      'Keel revisó los comandos que corrieron tus agentes, en este equipo y sin usar un modelo. Cada uno de estos podría ser una tool. Nada se crea hasta que la registres.';
+
+  @override
+  String get toolSuggestionsEmptyTitle =>
+      'Todavía no hay nada que se repita lo suficiente';
+
+  @override
+  String get toolSuggestionsEmptyBody =>
+      'Una propuesta aparece cuando al menos 5 sesiones hicieron el mismo trabajo a mano.';
+
+  @override
+  String toolSuggestionMeta(int calls, int sessions) {
+    final intl.NumberFormat callsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String callsString = callsNumberFormat.format(calls);
+    final intl.NumberFormat sessionsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sessionsString = sessionsNumberFormat.format(sessions);
+
+    return '$callsString veces en $sessionsString sesiones';
+  }
+
+  @override
+  String get toolSuggestionReads => 'solo lee';
+
+  @override
+  String get toolSuggestionWrites => 'hace cambios';
+
+  @override
+  String toolSuggestionCovered(String tool) {
+    return 'ya lo hace $tool';
+  }
+
+  @override
+  String get toolSuggestionCreate => 'Crear tool';
+
+  @override
+  String get toolSuggestionStepsLabel => 'Pasos';
+
+  @override
+  String get toolSuggestionCostLabel => 'Escrito a mano';
+
+  @override
+  String toolSuggestionCost(int tokens, int projects) {
+    final intl.NumberFormat tokensNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String tokensString = tokensNumberFormat.format(tokens);
+    final intl.NumberFormat projectsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String projectsString = projectsNumberFormat.format(projects);
+
+    return 'Unos $tokensString tokens hasta hoy. Proyectos: $projectsString';
+  }
+
+  @override
+  String get toolSuggestionResultLabel => 'Resultado';
+
+  @override
+  String toolSuggestionTry(String project) {
+    return 'Probar en $project';
+  }
+
+  @override
+  String get toolSuggestionNoTrial =>
+      'Hace cambios, así que Keel no la prueba. Revisa el script antes de registrarla.';
 }

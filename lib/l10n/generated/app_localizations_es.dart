@@ -6906,6 +6906,68 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0 · $_temp1 · $_temp2';
   }
+
+  @override
+  String get sidebarMenuMemory => 'Memoria';
+
+  @override
+  String memoryTitle(String project) {
+    return 'Memoria de $project';
+  }
+
+  @override
+  String get memorySearchHint => 'Buscar en la memoria';
+
+  @override
+  String get memoryNewTitle => 'Memoria nueva';
+
+  @override
+  String get memoryEditTitle => 'Editar memoria';
+
+  @override
+  String get memoryDescriptionLabel => 'Qué dice, en una línea';
+
+  @override
+  String get memoryDescriptionHelp =>
+      'Es lo único que ve cada conversación. El texto se lee cuando hace falta.';
+
+  @override
+  String get memoryContentLabel => 'Texto';
+
+  @override
+  String get memoryKindDecision => 'Decisión';
+
+  @override
+  String get memoryKindPreference => 'Preferencia';
+
+  @override
+  String get memoryKindReference => 'Referencia';
+
+  @override
+  String get memoryKindFact => 'Dato';
+
+  @override
+  String get memoryForgetTitle => '¿Olvidar esta memoria?';
+
+  @override
+  String memoryForgetBody(String name) {
+    return '«$name» se borra y los agentes del proyecto dejan de verla. No se puede deshacer.';
+  }
+
+  @override
+  String get memoryAuthorPerson => 'ti';
+
+  @override
+  String memoryWrittenBy(String author, String date) {
+    return 'Escrita por $author el $date';
+  }
+
+  @override
+  String get memoryEmptyTitle => 'Todavía no hay nada guardado';
+
+  @override
+  String get memoryEmptyBody =>
+      'Aquí los agentes guardan lo que servirá en otra conversación: decisiones, cómo te gusta el trabajo, dónde están las cosas. También puedes agregar las tuyas.';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -13792,4 +13854,66 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
     );
     return '$_temp0 · $_temp1 · $_temp2';
   }
+
+  @override
+  String get sidebarMenuMemory => 'Memoria';
+
+  @override
+  String memoryTitle(String project) {
+    return 'Memoria de $project';
+  }
+
+  @override
+  String get memorySearchHint => 'Buscar en la memoria';
+
+  @override
+  String get memoryNewTitle => 'Memoria nueva';
+
+  @override
+  String get memoryEditTitle => 'Editar memoria';
+
+  @override
+  String get memoryDescriptionLabel => 'Qué dice, en una línea';
+
+  @override
+  String get memoryDescriptionHelp =>
+      'Es lo único que ve cada conversación. El texto se lee cuando hace falta.';
+
+  @override
+  String get memoryContentLabel => 'Texto';
+
+  @override
+  String get memoryKindDecision => 'Decisión';
+
+  @override
+  String get memoryKindPreference => 'Preferencia';
+
+  @override
+  String get memoryKindReference => 'Referencia';
+
+  @override
+  String get memoryKindFact => 'Dato';
+
+  @override
+  String get memoryForgetTitle => '¿Olvidar esta memoria?';
+
+  @override
+  String memoryForgetBody(String name) {
+    return '«$name» se borra y los agentes del proyecto dejan de verla. No se puede deshacer.';
+  }
+
+  @override
+  String get memoryAuthorPerson => 'ti';
+
+  @override
+  String memoryWrittenBy(String author, String date) {
+    return 'Escrita por $author el $date';
+  }
+
+  @override
+  String get memoryEmptyTitle => 'Todavía no hay nada guardado';
+
+  @override
+  String get memoryEmptyBody =>
+      'Aquí los agentes guardan lo que servirá en otra conversación: decisiones, cómo te gusta el trabajo, dónde están las cosas. También puedes agregar las tuyas.';
 }

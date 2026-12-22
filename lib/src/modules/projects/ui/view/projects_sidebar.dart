@@ -19,6 +19,7 @@ import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
 import 'package:keel_ui/src/modules/boards/viewmodel/boards_viewmodel.dart';
 import 'package:keel_ui/src/modules/catalog_locks/viewmodel/catalog_locks_viewmodel.dart';
 import 'package:keel_ui/src/modules/machine/ui/widget/plan_usage_block.dart';
+import 'package:keel_ui/src/modules/memory/ui/screen/project_memory_screen.dart';
 import 'package:keel_ui/src/modules/projects/ui/screen/project_form_screen.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/project_delete_dialog.dart';
 import 'package:keel_ui/src/modules/projects/ui/widget/session_plan_list.dart';
@@ -502,6 +503,10 @@ class _ProjectRowState extends State<_ProjectRow> {
           enabled: !locked,
           child: Text(t.sidebarMenuEdit),
         ),
+        PopupMenuItem(
+          value: const _ProjectAction(.memory),
+          child: Text(t.sidebarMenuMemory),
+        ),
         const PopupMenuDivider(),
         ...layout
             .groupsOf(kind)
@@ -543,6 +548,8 @@ class _ProjectRowState extends State<_ProjectRow> {
         _rename.start();
       case .edit:
         await openProjectFormScreen(context, initial: project);
+      case .memory:
+        await openProjectMemoryScreen(context, project);
       case .moveTo:
         if (choice.groupId case final groupId?) {
           await layout.moveToGroup(
@@ -786,7 +793,16 @@ class _LooseAgentRow extends StatelessWidget {
   }
 }
 
-enum _ProjectVerb { toggle, rename, edit, moveTo, newGroup, ungroup, delete }
+enum _ProjectVerb {
+  toggle,
+  rename,
+  edit,
+  memory,
+  moveTo,
+  newGroup,
+  ungroup,
+  delete,
+}
 
 /// Lo que se eligió en el menú de un proyecto; [groupId] solo para mover.
 class _ProjectAction {

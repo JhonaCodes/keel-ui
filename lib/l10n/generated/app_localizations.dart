@@ -11272,6 +11272,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{skills, plural, =1{1 skill} other{{skills} skills}} · {rules, plural, =1{1 rule} other{{rules} rules}} · {tools, plural, =1{1 tool} other{{tools} tools}}'**
   String stepContextSummary(int skills, int rules, int tools);
+
+  /// sidebarMenuMemory
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get sidebarMenuMemory;
+
+  /// memoryTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Memory of {project}'**
+  String memoryTitle(String project);
+
+  /// memorySearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search the memory'**
+  String get memorySearchHint;
+
+  /// memoryNewTitle
+  ///
+  /// In en, this message translates to:
+  /// **'New memory'**
+  String get memoryNewTitle;
+
+  /// memoryEditTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Edit memory'**
+  String get memoryEditTitle;
+
+  /// memoryDescriptionLabel
+  ///
+  /// In en, this message translates to:
+  /// **'What it says, in one line'**
+  String get memoryDescriptionLabel;
+
+  /// memoryDescriptionHelp
+  ///
+  /// In en, this message translates to:
+  /// **'The only part every conversation sees. The text is read when it is needed.'**
+  String get memoryDescriptionHelp;
+
+  /// memoryContentLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get memoryContentLabel;
+
+  /// memoryKindDecision
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get memoryKindDecision;
+
+  /// memoryKindPreference
+  ///
+  /// In en, this message translates to:
+  /// **'Preference'**
+  String get memoryKindPreference;
+
+  /// memoryKindReference
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get memoryKindReference;
+
+  /// memoryKindFact
+  ///
+  /// In en, this message translates to:
+  /// **'Fact'**
+  String get memoryKindFact;
+
+  /// memoryForgetTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this memory?'**
+  String get memoryForgetTitle;
+
+  /// memoryForgetBody
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is deleted and the agents of the project stop seeing it. It cannot be undone.'**
+  String memoryForgetBody(String name);
+
+  /// memoryAuthorPerson
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get memoryAuthorPerson;
+
+  /// memoryWrittenBy
+  ///
+  /// In en, this message translates to:
+  /// **'Written by {author} on {date}'**
+  String memoryWrittenBy(String author, String date);
+
+  /// memoryEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing remembered yet'**
+  String get memoryEmptyTitle;
+
+  /// memoryEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'The agents save here what will matter in another conversation: decisions, how you like the work done, where things are. You can add your own.'**
+  String get memoryEmptyBody;
 }
 
 class _AppLocalizationsDelegate

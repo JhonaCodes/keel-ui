@@ -6844,4 +6844,66 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 · $_temp1 · $_temp2';
   }
+
+  @override
+  String get sidebarMenuMemory => 'Memory';
+
+  @override
+  String memoryTitle(String project) {
+    return 'Memory of $project';
+  }
+
+  @override
+  String get memorySearchHint => 'Search the memory';
+
+  @override
+  String get memoryNewTitle => 'New memory';
+
+  @override
+  String get memoryEditTitle => 'Edit memory';
+
+  @override
+  String get memoryDescriptionLabel => 'What it says, in one line';
+
+  @override
+  String get memoryDescriptionHelp =>
+      'The only part every conversation sees. The text is read when it is needed.';
+
+  @override
+  String get memoryContentLabel => 'Text';
+
+  @override
+  String get memoryKindDecision => 'Decision';
+
+  @override
+  String get memoryKindPreference => 'Preference';
+
+  @override
+  String get memoryKindReference => 'Reference';
+
+  @override
+  String get memoryKindFact => 'Fact';
+
+  @override
+  String get memoryForgetTitle => 'Forget this memory?';
+
+  @override
+  String memoryForgetBody(String name) {
+    return '\"$name\" is deleted and the agents of the project stop seeing it. It cannot be undone.';
+  }
+
+  @override
+  String get memoryAuthorPerson => 'you';
+
+  @override
+  String memoryWrittenBy(String author, String date) {
+    return 'Written by $author on $date';
+  }
+
+  @override
+  String get memoryEmptyTitle => 'Nothing remembered yet';
+
+  @override
+  String get memoryEmptyBody =>
+      'The agents save here what will matter in another conversation: decisions, how you like the work done, where things are. You can add your own.';
 }

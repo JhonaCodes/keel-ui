@@ -6764,5 +6764,95 @@
         "type": "int"
       }
     }
+  },
+  "sidebarMenuMemory": "Memory",
+  "@sidebarMenuMemory": {
+    "description": "sidebarMenuMemory"
+  },
+  "memoryTitle": "Memory of {project}",
+  "@memoryTitle": {
+    "description": "memoryTitle",
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "memorySearchHint": "Search the memory",
+  "@memorySearchHint": {
+    "description": "memorySearchHint"
+  },
+  "memoryNewTitle": "New memory",
+  "@memoryNewTitle": {
+    "description": "memoryNewTitle"
+  },
+  "memoryEditTitle": "Edit memory",
+  "@memoryEditTitle": {
+    "description": "memoryEditTitle"
+  },
+  "memoryDescriptionLabel": "What it says, in one line",
+  "@memoryDescriptionLabel": {
+    "description": "memoryDescriptionLabel"
+  },
+  "memoryDescriptionHelp": "The only part every conversation sees. The text is read when it is needed.",
+  "@memoryDescriptionHelp": {
+    "description": "memoryDescriptionHelp"
+  },
+  "memoryContentLabel": "Text",
+  "@memoryContentLabel": {
+    "description": "memoryContentLabel"
+  },
+  "memoryKindDecision": "Decision",
+  "@memoryKindDecision": {
+    "description": "memoryKindDecision"
+  },
+  "memoryKindPreference": "Preference",
+  "@memoryKindPreference": {
+    "description": "memoryKindPreference"
+  },
+  "memoryKindReference": "Reference",
+  "@memoryKindReference": {
+    "description": "memoryKindReference"
+  },
+  "memoryKindFact": "Fact",
+  "@memoryKindFact": {
+    "description": "memoryKindFact"
+  },
+  "memoryForgetTitle": "Forget this memory?",
+  "@memoryForgetTitle": {
+    "description": "memoryForgetTitle"
+  },
+  "memoryForgetBody": "\"{name}\" is deleted and the agents of the project stop seeing it. It cannot be undone.",
+  "@memoryForgetBody": {
+    "description": "memoryForgetBody",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryAuthorPerson": "you",
+  "@memoryAuthorPerson": {
+    "description": "memoryAuthorPerson"
+  },
+  "memoryWrittenBy": "Written by {author} on {date}",
+  "@memoryWrittenBy": {
+    "description": "memoryWrittenBy",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryEmptyTitle": "Nothing remembered yet",
+  "@memoryEmptyTitle": {
+    "description": "memoryEmptyTitle"
+  },
+  "memoryEmptyBody": "The agents save here what will matter in another conversation: decisions, how you like the work done, where things are. You can add your own.",
+  "@memoryEmptyBody": {
+    "description": "memoryEmptyBody"
   }
 }

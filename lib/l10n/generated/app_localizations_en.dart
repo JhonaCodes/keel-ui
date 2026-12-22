@@ -6768,4 +6768,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String stepEnginesMemberChain(Object engines) {
     return 'The member runs on: $engines';
   }
+
+  @override
+  String get usageLocalContext => 'Context';
+
+  @override
+  String get usageLocalClear => 'Clear';
+
+  @override
+  String get usageLocalClearTooltip =>
+      'Unloads the model from Ollama: its context and memory are freed. A chat keeps its own history.';
 }

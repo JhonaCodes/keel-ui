@@ -12,7 +12,8 @@ final List<Tool> keelAiTools = _withReadOnlyHints(_catalogTools);
 final _engineSchema = ObjectSchema(
   properties: {
     'provider': Schema.string(
-      description: 'claude, codex, opencode, openrouter o deepseek.',
+      description:
+          'claude, codex, opencode, openrouter, deepseek u ollama (local).',
     ),
     'model': Schema.string(
       description: 'ID exacto; vacío usa el default del proveedor.',
@@ -703,7 +704,8 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
             properties: {
               'handle': Schema.string(),
               'provider': Schema.string(
-                description: 'claude, codex, opencode, openrouter o deepseek.',
+                description:
+                    'claude, codex, opencode, openrouter, deepseek u ollama (local).',
               ),
               'model': Schema.string(
                 description: 'ID exacto; vacío hereda del perfil.',
@@ -1068,8 +1070,9 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
         ),
         'provider': Schema.string(
           description:
-              'Proveedor: "claude", "codex", "opencode", "openrouter" o '
-              '"deepseek". '
+              'Proveedor: "claude", "codex", "opencode", "openrouter", '
+              '"deepseek" u "ollama" (local; pide `model` con el nombre '
+              'exacto de un modelo de Ollama). '
               'Omitir conserva el actual en una actualización.',
         ),
         'model': Schema.string(

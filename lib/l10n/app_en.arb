@@ -6685,5 +6685,17 @@
     "placeholders": {
       "engines": {}
     }
+  },
+  "usageLocalContext": "Context",
+  "@usageLocalContext": {
+    "description": "usageLocalContext"
+  },
+  "usageLocalClear": "Clear",
+  "@usageLocalClear": {
+    "description": "usageLocalClear"
+  },
+  "usageLocalClearTooltip": "Unloads the model from Ollama: its context and memory are freed. A chat keeps its own history.",
+  "@usageLocalClearTooltip": {
+    "description": "usageLocalClearTooltip"
   }
 }

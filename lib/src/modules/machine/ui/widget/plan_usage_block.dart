@@ -8,6 +8,7 @@ import 'package:keel_ui/src/modules/machine/model/plan_accounts_state.dart';
 import 'package:keel_ui/src/modules/machine/model/plan_usage_line.dart';
 import 'package:keel_ui/src/modules/machine/model/plan_usage_meter_line.dart';
 import 'package:keel_ui/src/modules/machine/ui/plan_usage_presentation.dart';
+import 'package:keel_ui/src/modules/machine/ui/widget/local_model_usage.dart';
 import 'package:keel_ui/src/modules/machine/viewmodel/plan_accounts_viewmodel.dart';
 
 /// Las medidas del bloque, sacadas del CSS del mockup aprobado.
@@ -76,6 +77,7 @@ class PlanUsageBlock extends StatelessWidget {
                     if (digest.featured case final line?)
                       _FeaturedAccount(line: line),
                     ...digest.folded.map((line) => _FoldedAccount(line: line)),
+                    const LocalModelUsage(),
                   ],
                 ),
               ),

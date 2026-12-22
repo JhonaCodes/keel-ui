@@ -1794,7 +1794,8 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       // running commands are offered and asked for, not hidden.
       AgentProvider.openRouter ||
       AgentProvider.deepSeek ||
-      AgentProvider.liteRt => true,
+      AgentProvider.liteRt ||
+      AgentProvider.ollama => true,
     };
     if (!usesGate) return null;
     await DecisionGateServer.ensureStarted();

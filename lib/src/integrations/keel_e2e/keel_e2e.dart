@@ -8,13 +8,14 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show AppExitResponse;
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:keel_e2e_panel/keel_e2e_panel.dart'
     show EngineConnection, KeelE2eHostConfig, KeelE2eHostService;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:result_controller/result_controller.dart';
-import 'package:window_manager/window_manager.dart';
 
 import 'package:keel_core/modules/projects/model/project.dart';
 

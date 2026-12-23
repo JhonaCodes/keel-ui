@@ -3,12 +3,12 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:dart_mcp/server.dart';
 import 'package:logger_rs/logger_rs.dart';
 import 'package:stream_channel/stream_channel.dart';
 
+import 'package:keel_core/core/services/loopback_endpoint.dart';
 import 'package:keel_core/integrations/mcp_catalog/mcp_catalog.dart';
 import 'package:keel_core/integrations/catalog_shape/catalog_shape.dart';
 import 'package:keel_ui/src/integrations/assistant_mcp/keel_catalog_inspector.dart';
@@ -155,9 +155,12 @@ class AssistantMcpServer {
   static Future<void> start() async {
     if (_server != null) return;
 
-    _token = _generateToken();
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    // Same port and token on every launch: a CLI that went on working while
+    // Keel was closed keeps the URL it was started with.
+    final endpoint = await LoopbackEndpoint.bind('assistant');
+    final server = endpoint.server;
     _server = server;
+    _token = endpoint.token;
     Log.i('Keel AI MCP server listening on 127.0.0.1:${server.port}');
 
     server.listen((request) async {
@@ -304,13 +307,5 @@ class AssistantMcpServer {
     request.response.headers.contentType = ContentType.json;
     request.response.write(reply);
     await request.response.close();
-  }
-
-  static String _generateToken() {
-    final random = Random.secure();
-    return List.generate(
-      32,
-      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
   }
 }

@@ -92,7 +92,43 @@ starting.
   against.
 
 Running sessions do **not** stop the `pull`: Keel's repo is not your projects'
-repo. They do stop the rebuild, which closes the app with turns half-done.
+repo. They do stop the rebuild: the Claude turns would go on without the app, but
+the ones of the other providers would not. See the next section.
+
+## What is running goes on
+
+Closing Keel, or replacing it with a new version, does not cancel the work. The
+next launch goes back to it and looks the same as when it closed.
+
+| What was running | When Keel closes | When it opens again |
+|---|---|---|
+| A Claude turn, in a project or in a 1:1 chat | its process goes on | the turn is told again in its same message; the request is not sent twice |
+| A Claude turn that finished meanwhile | its output stays on disk | the answer appears, once |
+| A Claude turn whose process died meanwhile | — | the chat says the turn did not finish; the project step runs again |
+| A Codex or opencode turn | its process ends with the app | the chat says so; the project step is resumed |
+| A Claude chat with nothing in progress | its process ends | the next message starts a new one |
+
+Stopping a turn by hand still ends its process, also when the turn started in an
+earlier launch.
+
+For that work to find Keel where it left it, the local servers it talks to keep
+their port and token from one launch to the next. That is also why they come up
+before anything is picked up again.
+
+It opens on the screen that was open: the project, the session, the boards or the
+chat. A remote task or a chat of a server is not reopened. Neither is something
+that was deleted; a session that no longer exists opens its project.
+
+On macOS, closing the window only hides it and Keel goes on. The Dock icon brings
+it back as it was. Cmd+Q does quit, with everything above.
+
+Three limits:
+
+- A message still waiting in the queue of a chat is not kept when Keel quits.
+- Quitting in the same instant a turn is stopped can leave its process until the
+  next launch, which ends it.
+- A chat whose turn finished while Keel was closed keeps its idle process until
+  the next launch, which shows the answer and ends it.
 
 ## One step, and the rest in the Terminal
 
@@ -114,7 +150,7 @@ cd '/repos/keel-ui' && flutter run -d macos
 are running is the one `flutter run` is about to replace, and two Keels over the
 same LMDB database is exactly the problem the app avoids everywhere else. The exit
 is the orderly one — the same as Cmd+Q — so the closing backup gets a chance to
-run.
+run, and what is running goes on as described above.
 
 ## When it checks
 
@@ -139,3 +175,8 @@ Each notice lives where its correct action also is.
 | The pull and the relaunch | `integrations/app_update/src/update_run.dart` |
 | The screen's section | `integrations/app_update/src/ui/keel_version_section.dart` |
 | Building, signing, and producing the manifest | `scripts/build_macos_release.sh` |
+| What happens to the work on quit and on launch | `modules/projects/service/session_survival.dart` |
+| Going back to the turn of a chat | `modules/agents/viewmodel/agents_viewmodel.dart` |
+| The turns the chats have in flight, on disk | `modules/agents/repository/chat_turns_repository.dart` |
+| The screen that was open | `modules/workspace/repository/last_screen_repository.dart` |
+| The window that hides, and the Dock | `macos/Runner/AppDelegate.swift`, `MainFlutterWindow.swift` |

@@ -22,6 +22,24 @@ class MainFlutterWindow: NSWindow {
     super.awakeFromNib()
   }
 
+  /// The red button and Cmd+W hide the window instead of closing it: the app
+  /// goes on with everything as it is, and the Dock icon shows it again.
+  override func close() {
+    guard styleMask.contains(.fullScreen) else {
+      orderOut(nil)
+      return
+    }
+    // Hidden in full screen it would leave its empty black space behind.
+    var exited: NSObjectProtocol?
+    exited = NotificationCenter.default.addObserver(
+      forName: NSWindow.didExitFullScreenNotification, object: self, queue: .main
+    ) { [weak self] _ in
+      if let exited { NotificationCenter.default.removeObserver(exited) }
+      self?.orderOut(nil)
+    }
+    toggleFullScreen(nil)
+  }
+
   private static func registerChatSender(_ controller: FlutterViewController) {
     let channel = FlutterMethodChannel(name: "keel/chatgpt-draft", binaryMessenger: controller.engine.binaryMessenger)
     channel.setMethodCallHandler { call, result in

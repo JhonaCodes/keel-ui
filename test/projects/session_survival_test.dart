@@ -214,6 +214,26 @@ void main() {
     expect(_session('finished').status, SessionStatus.finished);
   });
 
+  test('a session whose turn went on without Keel is not run a second '
+      'time', () {
+    final caught = _projectCaughtByQuit(workflowId);
+    final wentOn = caught.copyWith(
+      sessions: [
+        for (final session in caught.sessions)
+          session.copyWith(isRunning: session.id == 'resumable'),
+      ],
+    );
+
+    final interrupted = SessionSurvival.planFor([
+      wentOn,
+    ], hasWorkflow: (_) => true);
+
+    expect(
+      [for (final session in interrupted) session.sessionId],
+      ['blocked', 'workflow-gone'],
+    );
+  });
+
   test('a session that cannot be resumed is closed as interrupted with the '
       'reason in its thread, never left running', () async {
     await SessionSurvival.instance.persistOnQuit();

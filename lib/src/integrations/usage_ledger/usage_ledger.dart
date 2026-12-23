@@ -15,6 +15,9 @@ class UsageLedgerViewModel extends StoreMirrorViewModel<UsageLedgerState> {
 
   /// Anota un turno. Se llama y no se espera: el ledger no puede meterse en
   /// el camino de un mensaje.
+  ///
+  /// With an [id], a turn that is recorded again —one told twice because Keel
+  /// closed in the middle of it— replaces its row instead of adding another.
   Future<void> record({
     required String provider,
     required String model,
@@ -32,6 +35,7 @@ class UsageLedgerViewModel extends StoreMirrorViewModel<UsageLedgerState> {
     String workNodeId = '',
     int contextUsedTokens = 0,
     int contextWindowTokens = 0,
+    String? id,
   }) => UsageLedgerStore.instance.record(
     provider: provider,
     model: model,
@@ -49,6 +53,7 @@ class UsageLedgerViewModel extends StoreMirrorViewModel<UsageLedgerState> {
     workNodeId: workNodeId,
     contextUsedTokens: contextUsedTokens,
     contextWindowTokens: contextWindowTokens,
+    id: id,
   );
 }
 

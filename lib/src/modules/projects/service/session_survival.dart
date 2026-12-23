@@ -5,12 +5,15 @@ import 'dart:ui' show AppExitResponse;
 import 'package:flutter/widgets.dart';
 import 'package:keel_core/integrations/machine/machine.dart'
     show RunningProcesses;
+import 'package:keel_core/integrations/task_runner/task_runner.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/resolution_case.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_core/modules/projects/model/work_node.dart';
 import 'package:keel_core/modules/projects/repository/projects_repository.dart';
 import 'package:keel_core/modules/projects/service/projects_store.dart';
+import 'package:keel_ui/src/modules/agents/viewmodel/agents_viewmodel.dart';
+import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 import 'package:logger_rs/logger_rs.dart';
 
 /// What launch does with a session the app left in the middle of a node.
@@ -27,26 +30,29 @@ typedef InterruptedSession = ({
   String reason,
 });
 
-/// Project sessions survive the app closing.
+/// What is running survives the app closing: the sessions of the projects and
+/// the 1:1 chats.
 ///
-/// A node's turn is a CLI process piped into an isolate of this app, talking
-/// to MCP servers this app serves on loopback. None of that outlives the app,
-/// so the process cannot be left running and re-attached later. What survives
-/// is the session on disk, and this class makes it enough:
+/// A Claude turn leaves its process in a folder of its own (`SurvivingRuns` in
+/// keel-core) and goes on without the app. The other providers end with it.
+/// What this class does with that:
 ///
 /// - **On quit** ([persistOnQuit]): the store only writes at chosen moments
 ///   (`ProjectsStore._persist`), never when a node goes `running` or when the
 ///   provider hands out its conversation id. Without this the disk holds an
 ///   older picture — a node already finished in memory still `running`, or
-///   the conversation to resume missing.
-/// - **After quit**: the CLIs of the dead app are killed once the app is
-///   gone. With its stdin at EOF a CLI finishes its turn on its own, and it
-///   would keep writing and committing next to the node resumed below.
-/// - **On launch** ([resumeOnLaunch]): keel-core's revive turns `isRunning`
-///   off and leaves the node `running`; nothing resumed it. Each such session
-///   goes back to `ProjectsStore.resumeWorkflow`, which reopens that node,
-///   resumes the provider conversation when it still exists (or starts the
-///   node clean with the case digest) and never reruns a `done` node. One
+///   the conversation to resume missing. The chats in the middle of a turn
+///   are saved with it.
+/// - **After quit**: the turns in progress are let go. The CLIs that only
+///   work with the app are killed once it is gone: with its stdin at EOF a
+///   CLI finishes its turn on its own, and it would keep writing and
+///   committing next to the node resumed below.
+/// - **On launch** ([resumeOnLaunch]): the turns that went on are picked up
+///   where the thread left them, with nothing asked twice. A session whose
+///   process did not survive comes back with `isRunning` off and its node
+///   `running`; it goes to `ProjectsStore.resumeWorkflow`, which reopens that
+///   node, resumes the provider conversation when it still exists (or starts
+///   the node clean with the case digest) and never reruns a `done` node. One
 ///   that cannot be resumed is closed as failed with the reason in its
 ///   thread, instead of staying a `running` ghost.
 class SessionSurvival {
@@ -69,24 +75,25 @@ class SessionSurvival {
   Future<void> Function(String projectId, String sessionId) resumeWorkflow =
       ProjectsStore.instance.resumeWorkflow;
 
-  /// Main window only, after the MCP servers a turn needs are up.
-  void install() {
+  /// Main window only, after the MCP servers a turn needs are up. Completes
+  /// once everything that is running is marked as running.
+  Future<void> install() async {
     if (_quitListener != null) return;
     _quitListener = AppLifecycleListener(onExitRequested: _onExitRequested);
-    unawaited(resumeOnLaunch());
+    await resumeOnLaunch();
   }
 
   /// Decides, for every session caught mid-node, whether it resumes or is
   /// closed as interrupted. A session is caught mid-node when it is still
-  /// open and one of its nodes is `running`: nothing runs before launch, so
-  /// that node has no turn behind it.
+  /// open and one of its nodes is `running` with no turn behind it: the
+  /// session whose turn went on comes back with `isRunning` on.
   static List<InterruptedSession> planFor(
     List<Project> projects, {
     required bool Function(Session session) hasWorkflow,
   }) => [
     for (final project in projects)
       for (final session in project.sessions)
-        if (session.status == SessionStatus.running)
+        if (session.status == SessionStatus.running && !session.isRunning)
           if (session.resolutionCase case final resolution?)
             for (final node
                 in resolution.nodes
@@ -133,11 +140,19 @@ class SessionSurvival {
     );
   }
 
-  /// Writes what is in memory for the sessions that are running right now.
-  ///
-  /// Only when one is: the repository deletes from disk every project missing
-  /// from the list it gets, and before the store loads that list is empty.
-  Future<void> persistOnQuit() async {
+  /// Writes what is in memory for the sessions and the chats that are running
+  /// right now, and the screen that is open. One that fails does not keep the
+  /// others from being written.
+  Future<void> persistOnQuit() => (
+    _persistRunningSessions(),
+    AgentsService.instance.notifier.persistTurnsInFlight(),
+    WorkspaceService.instance.notifier.rememberScreen(),
+  ).wait;
+
+  /// Only when one is running: the repository deletes from disk every project
+  /// missing from the list it gets, and before the store loads that list is
+  /// empty.
+  Future<void> _persistRunningSessions() async {
     final projects = ProjectsStore.instance.data.projects;
     final anyRunning = projects.any(
       (project) => project.sessions.any((session) => session.isRunning),
@@ -146,15 +161,22 @@ class SessionSurvival {
     await ProjectsRepository().save(projects);
   }
 
-  /// Resumes every session the last quit caught mid-node, and closes with
-  /// its reason every one that cannot be.
+  /// Goes back to every turn that went on without the app, resumes every
+  /// session the last quit caught mid-node, and closes with its reason every
+  /// one that cannot be.
   Future<void> resumeOnLaunch() async {
     final store = ProjectsStore.instance;
-    await store.ready;
+    final chats = AgentsService.instance.notifier;
+    await (store.ready, chats.ready).wait;
     final interrupted = planFor(
       store.data.projects,
       hasWorkflow: (session) => store.workflowOf(session) != null,
     );
+    // The keys first: once a chat is on its way back it no longer counts as
+    // left behind.
+    final chatKeys = chats.survivingChatKeys;
+    unawaited(chats.reattachSurvivingChats());
+    unawaited(store.reattachSurvivingTurns(alsoClaimed: chatKeys));
     for (final session in interrupted) {
       switch (session.action) {
         case InterruptedSessionAction.resume:
@@ -210,15 +232,21 @@ class SessionSurvival {
         stackTrace: stackTrace,
       );
     }
+    // keel-debt: releaseForExit does not wait for a turn that was stopped an
+    // instant ago, and quitting then leaves its process until the next launch
+    // collects it; drop this note once keel-core waits for the stops on their
+    // way.
+    await TaskRunner.releaseForExit();
     await _reapCliProcessesAfterExit();
     return AppExitResponse.exit;
   }
 
-  /// Hands the live CLI pids to a detached shell that kills them once this
-  /// app's pid is gone. Killing them from here, before exiting, would let
-  /// the store see the turn fail and write that over the state just saved.
+  /// Hands the pids of the CLIs that end with the app to a detached shell
+  /// that kills them once this app's pid is gone. Killing them from here,
+  /// before exiting, would let the store see the turn fail and write that
+  /// over the state just saved. The ones that go on without it are not here.
   Future<void> _reapCliProcessesAfterExit() async {
-    final pids = RunningProcesses.pids;
+    final pids = RunningProcesses.pidsEndingWithApp;
     if (pids.isEmpty || !(Platform.isMacOS || Platform.isLinux)) return;
     try {
       await Process.start('/bin/sh', [

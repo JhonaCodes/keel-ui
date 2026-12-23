@@ -9,6 +9,7 @@ import 'package:keel_core/modules/agents/service/chat_attachment_store.dart';
 import 'package:keel_e2e_panel/keel_e2e_panel.dart' show E2eLocalizations;
 import 'package:logger_rs/logger_rs.dart';
 import 'package:mcpe2e/mcpe2e.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -68,6 +69,7 @@ import 'package:keel_ui/src/modules/keel_remote/viewmodel/desktop_node_viewmodel
 import 'package:keel_ui/src/modules/keel_remote/viewmodel/keel_account_viewmodel.dart';
 import 'package:keel_ui/src/modules/settings/model/app_settings.dart';
 import 'package:keel_ui/src/modules/settings/viewmodel/settings_viewmodel.dart';
+import 'package:keel_ui/src/modules/workspace/viewmodel/workspace_viewmodel.dart';
 
 Future<void> main(List<String> rawArgs) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -109,8 +111,8 @@ Future<void> main(List<String> rawArgs) async {
       // before this line may either.
       KeelStore.instance = const FlutterLocalDbStore();
       await LocalDatabase.ensureInitialized();
-      ChatAttachmentStore.appSupportDirectoryPath =
-          (await getApplicationSupportDirectory()).path;
+      final appSupportPath = (await getApplicationSupportDirectory()).path;
+      ChatAttachmentStore.appSupportDirectoryPath = appSupportPath;
       // Apenas hay dónde escribir, y antes que nada más: de acá en adelante
       // toda excepción queda anotada en vez de morir en una consola que
       // quizá nadie tenga abierta. Va después de la base a propósito — un
@@ -140,6 +142,9 @@ Future<void> main(List<String> rawArgs) async {
       KeelCoreRuntime.start(
         store: const FlutterLocalDbStore(),
         host: const KeelHostImpl(),
+        // With this, a Claude turn goes on when Keel closes and the MCP
+        // servers it talks to come back on the same port and token.
+        survivalDirectory: p.join(appSupportPath, 'survival'),
       );
 
       await Future.wait([seedKeelAi(), KeelAiDefaultsStore.instance.restore()]);
@@ -167,6 +172,7 @@ Future<void> main(List<String> rawArgs) async {
       await RequirementsMcpServer.ensureStarted();
       await BoardsMcpServer.ensureStarted();
       await LayaMcpServer.ensureStarted();
+      await const KeelHostImpl().ensureDecisionGateStarted();
       await JobsApiService.instance.notifier.start();
       // Optional and never blocking: a session kept from before points the
       // Keel API client at the person's own server. Without one, nothing
@@ -177,9 +183,9 @@ Future<void> main(List<String> rawArgs) async {
       // window only — sub-windows never reach this branch.
       DesktopNodeQuitHook.install();
       unawaited(DesktopNodeService.instance.notifier.resume());
-      // After every MCP server a turn talks to is up: saves the running
-      // sessions on quit and resumes on launch the ones a quit cut mid-node.
-      SessionSurvival.instance.install();
+      // After every MCP server a turn talks to is up: a turn that went on
+      // while Keel was closed looks for them where it knew them.
+      unawaited(_returnToWork());
       _registerAgentBridgeHandler();
 
       // Los catálogos se cargan mientras la app ya se ve, con la barra de
@@ -200,6 +206,13 @@ Future<void> main(List<String> rawArgs) async {
       unawaited(PrReviewWatchService.instance.notifier.start());
       runApp(const KeelUiApp());
   }
+}
+
+/// Goes back to what was running and to the screen that was open. In this
+/// order, so the screen shows what runs as running from the start.
+Future<void> _returnToWork() async {
+  await SessionSurvival.instance.install();
+  await WorkspaceService.instance.notifier.restoreScreen();
 }
 
 /// Muestra esta sub-ventana recién cuando su engine pintó un frame.

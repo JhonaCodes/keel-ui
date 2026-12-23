@@ -19,6 +19,7 @@ import 'package:keel_core/integrations/user_tools_mcp/user_tools_mcp_server.dart
 import 'package:keel_core/integrations/context_mcp/context_mcp_server.dart';
 import 'package:keel_core/modules/agents/model/agent.dart';
 import 'package:keel_ui/src/modules/agents/model/agent_icon_colors.dart';
+import 'package:keel_ui/src/modules/agents/model/chat_turn_in_flight.dart';
 import 'package:keel_core/modules/agents/model/agent_model_option.dart';
 import 'package:keel_core/modules/agents/model/agent_provider.dart';
 import 'package:keel_core/modules/agents/model/agent_tool_activity.dart';
@@ -35,6 +36,7 @@ import 'package:keel_core/modules/agents/model/queued_message.dart';
 import 'package:keel_ui/src/modules/agents/viewmodel/model_catalog_viewmodel.dart';
 import 'package:keel_core/modules/agents/repository/agents_repository.dart';
 import 'package:keel_ui/src/modules/agents/repository/agent_records.dart';
+import 'package:keel_ui/src/modules/agents/repository/chat_turns_repository.dart';
 import 'package:keel_core/integrations/decisions_mcp/decisions_mcp_server.dart';
 import 'package:keel_core/integrations/hook_delivery/hook_delivery.dart';
 import 'package:keel_core/integrations/chat_references/chat_references.dart';
@@ -79,6 +81,8 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   AgentsViewModel() : super(const AgentsState());
 
   AgentsRepository get _repository => AgentsRepository();
+
+  static const _chatTurns = ChatTurnsRepository();
 
   /// El turno en vuelo de cada agente. Es un [TaskRun] y no un [Process]
   /// porque el proceso ya no vive de este lado: corre en otro isolate, que
@@ -134,6 +138,24 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   /// queue.
   final Map<TaskRun, Map<String, QueuedMessage>> _unconfirmedSteers = {};
 
+  /// The turn each chat is in the middle of, as it is written on disk.
+  final Map<String, ChatTurnInFlight> _turnsInFlight = {};
+
+  /// The turns an earlier launch of Keel was in the middle of and that have
+  /// not come back yet — see [reattachSurvivingChats].
+  final Map<String, ChatTurnInFlight> _leftTurns = {};
+
+  /// Who waits for the turn of a chat to come back.
+  final Map<String, Completer<void>> _arrivals = {};
+
+  /// Chats stopped while their turn was still on its way back: it is ended
+  /// the moment it arrives.
+  final Set<String> _stopOnArrival = {};
+
+  /// How long a turn left by an earlier launch has to come back. It covers a
+  /// slow login shell, which is read before the first process.
+  static const _arrivalTimeout = Duration(seconds: 30);
+
   /// Dónde corre un agente 1:1: su casa, porque no tiene proyecto asignado.
   /// Sirve además para resolver las rutas relativas que reporte su CLI.
   String get looseAgentWorkingDirectory =>
@@ -144,9 +166,15 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   /// before this, «no conversations» only means «not loaded yet».
   Future<void> get ready => _ready;
   late Future<void> _ready;
+  bool _isLoadStarted = false;
 
   @override
   void init() {
+    // The first widget that mounts calls `reinitializeWithContext()`, a second
+    // init(): reading everything again would close the chat that came back
+    // open and take away that it is running.
+    if (_isLoadStarted) return;
+    _isLoadStarted = true;
     updateSilently(const AgentsState());
     _ready = _loadPersistedAgents();
   }
@@ -159,6 +187,9 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       final (:agents, :unreadable) = await _repository.loadReadable();
       if (unreadable > 0) {
         Log.e('$unreadable saved conversation(s) could not be read; skipped');
+      }
+      for (final turn in await _chatTurns.load()) {
+        _leftTurns[turn.agentId] = turn;
       }
       final loadedIds = {for (final agent in agents) agent.id};
       updateState(
@@ -648,7 +679,18 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   }
 
   void deleteAgent(String id) {
+    if (_runningTurns.remove(id) case final run?) {
+      _stoppedRuns.add(run);
+      run.cancel();
+    }
+    if (_runningPids.remove(id) case final pid?) {
+      RunningProcesses.unregister(pid);
+    }
     TaskRunner.closeLive(id);
+    _leftTurns.remove(id);
+    _turnsInFlight.remove(id);
+    unawaited(_chatTurns.delete(id));
+    unawaited(SurvivingRuns.stop(_survivalKey(id)));
     final agents = data.agents.where((agent) => agent.id != id).toList();
     final selectedAgentId = data.selectedAgentId == id
         ? null
@@ -679,12 +721,18 @@ class AgentsViewModel extends ViewModel<AgentsState> {
 
   void stopAgent(String agentId) {
     final run = _runningTurns.remove(agentId);
-    if (run == null) return;
+    if (run != null) {
+      _stoppedRuns.add(run);
+      run.cancel();
+    } else if (_leftTurns.remove(agentId) != null) {
+      _stopOnArrival.add(agentId);
+    } else {
+      return;
+    }
     final pid = _runningPids.remove(agentId);
     if (pid != null) RunningProcesses.unregister(pid);
-
-    _stoppedRuns.add(run);
-    run.cancel();
+    _turnsInFlight.remove(agentId);
+    unawaited(_chatTurns.delete(agentId));
     // El turno que pedía el permiso ya no existe: aprobarlo no escribiría
     // nada, así que la tarjeta se va y quien esperaba recibe «cancelado».
     _cancelPendingPermission(agentId);
@@ -785,8 +833,16 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     _setStreaming(agentId, true);
     _writes.schedule(agentId);
 
+    final turn = _turnsInFlight[agentId] = ChatTurnInFlight(
+      agentId: agentId,
+      startedAt: DateTime.now(),
+    );
     final TaskRun run;
     try {
+      // On disk before the process exists: a turn the thread does not have
+      // could not be put back where it was after Keel closes.
+      await _writes.flush(agentId);
+      await _chatTurns.save(turn);
       final promptForModel = await _promptForModel(
         trimmed,
         imagePaths,
@@ -832,6 +888,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       );
       _setStreaming(agentId, false);
       _writes.schedule(agentId);
+      await _forgetTurn(turn);
       return;
     }
 
@@ -839,6 +896,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       agentId,
       target,
       run,
+      turn: turn,
       isKeelAi: _isKeelAi(target.profileId),
     );
   }
@@ -851,20 +909,136 @@ class AgentsViewModel extends ViewModel<AgentsState> {
         .where((agent) => agent.id == agentId)
         .firstOrNull;
     if (target == null || target.isStreaming) return;
+    // Its process is on the way back with the turn it was in the middle of.
+    if (_leftTurns.containsKey(agentId)) return;
     try {
-      final setup = await _prepareTurn(target, prompt: '');
-      if (!TaskRunner.supportsLive(setup.spec)) return;
-      await TaskRunner.warmLive(
-        agentId,
-        setup.spec,
-        label: _processLabel(target),
-        onSpontaneousTurn: (run) => _onSpontaneousTurn(agentId, run),
-      );
+      await _warmLive(target);
     } catch (error) {
       // Warming is an optimization: the next message starts the process
       // itself and reports whatever goes wrong there.
       Log.w('No se pudo precalentar el chat con @${target.name}: $error');
     }
+  }
+
+  Future<void> _warmLive(Agent target) async {
+    final setup = await _prepareTurn(target, prompt: '');
+    if (!TaskRunner.supportsLive(setup.spec)) return;
+    await TaskRunner.warmLive(
+      target.id,
+      setup.spec,
+      label: _processLabel(target),
+      onSpontaneousTurn: (run) => _onSpontaneousTurn(target.id, run),
+    );
+  }
+
+  static String _survivalKey(String agentId) => 'chat/$agentId';
+
+  /// The runs of an earlier launch these chats still want. Whoever clears
+  /// what was left behind has to leave them alone.
+  Set<String> get survivingChatKeys => {
+    for (final turn in _leftTurns.values)
+      if (!turn.kept) _survivalKey(turn.agentId),
+  };
+
+  /// Goes back to the turns these chats were in the middle of when Keel
+  /// closed. The ones whose process went on are told again in their same
+  /// message, without sending the request twice; the rest say that they were
+  /// cut. Called once per launch, with the loopback servers already up.
+  Future<void> reattachSurvivingChats() async {
+    await ready;
+    await Future.wait([..._leftTurns.values].map(_reattachTurn));
+  }
+
+  Future<void> _reattachTurn(ChatTurnInFlight turn) async {
+    final agentId = turn.agentId;
+    final key = _survivalKey(agentId);
+    final target = data.agents
+        .where((agent) => agent.id == agentId)
+        .firstOrNull;
+    if (target == null || turn.kept) {
+      _leftTurns.remove(agentId);
+      await SurvivingRuns.stop(key);
+      await _chatTurns.delete(agentId);
+      return;
+    }
+
+    _setStreaming(agentId, true);
+    final arrival = _arrivals[agentId] = Completer<void>();
+    try {
+      if (SurvivingRuns.covers(target.provider.alias) &&
+          await SurvivingRuns.canReattach(key)) {
+        await _warmLive(target);
+        await arrival.future.timeout(_arrivalTimeout);
+      }
+    } catch (error, stackTrace) {
+      Log.e(
+        'No se pudo volver al turno de @${target.name}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    _arrivals.remove(agentId);
+    if (arrival.isCompleted) return;
+
+    _stopOnArrival.remove(agentId);
+    if (!_turnsInFlight.containsKey(agentId)) TaskRunner.closeLive(agentId);
+    await SurvivingRuns.stop(key);
+    // Stopped or deleted while it was awaited: it already has its ending.
+    if (_leftTurns.remove(agentId) == null) return;
+    await _endLostTurn(turn);
+  }
+
+  /// Nothing is left of the process of [turn]: what it had said stays, and
+  /// the chat says why it does not go on.
+  Future<void> _endLostTurn(ChatTurnInFlight turn) async {
+    final agentId = turn.agentId;
+    _updateStreamingAssistantMessage(
+      agentId,
+      turn.startedAt,
+      (message) =>
+          message.settlingToolCalls(turnSucceeded: false, at: DateTime.now()),
+    );
+    _appendMessage(
+      agentId,
+      ChatMessage(
+        role: ChatRole.error,
+        text:
+            'El turno no llegó a terminar: su proceso se cortó con Keel '
+            'cerrado. Escribe para continuar la conversación.',
+        timestamp: DateTime.now(),
+      ),
+    );
+    _setStreaming(agentId, false);
+    await _writes.flush(agentId);
+    await _chatTurns.delete(agentId);
+  }
+
+  /// Saves the chats that are in the middle of a turn, as they are now. For
+  /// when Keel closes: there is no later moment to do it.
+  Future<void> persistTurnsInFlight() async {
+    for (final agentId in {..._turnsInFlight.keys, ..._writes.pending}) {
+      await _writes.flush(agentId);
+    }
+  }
+
+  /// The turn is over and the thread has all of it: saves it and lets its
+  /// process know. In this order, so closing Keel at any point here shows the
+  /// answer once: before [ChatTurnInFlight.kept] it is told again in its same
+  /// message, and after it, it is not.
+  Future<void> _settleTurn(ChatTurnInFlight turn, TaskRun run) async {
+    await _writes.flush(turn.agentId);
+    if (identical(_turnsInFlight[turn.agentId], turn)) {
+      await _chatTurns.save(turn.copyWith(kept: true));
+    }
+    await run.consumed();
+    await _forgetTurn(turn);
+  }
+
+  /// Unless the chat is already in its next turn, whose record it is now.
+  Future<void> _forgetTurn(ChatTurnInFlight turn) async {
+    if (!identical(_turnsInFlight[turn.agentId], turn)) return;
+    _turnsInFlight.remove(turn.agentId);
+    await _chatTurns.delete(turn.agentId);
   }
 
   /// The spec [sendMessage] and [warmUp] launch for [agentId]'s next turn.
@@ -879,6 +1053,8 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   /// The provider went back to work with nobody sending anything — a
   /// background task finished and re-invoked the model. That is work in
   /// progress like any other turn, so it shows as one.
+  ///
+  /// It is also how a turn left by an earlier launch comes back.
   void _onSpontaneousTurn(String agentId, TaskRun run) {
     final target = data.agents
         .where((agent) => agent.id == agentId)
@@ -887,10 +1063,57 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       run.cancel();
       return;
     }
+    ChatTurnInFlight? left;
+    if (run.reattached) {
+      _arrivals.remove(agentId)?.complete();
+      left = _leftTurns.remove(agentId);
+      if (_stopOnArrival.remove(agentId)) {
+        run.cancel();
+        unawaited(run.events.drain<void>().whenComplete(run.consumed));
+        return;
+      }
+    }
+    final turn =
+        left ?? ChatTurnInFlight(agentId: agentId, startedAt: DateTime.now());
+    if (!_turnsInFlight.containsKey(agentId)) {
+      _turnsInFlight[agentId] = turn;
+      if (left == null) unawaited(_chatTurns.save(turn));
+    }
     _setStreaming(agentId, true);
     unawaited(
-      _consumeTurn(agentId, target, run, isKeelAi: _isKeelAi(target.profileId)),
+      _consumeTurn(
+        agentId,
+        target,
+        run,
+        turn: turn,
+        isRetold: left != null,
+        isKeelAi: _isKeelAi(target.profileId),
+      ),
     );
+  }
+
+  /// The turn is told again from its beginning: its message is emptied where
+  /// it is, so what comes takes the place of what the thread already had.
+  void _clearForRetelling(ChatTurnInFlight turn, TurnFileChanges fileEdits) {
+    bool isItsAnswer(ChatMessage message) =>
+        message.role == ChatRole.assistant &&
+        message.timestamp == turn.startedAt;
+    _updateAgent(turn.agentId, (agent) {
+      fileEdits.retell([
+        for (final message in agent.messages)
+          if (isItsAnswer(message)) ...message.fileEdits,
+      ]);
+      return agent.copyWith(
+        messages: [
+          for (final message in agent.messages)
+            if (isItsAnswer(message))
+              message.copyWith(blocks: const [])
+            else if (message.role != ChatRole.error ||
+                message.timestamp.isBefore(turn.startedAt))
+              message,
+        ],
+      );
+    });
   }
 
   /// Everything a turn needs besides the user's words: the MCP servers, the
@@ -1013,6 +1236,9 @@ class AgentsViewModel extends ViewModel<AgentsState> {
         hookFiles: turnHooks.files,
         conversationHistory: remoteConversationHistory(target.messages),
         planMode: target.planMode,
+        survivalKey: SurvivingRuns.covers(target.provider.alias)
+            ? _survivalKey(target.id)
+            : null,
       ),
       hookNotes: turnHooks.notes,
     );
@@ -1025,7 +1251,9 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     String agentId,
     Agent target,
     TaskRun run, {
+    required ChatTurnInFlight turn,
     required bool isKeelAi,
+    bool isRetold = false,
   }) async {
     // Lo mismo que usa un proyecto: el colector resuelve contra el
     // directorio del turno las rutas relativas que reporta la CLI, y la foto
@@ -1050,7 +1278,10 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     var providerEngaged = false;
     // Si el turno se cayó: decide cómo quedan las llamadas sin resultado.
     var turnFailed = false;
-    final streamTimestamp = DateTime.now();
+    final streamTimestamp = turn.startedAt;
+    // One row in the ledger per turn, however many times it is told.
+    final ledgerId =
+        '${_survivalKey(agentId)}@${streamTimestamp.microsecondsSinceEpoch}';
     // Las corridas de tests que se siguen en vivo, por id de la llamada
     // `Bash` que las lanzó (ver [TestRunWatcher]).
     final liveTestRuns = <String, TestRunWatcher>{};
@@ -1060,6 +1291,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     // única salida era reiniciar. Es la misma razón que ya documenta
     // `_runMemberTurn` del lado de proyectos.
     try {
+      if (isRetold) _clearForRetelling(turn, fileEdits);
       await fileEdits.begin();
       await TestRunWatcher.prepareDirectory(looseAgentWorkingDirectory);
       await for (final event in run.events) {
@@ -1071,9 +1303,13 @@ class AgentsViewModel extends ViewModel<AgentsState> {
           // El proceso vive en el otro isolate; de acá solo se ve su pid, que
           // es lo único que la pantalla de Máquina necesita para decir de
           // parte de quién corre.
-          case TaskProcessStarted(pid: final pid):
+          case TaskProcessStarted(pid: final pid, survives: final survives):
             _runningPids[agentId] = pid;
-            RunningProcesses.register(pid, _processLabel(target));
+            RunningProcesses.register(
+              pid,
+              _processLabel(target),
+              survives: survives,
+            );
 
           case TaskSessionStarted(sessionId: final sessionId):
             providerEngaged = true;
@@ -1219,30 +1455,31 @@ class AgentsViewModel extends ViewModel<AgentsState> {
               ),
             );
 
-          case final TaskTurnCompleted turn:
+          case final TaskTurnCompleted completed:
             turnMeasured = true;
-            if (turn.isError) turnFailed = true;
-            final costUsd = turn.costUsd;
-            final durationMs = turn.durationMs;
+            if (completed.isError) turnFailed = true;
+            final costUsd = completed.costUsd;
+            final durationMs = completed.durationMs;
             unawaited(
               UsageLedgerService.instance.notifier.record(
                 provider: target.provider.alias,
-                model: turn.model.isEmpty ? target.model : turn.model,
+                model: completed.model.isEmpty ? target.model : completed.model,
                 profileId: target.profileId ?? '',
                 sessionId: agentId,
-                inputTokens: turn.inputTokens,
-                outputTokens: turn.outputTokens,
-                cacheReadTokens: turn.cacheReadTokens,
-                cacheCreationTokens: turn.cacheCreationTokens,
-                tokensReported: turn.tokensReported,
+                inputTokens: completed.inputTokens,
+                outputTokens: completed.outputTokens,
+                cacheReadTokens: completed.cacheReadTokens,
+                cacheCreationTokens: completed.cacheCreationTokens,
+                tokensReported: completed.tokensReported,
                 durationMs: durationMs,
                 costUsd: costUsd,
-                costReported: turn.costReported,
-                contextUsedTokens: turn.contextUsedTokens,
-                contextWindowTokens: turn.contextWindowTokens,
+                costReported: completed.costReported,
+                contextUsedTokens: completed.contextUsedTokens,
+                contextWindowTokens: completed.contextWindowTokens,
+                id: ledgerId,
               ),
             );
-            if (turn.needsProviderFailureFallback) {
+            if (completed.needsProviderFailureFallback) {
               _appendMessage(
                 agentId,
                 ChatMessage(
@@ -1335,6 +1572,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
                 .inMilliseconds,
             costUsd: 0,
             costReported: false,
+            id: ledgerId,
           ),
         );
       }
@@ -1362,7 +1600,7 @@ class AgentsViewModel extends ViewModel<AgentsState> {
       }
 
       // El turno terminó: esto sí se baja ya, sin esperar el debounce.
-      await _writes.flush(agentId);
+      await _settleTurn(turn, run);
 
       // El turno planificó y llegó al final solo: hay algo que decidir.
       //

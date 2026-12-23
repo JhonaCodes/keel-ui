@@ -16,8 +16,22 @@ class AppDelegate: FlutterAppDelegate {
     super.applicationDidFinishLaunching(notification)
   }
 
+  /// Closing the window only hides it (`MainFlutterWindow.close`): what is
+  /// running goes on. Cmd+Q is what quits.
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-    return true
+    return false
+  }
+
+  /// The Dock icon brings the hidden window back as it was. Also with another
+  /// window of Keel still open, which is why `flag` is not what decides.
+  override func applicationShouldHandleReopen(
+    _ sender: NSApplication, hasVisibleWindows flag: Bool
+  ) -> Bool {
+    guard let window = mainFlutterWindow, !window.isVisible, !window.isMiniaturized else {
+      return true
+    }
+    window.makeKeyAndOrderFront(nil)
+    return false
   }
 
   override func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

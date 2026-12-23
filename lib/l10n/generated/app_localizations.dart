@@ -6468,6 +6468,18 @@ abstract class AppLocalizations {
   /// **'Remove from queue'**
   String get automodeUnqueue;
 
+  /// automodeStopped
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped, no PR detected'**
+  String get automodeStopped;
+
+  /// automodeRequeue
+  ///
+  /// In en, this message translates to:
+  /// **'Back to queue'**
+  String get automodeRequeue;
+
   /// automodeParallel
   ///
   /// In en, this message translates to:

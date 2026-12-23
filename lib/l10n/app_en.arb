@@ -2549,6 +2549,14 @@
   "@automodeUnqueue": {
     "description": "automodeUnqueue"
   },
+  "automodeStopped": "Stopped, no PR detected",
+  "@automodeStopped": {
+    "description": "automodeStopped"
+  },
+  "automodeRequeue": "Back to queue",
+  "@automodeRequeue": {
+    "description": "automodeRequeue"
+  },
   "automodeParallel": "Working {working} of {max} at a time",
   "@automodeParallel": {
     "description": "automodeParallel",

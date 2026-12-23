@@ -159,6 +159,88 @@ void main() {
     );
     vm.dispose();
   });
+
+  test(
+    'a cancelled ticket without a PR is not listed as done and can go back to the queue',
+    () async {
+      const watcher = AutomodeWatcher(
+        id: 'gh',
+        source: TicketSource.github,
+        keelProjectId: 'p1',
+        githubRepo: 'owner/repo',
+      );
+      await seed(watcher);
+      final cancelledAt = DateTime.now().subtract(const Duration(hours: 1));
+      for (final (key, startedAt) in [
+        ('#1', cancelledAt),
+        ('#2', cancelledAt),
+        ('#3', DateTime.now()),
+        ('#4', DateTime.now()),
+      ]) {
+        await store.put(
+          'automode_ticket_gh:$key',
+          AutomodeTicket(
+            id: 'gh:$key',
+            watcherId: 'gh',
+            source: TicketSource.github,
+            key: key,
+            title: 'Ticket $key',
+            body: '',
+            url: 'https://github.com/owner/repo/issues/${key.substring(1)}',
+            labels: const [],
+            detectedAt: cancelledAt,
+            status: AutomodeTicketStatus.started,
+            startedAt: startedAt,
+            keelAiAgentId: 'old-$key',
+          ).toJson(),
+        );
+      }
+      await store.put('desktop_automode_review_status', {
+        'gh:#2': 'Review requested',
+      });
+      final vm = _Automode(
+        reader: TicketReader(
+          command: (exe, args, {workingDirectory}) async => (
+            exitCode: 0,
+            output:
+                '[{"number":1,"title":"Ticket #1","body":"","url":"https://github.com/owner/repo/issues/1","labels":[]}]',
+          ),
+        ),
+      );
+      await vm.loaded;
+      await pumpEventQueue(times: 200);
+
+      AutomodeTicket ticket(String key) =>
+          vm.data.tickets.firstWhere((entry) => entry.key == key);
+      List<String> keys(List<AutomodeTicket> tickets) => [
+        for (final entry in tickets) entry.key,
+      ];
+      expect(keys(vm.watcherViews.single.stopped), ['#1']);
+      expect(keys(vm.watcherViews.single.started), ['#2']);
+      expect(keys(vm.watcherViews.single.working), ['#3', '#4']);
+
+      // One with its review requested and one still working stay as they are.
+      await vm.requeue(ticket('#2'));
+      await vm.requeue(ticket('#3'));
+      expect(ticket('#2').status, AutomodeTicketStatus.started);
+      expect(ticket('#3').status, AutomodeTicketStatus.started);
+
+      await vm.requeue(ticket('#1'));
+      expect(keys(vm.watcherViews.single.queued), ['#1']);
+      expect(vm.watcherViews.single.stopped, isEmpty);
+      expect(store.records['automode_ticket_gh:#1']!['status'], 'queued');
+
+      // Both slots are taken: it waits. With room, it starts again.
+      await vm.poll();
+      expect(ticket('#1').status, AutomodeTicketStatus.queued);
+      expect(vm.requests, isEmpty);
+      await vm.setMaxParallel(3);
+      expect(ticket('#1').status, AutomodeTicketStatus.started);
+      expect(ticket('#1').keelAiAgentId, 'keel-ai-1');
+      expect(vm.requests.single, contains('Resolvé el ticket #1 — Ticket #1'));
+      vm.dispose();
+    },
+  );
 }
 
 /// The real ViewModel; only opening and messaging the Keel AI conversation

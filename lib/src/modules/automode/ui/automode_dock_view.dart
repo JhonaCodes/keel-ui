@@ -226,6 +226,11 @@ class _WatcherSection extends StatelessWidget {
               (entry) => _QueuedRow(position: entry.$1 + 1, ticket: entry.$2),
             ),
           ],
+          if (view.stopped.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _ListLabel(text: t.automodeStopped),
+            ...view.stopped.map((ticket) => _StoppedRow(ticket: ticket)),
+          ],
           if (view.started.isNotEmpty) ...[
             const SizedBox(height: 8),
             _ListLabel(text: t.automodeStarted),
@@ -434,6 +439,51 @@ class _StartedRow extends StatelessWidget {
                 overflow: .ellipsis,
                 style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Un ticket que paró sin PR: un clic vuelve a su conversación y el botón lo
+/// devuelve a la cola.
+class _StoppedRow extends StatelessWidget {
+  const _StoppedRow({required this.ticket});
+
+  final AutomodeTicket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    final viewmodel = AutomodeService.instance.notifier;
+    return InkWell(
+      onTap: () => viewmodel.openTicketConversation(ticket),
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.pause_circle_outline,
+              size: 13,
+              color: AppColors.inkSoft,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                '${ticket.key} · ${ticket.title}',
+                maxLines: 2,
+                overflow: .ellipsis,
+                style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
+              ),
+            ),
+            IconButton(
+              tooltip: AppLocalizations.of(context).automodeRequeue,
+              icon: const Icon(Icons.replay, size: 14),
+              color: AppColors.brass,
+              visualDensity: .compact,
+              onPressed: () => viewmodel.requeue(ticket),
             ),
           ],
         ),

@@ -132,6 +132,7 @@ class AutomodeWatcherView {
     required this.waiting,
     required this.queued,
     required this.working,
+    required this.stopped,
     required this.started,
   });
 
@@ -148,6 +149,9 @@ class AutomodeWatcherView {
 
   /// Los que se están trabajando ahora.
   final List<AutomodeTicket> working;
+
+  /// Los que pararon (cancelados o caídos) sin que se detectara un PR.
+  final List<AutomodeTicket> stopped;
 
   /// Los últimos terminados, para volver a su conversación.
   final List<AutomodeTicket> started;

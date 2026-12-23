@@ -3695,6 +3695,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get automodeUnqueue => 'Remove from queue';
 
   @override
+  String get automodeStopped => 'Stopped, no PR detected';
+
+  @override
+  String get automodeRequeue => 'Back to queue';
+
+  @override
   String automodeParallel(int working, int max) {
     return 'Working $working of $max at a time';
   }

@@ -3716,6 +3716,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get automodeUnqueue => 'Sacar de la cola';
 
   @override
+  String get automodeStopped => 'Detenidos, sin PR detectado';
+
+  @override
+  String get automodeRequeue => 'Volver a la cola';
+
+  @override
   String automodeParallel(int working, int max) {
     return 'Trabajando $working de $max a la vez';
   }
@@ -10751,6 +10757,12 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get automodeUnqueue => 'Sacar de la cola';
+
+  @override
+  String get automodeStopped => 'Detenidos, sin PR detectado';
+
+  @override
+  String get automodeRequeue => 'Volver a la cola';
 
   @override
   String automodeParallel(int working, int max) {

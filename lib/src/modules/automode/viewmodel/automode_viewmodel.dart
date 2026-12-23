@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:keel_core/core/store/keel_store.dart';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -154,20 +155,20 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
           ))
             if (isWorking(ticket)) ticket,
         ],
-        started:
-            ([
-                  for (final ticket in _ticketsOf(
-                    watcher,
-                    AutomodeTicketStatus.started,
-                  ))
-                    if (!isWorking(ticket)) ticket,
-                ]..sort(
-                  (a, b) => (b.startedAt ?? b.detectedAt).compareTo(
-                    a.startedAt ?? a.detectedAt,
-                  ),
-                ))
-                .take(_recentStarted)
-                .toList(),
+        stopped: _recent([
+          for (final ticket in _ticketsOf(
+            watcher,
+            AutomodeTicketStatus.started,
+          ))
+            if (canRequeue(ticket)) ticket,
+        ]),
+        started: _recent([
+          for (final ticket in _ticketsOf(
+            watcher,
+            AutomodeTicketStatus.started,
+          ))
+            if (!isWorking(ticket) && !canRequeue(ticket)) ticket,
+        ]),
       ),
   ];
 
@@ -178,6 +179,16 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
     for (final ticket in data.tickets)
       if (ticket.watcherId == watcher.id && ticket.status == status) ticket,
   ];
+
+  /// Los últimos arrancados primero, hasta [_recentStarted].
+  List<AutomodeTicket> _recent(List<AutomodeTicket> tickets) =>
+      (tickets..sort(
+            (a, b) => (b.startedAt ?? b.detectedAt).compareTo(
+              a.startedAt ?? a.detectedAt,
+            ),
+          ))
+          .take(_recentStarted)
+          .toList();
 
   List<AutomodeTicket> _queueOrder(List<AutomodeTicket> queued) => queued
     ..sort(
@@ -214,6 +225,14 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
         ) ??
         false;
   }
+
+  /// Si un ticket arrancado paró sin que se detectara un PR. Una tarea de
+  /// TASKS/ no entra: su archivo manda, y no lleva PR obligatorio.
+  bool canRequeue(AutomodeTicket ticket) =>
+      ticket.status == AutomodeTicketStatus.started &&
+      ticket.source != TicketSource.tasks &&
+      !data.reviews.containsKey(ticket.id) &&
+      !isWorking(ticket);
 
   /// Cuántos tickets se están trabajando ahora, en todas las escuchas.
   int get workingCount => data.tickets.where(isWorking).length;
@@ -623,6 +642,18 @@ class AutomodeViewModel extends ViewModel<AutomodeState> {
   /// Saca un ticket de la cola y lo devuelve a la lista de espera.
   Future<void> unqueue(AutomodeTicket ticket) =>
       _replaceTicket(ticket.copyWith(status: AutomodeTicketStatus.waiting));
+
+  /// Devuelve al final de la cola un ticket que paró sin PR. Lo pide la
+  /// persona: si fuera solo, cancelarlo lo volvería a arrancar.
+  Future<void> requeue(AutomodeTicket ticket) async {
+    if (!canRequeue(ticket)) return;
+    await _replaceTicket(
+      ticket.copyWith(
+        status: AutomodeTicketStatus.queued,
+        startedAt: DateTime.now(),
+      ),
+    );
+  }
 
   Future<void> _launch(
     AutomodeTicket ticket, {

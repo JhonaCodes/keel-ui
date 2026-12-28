@@ -36,7 +36,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Detenida en este equipo. Falta sincronizar.';
 
   @override
-  String get supervisorUntil => 'Finalizar el';
+  String get supervisorUntil => 'Último envío el';
 
   @override
   String get supervisorHint =>
@@ -169,7 +169,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nightFrequency => 'Repetición';
 
   @override
-  String get nightLimit => 'Objetivos simultáneos';
+  String get nightLimit => 'Sesiones simultáneas';
 
   @override
   String get nightCredits => 'Gestión de créditos';
@@ -233,7 +233,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dejá Keel abierto en este equipo. El corte también se aplica sin conexión.';
 
   @override
-  String get nightCut => 'Detener al finalizar el horario';
+  String get nightCut => 'Al corte, dejar terminar las sesiones en curso';
 
   @override
   String get nightSummary => 'Generar informe final';
@@ -7321,7 +7321,7 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
       'Detenida en este equipo. Falta sincronizar.';
 
   @override
-  String get supervisorUntil => 'Finalizar el';
+  String get supervisorUntil => 'Último envío el';
 
   @override
   String get supervisorHint =>
@@ -7454,7 +7454,7 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   String get nightFrequency => 'Repetición';
 
   @override
-  String get nightLimit => 'Objetivos simultáneos';
+  String get nightLimit => 'Sesiones simultáneas';
 
   @override
   String get nightCredits => 'Gestión de créditos';
@@ -7518,7 +7518,7 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
       'Dejá Keel abierto en este equipo. El corte también se aplica sin conexión.';
 
   @override
-  String get nightCut => 'Detener al finalizar el horario';
+  String get nightCut => 'Al corte, dejar terminar las sesiones en curso';
 
   @override
   String get nightSummary => 'Generar informe final';

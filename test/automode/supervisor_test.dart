@@ -68,6 +68,8 @@ class _Api implements KeelApiClient {
 class _Vm extends DesktopSupervisor {
   final cancelled = <String>[];
   @override
+  void boundRetries(String sid) {}
+  @override
   void pauseSession(String project, String sid) {
     final p = projects.first;
     projects = [
@@ -155,7 +157,7 @@ void main() {
       'finished',
     );
   });
-  testWidgets('claim only once, read new session and cancel even offline', (
+  testWidgets('cutoff leaves the claimed session running even offline', (
     tester,
   ) async {
     KeelStore.instance = _Store();
@@ -166,14 +168,75 @@ void main() {
       'a': 'check',
     });
     expect(vm.jobs.single['phase'], 'running');
+    expect(vm.parallel, 3);
+    expect(vm.hasSlot('a'), isFalse);
+    vm.parallel = 1;
+    expect(vm.hasSlot('b'), isFalse);
     await vm.refresh();
     expect(host.starts, 1);
     api.down = true;
     await tester.pump(const Duration(seconds: 7));
-    expect(vm.cancelled, contains('new'));
+    expect(vm.cancelled, isEmpty);
     expect(vm.offline, true);
     vm.detach(api);
   });
+  testWidgets(
+    'expired server window releases live sessions without cancellation',
+    (tester) async {
+      KeelStore.instance = _Store();
+      final vm = _Vm(), api = _Api(), host = _Host(vm);
+      vm.attach(api, host);
+      await tester.pump();
+      await vm.start(DateTime.now().add(const Duration(minutes: 5)), {
+        'a': 'check',
+      });
+      api.state!['until'] = 1;
+      api.state!['jobs'][0]['phase'] = 'stopped';
+      await vm.refresh();
+      expect(vm.expired, isTrue);
+      expect(vm.active, isFalse);
+      expect(vm.cancelled, isEmpty);
+      expect(host.starts, 1);
+      vm.detach(api);
+    },
+  );
+
+  testWidgets('three sessions maximum and a shared checkout must wait', (
+    tester,
+  ) async {
+    KeelStore.instance = _Store();
+    final vm = _Vm(), api = _Api(), host = _Host(vm);
+    vm.attach(api, host);
+    await tester.pump();
+    await vm.start(DateTime.now().add(const Duration(minutes: 5)), {
+      'a': 'check',
+    });
+    vm.projects = [
+      ...vm.projects,
+      Project(
+        id: 'b',
+        name: 'alias',
+        purpose: '',
+        workingDirectory: '/test',
+        createdAt: DateTime(2026),
+      ),
+    ];
+    expect(vm.hasSlot('b'), isFalse);
+    expect(vm.hasSlot('c'), isTrue);
+    for (final id in ['d', 'e']) {
+      api.state!['jobs'].add({
+        'project': id,
+        'phase': 'running',
+        'goal': 'work',
+        'session': 'external-$id',
+      });
+    }
+    await vm.refresh();
+    vm.parallel = 8;
+    expect(vm.hasSlot('c'), isFalse);
+    vm.detach(api);
+  });
+
   testWidgets('supervisor explains unlinked desktop', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

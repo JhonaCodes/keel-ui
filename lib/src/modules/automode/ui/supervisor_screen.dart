@@ -27,7 +27,7 @@ class SupervisorScreen extends StatefulWidget {
 class _Screen extends State<SupervisorScreen> {
   DesktopSupervisor get vm => widget.controller ?? DesktopSupervisor.instance;
   final drafts = <SupervisorGoal>[];
-  int limit = 2;
+  int limit = 3;
   TimeOfDay time = const TimeOfDay(hour: 10, minute: 0);
   bool loading = true;
   AppLocalizations get t => AppLocalizations.of(context);
@@ -44,7 +44,7 @@ class _Screen extends State<SupervisorScreen> {
       drafts.addAll([
         for (final o in data['goals'] ?? []) SupervisorGoal.read(o),
       ]);
-      limit = data['limit'] ?? 2;
+      limit = (data['limit'] as int? ?? 3).clamp(1, 3);
       time = TimeOfDay(hour: data['hour'] ?? 10, minute: data['minute'] ?? 0);
     }
     setState(() => loading = false);
@@ -206,7 +206,7 @@ class _Screen extends State<SupervisorScreen> {
                       DropdownButton<int>(
                         value: limit,
                         items: [
-                          for (int i = 1; i <= 8; i++)
+                          for (int i = 1; i <= 3; i++)
                             DropdownMenuItem(value: i, child: Text('$i')),
                         ],
                         onChanged: (v) {

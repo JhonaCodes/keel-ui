@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supervisorStopping => 'Stopped locally. Sync pending.';
 
   @override
-  String get supervisorUntil => 'Stop at';
+  String get supervisorUntil => 'Last dispatch at';
 
   @override
   String get supervisorHint =>
@@ -167,7 +167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nightFrequency => 'Repeat';
 
   @override
-  String get nightLimit => 'Parallel objectives';
+  String get nightLimit => 'Parallel sessions';
 
   @override
   String get nightCredits => 'Credit management';
@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Leave Keel open on this computer. The deadline also applies offline.';
 
   @override
-  String get nightCut => 'Stop at the deadline';
+  String get nightCut => 'At cutoff, let running sessions finish';
 
   @override
   String get nightSummary => 'Generate final report';

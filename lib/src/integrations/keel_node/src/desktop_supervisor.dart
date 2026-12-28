@@ -15,7 +15,7 @@ class DesktopSupervisor extends ChangeNotifier {
   final _owned = <String, String>{};
   List<SidebarGroupSlot> groups = const [];
   List<SupervisorGoal> objectives = [];
-  int parallel = 2;
+  int parallel = 3;
   bool paused = false;
   bool autoResume = true, recover = true, report = true;
   bool get expired => _expired;
@@ -37,20 +37,52 @@ class DesktopSupervisor extends ChangeNotifier {
       ?.sessions
       .where((s) => s.id == j['session'])
       .firstOrNull;
-  String groupOf(String project) =>
-      objectives
-          .where((o) => o.repos.contains(project))
-          .firstOrNull
-          ?.repos
-          .first ??
-      project;
+  // Distinct git worktrees have distinct roots even with a shared .git dir.
+  static String checkout(String path) {
+    try {
+      final root = Directory(path).resolveSymbolicLinksSync();
+      var dir = Directory(root);
+      while (dir.parent.path != dir.path) {
+        if (FileSystemEntity.typeSync(p.join(dir.path, '.git')) !=
+            FileSystemEntityType.notFound)
+          return dir.path;
+        dir = dir.parent;
+      }
+      return root;
+    } on FileSystemException {
+      return p.normalize(p.absolute(path));
+    }
+  }
+
+  bool hasSlot(String projectId) {
+    final running = jobs
+        .where((j) => !terminal(j['phase']) && j['phase'] != 'queued')
+        .toList();
+    if (running.length >= parallel.clamp(1, 3)) return false;
+    final all = projects;
+    final target = all.where((p) => p.id == projectId).firstOrNull;
+    if (target == null)
+      return true; // claim and report missing target as failed
+    final root = checkout(target.workingDirectory);
+    return !all.any(
+      (p) =>
+          (p.sessions.any((s) => s.isRunning) ||
+              running.any((j) => j['project'] == p.id)) &&
+          checkout(p.workingDirectory) == root,
+    );
+  }
+
+  void boundRetries(String sid) {
+    if (until != null) ProjectsStore.instance.limitCreditRetries(sid, until!);
+  }
+
   Future<void> launch(
     DateTime end,
     List<SupervisorGoal> list,
     int limit,
   ) async {
     if (active || !linked || busy || !end.isAfter(DateTime.now())) return;
-    parallel = limit;
+    parallel = limit.clamp(1, 3);
     objectives = List.of(list);
     paused = false;
     _pausedIds.clear();
@@ -187,7 +219,7 @@ class DesktopSupervisor extends ChangeNotifier {
     if (!identical(_client, api)) return;
     _poll?.cancel();
     _deadline?.cancel();
-    _cancelOwned();
+    if (!_expired) _cancelOwned();
     _client = null;
     _host = null;
     objectives = [];
@@ -224,7 +256,6 @@ class DesktopSupervisor extends ChangeNotifier {
     _deadline?.cancel();
     if (!active || until == null || _expired) return;
     _deadline = Timer(until!.difference(DateTime.now()), () {
-      _cancelOwned();
       unawaited(refresh());
     });
   }
@@ -268,13 +299,13 @@ class DesktopSupervisor extends ChangeNotifier {
     }
     final next = jsonDecode(answer.text) as SupervisorMap?;
     if (next?['id'] != id) {
-      _cancelOwned();
+      if (!_expired) _cancelOwned();
       _owned.clear();
       _stopping = null;
     }
     if (next == null && _window == null) return;
     _window = next;
-    if (_expired || jobs.any((j) => j['phase'] == 'stopped')) {
+    if (!_expired && jobs.any((j) => j['phase'] == 'stopped')) {
       _cancelOwned();
     }
     for (final j in jobs.where((j) => terminal(j['phase']))) {
@@ -302,7 +333,7 @@ class DesktopSupervisor extends ChangeNotifier {
   Future<void> start(DateTime end, Map<String, String> goals) => launch(end, [
     for (final g in goals.entries)
       SupervisorGoal(g.key, g.value, [g.key], const [], false, const {}),
-  ], 2);
+  ], 3);
   Future<void> _start(DateTime end, Map<String, String> goals) => refresh(
     startBody: {
       'action': 'start',
@@ -314,7 +345,7 @@ class DesktopSupervisor extends ChangeNotifier {
     },
   );
   Future<void> stop() async {
-    if (!active) return;
+    if (!active || _expired) return;
     _stopping = id;
     _cancelOwned();
     notifyListeners();
@@ -335,7 +366,7 @@ class DesktopSupervisor extends ChangeNotifier {
           objectives = [
             for (final o in saved['objectives'] ?? []) SupervisorGoal.read(o),
           ];
-          parallel = saved['parallel'] ?? 2;
+          parallel = (saved['parallel'] as int? ?? 3).clamp(1, 3);
           autoResume = saved['autoResume'] ?? true;
           recover = saved['recover'] ?? true;
           report = saved['summary'] ?? true;
@@ -346,11 +377,14 @@ class DesktopSupervisor extends ChangeNotifier {
           _owned.addAll(Map<String, String>.from(saved['owned'] as Map));
           _stopping = saved['stopping'] as String?;
           if (!recover && active) _stopping = id;
-          if (_expired || stopping) _cancelOwned();
+          for (final sid in _owned.values) {
+            boundRetries(sid);
+          }
+          if (stopping && !_expired) _cancelOwned();
           _arm();
         }
       }
-      if (_expired) _cancelOwned();
+
       if (restore) {
         final layout = await KeelStore.instance!.get('sidebar_layout_project');
         if (layout != null) {
@@ -386,13 +420,7 @@ class DesktopSupervisor extends ChangeNotifier {
     final key = {'id': id, 'project': projectId};
     if (job['phase'] == 'queued') {
       if (paused) return;
-      final working = jobs
-          .where((j) => !terminal(j['phase']) && j['phase'] != 'queued')
-          .map((j) => groupOf(j['project']))
-          .toSet();
-      if (working.length >= parallel && !working.contains(groupOf(projectId))) {
-        return;
-      }
+      if (!hasSlot(projectId) || _expired) return;
       final objective = objectives
           .where((o) => o.repos.contains(projectId))
           .firstOrNull;
@@ -414,16 +442,17 @@ class DesktopSupervisor extends ChangeNotifier {
             payload: {
               'project': project.name,
               'prompt':
-                  '$goal\n\nSupervisor · ${project.name}. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. Corte local: $until.',
+                  '$goal\n\nSupervisor · ${project.name}. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
             },
           ),
         );
         final sid = data['sessionId'];
         if (ok && sid is String) {
-          if (!linked || stopping || _expired || id != key['id']) {
+          if (!linked || stopping || id != key['id']) {
             cancelSession(projectId, sid);
             return;
           }
+          boundRetries(sid);
           _owned[projectId] = sid;
           await _save();
         }

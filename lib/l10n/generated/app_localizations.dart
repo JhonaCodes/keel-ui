@@ -147,7 +147,7 @@ abstract class AppLocalizations {
   /// No description provided for @supervisorUntil.
   ///
   /// In en, this message translates to:
-  /// **'Stop at'**
+  /// **'Last dispatch at'**
   String get supervisorUntil;
 
   /// No description provided for @supervisorHint.
@@ -411,7 +411,7 @@ abstract class AppLocalizations {
   /// No description provided for @nightLimit.
   ///
   /// In en, this message translates to:
-  /// **'Parallel objectives'**
+  /// **'Parallel sessions'**
   String get nightLimit;
 
   /// No description provided for @nightCredits.
@@ -531,7 +531,7 @@ abstract class AppLocalizations {
   /// No description provided for @nightCut.
   ///
   /// In en, this message translates to:
-  /// **'Stop at the deadline'**
+  /// **'At cutoff, let running sessions finish'**
   String get nightCut;
 
   /// No description provided for @nightSummary.

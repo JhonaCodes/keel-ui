@@ -70,3 +70,4 @@ part 'src/server_only_tasks.dart';
 
 part 'src/desktop_peer_workspace.dart';
 part 'src/desktop_supervisor.dart';
+part 'src/supervisor_plan.dart';

@@ -71,6 +71,184 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supervisorRemove => 'Remove project';
 
   @override
+  String get nightRun => 'Night shift';
+
+  @override
+  String get nightNow => 'Now';
+
+  @override
+  String get nightNew => 'New objective';
+
+  @override
+  String get nightCreate => 'New autonomous objective';
+
+  @override
+  String get nightActive => 'Active';
+
+  @override
+  String get nightReady => 'Ready';
+
+  @override
+  String get nightPaused => 'Paused';
+
+  @override
+  String get nightPause => 'Pause';
+
+  @override
+  String get nightResume => 'Resume';
+
+  @override
+  String get nightObjectives => 'Objectives';
+
+  @override
+  String get nightMacro => 'Project group';
+
+  @override
+  String get nightAll => 'All projects';
+
+  @override
+  String get nightAsk => 'What do you want to achieve?';
+
+  @override
+  String get nightRepos => 'Repositories';
+
+  @override
+  String get nightContext => 'Context';
+
+  @override
+  String get nightDecisions => 'Previous decisions';
+
+  @override
+  String get nightKnowledge => 'Knowledge bases';
+
+  @override
+  String get nightRoadmap => 'Specifications and roadmap';
+
+  @override
+  String get nightSessions => 'Previous sessions';
+
+  @override
+  String get nightTasks => 'Pending tasks';
+
+  @override
+  String get nightMode => 'Autonomy';
+
+  @override
+  String get nightFull => 'Work until the objective is complete';
+
+  @override
+  String get nightExisting => 'Only work on existing tasks';
+
+  @override
+  String get nightAnalyze => 'Analyze and generate plan';
+
+  @override
+  String get nightPlan => 'Work plan';
+
+  @override
+  String get nightSave => 'Save objective';
+
+  @override
+  String get nightPending => 'No objective yet';
+
+  @override
+  String get nightStart => 'Start run';
+
+  @override
+  String get nightFrom => 'Start';
+
+  @override
+  String get nightEnd => 'End';
+
+  @override
+  String get nightOnce => 'Once';
+
+  @override
+  String get nightFrequency => 'Repeat';
+
+  @override
+  String get nightLimit => 'Parallel objectives';
+
+  @override
+  String get nightCredits => 'Credit management';
+
+  @override
+  String get nightAuto => 'Resume automatically';
+
+  @override
+  String get nightKeep => 'Keep context and progress';
+
+  @override
+  String get nightRecovery => 'Recover interrupted sessions on restart';
+
+  @override
+  String get nightProvider =>
+      'Provider switching follows each agent’s configured chain';
+
+  @override
+  String get nightRetry => 'Next retry in';
+
+  @override
+  String get nightReset => 'Renewal time unavailable';
+
+  @override
+  String get nightIdle => 'No sessions waiting for credits';
+
+  @override
+  String get nightDetails => 'View details';
+
+  @override
+  String get nightReport => 'Final report';
+
+  @override
+  String get nightAudit => 'Verification and audit';
+
+  @override
+  String get nightDone => 'Run ended';
+
+  @override
+  String get nightSources => 'Local references';
+
+  @override
+  String get nightReview =>
+      'Review decisions and dependencies, implement the approved scope, test and audit.';
+
+  @override
+  String get nightError =>
+      'Unable to read a selected repository. Check its folder and permissions.';
+
+  @override
+  String get nightBack => 'Back';
+
+  @override
+  String get nightSettings => 'Run settings';
+
+  @override
+  String get nightSaved => 'Progress saved';
+
+  @override
+  String get nightLocal =>
+      'Leave Keel open on this computer. The deadline also applies offline.';
+
+  @override
+  String get nightCut => 'Stop at the deadline';
+
+  @override
+  String get nightSummary => 'Generate final report';
+
+  @override
+  String get nightMax => 'Select up to 8 repositories per run.';
+
+  @override
+  String get nightNoInputs => 'No additional references found';
+
+  @override
+  String get nightEdit => 'Edit objective';
+
+  @override
+  String get nightAuditWait => 'Pending verification';
+
+  @override
   String get buttonApply => 'Apply';
 
   @override

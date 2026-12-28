@@ -73,6 +73,184 @@ class AppLocalizationsEs extends AppLocalizations {
   String get supervisorRemove => 'Quitar proyecto';
 
   @override
+  String get nightRun => 'Jornada nocturna';
+
+  @override
+  String get nightNow => 'Ahora';
+
+  @override
+  String get nightNew => 'Nuevo objetivo';
+
+  @override
+  String get nightCreate => 'Nuevo objetivo autónomo';
+
+  @override
+  String get nightActive => 'Activa';
+
+  @override
+  String get nightReady => 'Preparada';
+
+  @override
+  String get nightPaused => 'En pausa';
+
+  @override
+  String get nightPause => 'Pausar';
+
+  @override
+  String get nightResume => 'Reanudar';
+
+  @override
+  String get nightObjectives => 'Objetivos';
+
+  @override
+  String get nightMacro => 'Macroproyecto';
+
+  @override
+  String get nightAll => 'Todos los proyectos';
+
+  @override
+  String get nightAsk => '¿Qué querés conseguir?';
+
+  @override
+  String get nightRepos => 'Repositorios';
+
+  @override
+  String get nightContext => 'Contexto';
+
+  @override
+  String get nightDecisions => 'Decisiones anteriores';
+
+  @override
+  String get nightKnowledge => 'Bases de conocimiento';
+
+  @override
+  String get nightRoadmap => 'Especificaciones y roadmap';
+
+  @override
+  String get nightSessions => 'Sesiones anteriores';
+
+  @override
+  String get nightTasks => 'Tareas pendientes';
+
+  @override
+  String get nightMode => 'Autonomía';
+
+  @override
+  String get nightFull => 'Trabajar hasta completar el objetivo';
+
+  @override
+  String get nightExisting => 'Ejecutar únicamente tareas existentes';
+
+  @override
+  String get nightAnalyze => 'Analizar y generar plan';
+
+  @override
+  String get nightPlan => 'Plan de trabajo';
+
+  @override
+  String get nightSave => 'Guardar objetivo';
+
+  @override
+  String get nightPending => 'Pendiente de definir objetivo';
+
+  @override
+  String get nightStart => 'Iniciar jornada';
+
+  @override
+  String get nightFrom => 'Inicio';
+
+  @override
+  String get nightEnd => 'Finalización';
+
+  @override
+  String get nightOnce => 'Una sola vez';
+
+  @override
+  String get nightFrequency => 'Repetición';
+
+  @override
+  String get nightLimit => 'Objetivos simultáneos';
+
+  @override
+  String get nightCredits => 'Gestión de créditos';
+
+  @override
+  String get nightAuto => 'Reanudar automáticamente';
+
+  @override
+  String get nightKeep => 'Conservar contexto y progreso';
+
+  @override
+  String get nightRecovery => 'Recuperar sesiones interrumpidas al reiniciar';
+
+  @override
+  String get nightProvider =>
+      'Cambio de proveedor según la cadena configurada en cada agente';
+
+  @override
+  String get nightRetry => 'Próximo reintento en';
+
+  @override
+  String get nightReset => 'Renovación sin hora confirmada';
+
+  @override
+  String get nightIdle => 'Sin sesiones esperando créditos';
+
+  @override
+  String get nightDetails => 'Ver detalle';
+
+  @override
+  String get nightReport => 'Informe final';
+
+  @override
+  String get nightAudit => 'Verificación y auditoría';
+
+  @override
+  String get nightDone => 'Jornada finalizada';
+
+  @override
+  String get nightSources => 'Referencias locales';
+
+  @override
+  String get nightReview =>
+      'Revisar decisiones y dependencias, implementar lo aprobado, probar y auditar.';
+
+  @override
+  String get nightError =>
+      'No se pudo leer un repositorio. Revisá la carpeta y sus permisos.';
+
+  @override
+  String get nightBack => 'Volver';
+
+  @override
+  String get nightSettings => 'Configuración de jornada';
+
+  @override
+  String get nightSaved => 'Progreso guardado';
+
+  @override
+  String get nightLocal =>
+      'Dejá Keel abierto en este equipo. El corte también se aplica sin conexión.';
+
+  @override
+  String get nightCut => 'Detener al finalizar el horario';
+
+  @override
+  String get nightSummary => 'Generar informe final';
+
+  @override
+  String get nightMax => 'Seleccioná hasta 8 repositorios por jornada.';
+
+  @override
+  String get nightNoInputs => 'Sin referencias adicionales';
+
+  @override
+  String get nightEdit => 'Editar objetivo';
+
+  @override
+  String get nightAuditWait => 'Verificación pendiente';
+
+  @override
   String get buttonApply => 'Aplicar';
 
   @override
@@ -7178,6 +7356,184 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
 
   @override
   String get supervisorRemove => 'Quitar proyecto';
+
+  @override
+  String get nightRun => 'Jornada nocturna';
+
+  @override
+  String get nightNow => 'Ahora';
+
+  @override
+  String get nightNew => 'Nuevo objetivo';
+
+  @override
+  String get nightCreate => 'Nuevo objetivo autónomo';
+
+  @override
+  String get nightActive => 'Activa';
+
+  @override
+  String get nightReady => 'Preparada';
+
+  @override
+  String get nightPaused => 'En pausa';
+
+  @override
+  String get nightPause => 'Pausar';
+
+  @override
+  String get nightResume => 'Reanudar';
+
+  @override
+  String get nightObjectives => 'Objetivos';
+
+  @override
+  String get nightMacro => 'Macroproyecto';
+
+  @override
+  String get nightAll => 'Todos los proyectos';
+
+  @override
+  String get nightAsk => '¿Qué querés conseguir?';
+
+  @override
+  String get nightRepos => 'Repositorios';
+
+  @override
+  String get nightContext => 'Contexto';
+
+  @override
+  String get nightDecisions => 'Decisiones anteriores';
+
+  @override
+  String get nightKnowledge => 'Bases de conocimiento';
+
+  @override
+  String get nightRoadmap => 'Especificaciones y roadmap';
+
+  @override
+  String get nightSessions => 'Sesiones anteriores';
+
+  @override
+  String get nightTasks => 'Tareas pendientes';
+
+  @override
+  String get nightMode => 'Autonomía';
+
+  @override
+  String get nightFull => 'Trabajar hasta completar el objetivo';
+
+  @override
+  String get nightExisting => 'Ejecutar únicamente tareas existentes';
+
+  @override
+  String get nightAnalyze => 'Analizar y generar plan';
+
+  @override
+  String get nightPlan => 'Plan de trabajo';
+
+  @override
+  String get nightSave => 'Guardar objetivo';
+
+  @override
+  String get nightPending => 'Pendiente de definir objetivo';
+
+  @override
+  String get nightStart => 'Iniciar jornada';
+
+  @override
+  String get nightFrom => 'Inicio';
+
+  @override
+  String get nightEnd => 'Finalización';
+
+  @override
+  String get nightOnce => 'Una sola vez';
+
+  @override
+  String get nightFrequency => 'Repetición';
+
+  @override
+  String get nightLimit => 'Objetivos simultáneos';
+
+  @override
+  String get nightCredits => 'Gestión de créditos';
+
+  @override
+  String get nightAuto => 'Reanudar automáticamente';
+
+  @override
+  String get nightKeep => 'Conservar contexto y progreso';
+
+  @override
+  String get nightRecovery => 'Recuperar sesiones interrumpidas al reiniciar';
+
+  @override
+  String get nightProvider =>
+      'Cambio de proveedor según la cadena configurada en cada agente';
+
+  @override
+  String get nightRetry => 'Próximo reintento en';
+
+  @override
+  String get nightReset => 'Renovación sin hora confirmada';
+
+  @override
+  String get nightIdle => 'Sin sesiones esperando créditos';
+
+  @override
+  String get nightDetails => 'Ver detalle';
+
+  @override
+  String get nightReport => 'Informe final';
+
+  @override
+  String get nightAudit => 'Verificación y auditoría';
+
+  @override
+  String get nightDone => 'Jornada finalizada';
+
+  @override
+  String get nightSources => 'Referencias locales';
+
+  @override
+  String get nightReview =>
+      'Revisar decisiones y dependencias, implementar lo aprobado, probar y auditar.';
+
+  @override
+  String get nightError =>
+      'No se pudo leer un repositorio. Revisá la carpeta y sus permisos.';
+
+  @override
+  String get nightBack => 'Volver';
+
+  @override
+  String get nightSettings => 'Configuración de jornada';
+
+  @override
+  String get nightSaved => 'Progreso guardado';
+
+  @override
+  String get nightLocal =>
+      'Dejá Keel abierto en este equipo. El corte también se aplica sin conexión.';
+
+  @override
+  String get nightCut => 'Detener al finalizar el horario';
+
+  @override
+  String get nightSummary => 'Generar informe final';
+
+  @override
+  String get nightMax => 'Seleccioná hasta 8 repositorios por jornada.';
+
+  @override
+  String get nightNoInputs => 'Sin referencias adicionales';
+
+  @override
+  String get nightEdit => 'Editar objetivo';
+
+  @override
+  String get nightAuditWait => 'Verificación pendiente';
 
   @override
   String get buttonApply => 'Aplicar';

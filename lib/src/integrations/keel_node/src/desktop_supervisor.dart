@@ -14,6 +14,124 @@ class DesktopSupervisor extends ChangeNotifier {
   String? _stopping;
   final _owned = <String, String>{};
   List<SidebarGroupSlot> groups = const [];
+  List<SupervisorGoal> objectives = [];
+  int parallel = 2;
+  bool paused = false;
+  bool autoResume = true, recover = true, report = true;
+  bool get expired => _expired;
+  String? _lastSaved;
+  Future<void> configure({bool? credits, bool? restart, bool? summary}) async {
+    autoResume = credits ?? autoResume;
+    recover = restart ?? recover;
+    report = summary ?? report;
+    notifyListeners();
+    await _save();
+  }
+
+  DateTime? started;
+  final _pausedIds = <String>{};
+  String? finalReport;
+  Session? sessionFor(SupervisorMap j) => projects
+      .where((p) => p.id == j['project'])
+      .firstOrNull
+      ?.sessions
+      .where((s) => s.id == j['session'])
+      .firstOrNull;
+  String groupOf(String project) =>
+      objectives
+          .where((o) => o.repos.contains(project))
+          .firstOrNull
+          ?.repos
+          .first ??
+      project;
+  Future<void> launch(
+    DateTime end,
+    List<SupervisorGoal> list,
+    int limit,
+  ) async {
+    if (active || !linked || busy || !end.isAfter(DateTime.now())) return;
+    parallel = limit;
+    objectives = List.of(list);
+    paused = false;
+    _pausedIds.clear();
+    started = DateTime.now();
+    finalReport = null;
+    await _start(end, {
+      for (final o in list)
+        for (final project in o.repos) project: o.text,
+    });
+  }
+
+  void pauseSession(String project, String sid) =>
+      ProjectsStore.instance.stopSession(project, sid);
+  Future<void> pauseRun() async {
+    if (!active || paused || _expired) return;
+    paused = true;
+    for (final job in jobs) {
+      final sid = _owned[job['project']];
+      final s = sessionFor(job);
+      if (sid != null &&
+          s != null &&
+          s.id == sid &&
+          s.isRunning &&
+          s.pendingPermission == null &&
+          s.pendingDecisions.isEmpty) {
+        _pausedIds.add(sid);
+        pauseSession(job['project'], sid);
+      }
+    }
+    notifyListeners();
+    await _save();
+    await refresh();
+  }
+
+  Future<void> resumeRun() async {
+    if (!paused || !active || busy || _expired || stopping) return;
+    _busy = true;
+    try {
+      await _request();
+      if (!active || _expired || stopping) return;
+      for (final job in jobs) {
+        final sid = job['session'];
+        if (_expired || stopping || !linked) return;
+        if (!_pausedIds.contains(sid) || _owned[job['project']] != sid) {
+          continue;
+        }
+        final s = sessionFor(job);
+        if (s == null || s.isRunning) continue;
+        final step = s.messages.lastOrNull?.workNodeId;
+        final (ok, _, _) = await _host!.run(
+          KeelCommand.create(
+            nodeId: _client!.nodeId,
+            type: step == null
+                ? KeelCommandType.sessionMessage
+                : KeelCommandType.sessionRetryStep,
+            payload: {
+              'sessionId': sid,
+              'stepId': ?step,
+              if (step == null)
+                'text':
+                    'Retoma el plan interrumpido sin repetir trabajo verificado. Objetivo: ${job["goal"]}. Corte: $until.',
+            },
+          ),
+        );
+        if (_expired || stopping || !linked) {
+          cancelSession(job['project'], sid);
+          return;
+        }
+        if (ok) _pausedIds.remove(sid);
+      }
+      paused = _pausedIds.isNotEmpty;
+      await _save();
+    } catch (_) {
+      offline = true;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+    if (!paused) await refresh();
+  }
+
   String progress(SupervisorMap job) {
     final session = projects
         .where((p) => p.id == job['project'])
@@ -72,6 +190,15 @@ class DesktopSupervisor extends ChangeNotifier {
     _cancelOwned();
     _client = null;
     _host = null;
+    objectives = [];
+    _pausedIds.clear();
+    paused = false;
+    started = null;
+    finalReport = null;
+    _lastSaved = null;
+    autoResume = true;
+    recover = true;
+    report = true;
     groups = const [];
     _window = null;
     _owned.clear();
@@ -79,8 +206,8 @@ class DesktopSupervisor extends ChangeNotifier {
     notifyListeners();
   }
 
-  void cancelSession(String project, String sid) =>
-      ProjectsStore.instance.stopSession(project, sid);
+  void cancelSession(String project, String sid) => ProjectsStore.instance
+      .abandonSession(project, sid, 'Supervisor · jornada detenida');
   void _cancelOwned() {
     for (final entry in _owned.entries) {
       final project = projects.where((p) => p.id == entry.key).firstOrNull;
@@ -104,11 +231,25 @@ class DesktopSupervisor extends ChangeNotifier {
 
   Future<void> _save() async {
     if (linked) {
-      await KeelStore.instance!.put(_key, {
+      if (_window == null && _owned.isEmpty) return;
+      final data = <String, dynamic>{
+        'autoResume': autoResume,
+        'recover': recover,
+        'summary': report,
         'window': _window,
+        'objectives': [for (final o in objectives) o.toJson()],
+        'parallel': parallel,
+        'paused': paused,
+        'pausedIds': _pausedIds.toList(),
+        'started': started?.toIso8601String(),
+        'report': finalReport,
         'owned': Map.of(_owned),
         'stopping': _stopping,
-      });
+      };
+      final encoded = jsonEncode(data);
+      if (_lastSaved == encoded) return;
+      await KeelStore.instance!.put(_key, data);
+      _lastSaved = encoded;
     }
   }
 
@@ -131,6 +272,7 @@ class DesktopSupervisor extends ChangeNotifier {
       _owned.clear();
       _stopping = null;
     }
+    if (next == null && _window == null) return;
     _window = next;
     if (_expired || jobs.any((j) => j['phase'] == 'stopped')) {
       _cancelOwned();
@@ -138,12 +280,30 @@ class DesktopSupervisor extends ChangeNotifier {
     for (final j in jobs.where((j) => terminal(j['phase']))) {
       _owned.remove(j['project']);
     }
+    if (!active && jobs.isNotEmpty) {
+      paused = false;
+      _pausedIds.clear();
+      if (report) {
+        finalReport ??= jobs
+            .map((j) {
+              final project = projects
+                  .where((p) => p.id == j['project'])
+                  .firstOrNull;
+              return '${project?.name ?? j["project"]} · ${j["phase"]}\n${j["goal"]}\n${progress(j)}';
+            })
+            .join('\n\n');
+      }
+    }
     _arm();
     await _save();
     notifyListeners();
   }
 
-  Future<void> start(DateTime end, Map<String, String> goals) => refresh(
+  Future<void> start(DateTime end, Map<String, String> goals) => launch(end, [
+    for (final g in goals.entries)
+      SupervisorGoal(g.key, g.value, [g.key], const [], false, const {}),
+  ], 2);
+  Future<void> _start(DateTime end, Map<String, String> goals) => refresh(
     startBody: {
       'action': 'start',
       'until': end.millisecondsSinceEpoch ~/ 1000,
@@ -172,8 +332,20 @@ class DesktopSupervisor extends ChangeNotifier {
         if (!linked) return;
         if (saved != null) {
           _window = saved['window'] as SupervisorMap?;
+          objectives = [
+            for (final o in saved['objectives'] ?? []) SupervisorGoal.read(o),
+          ];
+          parallel = saved['parallel'] ?? 2;
+          autoResume = saved['autoResume'] ?? true;
+          recover = saved['recover'] ?? true;
+          report = saved['summary'] ?? true;
+          paused = saved['paused'] ?? false;
+          _pausedIds.addAll(List<String>.from(saved['pausedIds'] ?? []));
+          started = DateTime.tryParse(saved['started'] ?? '');
+          finalReport = saved['report'];
           _owned.addAll(Map<String, String>.from(saved['owned'] as Map));
           _stopping = saved['stopping'] as String?;
+          if (!recover && active) _stopping = id;
           if (_expired || stopping) _cancelOwned();
           _arm();
         }
@@ -191,7 +363,7 @@ class DesktopSupervisor extends ChangeNotifier {
       if (stopping && active) {
         await _request({'action': 'stop', 'id': id});
       }
-      if (!active) {
+      if (!active && stopping) {
         _stopping = null;
         await _save();
       }
@@ -213,8 +385,20 @@ class DesktopSupervisor extends ChangeNotifier {
     final project = projects.where((p) => p.id == projectId).firstOrNull;
     final key = {'id': id, 'project': projectId};
     if (job['phase'] == 'queued') {
+      if (paused) return;
+      final working = jobs
+          .where((j) => !terminal(j['phase']) && j['phase'] != 'queued')
+          .map((j) => groupOf(j['project']))
+          .toSet();
+      if (working.length >= parallel && !working.contains(groupOf(projectId))) {
+        return;
+      }
+      final objective = objectives
+          .where((o) => o.repos.contains(projectId))
+          .firstOrNull;
+      final goal = objective?.prompt(projectId) ?? job['goal'];
       await _request({...key, 'action': 'claim'});
-      if (_expired || stopping || !linked) return;
+      if (_expired || stopping || !linked || paused) return;
       if (project != null &&
           projects
                   .where(
@@ -230,7 +414,7 @@ class DesktopSupervisor extends ChangeNotifier {
             payload: {
               'project': project.name,
               'prompt':
-                  '${job["goal"]}\n\nSupervisor · ${project.name}. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. Corte local: $until.',
+                  '$goal\n\nSupervisor · ${project.name}. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. Corte local: $until.',
             },
           ),
         );
@@ -254,7 +438,15 @@ class DesktopSupervisor extends ChangeNotifier {
         ?.sessions
         .where((s) => s.id == sid)
         .firstOrNull;
-    final phase = session == null ? 'failed' : phaseOf(session);
+    final phase = _pausedIds.contains(sid)
+        ? 'waiting'
+        : session == null
+        ? 'failed'
+        : phaseOf(session);
+    if (phase == 'credits' && !autoResume && !paused) {
+      await pauseRun();
+      return;
+    }
     if (phase != job['phase'] && !stopping && !_expired) {
       await _request({
         ...key,

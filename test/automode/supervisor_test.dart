@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:keel_ui/src/modules/automode/ui/supervisor_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keel_core/core/store/keel_store.dart';
@@ -65,6 +67,21 @@ class _Api implements KeelApiClient {
 
 class _Vm extends DesktopSupervisor {
   final cancelled = <String>[];
+  @override
+  void pauseSession(String project, String sid) {
+    final p = projects.first;
+    projects = [
+      p.copyWith(
+        sessions: [
+          p.sessions.first.copyWith(
+            status: SessionStatus.failed,
+            isRunning: false,
+          ),
+        ],
+      ),
+    ];
+  }
+
   @override
   void cancelSession(String project, String sid) => cancelled.add(sid);
   @override
@@ -207,6 +224,96 @@ void main() {
     expect(vm.cancelled, contains('new'));
     expect(vm.active, false);
     expect(vm.offline, false);
+    vm.detach(api);
+  });
+
+  testWidgets('pause preserves the claimed session and resumes before cutoff', (
+    tester,
+  ) async {
+    KeelStore.instance = _Store();
+    final vm = _Vm(), api = _Api(), host = _Host(vm);
+    vm.attach(api, host);
+    await tester.pump();
+    await vm.start(DateTime.now().add(const Duration(minutes: 5)), {
+      'a': 'check',
+    });
+    await vm.pauseRun();
+    expect(vm.paused, true);
+    expect(vm.jobs.single['phase'], 'waiting');
+    await vm.refresh();
+    expect(host.starts, 1);
+    await vm.resumeRun();
+    expect(vm.paused, false);
+    expect(host.starts, 2);
+    expect(vm.jobs.single['phase'], 'running');
+    await vm.stop();
+    expect(vm.finalReport, contains('api'));
+    vm.detach(api);
+  });
+  test('plan reads free tasks and preserves selected context', () async {
+    final tmp = await Directory.systemTemp.createTemp('keel-supervisor-test');
+    addTearDown(() => tmp.delete(recursive: true));
+    final folder = await Directory('${tmp.path}/TASKS').create();
+    await File(
+      '${folder.path}/one.md',
+    ).writeAsString('---\nestado: libre\n---');
+    await File(
+      '${folder.path}/two.md',
+    ).writeAsString('---\nestado: hecho\n---');
+    final goal = await SupervisorGoal.analyze(
+      'Kiwio',
+      'Build',
+      [_Vm().projects.first.copyWith(workingDirectory: tmp.path)],
+      ['tasks'],
+      true,
+    );
+    expect(SupervisorGoal.read(goal.toJson()).steps['a'], ['TASKS/one.md']);
+    expect(goal.prompt('a'), contains('únicamente'));
+  });
+  testWidgets('objective editor generates a reviewable plan before starting', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1080, 960));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    KeelStore.instance = _Store();
+    final vm = _Vm(), api = _Api(), host = _Host(vm);
+    vm.attach(api, host);
+    await tester.pump();
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SupervisorScreen(controller: vm)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New objective'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'check');
+    await tester.tap(find.text('api').last);
+    await tester.pumpAndSettle();
+    final analyze = tester
+        .widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Analyze and generate plan'),
+        )
+        .onPressed;
+    expect(analyze, isNotNull);
+    await tester.runAsync(() async {
+      await (analyze as Future<void> Function())();
+    });
+    await tester.pumpAndSettle();
+    expect(host.starts, 0);
+    expect(find.text('Work plan'), findsOneWidget);
+    await tester.tap(find.text('Save objective'));
+    await tester.pumpAndSettle();
+    expect(find.text('check'), findsOneWidget);
+    await tester.tap(find.text('Start run'));
+    await tester.pumpAndSettle();
+    expect(host.starts, 1);
+    expect(find.text('Pause'), findsOneWidget);
+    await tester.tap(find.text('Stop run'));
+    await tester.pumpAndSettle();
+    expect(find.text('Final report'), findsOneWidget);
     vm.detach(api);
   });
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:keel_core/core/store/keel_store.dart';
 import 'dart:io';
 import 'dart:ui' show AppExitResponse;
 
@@ -168,6 +169,32 @@ class SessionSurvival {
     final store = ProjectsStore.instance;
     final chats = AgentsService.instance.notifier;
     await (store.ready, chats.ready).wait;
+    // Enforce the original deadline before the engine reattaches any turn.
+    final saved = await KeelStore.instance?.entriesWithPrefix('supervisor_v1_');
+    for (final record
+        in saved ?? const <({String key, Map<String, dynamic> data})>[]) {
+      final data = record.data;
+      final end = data['window']?['until'];
+      if (end is! int) continue;
+      final deadline = DateTime.fromMillisecondsSinceEpoch(end * 1000);
+      final owned = Map<String, String>.from(data['owned'] ?? {});
+      for (final entry in owned.entries) {
+        if (!deadline.isAfter(DateTime.now()) ||
+            data['stopping'] != null ||
+            data['paused'] == true ||
+            data['recover'] == false) {
+          store.abandonSession(
+            entry.key,
+            entry.value,
+            'Supervisor · jornada pausada o fuera de horario',
+          );
+        } else {
+          unawaited(
+            _guardDeadline(record.key, entry.key, entry.value, deadline),
+          );
+        }
+      }
+    }
     final interrupted = planFor(
       store.data.projects,
       hasWorkflow: (session) => store.workflowOf(session) != null,
@@ -196,6 +223,23 @@ class SessionSurvival {
             _interruptedMessage(session.nodeTitle, session.reason),
           );
       }
+    }
+  }
+
+  Future<void> _guardDeadline(
+    String key,
+    String project,
+    String session,
+    DateTime deadline,
+  ) async {
+    await Future<void>.delayed(deadline.difference(DateTime.now()));
+    final saved = await KeelStore.instance?.get(key);
+    if (saved?['owned']?[project] == session) {
+      ProjectsStore.instance.abandonSession(
+        project,
+        session,
+        'Supervisor · fin de jornada',
+      );
     }
   }
 

@@ -245,6 +245,7 @@ final class DesktopNodeRuntime {
         (_) => unawaited(report()),
       );
       await link.start();
+      DesktopSupervisor.instance.attach(client, host);
       link.listenForTasks();
       log.add(
         'node',
@@ -265,6 +266,7 @@ final class DesktopNodeRuntime {
   /// AI and its tools, and stops following the engine.
   Future<void> stop() async {
     final link = _link;
+    if (link != null) DesktopSupervisor.instance.detach(link.client);
     _link = null;
     DesktopPeerWorkspace.instance.attach(null);
     _heartbeat?.cancel();

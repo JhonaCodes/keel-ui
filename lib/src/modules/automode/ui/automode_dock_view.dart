@@ -10,6 +10,7 @@ import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/modules/automode/model/automode_state.dart';
 import 'package:keel_ui/src/modules/automode/viewmodel/automode_viewmodel.dart';
+import 'package:keel_ui/src/modules/automode/ui/supervisor_panel.dart';
 import 'package:keel_ui/src/modules/dock/ui/widget/dock_header.dart';
 
 /// El automode en la columna derecha: las escuchas de Linear y GitHub, los
@@ -55,6 +56,7 @@ class _AutomodeDockViewState extends State<AutomodeDockView> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                 children: [
+                  const SupervisorPanel(),
                   _ParallelBar(
                     working: viewmodel.workingCount,
                     maxParallel: state.maxParallel,

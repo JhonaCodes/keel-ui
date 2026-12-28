@@ -217,12 +217,13 @@ class _DockColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final open = dock.panel != DockPanel.none;
+    final width = dock.panelWidth(MediaQuery.sizeOf(context).width);
     return AnimatedContainer(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 180),
       curve: Curves.easeOut,
-      width: open ? dock.width : 0,
+      width: open ? width : 0,
       decoration: BoxDecoration(
         color: AppColors.panel,
         border: open
@@ -232,8 +233,8 @@ class _DockColumn extends StatelessWidget {
       clipBehavior: .hardEdge,
       child: OverflowBox(
         alignment: .centerLeft,
-        minWidth: dock.width,
-        maxWidth: dock.width,
+        minWidth: width,
+        maxWidth: width,
         child: Stack(
           children: [
             Positioned.fill(
@@ -265,7 +266,10 @@ class _ResizeGrip extends StatelessWidget {
       child: GestureDetector(
         behavior: .translucent,
         onHorizontalDragUpdate: (details) =>
-            DockService.instance.notifier.resizeBy(details.delta.dx),
+            DockService.instance.notifier.resizeBy(
+              details.delta.dx,
+              windowWidth: MediaQuery.sizeOf(context).width,
+            ),
         child: const SizedBox(width: 6),
       ),
     );

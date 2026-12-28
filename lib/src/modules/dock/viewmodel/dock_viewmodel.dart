@@ -194,13 +194,9 @@ class DockViewModel extends ViewModel<DockState> {
   }
 
   /// Arrastre del borde izquierdo: hacia la izquierda la columna crece.
-  void resizeBy(double dragDelta) {
-    final next = (data.width - dragDelta).clamp(
-      DockState.minWidth,
-      DockState.maxWidth,
-    );
-    if (next == data.width) return;
-    updateState(data.copyWith(width: next));
+  void resizeBy(double dragDelta, {double windowWidth = double.infinity}) {
+    final next = data.dragged(dragDelta, windowWidth);
+    if (next != data) updateState(next);
   }
 
   void newKeelAiConversation() {

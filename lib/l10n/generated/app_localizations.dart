@@ -216,6 +216,354 @@ abstract class AppLocalizations {
   /// **'Remove project'**
   String get supervisorRemove;
 
+  /// No description provided for @nightRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Night shift'**
+  String get nightRun;
+
+  /// No description provided for @nightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get nightNow;
+
+  /// No description provided for @nightNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New objective'**
+  String get nightNew;
+
+  /// No description provided for @nightCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New autonomous objective'**
+  String get nightCreate;
+
+  /// No description provided for @nightActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get nightActive;
+
+  /// No description provided for @nightReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get nightReady;
+
+  /// No description provided for @nightPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get nightPaused;
+
+  /// No description provided for @nightPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get nightPause;
+
+  /// No description provided for @nightResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get nightResume;
+
+  /// No description provided for @nightObjectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Objectives'**
+  String get nightObjectives;
+
+  /// No description provided for @nightMacro.
+  ///
+  /// In en, this message translates to:
+  /// **'Project group'**
+  String get nightMacro;
+
+  /// No description provided for @nightAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All projects'**
+  String get nightAll;
+
+  /// No description provided for @nightAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to achieve?'**
+  String get nightAsk;
+
+  /// No description provided for @nightRepos.
+  ///
+  /// In en, this message translates to:
+  /// **'Repositories'**
+  String get nightRepos;
+
+  /// No description provided for @nightContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get nightContext;
+
+  /// No description provided for @nightDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous decisions'**
+  String get nightDecisions;
+
+  /// No description provided for @nightKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge bases'**
+  String get nightKnowledge;
+
+  /// No description provided for @nightRoadmap.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications and roadmap'**
+  String get nightRoadmap;
+
+  /// No description provided for @nightSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous sessions'**
+  String get nightSessions;
+
+  /// No description provided for @nightTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending tasks'**
+  String get nightTasks;
+
+  /// No description provided for @nightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Autonomy'**
+  String get nightMode;
+
+  /// No description provided for @nightFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Work until the objective is complete'**
+  String get nightFull;
+
+  /// No description provided for @nightExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Only work on existing tasks'**
+  String get nightExisting;
+
+  /// No description provided for @nightAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze and generate plan'**
+  String get nightAnalyze;
+
+  /// No description provided for @nightPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Work plan'**
+  String get nightPlan;
+
+  /// No description provided for @nightSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save objective'**
+  String get nightSave;
+
+  /// No description provided for @nightPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No objective yet'**
+  String get nightPending;
+
+  /// No description provided for @nightStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start run'**
+  String get nightStart;
+
+  /// No description provided for @nightFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get nightFrom;
+
+  /// No description provided for @nightEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get nightEnd;
+
+  /// No description provided for @nightOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get nightOnce;
+
+  /// No description provided for @nightFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get nightFrequency;
+
+  /// No description provided for @nightLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel objectives'**
+  String get nightLimit;
+
+  /// No description provided for @nightCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit management'**
+  String get nightCredits;
+
+  /// No description provided for @nightAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume automatically'**
+  String get nightAuto;
+
+  /// No description provided for @nightKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep context and progress'**
+  String get nightKeep;
+
+  /// No description provided for @nightRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover interrupted sessions on restart'**
+  String get nightRecovery;
+
+  /// No description provided for @nightProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider switching follows each agent’s configured chain'**
+  String get nightProvider;
+
+  /// No description provided for @nightRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Next retry in'**
+  String get nightRetry;
+
+  /// No description provided for @nightReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal time unavailable'**
+  String get nightReset;
+
+  /// No description provided for @nightIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions waiting for credits'**
+  String get nightIdle;
+
+  /// No description provided for @nightDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get nightDetails;
+
+  /// No description provided for @nightReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Final report'**
+  String get nightReport;
+
+  /// No description provided for @nightAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification and audit'**
+  String get nightAudit;
+
+  /// No description provided for @nightDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Run ended'**
+  String get nightDone;
+
+  /// No description provided for @nightSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Local references'**
+  String get nightSources;
+
+  /// No description provided for @nightReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review decisions and dependencies, implement the approved scope, test and audit.'**
+  String get nightReview;
+
+  /// No description provided for @nightError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read a selected repository. Check its folder and permissions.'**
+  String get nightError;
+
+  /// No description provided for @nightBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get nightBack;
+
+  /// No description provided for @nightSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Run settings'**
+  String get nightSettings;
+
+  /// No description provided for @nightSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress saved'**
+  String get nightSaved;
+
+  /// No description provided for @nightLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave Keel open on this computer. The deadline also applies offline.'**
+  String get nightLocal;
+
+  /// No description provided for @nightCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop at the deadline'**
+  String get nightCut;
+
+  /// No description provided for @nightSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate final report'**
+  String get nightSummary;
+
+  /// No description provided for @nightMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Select up to 8 repositories per run.'**
+  String get nightMax;
+
+  /// No description provided for @nightNoInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'No additional references found'**
+  String get nightNoInputs;
+
+  /// No description provided for @nightEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit objective'**
+  String get nightEdit;
+
+  /// No description provided for @nightAuditWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending verification'**
+  String get nightAuditWait;
+
   /// No description provided for @buttonApply.
   ///
   /// In en, this message translates to:

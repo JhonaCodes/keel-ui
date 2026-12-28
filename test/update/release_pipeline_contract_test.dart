@@ -149,4 +149,48 @@ void main() {
       greaterThan(tester.getTopLeft(settings).dy),
     );
   });
+
+  testWidgets('Supervisor opens expanded directly from the left rail', (
+    tester,
+  ) async {
+    // The rail shows a Laya button.
+    freezeAfterTest(() => LayaService.instance.notifier);
+    await tester.binding.setSurfaceSize(const Size(900, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        // The widgets under test read AppLocalizations; without the
+        // delegates `AppLocalizations.of` returns null and build throws.
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: AgentRail(
+            onOpenProfiles: () async {},
+            onOpenSkills: () async {},
+            onOpenRules: () async {},
+            onOpenHooks: () async {},
+            onOpenTools: () async {},
+            onOpenSecrets: () async {},
+            onOpenMcpServers: () async {},
+            onOpenKnowledge: () async {},
+            onOpenWorkflows: () async {},
+            onOpenRea: () async {},
+            onOpenBoards: () async {},
+            onOpenMachine: () async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Supervisor'), findsOneWidget);
+    await tester.tap(find.text('Supervisor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Conectá este escritorio'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+  });
 }

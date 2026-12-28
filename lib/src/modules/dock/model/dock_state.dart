@@ -25,6 +25,7 @@ class DockState {
   const DockState({
     this.panel = DockPanel.keelAi,
     this.width = DockState.defaultWidth,
+    this.automodeWidth = 640,
     this.keelAiAgentId,
     this.seenKeelAiReplies = 0,
     this.focusRequest = 0,
@@ -36,6 +37,25 @@ class DockState {
 
   final DockPanel panel;
   final double width;
+  final double automodeWidth;
+  static const automodeMinWidth = 560.0;
+  static const automodeMaxWidth = 800.0;
+
+  // Reserve 44 for the toolbar and 496 for the other columns at 1100.
+  double panelWidth(double windowWidth) => panel == DockPanel.automode
+      ? automodeWidth.clamp(
+          automodeMinWidth,
+          (windowWidth - 540).clamp(automodeMinWidth, automodeMaxWidth),
+        )
+      : width;
+
+  DockState dragged(double dx, double windowWidth) {
+    if (panel != DockPanel.automode) {
+      return copyWith(width: (width - dx).clamp(minWidth, maxWidth));
+    }
+    final next = copyWith(automodeWidth: panelWidth(windowWidth) - dx);
+    return copyWith(automodeWidth: next.panelWidth(windowWidth));
+  }
 
   /// La conversación de Keel AI que muestra la columna.
   final String? keelAiAgentId;
@@ -52,12 +72,14 @@ class DockState {
   DockState copyWith({
     DockPanel? panel,
     double? width,
+    double? automodeWidth,
     String? keelAiAgentId,
     int? seenKeelAiReplies,
     int? focusRequest,
   }) => DockState(
     panel: panel ?? this.panel,
     width: width ?? this.width,
+    automodeWidth: automodeWidth ?? this.automodeWidth,
     keelAiAgentId: keelAiAgentId ?? this.keelAiAgentId,
     seenKeelAiReplies: seenKeelAiReplies ?? this.seenKeelAiReplies,
     focusRequest: focusRequest ?? this.focusRequest,
@@ -69,11 +91,18 @@ class DockState {
       other is DockState &&
           panel == other.panel &&
           width == other.width &&
+          automodeWidth == other.automodeWidth &&
           keelAiAgentId == other.keelAiAgentId &&
           seenKeelAiReplies == other.seenKeelAiReplies &&
           focusRequest == other.focusRequest;
 
   @override
-  int get hashCode =>
-      Object.hash(panel, width, keelAiAgentId, seenKeelAiReplies, focusRequest);
+  int get hashCode => Object.hash(
+    panel,
+    width,
+    automodeWidth,
+    keelAiAgentId,
+    seenKeelAiReplies,
+    focusRequest,
+  );
 }

@@ -51,10 +51,18 @@ class _Form extends State<_ObjectiveForm> {
       padding: const EdgeInsets.only(top: 16, bottom: 6),
       child: Text(label, style: Theme.of(context).textTheme.titleMedium),
     );
-    return AlertDialog(
-      title: Text(current == null ? t.nightCreate : t.nightPlan),
-      content: SizedBox(
-        width: 650,
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      appBar: AppBar(
+        backgroundColor: AppColors.bg,
+        title: Text(
+          current == null ? t.nightCreate : t.nightPlan,
+          style: const TextStyle(fontSize: 16, fontWeight: .w600),
+        ),
+        shape: const Border(bottom: BorderSide(color: AppColors.rule)),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,54 +200,61 @@ class _Form extends State<_ObjectiveForm> {
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: loading
-              ? null
-              : () {
-                  if (current == null) {
-                    Navigator.pop(context);
-                  } else {
-                    setState(() => plan = null);
-                  }
-                },
-          child: Text(current == null ? t.buttonCancel : t.nightBack),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 10,
+          children: [
+            TextButton(
+              onPressed: loading
+                  ? null
+                  : () {
+                      if (current == null) {
+                        Navigator.pop(context);
+                      } else {
+                        setState(() => plan = null);
+                      }
+                    },
+              child: Text(current == null ? t.buttonCancel : t.nightBack),
+            ),
+            FilledButton(
+              onPressed: loading || chosen.isEmpty || text.text.trim().isEmpty
+                  ? null
+                  : () async {
+                      if (current != null) {
+                        Navigator.pop(context, current);
+                        return;
+                      }
+                      setState(() {
+                        loading = true;
+                        failed = false;
+                      });
+                      try {
+                        final group =
+                            selected ??
+                            (chosen.length == 1
+                                ? chosen.first.name
+                                : chosen.map((p) => p.name).join(' + '));
+                        final result = await SupervisorGoal.analyze(
+                          group,
+                          text.text,
+                          chosen,
+                          sources.toList(),
+                          existing,
+                        );
+                        if (mounted) setState(() => plan = result);
+                      } catch (_) {
+                        if (mounted) setState(() => failed = true);
+                      } finally {
+                        if (mounted) setState(() => loading = false);
+                      }
+                    },
+              child: Text(current == null ? t.nightAnalyze : t.nightSave),
+            ),
+          ],
         ),
-        FilledButton(
-          onPressed: loading || chosen.isEmpty || text.text.trim().isEmpty
-              ? null
-              : () async {
-                  if (current != null) {
-                    Navigator.pop(context, current);
-                    return;
-                  }
-                  setState(() {
-                    loading = true;
-                    failed = false;
-                  });
-                  try {
-                    final group =
-                        selected ??
-                        (chosen.length == 1
-                            ? chosen.first.name
-                            : chosen.map((p) => p.name).join(' + '));
-                    final result = await SupervisorGoal.analyze(
-                      group,
-                      text.text,
-                      chosen,
-                      sources.toList(),
-                      existing,
-                    );
-                    if (mounted) setState(() => plan = result);
-                  } catch (_) {
-                    if (mounted) setState(() => failed = true);
-                  } finally {
-                    if (mounted) setState(() => loading = false);
-                  }
-                },
-          child: Text(current == null ? t.nightAnalyze : t.nightSave),
-        ),
-      ],
+      ),
     );
   }
 }

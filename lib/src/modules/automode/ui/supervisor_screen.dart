@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:keel_ui/src/core/ui/app_theme.dart';
+import 'package:keel_ui/src/core/ui/form_panel.dart';
 import 'package:keel_ui/src/modules/machine/ui/widget/plan_usage_block.dart';
 import 'package:keel_ui/src/modules/machine/ui/screen/machine_screen.dart';
 
@@ -12,10 +14,8 @@ import 'package:keel_ui/src/modules/automode/ui/supervisor_panel.dart';
 
 part 'supervisor_objective.dart';
 
-Future<void> openSupervisor(BuildContext context) => showDialog<void>(
-  context: context,
-  builder: (_) => const SupervisorScreen(),
-);
+Future<void> openSupervisor(BuildContext context) =>
+    showFormPanel<void>(context, width: 1100, child: const SupervisorScreen());
 
 class SupervisorScreen extends StatefulWidget {
   const SupervisorScreen({super.key, this.controller});
@@ -86,9 +86,10 @@ class _Screen extends State<SupervisorScreen> {
       for (final d in drafts)
         if (d != goal) ...d.repos,
     };
-    final o = await showDialog<SupervisorGoal>(
-      context: context,
-      builder: (_) => _ObjectiveForm(
+    final o = await showFormPanel<SupervisorGoal>(
+      context,
+      width: 760,
+      child: _ObjectiveForm(
         groups: groups,
         initial: goal,
         group: group,
@@ -107,35 +108,22 @@ class _Screen extends State<SupervisorScreen> {
 
   String stamp(DateTime d) =>
       '${MaterialLocalizations.of(context).formatShortDate(d)} · ${TimeOfDay.fromDateTime(d).format(context)}';
-  Future<void> changeTime() async {
-    final next = await showTimePicker(context: context, initialTime: time);
-    if (next != null && mounted) {
-      setState(() => time = next);
-      await save();
-    }
-  }
-
-  Widget metric(String name, String value, {VoidCallback? onTap}) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(8),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(name, style: Theme.of(context).textTheme.labelMedium),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: onTap == null
-                  ? null
-                  : Theme.of(context).colorScheme.primary,
-            ),
-          ),
-        ],
-      ),
+  Widget metric(String name, String value, {Widget? editor}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 4),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [
+            Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+            if (editor != null) editor,
+          ],
+        ),
+      ],
     ),
   );
 
@@ -191,8 +179,18 @@ class _Screen extends State<SupervisorScreen> {
                 ),
                 metric(
                   t.nightEnd,
-                  stamp(end),
-                  onTap: vm.active ? null : changeTime,
+                  vm.active
+                      ? stamp(end)
+                      : MaterialLocalizations.of(context).formatShortDate(end),
+                  editor: vm.active
+                      ? null
+                      : SupervisorTime(
+                          value: time,
+                          onChanged: (next) {
+                            setState(() => time = next);
+                            unawaited(save());
+                          },
+                        ),
                 ),
                 metric(t.nightFrequency, t.nightOnce),
                 if (vm.active)
@@ -396,9 +394,10 @@ class _Screen extends State<SupervisorScreen> {
         children: [
           if (vm.linked)
             PlanUsageBlock(
-              onOpenMachine: () => showDialog<void>(
-                context: context,
-                builder: (_) => const MachineScreen(),
+              onOpenMachine: () => showFormPanel<void>(
+                context,
+                width: 820,
+                child: const MachineScreen(),
               ),
             ),
           for (final j in waiting)
@@ -452,164 +451,149 @@ class _Screen extends State<SupervisorScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Dialog(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 910, maxHeight: 820),
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
-          final live = vm.active;
-          final current = vm.objectives.isNotEmpty
-              ? vm.objectives
-              : [
-                  for (final j in vm.jobs)
-                    SupervisorGoal(
-                      vm.projects
-                              .where((p) => p.id == j['project'])
-                              .firstOrNull
-                              ?.name ??
-                          j['project'],
-                      j['goal'],
-                      [j['project']],
-                      [],
-                      false,
-                      {},
-                    ),
-                ];
-          final enabled =
-              !loading &&
-              vm.linked &&
-              !live &&
-              drafts.expand((o) => o.repos).length < 8;
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 12, 12, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.supervisorTitle,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ),
-                    if (!live)
-                      FilledButton.tonalIcon(
-                        onPressed: enabled ? () => edit() : null,
-                        icon: const Icon(Icons.add),
-                        label: Text(t.nightNew),
-                      ),
-                    IconButton(
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).closeButtonTooltip,
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: vm,
+    builder: (context, _) {
+      final live = vm.active;
+      final current = vm.objectives.isNotEmpty
+          ? vm.objectives
+          : [
+              for (final j in vm.jobs)
+                SupervisorGoal(
+                  vm.projects
+                          .where((p) => p.id == j['project'])
+                          .firstOrNull
+                          ?.name ??
+                      j['project'],
+                  j['goal'],
+                  [j['project']],
+                  [],
+                  false,
+                  {},
                 ),
+            ];
+      final enabled =
+          !loading &&
+          vm.linked &&
+          !live &&
+          drafts.expand((o) => o.repos).length < 8;
+      return Scaffold(
+        backgroundColor: AppColors.bg,
+        appBar: AppBar(
+          backgroundColor: AppColors.bg,
+          title: Text(
+            t.supervisorTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: .w600),
+          ),
+          shape: const Border(bottom: BorderSide(color: AppColors.rule)),
+          actions: [
+            if (!live)
+              FilledButton.tonalIcon(
+                onPressed: enabled ? () => edit() : null,
+                icon: const Icon(Icons.add),
+                label: Text(t.nightNew),
               ),
-              const Divider(height: 1),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Text(
-                      Localizations.localeOf(context).languageCode == 'es'
-                          ? 'YOLO local · Corrección y revisión automáticas sin publicar'
-                          : 'Local YOLO · Automatic repairs and reviews without publishing',
-                    ),
-                    if (!vm.linked) Text(t.supervisorLink),
-                    if (vm.offline)
-                      Text(
-                        t.supervisorOffline,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    overview(),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
-                      child: Text(
-                        t.nightObjectives,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    for (final o in live ? current : drafts)
-                      objective(o, live: live),
-                    if (!live && drafts.isEmpty)
-                      Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.add_circle_outline),
-                          title: Text(t.nightPending),
-                          subtitle: Text(t.nightAsk),
-                          onTap: enabled ? () => edit() : null,
-                        ),
-                      ),
-                    credits(),
-                    if (!live && vm.finalReport != null)
-                      Card(
-                        child: ExpansionTile(
-                          title: Text(t.nightReport),
-                          leading: const Icon(Icons.summarize_outlined),
-                          childrenPadding: const EdgeInsets.all(16),
-                          children: [SelectableText(vm.finalReport!)],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              Padding(
+            const SizedBox(width: 16),
+          ],
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView(
                 padding: const EdgeInsets.all(16),
-                child: Wrap(
-                  spacing: 14,
-                  children: [
-                    if (live) ...[
-                      OutlinedButton.icon(
-                        onPressed: vm.busy || vm.stopping
-                            ? null
-                            : vm.paused
-                            ? vm.resumeRun
-                            : vm.pauseRun,
-                        icon: Icon(vm.paused ? Icons.play_arrow : Icons.pause),
-                        label: Text(vm.paused ? t.nightResume : t.nightPause),
+                children: [
+                  Text(
+                    Localizations.localeOf(context).languageCode == 'es'
+                        ? 'YOLO local · Corrección y revisión automáticas sin publicar'
+                        : 'Local YOLO · Automatic repairs and reviews without publishing',
+                  ),
+                  if (!vm.linked) Text(t.supervisorLink),
+                  if (vm.offline)
+                    Text(
+                      t.supervisorOffline,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
-                      FilledButton.icon(
-                        onPressed: vm.stopping ? null : vm.stop,
-                        icon: const Icon(Icons.stop),
-                        label: Text(t.supervisorStop),
+                    ),
+                  overview(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
+                    child: Text(
+                      t.nightObjectives,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  for (final o in live ? current : drafts)
+                    objective(o, live: live),
+                  if (!live && drafts.isEmpty)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.add_circle_outline),
+                        title: Text(t.nightPending),
+                        subtitle: Text(t.nightAsk),
+                        onTap: enabled ? () => edit() : null,
                       ),
-                    ] else
-                      FilledButton.icon(
-                        onPressed:
-                            !vm.linked ||
-                                vm.offline ||
-                                vm.busy ||
-                                drafts.isEmpty
-                            ? null
-                            : () async {
-                                await vm.launch(
-                                  nextSupervisorCutoff(DateTime.now(), time),
-                                  drafts,
-                                  limit,
-                                );
-                                if (mounted && vm.active) {
-                                  setState(drafts.clear);
-                                  await save();
-                                }
-                              },
-                        icon: const Icon(Icons.play_arrow),
-                        label: Text(t.nightStart),
+                    ),
+                  credits(),
+                  if (!live && vm.finalReport != null)
+                    Card(
+                      child: ExpansionTile(
+                        title: Text(t.nightReport),
+                        leading: const Icon(Icons.summarize_outlined),
+                        childrenPadding: const EdgeInsets.all(16),
+                        children: [SelectableText(vm.finalReport!)],
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-            ],
-          );
-        },
-      ),
-    ),
+            ),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Wrap(
+                spacing: 14,
+                children: [
+                  if (live) ...[
+                    OutlinedButton.icon(
+                      onPressed: vm.busy || vm.stopping
+                          ? null
+                          : vm.paused
+                          ? vm.resumeRun
+                          : vm.pauseRun,
+                      icon: Icon(vm.paused ? Icons.play_arrow : Icons.pause),
+                      label: Text(vm.paused ? t.nightResume : t.nightPause),
+                    ),
+                    FilledButton.icon(
+                      onPressed: vm.stopping ? null : vm.stop,
+                      icon: const Icon(Icons.stop),
+                      label: Text(t.supervisorStop),
+                    ),
+                  ] else
+                    FilledButton.icon(
+                      onPressed:
+                          !vm.linked || vm.offline || vm.busy || drafts.isEmpty
+                          ? null
+                          : () async {
+                              await vm.launch(
+                                nextSupervisorCutoff(DateTime.now(), time),
+                                drafts,
+                                limit,
+                              );
+                              if (mounted && vm.active) {
+                                setState(drafts.clear);
+                                await save();
+                              }
+                            },
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(t.nightStart),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 

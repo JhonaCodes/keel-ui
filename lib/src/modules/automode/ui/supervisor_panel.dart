@@ -167,20 +167,18 @@ class _SupervisorPanelState extends State<SupervisorPanel> {
                       onChanged: (value) => setState(() => goals[id] = value),
                     ),
                   ),
-                TextButton.icon(
-                  icon: const Icon(Icons.schedule),
-                  label: Text(
-                    '${t.supervisorUntil} ${fmt.formatShortDate(end)} · ${cutoff.format(context)}',
-                  ),
-                  onPressed: () async {
-                    final picked = await showTimePicker(
-                      context: context,
-                      initialTime: cutoff,
-                    );
-                    if (mounted && picked != null) {
-                      setState(() => cutoff = picked);
-                    }
-                  },
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [
+                    const Icon(Icons.schedule),
+                    Text('${t.supervisorUntil} ${fmt.formatShortDate(end)}'),
+                    SupervisorTime(
+                      value: cutoff,
+                      onChanged: (next) => setState(() => cutoff = next),
+                    ),
+                  ],
                 ),
                 FilledButton(
                   onPressed:
@@ -205,4 +203,42 @@ class _SupervisorPanelState extends State<SupervisorPanel> {
       );
     },
   );
+}
+
+class SupervisorTime extends StatelessWidget {
+  const SupervisorTime({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+  final TimeOfDay value;
+  final ValueChanged<TimeOfDay> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget field(int current, int count, ValueChanged<int> select) =>
+        DropdownButton<int>(
+          value: current,
+          isDense: true,
+          menuMaxHeight: 300,
+          items: [
+            for (var i = 0; i < count; i++)
+              DropdownMenuItem(
+                value: i,
+                child: Text(i.toString().padLeft(2, '0')),
+              ),
+          ],
+          onChanged: (v) {
+            if (v != null) select(v);
+          },
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        field(value.hour, 24, (h) => onChanged(value.replacing(hour: h))),
+        const Text(' : '),
+        field(value.minute, 60, (m) => onChanged(value.replacing(minute: m))),
+      ],
+    );
+  }
 }

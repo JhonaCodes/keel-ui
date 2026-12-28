@@ -26,7 +26,7 @@ class DockState {
     this.panel = DockPanel.keelAi,
     this.width = DockState.defaultWidth,
     this.automodeWidth = 640,
-    this.keelAiWidth = 600,
+    this.keelAiWidth = keelAiMinWidth,
     this.keelAiAgentId,
     this.seenKeelAiReplies = 0,
     this.focusRequest = 0,
@@ -39,6 +39,7 @@ class DockState {
   final DockPanel panel;
   final double width;
   final double keelAiWidth;
+  static const keelAiMinWidth = 600.0;
   static const keelAiMaxWidth = 750.0;
   final double automodeWidth;
   static const automodeMinWidth = 560.0;
@@ -47,7 +48,7 @@ class DockState {
   // Reserve 44 for the toolbar and 496 for the other columns.
   double _bounded(double value, double windowWidth) {
     final (min, max) = panel == DockPanel.keelAi
-        ? (minWidth, keelAiMaxWidth)
+        ? (keelAiMinWidth, keelAiMaxWidth)
         : (automodeMinWidth, automodeMaxWidth);
     return value.clamp(min, (windowWidth - 540).clamp(min, max));
   }

@@ -439,11 +439,45 @@ void main() {
     expect(SupervisorGoal.read(goal.toJson()).steps['a'], ['TASKS/one.md']);
     expect(goal.prompt('a'), contains('únicamente'));
   });
+  testWidgets(
+    'Supervisor uses the Knowledge panel geometry and back navigation',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1500, 900);
+      addTearDown(tester.view.reset);
+      KeelStore.instance = _Store();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => openSupervisor(context),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byType(SupervisorScreen)),
+        const Rect.fromLTWH(400, 0, 1100, 900),
+      );
+      expect(find.byType(Dialog), findsNothing);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(SupervisorScreen), findsNothing);
+    },
+  );
   testWidgets('objective editor generates a reviewable plan before starting', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(1080, 960));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1080, 960);
+    addTearDown(tester.view.reset);
     KeelStore.instance = _Store();
     final vm = _Vm(), api = _Api(), host = _Host(vm);
     vm.attach(api, host);
@@ -458,6 +492,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('New objective'));
     await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(tester.getSize(find.byType(AppBar).last).width, 760);
     await tester.enterText(find.byType(TextField), 'check');
     await tester.tap(find.text('api').last);
     await tester.pumpAndSettle();

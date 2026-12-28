@@ -5,6 +5,8 @@ void main() {
   test('Keel AI starts at 600 and expands independently up to 750', () {
     const dock = DockState();
     expect(dock.panelWidth(1440), 600);
+    expect(dock.dragged(999, 1440).panelWidth(1440), 600);
+    expect(dock.panelWidth(1100), 600);
     final wide = dock.dragged(-200, 1440);
     expect(wide.panelWidth(1440), 750);
     expect(wide.panelWidth(1200), 660);

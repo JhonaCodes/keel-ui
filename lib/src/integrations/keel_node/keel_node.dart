@@ -26,6 +26,8 @@
 library;
 
 import 'dart:async';
+import 'package:keel_core/modules/projects/model/session_decision.dart';
+import 'package:keel_core/modules/projects/model/work_node.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';

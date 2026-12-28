@@ -44,8 +44,9 @@ class DesktopSupervisor extends ChangeNotifier {
       var dir = Directory(root);
       while (dir.parent.path != dir.path) {
         if (FileSystemEntity.typeSync(p.join(dir.path, '.git')) !=
-            FileSystemEntityType.notFound)
+            FileSystemEntityType.notFound) {
           return dir.path;
+        }
         dir = dir.parent;
       }
       return root;
@@ -61,8 +62,9 @@ class DesktopSupervisor extends ChangeNotifier {
     if (running.length >= parallel.clamp(1, 3)) return false;
     final all = projects;
     final target = all.where((p) => p.id == projectId).firstOrNull;
-    if (target == null)
+    if (target == null) {
       return true; // claim and report missing target as failed
+    }
     final root = checkout(target.workingDirectory);
     return !all.any(
       (p) =>
@@ -147,7 +149,7 @@ class DesktopSupervisor extends ChangeNotifier {
             },
           ),
         );
-        if (_expired || stopping || !linked) {
+        if (stopping || !linked) {
           cancelSession(job['project'], sid);
           return;
         }
@@ -442,7 +444,7 @@ class DesktopSupervisor extends ChangeNotifier {
             payload: {
               'project': project.name,
               'prompt':
-                  '$goal\n\nSupervisor · ${project.name}. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
+                  '$goal\n\nSupervisor · ${project.name}. Modo YOLO local. Resuelve los problemas técnicos sin preguntar. Si una auditoría falla, devuelve los hallazgos al implementador y vuelve a verificar. Ante una decisión de negocio faltante, registra el bloqueo y sigue con el resto aprobado. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
             },
           ),
         );
@@ -467,6 +469,30 @@ class DesktopSupervisor extends ChangeNotifier {
         ?.sessions
         .where((s) => s.id == sid)
         .firstOrNull;
+    if (session != null &&
+        !paused &&
+        !stopping &&
+        linked &&
+        !_expired &&
+        id == key['id'] &&
+        !_pausedIds.contains(sid) &&
+        _owned[projectId] == session.id) {
+      final reply = automaticDecision(session);
+      if (reply != null) {
+        // Resolving a decision can run a whole turn. Keep other jobs polling.
+        unawaited(
+          resolve(
+            projectId,
+            session,
+            session.pendingDecisions.first.id,
+            reply.answer,
+            reply.approve,
+            reply.reopen,
+          ),
+        );
+        return;
+      }
+    }
     final phase = _pausedIds.contains(sid)
         ? 'waiting'
         : session == null
@@ -483,6 +509,121 @@ class DesktopSupervisor extends ChangeNotifier {
         'phase': phase,
         'session': sid,
       });
+    }
+  }
+
+  static ({String answer, bool? approve, String? reopen})? automaticDecision(
+    Session s,
+  ) {
+    if (s.pendingDecisions.isEmpty ||
+        s.pendingPermission != null ||
+        s.planMode ||
+        s.planAwaitingDecision ||
+        s.status != SessionStatus.running) {
+      return null;
+    }
+    final d = s.pendingDecisions.first;
+    if (!d.blocking && s.isRunning) return null;
+    final text = '${d.title} ${d.detail} ${d.toolInput}';
+    final external = RegExp(
+      r'\b(push|publish|publicar|subir|desplegar|deploy|merge|release|producci[oó]n|production|borrar|eliminar|delete|reset|force|secrets?)\b',
+      caseSensitive: false,
+    );
+    if (d.kind == SessionDecisionKind.permission) {
+      if (!d.blocking) return null;
+      final allow =
+          !NodeDecisionNotes.isRuleBlock(text) &&
+          (const {
+                'read',
+                'edit',
+                'write',
+                'multiedit',
+                'glob',
+                'grep',
+                'ls',
+                'apply_patch',
+              }.contains(d.toolName.toLowerCase()) ||
+              (d.toolName.toLowerCase() == "bash" &&
+                  RegExp(
+                    r"^(?:(?:flutter|dart) (?:test|analyze)|cargo (?:test|check|clippy)|git (?:status|diff))$",
+                  ).hasMatch(d.toolInput.trim())));
+      return (answer: allow ? 'allow' : 'deny', approve: allow, reopen: null);
+    }
+    final nodes = s.resolutionCase?.nodes ?? const <WorkNode>[];
+    if (d.kind == SessionDecisionKind.approval) {
+      final step = nodes.where((n) => n.id == d.workNodeId).firstOrNull;
+      if (step == null ||
+          external.hasMatch('$text ${step.instruction}') ||
+          !RegExp(
+            r'^(implementar|implementation|aplicar|verificar|auditar|test|review|fix)(-|$)',
+          ).hasMatch(step.id)) {
+        return null;
+      }
+      return (answer: 'allow', approve: true, reopen: null);
+    }
+    final implementations = nodes.where(
+      (n) =>
+          n.status == WorkNodeStatus.done &&
+          (n.kind == WorkNodeKind.implementation ||
+              const {
+                'implementar',
+                'aplicar',
+                'implementation',
+              }.contains(n.id)),
+    );
+    final repair =
+        !d.blocking &&
+        implementations.length == 1 &&
+        RegExp(
+          r'reabr|reopen|repar|correcci|correg|defect|hallazgo|no.go|fix',
+          caseSensitive: false,
+        ).hasMatch(d.detail);
+    const prefix = 'Supervisor YOLO · ';
+    if (s.decisions
+            .where(
+              (old) =>
+                  old.workNodeId == d.workNodeId &&
+                  old.detail == d.detail &&
+                  old.answer.startsWith(prefix),
+            )
+            .length >=
+        2) {
+      return null;
+    }
+    final target = repair ? implementations.single.id : null;
+    final action = target == null
+        ? 'Resuelve lo técnico según el objetivo y los acuerdos existentes.'
+        : 'Se reabrió el paso $target. Deja al implementador los defectos y pruebas pendientes en tu salida y termina tu paso si su contrato está listo. Repite las auditorías después de corregir.';
+    return (
+      answer:
+          '$prefix$action No amplíes permisos ni publiques. Si falta una decisión de negocio, registra el bloqueo y sigue con el resto aprobado. No inventes reglas ni declares éxito sin pruebas.',
+      approve: null,
+      reopen: target,
+    );
+  }
+
+  Future<void> resolve(
+    String project,
+    Session s,
+    String decisionId,
+    String answer,
+    bool? approve,
+    String? reopen,
+  ) async {
+    try {
+      final store = ProjectsStore.instance;
+      if (store.isSessionStopped(s.id)) return;
+      await store.answerSessionDecision(
+        project,
+        s.id,
+        decisionId,
+        answer: answer,
+        approve: approve,
+        reopenNodeId: reopen,
+      );
+    } catch (_) {
+      offline = true;
+      notifyListeners();
     }
   }
 

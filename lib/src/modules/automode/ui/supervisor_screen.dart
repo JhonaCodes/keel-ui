@@ -514,6 +514,11 @@ class _Screen extends State<SupervisorScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    Text(
+                      Localizations.localeOf(context).languageCode == 'es'
+                          ? 'YOLO local · Corrección y revisión automáticas sin publicar'
+                          : 'Local YOLO · Automatic repairs and reviews without publishing',
+                    ),
                     if (!vm.linked) Text(t.supervisorLink),
                     if (vm.offline)
                       Text(

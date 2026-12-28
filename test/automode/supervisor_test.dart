@@ -1,3 +1,6 @@
+import 'package:keel_core/modules/projects/model/session_decision.dart';
+import 'package:keel_core/modules/projects/model/work_node.dart';
+import 'package:keel_core/modules/projects/model/resolution_case.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:keel_ui/src/modules/automode/ui/supervisor_screen.dart';
@@ -66,6 +69,19 @@ class _Api implements KeelApiClient {
 }
 
 class _Vm extends DesktopSupervisor {
+  final repairs = <String?>[];
+  @override
+  Future<void> resolve(
+    String project,
+    Session s,
+    String decisionId,
+    String answer,
+    bool? approve,
+    String? reopen,
+  ) async {
+    repairs.add(reopen);
+  }
+
   final cancelled = <String>[];
   @override
   void boundRetries(String sid) {}
@@ -125,6 +141,96 @@ class _Host implements NodeLinkHost {
 }
 
 void main() {
+  Session waiting(
+    String detail, {
+    SessionDecisionKind kind = SessionDecisionKind.question,
+    String step = 'contrato',
+  }) => Session(
+    id: 'new',
+    title: 'test',
+    createdAt: DateTime.now(),
+    resolutionCase: const ResolutionCase(
+      id: 'c',
+      ownerRole: 'dev',
+      nodes: [
+        WorkNode(
+          id: 'implementar',
+          kind: WorkNodeKind.custom,
+          status: WorkNodeStatus.done,
+          ownerRole: 'dev',
+        ),
+        WorkNode(
+          id: 'publicar',
+          kind: WorkNodeKind.custom,
+          status: WorkNodeStatus.paused,
+          ownerRole: 'dev',
+        ),
+      ],
+    ),
+    decisions: [
+      SessionDecision(
+        id: 'd',
+        kind: kind,
+        workNodeId: step,
+        profileId: 'reviewer',
+        title: 'Pregunta',
+        detail: detail,
+        createdAt: DateTime.now(),
+      ),
+    ],
+  );
+  test('local YOLO routes API and app repairs, never approves publishing', () {
+    for (final text in [
+      '¿Quién repara los defectos sin commit ni push?',
+      '¿Puedes reabrir Implementación 1:1?',
+    ]) {
+      final s = waiting(text);
+      expect(DesktopSupervisor.automaticDecision(s)?.reopen, 'implementar');
+      expect(
+        DesktopSupervisor.automaticDecision(s.copyWith(isRunning: true)),
+        isNull,
+      );
+    }
+    expect(
+      DesktopSupervisor.automaticDecision(
+        waiting(
+          'publicar respuestas',
+          kind: SessionDecisionKind.approval,
+          step: 'publicar',
+        ),
+      ),
+      isNull,
+    );
+    expect(
+      DesktopSupervisor.automaticDecision(waiting('¿Qué precio?'))?.reopen,
+      isNull,
+    );
+  });
+  testWidgets('only active owned sessions dispatch repairs before cutoff', (
+    tester,
+  ) async {
+    KeelStore.instance = _Store();
+    final vm = _Vm(), api = _Api(), host = _Host(vm);
+    vm.attach(api, host);
+    await tester.pump();
+    await vm.start(DateTime.now().add(const Duration(minutes: 5)), {
+      'a': 'check',
+    });
+    vm.projects = [
+      vm.projects.first.copyWith(sessions: [waiting('Reabrir implementación')]),
+    ];
+    vm.paused = true;
+    await vm.refresh();
+    expect(vm.repairs, isEmpty);
+    vm.paused = false;
+    await vm.refresh();
+    expect(vm.repairs, ['implementar']);
+    api.state!['until'] = 1;
+    await vm.refresh();
+    expect(vm.repairs, hasLength(1));
+    expect(vm.cancelled, isEmpty);
+    vm.detach(api);
+  });
   test('cutoff rolls over at the selected minute', () {
     const t = TimeOfDay(hour: 10, minute: 0);
     expect(

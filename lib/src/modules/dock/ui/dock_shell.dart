@@ -254,8 +254,7 @@ class _DockColumn extends StatelessWidget {
   }
 }
 
-/// El borde izquierdo de la columna: arrastrarlo cambia el ancho entre 320 y
-/// 560 px.
+/// Arrastrar el borde izquierdo ajusta el ancho del panel visible.
 class _ResizeGrip extends StatelessWidget {
   const _ResizeGrip();
 

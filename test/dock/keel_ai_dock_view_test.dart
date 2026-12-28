@@ -72,7 +72,7 @@ void main() {
     final picker = find.byType(ChatModelChip);
     final header = find.byType(DockHeader);
     final compact = find.byType(ContextUsageRing);
-    for (final width in [320.0, 400.0, 560.0]) {
+    for (final width in [320.0, 400.0, 560.0, 600.0, 750.0]) {
       await resize(width);
       await tester.pump();
       expect(header, findsOneWidget);

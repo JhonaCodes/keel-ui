@@ -26,6 +26,7 @@ class DockState {
     this.panel = DockPanel.keelAi,
     this.width = DockState.defaultWidth,
     this.automodeWidth = 640,
+    this.keelAiWidth = 600,
     this.keelAiAgentId,
     this.seenKeelAiReplies = 0,
     this.focusRequest = 0,
@@ -37,24 +38,35 @@ class DockState {
 
   final DockPanel panel;
   final double width;
+  final double keelAiWidth;
+  static const keelAiMaxWidth = 750.0;
   final double automodeWidth;
   static const automodeMinWidth = 560.0;
   static const automodeMaxWidth = 800.0;
 
-  // Reserve 44 for the toolbar and 496 for the other columns at 1100.
-  double panelWidth(double windowWidth) => panel == DockPanel.automode
-      ? automodeWidth.clamp(
-          automodeMinWidth,
-          (windowWidth - 540).clamp(automodeMinWidth, automodeMaxWidth),
-        )
-      : width;
+  // Reserve 44 for the toolbar and 496 for the other columns.
+  double _bounded(double value, double windowWidth) {
+    final (min, max) = panel == DockPanel.keelAi
+        ? (minWidth, keelAiMaxWidth)
+        : (automodeMinWidth, automodeMaxWidth);
+    return value.clamp(min, (windowWidth - 540).clamp(min, max));
+  }
+
+  double panelWidth(double windowWidth) => switch (panel) {
+    DockPanel.keelAi => _bounded(keelAiWidth, windowWidth),
+    DockPanel.automode => _bounded(automodeWidth, windowWidth),
+    _ => width,
+  };
 
   DockState dragged(double dx, double windowWidth) {
-    if (panel != DockPanel.automode) {
-      return copyWith(width: (width - dx).clamp(minWidth, maxWidth));
-    }
-    final next = copyWith(automodeWidth: panelWidth(windowWidth) - dx);
-    return copyWith(automodeWidth: next.panelWidth(windowWidth));
+    final next = panelWidth(windowWidth) - dx;
+    return switch (panel) {
+      DockPanel.keelAi => copyWith(keelAiWidth: _bounded(next, windowWidth)),
+      DockPanel.automode => copyWith(
+        automodeWidth: _bounded(next, windowWidth),
+      ),
+      _ => copyWith(width: next.clamp(minWidth, maxWidth)),
+    };
   }
 
   /// La conversación de Keel AI que muestra la columna.
@@ -73,12 +85,14 @@ class DockState {
     DockPanel? panel,
     double? width,
     double? automodeWidth,
+    double? keelAiWidth,
     String? keelAiAgentId,
     int? seenKeelAiReplies,
     int? focusRequest,
   }) => DockState(
     panel: panel ?? this.panel,
     width: width ?? this.width,
+    keelAiWidth: keelAiWidth ?? this.keelAiWidth,
     automodeWidth: automodeWidth ?? this.automodeWidth,
     keelAiAgentId: keelAiAgentId ?? this.keelAiAgentId,
     seenKeelAiReplies: seenKeelAiReplies ?? this.seenKeelAiReplies,
@@ -91,6 +105,7 @@ class DockState {
       other is DockState &&
           panel == other.panel &&
           width == other.width &&
+          keelAiWidth == other.keelAiWidth &&
           automodeWidth == other.automodeWidth &&
           keelAiAgentId == other.keelAiAgentId &&
           seenKeelAiReplies == other.seenKeelAiReplies &&
@@ -101,6 +116,7 @@ class DockState {
     panel,
     width,
     automodeWidth,
+    keelAiWidth,
     keelAiAgentId,
     seenKeelAiReplies,
     focusRequest,

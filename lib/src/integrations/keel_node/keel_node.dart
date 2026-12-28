@@ -69,3 +69,4 @@ part 'src/node_memory_log.dart';
 part 'src/server_only_tasks.dart';
 
 part 'src/desktop_peer_workspace.dart';
+part 'src/desktop_supervisor.dart';

@@ -96,6 +96,126 @@ abstract class AppLocalizations {
     Locale('es', 'CO'),
   ];
 
+  /// No description provided for @supervisorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor'**
+  String get supervisorTitle;
+
+  /// No description provided for @supervisorLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect this desktop to Keel to start a run.'**
+  String get supervisorLink;
+
+  /// No description provided for @supervisorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync with Keel. Check the connection and API version.'**
+  String get supervisorOffline;
+
+  /// No description provided for @supervisorAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add project'**
+  String get supervisorAdd;
+
+  /// No description provided for @supervisorGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved objective for this project'**
+  String get supervisorGoal;
+
+  /// No description provided for @supervisorStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start now'**
+  String get supervisorStart;
+
+  /// No description provided for @supervisorStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop run'**
+  String get supervisorStop;
+
+  /// No description provided for @supervisorStopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped locally. Sync pending.'**
+  String get supervisorStopping;
+
+  /// No description provided for @supervisorUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop at'**
+  String get supervisorUntil;
+
+  /// No description provided for @supervisorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Keel open. Projects run in parallel. Credit limits retry automatically until the cutoff.'**
+  String get supervisorHint;
+
+  /// No description provided for @supervisorQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get supervisorQueued;
+
+  /// No description provided for @supervisorStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting session'**
+  String get supervisorStarting;
+
+  /// No description provided for @supervisorRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get supervisorRunning;
+
+  /// No description provided for @supervisorWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for input'**
+  String get supervisorWaiting;
+
+  /// No description provided for @supervisorCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for credits'**
+  String get supervisorCredits;
+
+  /// No description provided for @supervisorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not run or session failed'**
+  String get supervisorFailed;
+
+  /// No description provided for @supervisorFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Session finished'**
+  String get supervisorFinished;
+
+  /// No description provided for @supervisorStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get supervisorStopped;
+
+  /// No description provided for @supervisorOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open session'**
+  String get supervisorOpen;
+
+  /// No description provided for @supervisorRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove project'**
+  String get supervisorRemove;
+
   /// No description provided for @buttonApply.
   ///
   /// In en, this message translates to:

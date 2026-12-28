@@ -9,6 +9,70 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get supervisorTitle => 'Supervisor';
+
+  @override
+  String get supervisorLink =>
+      'Conectá este escritorio a Keel para iniciar una jornada.';
+
+  @override
+  String get supervisorOffline =>
+      'No se pudo sincronizar con Keel. Revisá la conexión y la versión de la API.';
+
+  @override
+  String get supervisorAdd => 'Agregar proyecto';
+
+  @override
+  String get supervisorGoal => 'Objetivo aprobado para este proyecto';
+
+  @override
+  String get supervisorStart => 'Iniciar ahora';
+
+  @override
+  String get supervisorStop => 'Detener jornada';
+
+  @override
+  String get supervisorStopping =>
+      'Detenida en este equipo. Falta sincronizar.';
+
+  @override
+  String get supervisorUntil => 'Finalizar el';
+
+  @override
+  String get supervisorHint =>
+      'Mantené Keel abierto. Los proyectos trabajan en paralelo. Si faltan créditos, Keel reintenta hasta la hora de corte.';
+
+  @override
+  String get supervisorQueued => 'En cola';
+
+  @override
+  String get supervisorStarting => 'Abriendo sesión';
+
+  @override
+  String get supervisorRunning => 'En ejecución';
+
+  @override
+  String get supervisorWaiting => 'En espera';
+
+  @override
+  String get supervisorCredits => 'Esperando créditos';
+
+  @override
+  String get supervisorFailed => 'No se pudo ejecutar o falló la sesión';
+
+  @override
+  String get supervisorFinished => 'Sesión finalizada';
+
+  @override
+  String get supervisorStopped => 'Detenida';
+
+  @override
+  String get supervisorOpen => 'Abrir sesión';
+
+  @override
+  String get supervisorRemove => 'Quitar proyecto';
+
+  @override
   String get buttonApply => 'Aplicar';
 
   @override
@@ -7050,6 +7114,70 @@ class AppLocalizationsEs extends AppLocalizations {
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
 class AppLocalizationsEsCo extends AppLocalizationsEs {
   AppLocalizationsEsCo() : super('es_CO');
+
+  @override
+  String get supervisorTitle => 'Supervisor';
+
+  @override
+  String get supervisorLink =>
+      'Conectá este escritorio a Keel para iniciar una jornada.';
+
+  @override
+  String get supervisorOffline =>
+      'No se pudo sincronizar con Keel. Revisá la conexión y la versión de la API.';
+
+  @override
+  String get supervisorAdd => 'Agregar proyecto';
+
+  @override
+  String get supervisorGoal => 'Objetivo aprobado para este proyecto';
+
+  @override
+  String get supervisorStart => 'Iniciar ahora';
+
+  @override
+  String get supervisorStop => 'Detener jornada';
+
+  @override
+  String get supervisorStopping =>
+      'Detenida en este equipo. Falta sincronizar.';
+
+  @override
+  String get supervisorUntil => 'Finalizar el';
+
+  @override
+  String get supervisorHint =>
+      'Mantené Keel abierto. Los proyectos trabajan en paralelo. Si faltan créditos, Keel reintenta hasta la hora de corte.';
+
+  @override
+  String get supervisorQueued => 'En cola';
+
+  @override
+  String get supervisorStarting => 'Abriendo sesión';
+
+  @override
+  String get supervisorRunning => 'En ejecución';
+
+  @override
+  String get supervisorWaiting => 'En espera';
+
+  @override
+  String get supervisorCredits => 'Esperando créditos';
+
+  @override
+  String get supervisorFailed => 'No se pudo ejecutar o falló la sesión';
+
+  @override
+  String get supervisorFinished => 'Sesión finalizada';
+
+  @override
+  String get supervisorStopped => 'Detenida';
+
+  @override
+  String get supervisorOpen => 'Abrir sesión';
+
+  @override
+  String get supervisorRemove => 'Quitar proyecto';
 
   @override
   String get buttonApply => 'Aplicar';

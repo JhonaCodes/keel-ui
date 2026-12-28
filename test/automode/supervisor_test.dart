@@ -1,0 +1,212 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keel_core/core/store/keel_store.dart';
+import 'package:keel_core/modules/projects/model/project.dart';
+import 'package:keel_core/modules/projects/model/session.dart';
+import 'package:keel_core/modules/agents/model/chat_message.dart';
+import 'package:keel_core/integrations/node_link/node_link.dart';
+import 'package:keel_core/protocol/keel_protocol.dart';
+import 'package:keel_ui/src/integrations/keel_node/keel_node.dart';
+import 'package:keel_ui/src/modules/automode/ui/supervisor_panel.dart';
+import 'package:keel_ui/l10n/generated/app_localizations.dart';
+
+class _Store implements KeelStore {
+  @override
+  Future<Map<String, dynamic>?> get(String key) async => null;
+  @override
+  Future<void> put(String key, Map<String, dynamic> data) async {}
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _Api implements KeelApiClient {
+  @override
+  String get nodeId => 'pc';
+  Map<String, dynamic>? state;
+  bool down = false;
+  @override
+  Future<KeelApiAnswer> call(
+    String endpoint,
+    String method,
+    String path, [
+    Map<String, Object?>? body,
+  ]) async {
+    if (down) throw StateError('offline');
+    switch (body?['action']) {
+      case 'start':
+        state = {
+          'id': '1',
+          'until': body!['until'],
+          'jobs': [
+            <String, dynamic>{
+              'project': 'a',
+              'goal': 'check',
+              'phase': 'queued',
+            },
+          ],
+        };
+      case 'claim':
+        state!['jobs'][0]['phase'] = 'starting';
+      case 'report':
+        state!['jobs'][0].addAll({
+          'phase': body!['phase'],
+          'session': body['session'],
+        });
+      case 'stop':
+        state!['jobs'][0]['phase'] = 'stopped';
+    }
+    return (status: 200, text: jsonEncode(state));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _Vm extends DesktopSupervisor {
+  final cancelled = <String>[];
+  @override
+  void cancelSession(String project, String sid) => cancelled.add(sid);
+  @override
+  List<Project> projects = [
+    Project(
+      id: 'a',
+      name: 'api',
+      purpose: '',
+      workingDirectory: '/test',
+      createdAt: DateTime(2026),
+    ),
+  ];
+}
+
+class _Host implements NodeLinkHost {
+  _Host(this.vm);
+  final _Vm vm;
+  int starts = 0;
+  @override
+  Future<NodeRunResult> run(KeelCommand command) async {
+    starts++;
+    vm.projects = [
+      vm.projects.first.copyWith(
+        sessions: [
+          Session(
+            id: 'new',
+            title: 'check',
+            createdAt: DateTime.now(),
+            isRunning: true,
+          ),
+        ],
+      ),
+    ];
+    return (true, null, {'sessionId': 'new'});
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+void main() {
+  test('cutoff rolls over at the selected minute', () {
+    const t = TimeOfDay(hour: 10, minute: 0);
+    expect(
+      nextSupervisorCutoff(DateTime(2026, 12, 29, 3), t),
+      DateTime(2026, 12, 29, 10),
+    );
+    expect(
+      nextSupervisorCutoff(DateTime(2026, 12, 29, 10), t),
+      DateTime(2026, 12, 30, 10),
+    );
+  });
+  test('credit wait belongs to the same running session', () {
+    final s = Session(
+      id: 's',
+      title: 't',
+      createdAt: DateTime.now(),
+      isRunning: true,
+      messages: [
+        ChatMessage(
+          role: ChatRole.system,
+          text: 'La sesión espera y reintenta sola cada 15 minutos',
+          timestamp: DateTime.now(),
+        ),
+      ],
+    );
+    expect(DesktopSupervisor.phaseOf(s), 'credits');
+    expect(DesktopSupervisor.phaseOf(s.copyWith(messages: [])), 'running');
+    expect(
+      DesktopSupervisor.phaseOf(s.copyWith(status: SessionStatus.finished)),
+      'finished',
+    );
+  });
+  testWidgets('claim only once, read new session and cancel even offline', (
+    tester,
+  ) async {
+    KeelStore.instance = _Store();
+    final vm = _Vm(), api = _Api(), host = _Host(vm);
+    vm.attach(api, host);
+    await tester.pump();
+    await vm.start(DateTime.now().add(const Duration(seconds: 6)), {
+      'a': 'check',
+    });
+    expect(vm.jobs.single['phase'], 'running');
+    await vm.refresh();
+    expect(host.starts, 1);
+    api.down = true;
+    await tester.pump(const Duration(seconds: 7));
+    expect(vm.cancelled, contains('new'));
+    expect(vm.offline, true);
+    vm.detach(api);
+  });
+  testWidgets('supervisor explains unlinked desktop', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SizedBox(width: 320, child: SupervisorPanel())),
+      ),
+    );
+    await tester.tap(find.text('Supervisor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Connect this desktop'), findsOneWidget);
+  });
+
+  testWidgets('connected panel starts and stops only its session', (
+    tester,
+  ) async {
+    KeelStore.instance = _Store();
+    final vm = _Vm(), api = _Api(), host = _Host(vm);
+    vm.attach(api, host);
+    await tester.pump();
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            child: ListView(children: [SupervisorPanel(controller: vm)]),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Supervisor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('api').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'check');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Start now'));
+    await tester.tap(find.text('Start now'));
+    await tester.pumpAndSettle();
+    expect(host.starts, 1);
+    expect(find.textContaining('Running'), findsOneWidget);
+    await tester.tap(find.text('Stop run'));
+    await tester.pumpAndSettle();
+    expect(vm.cancelled, contains('new'));
+    expect(vm.active, false);
+    expect(vm.offline, false);
+    vm.detach(api);
+  });
+}

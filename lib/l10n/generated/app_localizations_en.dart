@@ -9,6 +9,68 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get supervisorTitle => 'Supervisor';
+
+  @override
+  String get supervisorLink => 'Connect this desktop to Keel to start a run.';
+
+  @override
+  String get supervisorOffline =>
+      'Could not sync with Keel. Check the connection and API version.';
+
+  @override
+  String get supervisorAdd => 'Add project';
+
+  @override
+  String get supervisorGoal => 'Approved objective for this project';
+
+  @override
+  String get supervisorStart => 'Start now';
+
+  @override
+  String get supervisorStop => 'Stop run';
+
+  @override
+  String get supervisorStopping => 'Stopped locally. Sync pending.';
+
+  @override
+  String get supervisorUntil => 'Stop at';
+
+  @override
+  String get supervisorHint =>
+      'Keep Keel open. Projects run in parallel. Credit limits retry automatically until the cutoff.';
+
+  @override
+  String get supervisorQueued => 'Queued';
+
+  @override
+  String get supervisorStarting => 'Starting session';
+
+  @override
+  String get supervisorRunning => 'Running';
+
+  @override
+  String get supervisorWaiting => 'Waiting for input';
+
+  @override
+  String get supervisorCredits => 'Waiting for credits';
+
+  @override
+  String get supervisorFailed => 'Could not run or session failed';
+
+  @override
+  String get supervisorFinished => 'Session finished';
+
+  @override
+  String get supervisorStopped => 'Stopped';
+
+  @override
+  String get supervisorOpen => 'Open session';
+
+  @override
+  String get supervisorRemove => 'Remove project';
+
+  @override
   String get buttonApply => 'Apply';
 
   @override

@@ -1,4 +1,5 @@
 library;
+import 'package:keel_ui/src/integrations/keel_node/keel_node.dart';
 
 import 'package:keel_ui/src/modules/workspaces/runtime.dart';
 import 'dart:async';
@@ -78,6 +79,7 @@ const kKeelAiMcpToolNames = [
   'mcp__keelai-actions__create_tool',
   'mcp__keelai-actions__request_secret',
   'mcp__keelai-actions__workspace',
+  'mcp__keelai-actions__supervisor',
   'mcp__keelai-actions__list_catalog',
   'mcp__keelai-actions__list_workflows',
   'mcp__keelai-actions__list_projects',

@@ -13,6 +13,22 @@ Future<CallToolResult> dispatchKeelAiTool(
   // expose a partial inventory and writing could overwrite persisted state
   // from an empty in-memory snapshot.
   await awaitCatalogsReady();
+  if (request.name == 'supervisor') {
+    try {
+      final agent = AgentsService.instance.notifier;
+      if (!agent.isKeelAiSession(agentId)) throw StateError('Solo Keel AI');
+      final result = await SupervisorChat.instance.command(
+        request.arguments ?? {},
+      );
+      agent.appendSystemNote(agentId, SupervisorChat.instance.summary());
+      return CallToolResult(content: [TextContent(text: jsonEncode(result))]);
+    } catch (e) {
+      return CallToolResult(
+        isError: true,
+        content: [TextContent(text: 'Supervisor · $e')],
+      );
+    }
+  }
   if (request.name == 'workspace') {
     try {
       final result = await WorkspaceRuntime.instance.chat(

@@ -15,6 +15,9 @@ class DesktopSupervisor extends ChangeNotifier {
   final _owned = <String, String>{};
   List<SidebarGroupSlot> groups = const [];
   List<SupervisorGoal> objectives = [];
+  final _checks = <String, DateTime>{};
+  final _attempts = <String, int>{};
+  final notes = <String, String>{};
   int parallel = 3;
   bool paused = false;
   bool autoResume = true, recover = true, report = true;
@@ -84,6 +87,7 @@ class DesktopSupervisor extends ChangeNotifier {
     int limit,
   ) async {
     if (active || !linked || busy || !end.isAfter(DateTime.now())) return;
+    notes.clear();
     parallel = limit.clamp(1, 3);
     objectives = List.of(list);
     paused = false;
@@ -173,6 +177,7 @@ class DesktopSupervisor extends ChangeNotifier {
         ?.sessions
         .where((s) => s.id == job['session'])
         .firstOrNull;
+    if (notes.containsKey(job['project'])) return notes[job['project']]!;
     if (session == null) return job['goal'];
     final plan = session.plan.where((item) => !item.discarded);
     final pending = plan.where((item) => item.pending).firstOrNull;
@@ -224,6 +229,7 @@ class DesktopSupervisor extends ChangeNotifier {
     if (!_expired) _cancelOwned();
     _client = null;
     _host = null;
+    notes.clear();
     objectives = [];
     _pausedIds.clear();
     paused = false;
@@ -276,6 +282,8 @@ class DesktopSupervisor extends ChangeNotifier {
         'pausedIds': _pausedIds.toList(),
         'started': started?.toIso8601String(),
         'report': finalReport,
+        'attempts': Map.of(_attempts),
+        'notes': Map.of(notes),
         'owned': Map.of(_owned),
         'stopping': _stopping,
       };
@@ -301,6 +309,11 @@ class DesktopSupervisor extends ChangeNotifier {
     }
     final next = jsonDecode(answer.text) as SupervisorMap?;
     if (next?['id'] != id) {
+      if (body?['action'] != 'start') {
+        objectives = [];
+        notes.clear();
+        _attempts.clear();
+      }
       if (!_expired) _cancelOwned();
       _owned.clear();
       _stopping = null;
@@ -376,6 +389,8 @@ class DesktopSupervisor extends ChangeNotifier {
           _pausedIds.addAll(List<String>.from(saved['pausedIds'] ?? []));
           started = DateTime.tryParse(saved['started'] ?? '');
           finalReport = saved['report'];
+          _attempts.addAll(Map<String, int>.from(saved["attempts"] ?? {}));
+          notes.addAll(Map<String, String>.from(saved["notes"] ?? {}));
           _owned.addAll(Map<String, String>.from(saved['owned'] as Map));
           _stopping = saved['stopping'] as String?;
           if (!recover && active) _stopping = id;
@@ -437,19 +452,41 @@ class DesktopSupervisor extends ChangeNotifier {
                   .length ==
               1 &&
           !project.sessions.any((s) => s.isRunning)) {
-        final (ok, _, data) = await _host!.run(
-          KeelCommand.create(
-            nodeId: _client!.nodeId,
-            type: KeelCommandType.sessionStart,
-            payload: {
-              'project': project.name,
-              'prompt':
-                  '$goal\n\nSupervisor · ${project.name}. Modo YOLO local. Resuelve los problemas técnicos sin preguntar. Si una auditoría falla, devuelve los hallazgos al implementador y vuelve a verificar. Ante una decisión de negocio faltante, registra el bloqueo y sigue con el resto aprobado. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
-            },
-          ),
-        );
-        final sid = data['sessionId'];
-        if (ok && sid is String) {
+        String? sid;
+        if (objective != null && objective.workflows.containsKey(projectId)) {
+          try {
+            sid = await ProjectsStore.instance.startSupervised(
+              projectId,
+              objective.workflows[projectId]!,
+              objective.delivery,
+              '$goal\nSupervisor: ejecuta el workflow punto por punto, primero problemas complejos y contratos API, UI al final. Coordina dependencias con las otras sesiones sin modificar sus repositorios. Corrige hallazgos y repite pruebas y auditoría. Solo trabaja en tu worktree. Termina con PR y su URL. ${objective.delivery == "merge" ? "Automerge autorizado tras pruebas y revisiones aprobadas, sin saltar protecciones." : "Deja el PR en borrador."} Sin despliegue. No empieces unidades nuevas desde $until.',
+              () =>
+                  linked &&
+                  !stopping &&
+                  !paused &&
+                  !_expired &&
+                  id == key['id'],
+            );
+          } catch (e) {
+            notes[projectId] =
+                'No se inició el workflow en worktree: ${e is StateError ? e.message : e.runtimeType}';
+          }
+        } else {
+          final (ok, _, data) = await _host!.run(
+            KeelCommand.create(
+              nodeId: _client!.nodeId,
+              type: KeelCommandType.sessionStart,
+              payload: {
+                'project': project.name,
+                'prompt':
+                    '$goal\n\nSupervisor · ${project.name}. Modo YOLO local. Resuelve los problemas técnicos sin preguntar. Si una auditoría falla, devuelve los hallazgos al implementador y vuelve a verificar. Ante una decisión de negocio faltante, registra el bloqueo y sigue con el resto aprobado. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
+              },
+            ),
+          );
+          if (ok && data['sessionId'] is String)
+            sid = data['sessionId'] as String;
+        }
+        if (sid != null) {
           if (!linked || stopping || id != key['id']) {
             cancelSession(projectId, sid);
             return;
@@ -493,11 +530,22 @@ class DesktopSupervisor extends ChangeNotifier {
         return;
       }
     }
-    final phase = _pausedIds.contains(sid)
+    var phase = _pausedIds.contains(sid)
         ? 'waiting'
         : session == null
         ? 'failed'
         : phaseOf(session);
+    if (phase == 'finished' &&
+        session != null &&
+        session.supervisedDelivery.isNotEmpty &&
+        project != null &&
+        !paused &&
+        !stopping &&
+        !_expired) {
+      phase = await _reviewDelivery(project, session);
+      if (id != key['id'] || !linked || paused || stopping || _expired) return;
+      await _save();
+    }
     if (phase == 'credits' && !autoResume && !paused) {
       await pauseRun();
       return;
@@ -510,6 +558,106 @@ class DesktopSupervisor extends ChangeNotifier {
         'session': sid,
       });
     }
+  }
+
+  static String? deliveryIssue(Map pr, String branch, String head, bool merge) {
+    if (pr['headRefName'] != branch ||
+        pr['headRefOid'] != head ||
+        pr['isCrossRepository'] != false ||
+        pr['state'] == 'CLOSED' ||
+        !RegExp(
+          r'^https://[^/]+/[^/]+/[^/]+/pull/[0-9]+$',
+        ).hasMatch(pr['url'] ?? '')) {
+      return 'Falta PR de la rama y revisión actuales';
+    }
+    if (pr['state'] == 'MERGED') return null;
+    if (pr['state'] != 'OPEN') return 'PR no disponible';
+    if (!merge) return null;
+    if (pr['reviewDecision'] == 'CHANGES_REQUESTED' ||
+        pr['mergeStateStatus'] == 'DIRTY')
+      return 'Resuelve revisiones o conflictos';
+    if (pr['isDraft'] == true) return 'PR en borrador';
+    if (pr['autoMergeRequest'] != null) return 'Automerge en espera';
+    return 'Falta completar automerge';
+  }
+
+  Future<String> _reviewDelivery(Project project, Session s) async {
+    final run = id;
+    final now = DateTime.now();
+    if (_checks[s.id]?.isAfter(now) ?? false) return 'waiting';
+    _checks[s.id] = now.add(const Duration(minutes: 1));
+    bool allowed() =>
+        run == id &&
+        linked &&
+        !paused &&
+        !stopping &&
+        !_expired &&
+        _owned[project.id] == s.id;
+    try {
+      final checkout = SupervisedCheckout(project.workingDirectory, s.id);
+      final cwd = await checkout.open();
+      final head = await checkout.git(cwd, ['rev-parse', 'HEAD']);
+      final gh = File('/opt/homebrew/bin/gh').existsSync()
+          ? '/opt/homebrew/bin/gh'
+          : 'gh';
+      final result = await Process.run(
+        gh,
+        [
+          'pr',
+          'list',
+          '--head',
+          checkout.branch,
+          '--state',
+          'all',
+          '--json',
+          'url,state,headRefName,headRefOid,isCrossRepository,isDraft,reviewDecision,mergeStateStatus,autoMergeRequest',
+        ],
+        workingDirectory: cwd,
+        environment: {'GH_PROMPT_DISABLED': '1'},
+      ).timeout(const Duration(seconds: 15));
+      if (result.exitCode != 0) throw StateError('gh');
+      final list = jsonDecode(result.stdout) as List;
+      final pr =
+          list
+              .whereType<Map>()
+              .where(
+                (m) =>
+                    m['headRefOid'] == head && m['isCrossRepository'] == false,
+              )
+              .firstOrNull ??
+          {};
+      if (!allowed()) return 'waiting';
+      final issue = deliveryIssue(
+        pr,
+        checkout.branch,
+        head,
+        s.supervisedDelivery == 'merge',
+      );
+      notes[project.id] = '${pr["url"] ?? ""} ${issue ?? pr["state"]}';
+      if (issue == null) return 'finished';
+      if (issue == 'Automerge en espera' || s.isRunning) return 'waiting';
+      final n = _attempts[s.id] ?? 0;
+      if (n >= 3) {
+        notes[project.id] =
+            '${notes[project.id]} · 3 intentos de reparación sin resolver';
+        return 'failed';
+      }
+      _attempts[s.id] = n + 1;
+      await _save();
+      if (allowed())
+        unawaited(
+          ProjectsStore.instance.replyInSession(
+            project.id,
+            s.id,
+            'Supervisor · $issue. Corrige el problema en este mismo worktree y devuelve URL y evidencia. Respeta checks y revisiones. Si hay un bloqueo externo, informa cuál.',
+          ),
+        );
+    } catch (_) {
+      if (allowed())
+        notes[project.id] =
+            'Sin verificar PR · revisa worktree y acceso de gh. Reintento en 1 min.';
+    }
+    return 'waiting';
   }
 
   static ({String answer, bool? approve, String? reopen})? automaticDecision(

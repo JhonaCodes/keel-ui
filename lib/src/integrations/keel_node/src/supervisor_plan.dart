@@ -9,15 +9,20 @@ class SupervisorGoal {
     this.repos,
     this.sources,
     this.existing,
-    this.steps,
-  );
-  final String group, text;
+    this.steps, {
+    this.workflows = const {},
+    this.delivery = "local",
+  });
+  final String group, text, delivery;
+  final Map<String, String> workflows;
   final List<String> repos, sources;
   final bool existing;
   final Map<String, List<String>> steps;
 
   SupervisorMap toJson() => {
     'group': group,
+    'workflows': workflows,
+    'delivery': delivery,
     'text': text,
     'repos': repos,
     'sources': sources,
@@ -34,6 +39,8 @@ class SupervisorGoal {
       for (final entry in (m['steps'] as Map).entries)
         entry.key: List<String>.from(entry.value),
     },
+    workflows: Map<String, String>.from(m["workflows"] ?? {}),
+    delivery: m["delivery"] ?? "local",
   );
 
   static Future<SupervisorGoal> analyze(
@@ -87,7 +94,10 @@ class SupervisorGoal {
               continue;
             }
             final body = await file.readAsString();
-            if (RegExp(r'^estado:\s*libre\s*$', multiLine: true).hasMatch(body)) {
+            if (RegExp(
+              r'^estado:\s*libre\s*$',
+              multiLine: true,
+            ).hasMatch(body)) {
               paths.add(p.relative(file.path, from: root));
             }
           }

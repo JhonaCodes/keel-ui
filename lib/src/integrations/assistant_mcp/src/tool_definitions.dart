@@ -397,6 +397,31 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
     ),
   ),
   Tool(
+    name: 'supervisor',
+    description:
+        'Controla Supervisor. start delega a workflows en worktrees exclusivos, máximo dos sesiones, PR obligatorio. Nunca implementes vos el objetivo. Por defecto hasta las próximas 10 locales.',
+    inputSchema: ObjectSchema(
+      properties: {
+        'action': Schema.string(
+          description: 'status, start, pause, resume, stop, configure',
+        ),
+        'projects': Schema.list(
+          items: Schema.string(),
+          description: 'Nombres exactos en orden de prioridad',
+        ),
+        'goal': Schema.string(),
+        'parallel': Schema.int(),
+        'automerge': Schema.bool(description: 'Solo si lo autoriza el usuario'),
+        'until': Schema.string(description: 'ISO 8601'),
+        'credits': Schema.bool(),
+        'recover': Schema.bool(),
+        'report': Schema.bool(),
+        'workflows': ObjectSchema(properties: {}, additionalProperties: true),
+      },
+      required: ['action'],
+    ),
+  ),
+  Tool(
     name: 'workspace',
     description:
         'Prefer for the selected project. Search up to three tools, describe or run one. Read rules, search docs or explore business logic by node.',

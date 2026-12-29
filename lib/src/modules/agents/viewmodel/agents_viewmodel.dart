@@ -12,6 +12,7 @@ import 'package:keel_ui/l10n/generated/app_localizations_es.dart';
 import 'package:keel_core/integrations/task_runner/task_runner.dart';
 import 'package:keel_core/core/services/turn_file_changes.dart';
 import 'package:keel_ui/src/integrations/assistant_mcp/assistant_mcp_server.dart';
+import 'package:keel_ui/src/integrations/keel_node/keel_node.dart';
 import 'package:keel_ui/src/integrations/prompt_insights/prompt_insights.dart';
 import 'package:keel_core/integrations/machine/machine.dart';
 import 'package:keel_ui/src/integrations/usage_ledger/usage_ledger.dart';
@@ -783,6 +784,35 @@ class AgentsViewModel extends ViewModel<AgentsState> {
     if (trimmed.isEmpty && imagePaths.isEmpty) return;
 
     final target = data.agents.firstWhere((agent) => agent.id == agentId);
+    // Handle a direct delegation even while the provider is streaming.
+    // Steering it into that provider would start a competing implementation.
+    if (_isKeelAi(target.profileId) &&
+        imagePaths.isEmpty &&
+        target.pendingUserEdit == null &&
+        SupervisorChat.delegates(trimmed) &&
+        SupervisorChat.instance.scope(trimmed).isNotEmpty) {
+      _appendMessage(
+        agentId,
+        ChatMessage(
+          role: ChatRole.user,
+          text: trimmed,
+          timestamp: DateTime.now(),
+        ),
+      );
+      appendSystemNote(
+        agentId,
+        'Supervisor · Preparando workflows y worktrees…',
+      );
+      _writes.schedule(agentId);
+      final reply = await SupervisorChat.instance.route(trimmed);
+      appendSystemNote(
+        agentId,
+        reply ?? 'Supervisor · Revisa los proyectos seleccionados.',
+      );
+      _writes.schedule(agentId);
+      return;
+    }
+
     // A mitad de turno el mensaje sale de una vez, como en Claude Code: el
     // turno en curso lo lee en su próximo paso y sigue, sin cortarse. Si el
     // proveedor no recibe mensajes en vivo, espera a que el turno termine y
@@ -1891,6 +1921,9 @@ class AgentsViewModel extends ViewModel<AgentsState> {
   /// confusion that window exists to avoid.
   List<Agent> get listableAgents =>
       data.agents.where((agent) => !_isKeelAi(agent.profileId)).toList();
+
+  bool isKeelAiSession(String id) =>
+      data.agents.any((a) => a.id == id && _isKeelAi(a.profileId));
 
   bool _isKeelAi(String? profileId) {
     if (profileId == null) return false;

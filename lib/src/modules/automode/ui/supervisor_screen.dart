@@ -503,9 +503,14 @@ class _Screen extends State<SupervisorScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Text(
-                    Localizations.localeOf(context).languageCode == 'es'
-                        ? 'YOLO local · Corrección y revisión automáticas sin publicar'
-                        : 'Local YOLO · Automatic repairs and reviews without publishing',
+                    (vm.objectives.any((o) => o.delivery == 'merge')
+                            ? 'Worktrees · PR · Auto-merge'
+                            : vm.objectives.any((o) => o.delivery == 'pr')
+                            ? 'Worktrees · PR draft'
+                            : null) ??
+                        (Localizations.localeOf(context).languageCode == 'es'
+                            ? 'YOLO local · Corrección y revisión automáticas sin publicar'
+                            : 'Local YOLO · Automatic repairs and reviews without publishing'),
                   ),
                   if (!vm.linked) Text(t.supervisorLink),
                   if (vm.offline)

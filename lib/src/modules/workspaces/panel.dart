@@ -8,6 +8,8 @@ import 'package:keel_ui/src/core/ui/app_theme.dart';
 import 'package:keel_ui/src/core/ui/form_panel.dart';
 import '../logic_explorer/logic_explorer_screen.dart';
 import 'registry.dart';
+import 'logic_entry.dart';
+import 'coding_rules.dart';
 import 'runtime.dart';
 import 'tools/workspace_tools.dart';
 
@@ -38,7 +40,10 @@ class _Panel extends State<WorkspacesScreen> {
   String search = '', output = '', notice = '';
   bool busy = false, creating = false, network = false;
   int generation = 0, tab = 0;
-  final fields = List.generate(7, (_) => TextEditingController());
+  CodingRules? local;
+  bool enableTools = true, enableMap = true;
+  List<Json> samples = [];
+  final fields = List.generate(8, (_) => TextEditingController());
   bool get es => Localizations.localeOf(context).languageCode == 'es';
   String t(String a, String b) => es ? a : b;
   bool get active => binding?.space?.id == space?.id && space != null;
@@ -72,6 +77,12 @@ class _Panel extends State<WorkspacesScreen> {
       final all = await store.spaces();
       final p = project;
       final b = p == null ? null : await service.binding(p);
+      final localRules = b != null && p != null
+          ? await service.reader.read(p, b)
+          : null;
+      final measured = b == null
+          ? <Json>[]
+          : await service.db.getAllWithPrefix('space_measure_${b.namespace}_');
       final s = view == null
           ? b?.space
           : all.where((v) => v.id == view).firstOrNull;
@@ -89,6 +100,8 @@ class _Panel extends State<WorkspacesScreen> {
               .toList()
             ..sort((a, b) => '${b['prepared']}'.compareTo('${a['prepared']}'));
       if (!mounted || g != generation) return;
+      samples = measured;
+      local = localRules;
       spaces = all;
       binding = b;
       space = s;
@@ -115,11 +128,14 @@ class _Panel extends State<WorkspacesScreen> {
       s?.providers ?? '',
       s?.knowledge ?? '',
       '{}',
+      s?.grants ?? '',
     ];
     for (var i = 0; i < values.length; i++) {
       fields[i].text = values[i];
     }
     network = s?.network ?? false;
+    enableTools = s?.enableTools ?? true;
+    enableMap = s?.enableMap ?? true;
   }
 
   Future<void> save() async {
@@ -133,6 +149,9 @@ class _Panel extends State<WorkspacesScreen> {
       providers: v(4),
       network: network,
       knowledge: v(5),
+      grants: v(7),
+      enableMap: enableMap,
+      enableTools: enableTools,
     );
     try {
       await store.save(s);
@@ -161,7 +180,7 @@ class _Panel extends State<WorkspacesScreen> {
   Future<void> explorer({bool demo = false}) async {
     final p = project;
     if (!demo) {
-      if (p == null || !active) return;
+      if (p == null || !active || !space!.enableMap) return;
       final latest = await service.binding(p);
       if (!mounted) return;
       if (latest.scope != binding?.scope) {
@@ -170,6 +189,10 @@ class _Panel extends State<WorkspacesScreen> {
       }
     }
     if (!mounted) return;
+    if (!demo) {
+      await openLogic(context, project: p);
+      return;
+    }
     await showFormPanel<void>(
       context,
       width: 1800,
@@ -297,6 +320,29 @@ class _Panel extends State<WorkspacesScreen> {
           'Provider aliases · blank allows all',
         ),
       ),
+      field(
+        7,
+        t(
+          'Nombres de secretos permitidos · separados por coma',
+          'Allowed vault names · comma separated',
+        ),
+      ),
+      info(
+        t(
+          'Solo referencias del almacén de Keel. No pegues claves.',
+          'Use Keel vault names only. Never paste credentials.',
+        ),
+      ),
+      SwitchListTile(
+        title: const Text('Logic Explorer'),
+        value: enableMap,
+        onChanged: (v) => setState(() => enableMap = v),
+      ),
+      SwitchListTile(
+        title: Text(t('Catálogo del espacio', 'Workspace tools')),
+        value: enableTools,
+        onChanged: (v) => setState(() => enableTools = v),
+      ),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(t('Lectura de PR en GitHub', 'GitHub PR lookups')),
@@ -339,7 +385,7 @@ class _Panel extends State<WorkspacesScreen> {
       ),
     actions([
       FilledButton.icon(
-        onPressed: active ? () => explorer() : null,
+        onPressed: active && enableMap ? () => explorer() : null,
         icon: const Icon(Icons.account_tree_outlined),
         label: const Text('Logic Explorer'),
       ),
@@ -354,6 +400,19 @@ class _Panel extends State<WorkspacesScreen> {
         ),
     ]),
   ]);
+  Widget localFiles() => ExpansionTile(
+    title: Text(t('Reglas de código', 'Coding rules')),
+    subtitle: Text('${local?.files.length ?? 0} · #${project?.name ?? "—"}'),
+    children: [
+      for (final item
+          in local?.files.entries ?? const <MapEntry<String, String>>[])
+        ExpansionTile(
+          title: Text(item.key),
+          children: [SelectableText(item.value)],
+        ),
+      for (final item in local?.skipped ?? const <String>[]) Text('⚠ $item'),
+    ],
+  );
   Widget repos() => box(t('Asignación del proyecto', 'Project assignment'), [
     info(
       binding?.root ?? t('Agregá un proyecto en Keel', 'Add a project to Keel'),
@@ -362,6 +421,7 @@ class _Panel extends State<WorkspacesScreen> {
       binding?.repo ??
           t('Origen de GitHub sin verificar', 'Unverified GitHub origin'),
     ),
+    if (local != null) localFiles(),
     if (space == null) ...[
       info(
         t(
@@ -407,6 +467,7 @@ class _Panel extends State<WorkspacesScreen> {
     final old = source?['previous'] as String?;
     final current = source?['AGENTS.base.md'] as String? ?? '';
     return box(t('Fuentes y versiones', 'Sources and versions'), [
+      if (active) localFiles(),
       if (space!.nui) ...[
         info(
           'nuimarkets/nui-workspace · master\n${source?['revision'] ?? '—'}\n${source?['date'] ?? '—'}',
@@ -487,6 +548,47 @@ class _Panel extends State<WorkspacesScreen> {
     }
   }
 
+  Future<void> official(WorkspaceTool choice, String action) async {
+    if (busy || project == null) return;
+    final g = generation;
+    setState(() => busy = true);
+    try {
+      final b = await service.binding(project!);
+      if (b.scope != binding?.scope || !b.effectiveSpace.nui) {
+        throw StateError('scope');
+      }
+      final data = await store.sync(b.effectiveSpace, force: true);
+      final engine = await service.catalog(b);
+      final id = choice.id;
+      if (engine.describe(id)?['version'] != choice.version ||
+          data?['revision'] != source?['revision']) {
+        throw StateError('revision');
+      }
+      if (!mounted || generation != g) return;
+      final result = switch (action) {
+        'grant' => {'approved': await engine.approveTeam(id)},
+        'revoke' => {'revoked': await engine.revokeTeam(id)},
+        _ => await engine.runOfficial(
+          id,
+          digest('${b.namespace}/$id/${choice.version}/${data?['revision']}'),
+        ),
+      };
+      if (mounted && g == generation) {
+        tools = engine;
+        output = const JsonEncoder.withIndent('  ').convert(result);
+      }
+    } catch (_) {
+      if (mounted && g == generation) {
+        output = t(
+          'Revisá la versión y volvé a sincronizar',
+          'Review revision and sync again',
+        );
+      }
+    } finally {
+      if (mounted && g == generation) setState(() => busy = false);
+    }
+  }
+
   Widget catalog() {
     final engine = tools!;
     final choice = engine.catalog.where((v) => v.id == selected).firstOrNull;
@@ -516,10 +618,19 @@ class _Panel extends State<WorkspacesScreen> {
               onTap: () => setState(() {
                 selected = tool.id;
                 output = '';
-                fields[6].text = jsonEncode({
-                  for (final e in tool.parameters.entries)
-                    e.key: e.value == 'pr_number' ? 1 : '',
-                });
+                fields[6].text = jsonEncode(
+                  tool.id == 'catalog.compose'
+                      ? {
+                          'steps': ['lines', 'trim', 'distinct', 'count'],
+                          'text': 'A\nB\nA',
+                        }
+                      : tool.id == 'catalog.generate'
+                      ? {'kind': 'tests.summary'}
+                      : {
+                          for (final e in tool.parameters.entries)
+                            e.key: e.value == 'pr_number' ? 1 : '',
+                        },
+                );
               }),
             ),
         ]),
@@ -528,12 +639,41 @@ class _Panel extends State<WorkspacesScreen> {
             info(
               '${choice.effect}\n${choice.version} · ${choice.risk}\n${choice.parameters}',
             ),
-            if (choice.parameters.isNotEmpty) field(6, 'JSON', lines: 3),
-            if (choice.risk == 'write')
+            if (engine.teamPolicy(choice.id) case final policy?) ...[
               info(
-                t('Requiere adaptador autorizado', 'Approved adapter required'),
-              )
-            else
+                '${policy['effects']} · Δ ${policy['added']}\n${policy['reason']}\n${policy['limits']}\n${policy['requestedNames'] ?? ''}',
+              ),
+              actions([
+                if (policy['approved'] == true) ...[
+                  FilledButton(
+                    onPressed: () => official(choice, 'run'),
+                    child: Text(t('Ejecutar oficial', 'Run official')),
+                  ),
+                  TextButton(
+                    onPressed: () => official(choice, 'revoke'),
+                    child: Text(t('Revocar', 'Revoke')),
+                  ),
+                ] else if (policy['trusted'] == true &&
+                    policy['grantable'] == true)
+                  OutlinedButton(
+                    onPressed: () => official(choice, 'grant'),
+                    child: Text(
+                      t('Autorizar estos efectos', 'Approve these effects'),
+                    ),
+                  ),
+              ]),
+            ],
+            if (choice.id.startsWith('pipeline.'))
+              TextButton(
+                onPressed: () async {
+                  await engine.removeComposition(choice.id);
+                  if (mounted) await load();
+                },
+                child: Text(t('Retirar del catálogo', 'Remove from catalog')),
+              ),
+            if (choice.parameters.isNotEmpty && choice.risk != 'write')
+              field(6, 'JSON', lines: 3),
+            if (choice.risk != 'write')
               FilledButton.icon(
                 onPressed: () => run(choice.id),
                 icon: const Icon(Icons.play_arrow),
@@ -583,7 +723,17 @@ class _Panel extends State<WorkspacesScreen> {
           ),
       ]);
     }
-    return box(t('Ejecución local', 'Local execution'), [
+    return box(t('Consumo del proyecto', 'Project usage'), [
+      for (final sample in samples.take(30))
+        ExpansionTile(
+          title: Text(
+            '${sample['model']} · ${sample['reported'] == true ? sample['total'] : "—"} tokens',
+          ),
+          subtitle: Text('${sample['time']} · ${sample['ms']} ms'),
+          children: [
+            SelectableText(const JsonEncoder.withIndent('  ').convert(sample)),
+          ],
+        ),
       for (final run in tools!.evidence.reversed)
         ExpansionTile(
           title: Text('${run['tool'] ?? run['id'] ?? 'Tool'}'),
@@ -595,8 +745,8 @@ class _Panel extends State<WorkspacesScreen> {
         info('${e.key}     ${e.value ?? '—'}'),
       info(
         t(
-          'Solo mide herramientas locales. El consumo del chat se registra aparte.',
-          'Local tools only. Chat usage is recorded separately.',
+          'Se comparan turnos con igual tarea, revisión, modelo y caché. Sin referencia, el ahorro queda sin estimar.',
+          'Comparisons require matching task, revision, model and cache. No baseline means no savings estimate.',
         ),
       ),
     ]);
@@ -672,6 +822,9 @@ class _Panel extends State<WorkspacesScreen> {
                               ],
                               onChanged: (v) {
                                 project = v;
+                                if (v != null && widget.projects == null) {
+                                  ProjectsStore.instance.selectProject(v.id);
+                                }
                                 tab = 0;
                                 load();
                               },

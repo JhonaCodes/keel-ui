@@ -34,6 +34,11 @@ class WorkspaceTool {
     for (final field in parameters.entries) {
       final value = args[field.key];
       final valid = switch (field.value) {
+        'steps' =>
+          value is List &&
+              value.length >= 2 &&
+              value.length <= 10 &&
+              value.every((e) => e is String && _operators.contains(e)),
         'operation' =>
           value is String && RegExp(r'^[A-Za-z0-9_-]{1,80}$').hasMatch(value),
         'pr_number' => value is int && value > 0 && value <= 2147483647,

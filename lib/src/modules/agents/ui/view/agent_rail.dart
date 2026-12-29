@@ -4,6 +4,7 @@ import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 import 'package:keel_ui/src/modules/workspaces/panel.dart';
+import 'package:keel_ui/src/modules/workspaces/logic_entry.dart';
 import 'package:keel_ui/src/modules/automode/ui/supervisor_screen.dart';
 import 'package:keel_ui/src/integrations/app_update/app_update.dart';
 import 'package:keel_ui/src/integrations/fault_journal/fault_journal.dart';
@@ -192,9 +193,16 @@ class _AgentRailState extends State<AgentRail> {
                       selected: _openPanel == 'workflows',
                     ),
                     _RailButton(
+                      label: 'Logic Explorer',
+                      icon: Icons.schema_outlined,
+                      tooltip: 'Business Logic Explorer',
+                      onPressed: () => _open('logic', () => openLogic(context)),
+                      selected: _openPanel == 'logic',
+                    ),
+                    _RailButton(
                       label: 'Workspaces',
                       icon: Icons.workspaces_outline,
-                      tooltip: 'Workspaces · Logic Explorer',
+                      tooltip: 'Workspaces',
                       onPressed: () =>
                           _open('workspaces', () => openWorkspaces(context)),
                       selected: _openPanel == 'workspaces',
@@ -446,7 +454,7 @@ class _RailButton extends StatelessWidget {
               ),
               Text(
                 label,
-                maxLines: 1,
+                maxLines: label == 'Logic Explorer' ? 2 : 1,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: _railLabelStyle.copyWith(color: foreground),

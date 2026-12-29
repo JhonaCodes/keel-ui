@@ -138,12 +138,16 @@ class LogicGraph {
     this.example = false,
     this.partial = false,
     this.sourceRevision = '',
+    this.commit = '',
+    this.digests = const {},
     this.warnings = const [],
     this.filesScanned = 0,
   });
 
   /// [id] identifies the workspace + project + checkout; revision identifies content.
   final String id, title, revision, sourceRevision;
+  final String commit;
+  final Map<String, String> digests;
   final DateTime? date;
   final String? author;
   final List<LogicNode> nodes;
@@ -151,7 +155,9 @@ class LogicGraph {
   final bool example, partial;
   final List<String> warnings;
   final int filesScanned;
-  LogicNode? node(String id) => nodes.where((n) => n.id == id).firstOrNull;
+  static final _indices = Expando<Map<String, LogicNode>>();
+  LogicNode? node(String id) =>
+      (_indices[this] ??= {for (final n in nodes) n.id: n})[id];
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -164,6 +170,8 @@ class LogicGraph {
     'example': example,
     'partial': partial,
     'sourceRevision': sourceRevision,
+    'commit': commit,
+    'digests': digests,
     'warnings': warnings,
     'filesScanned': filesScanned,
   };
@@ -178,6 +186,8 @@ class LogicGraph {
     example: m['example'] ?? false,
     partial: m['partial'] ?? false,
     sourceRevision: m['sourceRevision'] ?? '',
+    commit: m['commit'] ?? '',
+    digests: Map<String, String>.from(m['digests'] ?? {}),
     warnings: List<String>.from(m['warnings'] ?? []),
     filesScanned: m['filesScanned'] ?? 0,
   );

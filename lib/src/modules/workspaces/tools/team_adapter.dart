@@ -88,10 +88,32 @@ Future<Object> _executeTeam(
   if (adapter == null ||
       tools.teamApprovals[tool.id] != '${tool.version}:${tool.risk}') {
     if (tool.id == 'team.doctor') {
+      // A pinned script can declare exactly which checks and evidence it
+      // accepts. No declaration means the local report remains provisional.
+      if (!tools._entries.containsKey('environment.doctor')) {
+        throw const _Rejected('Local diagnostic unavailable');
+      }
+      final checks = await _native(tools, 'environment.doctor', {}) as Map;
+      final contract = RegExp(
+        r'^# keel-equivalent: environment[.]doctor@1 ([a-zA-Z0-9./, _-]+)$',
+        multiLine: true,
+      ).allMatches(utf8.decode(bytes, allowMalformed: true)).toList();
+      final required = contract.length == 1
+          ? contract.single[1]!.split(',').map((v) => v.trim()).toSet()
+          : <String>{};
+      final equivalent =
+          tools.teamRevision != null &&
+          required.isNotEmpty &&
+          required.every(checks.containsKey);
       return {
         'source': source,
         'officialExecuted': false,
-        'localChecks': await _native(tools, 'environment.doctor', {}),
+        'implementation': 'environment.doctor',
+        'equivalent': equivalent,
+        'requiresOfficial': !equivalent,
+        'localChecks': equivalent
+            ? {for (final k in required) k: checks[k]}
+            : checks,
       };
     }
     throw const _Rejected(

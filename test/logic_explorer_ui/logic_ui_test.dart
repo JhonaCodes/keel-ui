@@ -72,6 +72,16 @@ void main() {
     await tester.tap(find.byTooltip('Paso anterior'));
     await tester.pumpAndSettle();
     expect(find.text('5/6'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Historial'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Simulación local guardada'), findsOneWidget);
+    await tester.tap(find.byTooltip('Lista de reglas · Alt+L'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lista de reglas · 9 nodos'), findsOneWidget);
+    await tester.tap(find.byTooltip('Volver al lienzo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simular'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ir al último'));
     await tester.pumpAndSettle();
     expect(find.text('Vigente'), findsOneWidget);

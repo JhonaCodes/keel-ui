@@ -31,7 +31,7 @@ extension _MapView on _ExplorerState {
   );
   void _focus(String id) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || history == null) return;
+      if (!mounted || history == null || listView || viewport.isEmpty) return;
       final r = layout.nodes[id];
       if (r != null) {
         _center(r.center, math.max(.85, camera.value.getMaxScaleOnAxis()));
@@ -42,7 +42,7 @@ extension _MapView on _ExplorerState {
   Widget _map() {
     final nodes = [
       ...graph.nodes,
-      for (final n in history!.versions[base].nodes)
+      for (final n in baseline.nodes)
         if (diff.removed.contains(n.id)) n,
     ];
     if (nodes.isEmpty) {
@@ -69,6 +69,52 @@ extension _MapView on _ExplorerState {
       visible.removeAll(related(graph, id)..remove(id));
     }
     final items = nodes.where((n) => visible.contains(n.id)).toList();
+    if (listView) {
+      final links = <String, List<String>>{};
+      for (final e in [...graph.edges, ...diff.removedEdges]) {
+        (links[e.from] ??= []).add(
+          '${e.label} → ${graph.node(e.to)?.title ?? baseline.node(e.to)?.title ?? e.to} · ${e.evidence.name}',
+        );
+      }
+      final marked = changes;
+      return Column(
+        children: [
+          _strip([
+            _icon(
+              'Volver al lienzo',
+              Icons.account_tree_outlined,
+              () => change(() {
+                listView = false;
+                fitPending = true;
+              }),
+            ),
+            Text('Lista de reglas · ${items.length} nodos'),
+          ]),
+          Expanded(
+            child: ListView.builder(
+              itemCount: items.length,
+              itemBuilder: (_, i) {
+                final n = items[i];
+                return ListTile(
+                  selected: n.id == selected,
+                  leading: Icon(kindIcon(n.kind)),
+                  title: Text('${marked.contains(n.id) ? 'Δ ' : ''}${n.title}'),
+                  subtitle: Text(
+                    [
+                      n.evidence.name,
+                      if (n.expression.isNotEmpty) n.expression,
+                      ...?links[n.id],
+                    ].join(' · '),
+                  ),
+                  onTap: () => _select(n.id),
+                );
+              },
+            ),
+          ),
+          if (playback && player.run.frames.isNotEmpty) _player(),
+        ],
+      );
+    }
     if (items.length > 90) {
       final priority = {
         selected,
@@ -210,7 +256,9 @@ extension _MapView on _ExplorerState {
     final id = n.id;
     final chosen = selected == id || multi.contains(id);
     final error = seen && player.run.errors.contains(id);
-    final tint = error || diff.removed.contains(id)
+    final tint = editing && proposal.text.trim().isNotEmpty && selected == id
+        ? proposalColor
+        : error || diff.removed.contains(id)
         ? AppColors.errInk
         : active
         ? activeColor

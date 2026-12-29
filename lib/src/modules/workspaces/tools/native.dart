@@ -38,6 +38,14 @@ const _nativeTools = [
     effect: 'Read GitHub pull request metadata',
   ),
   WorkspaceTool(
+    'catalog.compose',
+    'Build and run a reusable text tool. Start lines or words, transform with trim, lower, nonempty, distinct, sort, reverse. Finish count, top, frequencies, lengths or join.',
+    tags: 'componer crear herramienta texto conteo agrupar ordenar',
+    parameters: {'steps': 'steps', 'text': 'text'},
+    risk: 'local',
+    effect: 'Save only validated generic steps, never the input',
+  ),
+  WorkspaceTool(
     'catalog.generate',
     'Create tests.summary or lines.unique from a verified recipe',
     tags: 'generar herramienta pruebas resumen duplicados',

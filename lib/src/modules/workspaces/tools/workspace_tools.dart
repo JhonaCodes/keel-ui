@@ -8,6 +8,8 @@ import 'package:keel_core/core/store/keel_store.dart';
 import 'package:path/path.dart' as p;
 
 part 'catalog.dart';
+part 'composition.dart';
+part 'official.dart';
 part 'native.dart';
 part 'recipes.dart';
 part 'team_adapter.dart';
@@ -22,18 +24,35 @@ class WorkspaceTools {
     required this.root,
     this.teamRoot,
     this.teamRevision,
+    this.teamOnline = false,
+    this.teamSecrets,
+    Set<String> teamSecretNames = const {},
+    this.trustedTeamRepository,
     this.allowNetwork = false,
     this.expectedRepository,
     Set<String>? allowed,
     KeelStore? store,
     this.teamRunner,
     this.teamApprovals = const {},
-  }) : allowed = allowed == null ? null : Set.unmodifiable(allowed),
+  }) : teamSecretNames = Set.unmodifiable(teamSecretNames),
+       allowed = allowed == null ? null : Set.unmodifiable(allowed),
        _store = store ?? KeelStore.instance;
 
   final String workspaceId, projectId, root;
   final String? teamRoot, teamRevision, expectedRepository;
-  final bool allowNetwork;
+  final bool allowNetwork, teamOnline;
+  final Future<Map<String, String>> Function()? teamSecrets;
+  final Set<String> teamSecretNames;
+  final String? trustedTeamRepository;
+  final _policies = <String, Map<String, dynamic>>{};
+  Map<String, dynamic>? teamPolicy(String id) =>
+      _policies[id] == null ? null : Map.unmodifiable(_policies[id]!);
+  Future<bool> approveTeam(String id) => _changeApproval(this, id, true);
+  Future<bool> revokeTeam(String id) => _changeApproval(this, id, false);
+
+  /// Only the desktop panel can request the official executable path.
+  Future<Map<String, dynamic>> runOfficial(String id, String operationId) =>
+      _official(this, id, operationId);
   final Set<String>? allowed;
   final KeelStore? _store;
   final WorkspaceTeamRunner? teamRunner;
@@ -61,11 +80,13 @@ class WorkspaceTools {
       ..._nativeTools,
       if (teamRoot != null) ...await _teamTools(teamRoot!, teamRevision),
       ...await _recipes(_store),
+      ...await _compositions(_store),
     ];
     _entries.clear();
     for (final entry in entries) {
       if (_authorized(entry)) _entries[entry.id] = entry;
     }
+    await _loadPolicies(this);
     _usage.restore(await _store?.get(_metricKey));
   }
 
@@ -91,7 +112,14 @@ class WorkspaceTools {
 
   List<WorkspaceTool> search(String query) =>
       WorkspaceTool.rank(_entries.values, query);
-  Map<String, dynamic>? describe(String id) => _entries[id]?.toJson();
+  Map<String, dynamic>? describe(String id) {
+    final t = _entries[id];
+    if (t == null) return null;
+    return {
+      ...t.toJson(),
+      if (_policies.containsKey(id)) 'official': teamPolicy(id),
+    };
+  }
 
   /// Direct lookup/execution never falls through to an LLM or a second tool
   /// after an ambiguous failure. Resolution is scoped before suggestions.
@@ -101,6 +129,7 @@ class WorkspaceTools {
     WorkspaceTool? tool;
     var ok = false;
     var generated = false;
+    String? selection;
     try {
       tool = _entries[id];
       if (tool == null && _templates.containsKey(id)) {
@@ -116,20 +145,38 @@ class WorkspaceTools {
       if (tool == null) throw const _Rejected('Unavailable tool');
       tool.validate(args);
       final Object result;
-      if (tool.id == 'catalog.generate') {
+      if (tool.id == 'catalog.compose') {
+        final plan = _plan(args['steps']);
+        generated = !_entries.containsKey(plan.id);
+        if (!_authorized(plan)) throw const _Rejected('Unavailable tool');
+        final value = _applyPlan(plan, args['text']);
+        if (generated) {
+          await _publishPlan(plan, _store);
+          _entries[plan.id] = plan;
+        }
+        tool = plan;
+        result = value;
+      } else if (tool.id == 'catalog.generate') {
         final made = await _generate(args['kind']);
         result = made.toJson();
       } else if (tool.origin == 'generated') {
-        result = _interpret(tool, args);
+        result = tool.id.startsWith('pipeline.')
+            ? _applyPlan(tool, args['text'])
+            : _interpret(tool, args);
       } else if (tool.origin == 'team') {
         result = await _executeTeam(this, tool, args);
+        if (result is Map && result['implementation'] == 'environment.doctor') {
+          selection = result['equivalent'] == true
+              ? 'native-equivalent'
+              : 'native-partial';
+        }
       } else {
         result = await _native(this, tool.id, args);
       }
       ok = true;
       return {
         'ok': true,
-        'tool': id,
+        'tool': tool.id,
         'version': tool.version,
         'origin': tool.origin,
         'result': result,
@@ -148,11 +195,30 @@ class WorkspaceTools {
         watch.stop();
         final completed = tool;
         await _record(
-          () =>
-              _usage.track(completed, ok, watch.elapsedMilliseconds, generated),
+          () => _usage.track(
+            completed,
+            ok,
+            watch.elapsedMilliseconds,
+            generated,
+            selection: selection,
+            revision: completed.origin == 'team' ? teamRevision : null,
+          ),
         );
       }
     }
+  }
+
+  /// Removing a generated plan never affects other recipes or stored samples.
+  Future<bool> removeComposition(String id) async {
+    await load();
+    if (!id.startsWith('pipeline.') ||
+        !_entries.containsKey(id) ||
+        !_entries.containsKey('catalog.compose')) {
+      return false;
+    }
+    await _forgetPlan(id, _store);
+    _entries.remove(id);
+    return true;
   }
 
   /// Restore a known recipe without evaluating or registering foreign input.

@@ -70,6 +70,16 @@ void main() {
       (i) => WorkspaceTool('test.$i', 'Git status tool $i'),
     );
     final ranked = WorkspaceTool.rank(list, 'git status');
+    final candidates = [
+      const WorkspaceTool('github.review_threads', 'review threads'),
+      const WorkspaceTool('github.pr_status', 'review status'),
+      ...list,
+    ];
+    List<Map<String, String>> suggest(int size) => WorkspaceTool.rank(
+      candidates.take(size),
+      'github review',
+    ).map((v) => v.brief).toList();
+    expect(suggest(20), suggest(2000));
     expect(ranked, hasLength(3));
     expect(ranked.first.brief.keys, unorderedEquals(['id', 'description']));
     expect(WorkspaceTool.rank(list, 'test.88').first.id, 'test.88');
@@ -214,7 +224,12 @@ void main() {
     final file = File('${root.path}/commands/meta-onboarding.md');
     await file.create(recursive: true);
     await file.writeAsString('verified');
-    await git(['add', 'commands/meta-onboarding.md']);
+    final doctor = File('${root.path}/bin/doctor');
+    await doctor.create(recursive: true);
+    await doctor.writeAsString(
+      '# keel-equivalent: environment.doctor@1 git,AGENTS.md\n',
+    );
+    await git(['add', 'commands/meta-onboarding.md', 'bin/doctor']);
     await git([
       '-c',
       'user.name=test',
@@ -241,6 +256,11 @@ void main() {
       (await tools.run('team.onboarding', {}))['result']['instructions'],
       'verified',
     );
+    final report = await tools.run('team.doctor', {});
+    expect(report['result']['localChecks'], {'git': true, 'AGENTS.md': false});
+    expect(report['result']['equivalent'], true);
+    expect(tools.evidence.first['reason'], 'native-equivalent');
+    expect(tools.evidence.first['revision'], revision);
   });
 
   test(
@@ -295,5 +315,174 @@ void main() {
       expect(next.metrics['inputTokens'], 20);
       expect(store.data.toString(), isNot(contains('private')));
     },
+  );
+
+  test(
+    'composition validates before registration and never stores arguments',
+    () async {
+      final a = create();
+      final args = {
+        'steps': ['lines', 'trim', 'trim', 'distinct', 'count'],
+        'text': 'private\n private \nexample',
+      };
+      final first = await a.run('catalog.compose', args);
+      expect(first['result'], {'count': 2});
+      expect(first['tool'], 'pipeline.lines.trim.distinct.count');
+      expect(
+        (await a.run('catalog.compose', {
+          'steps': ['words', 'lower', 'frequencies'],
+          'text': 'ONE Two TWO',
+        }))['result'],
+        {'two': 2, 'one': 1},
+      );
+      expect(
+        (await a.run('catalog.compose', {
+          'steps': ['words', 'shell', 'count'],
+          'text': 'no',
+        }))['ok'],
+        false,
+      );
+      expect(
+        (await a.run('catalog.compose', {
+          'steps': ['words', 'count', 'lower'],
+          'text': 'no',
+        }))['ok'],
+        false,
+      );
+      expect(
+        (await a.run('catalog.compose', {...args, 'config': 'my-org'}))['ok'],
+        false,
+      );
+      expect(store.data.toString(), isNot(contains('private')));
+      final next = create(workspace: 'other');
+      await next.load();
+      expect((await next.run(first['tool'], {'text': 'foo\nfoo'}))['result'], {
+        'count': 1,
+      });
+      expect(await next.removeComposition(first['tool']), true);
+      final after = create();
+      await after.load();
+      expect(after.describe(first['tool']), isNull);
+      expect(after.describe('pipeline.words.lower.frequencies'), isNotNull);
+    },
+  );
+  test(
+    'team official revision, approval, revocation, isolation and effect drift',
+    () async {
+      Future<String> git(List<String> args) async {
+        final result = await Process.run('git', [
+          '-c',
+          'user.name=Test',
+          '-c',
+          'user.email=fixture@example.invalid',
+          ...args,
+        ], workingDirectory: root.path);
+        expect(result.exitCode, 0, reason: result.stderr.toString());
+        return result.stdout.toString().trim();
+      }
+
+      await git(['init', '-q']);
+      await git(['remote', 'add', 'origin', 'git@github.com:org/team.git']);
+      final script = File('${root.path}/update.sh');
+      Future<String> commit(String content) async {
+        await script.writeAsString(content);
+        await git(['add', 'update.sh']);
+        await git(['commit', '-m', 'fixture']);
+        final rev = await git(['rev-parse', 'HEAD']);
+        await git(['update-ref', 'refs/keel/workspaces/nui', rev]);
+        return rev;
+      }
+
+      WorkspaceTools build(
+        String rev, {
+        bool online = true,
+        Set<String> names = const {},
+        String workspace = 'org',
+      }) => WorkspaceTools(
+        workspaceId: workspace,
+        projectId: 'project',
+        root: root.path,
+        store: store,
+        teamRevision: rev,
+        teamOnline: online,
+        teamSecretNames: names,
+        teamSecrets: () async => {
+          'FIXTURE_TOKEN': 'fixture-canary',
+          'UNUSED_TOKEN': 'do-not-leak',
+        },
+        teamRoot: root.path,
+        trustedTeamRepository: 'org/team',
+      );
+      final one = await commit('echo safe');
+      final initial = build(one);
+      expect((await initial.runOfficial('team.update', 'test'))['ok'], false);
+      expect(await initial.approveTeam('team.update'), true);
+      expect(initial.teamPolicy('team.update')!['approved'], true);
+      expect(
+        (await initial.run('team.update', {'operationId': 'test'}))['ok'],
+        false,
+      );
+      await script.writeAsString('exit 22');
+      final run = await initial.runOfficial('team.update', 'test');
+      expect(run['ok'], true, reason: run.toString());
+      expect(run['result']['officialExecuted'], true);
+      expect(
+        (await initial.runOfficial('team.update', 'test'))['error'],
+        contains('Already'),
+      );
+      expect(
+        (await build(
+          one,
+          online: false,
+        ).runOfficial('team.update', 'offline'))['ok'],
+        false,
+      );
+      expect(
+        (await build(
+          one,
+          workspace: 'other',
+        ).runOfficial('team.update', 'other'))['ok'],
+        false,
+      );
+      final two = await commit('echo safe-v2');
+      final update = build(two);
+      await update.load();
+      expect(update.teamPolicy('team.update')!['approved'], true);
+      expect((await initial.runOfficial('team.update', 'stale'))['ok'], false);
+      final three = await commit('echo ~/.claude/settings.json');
+      final expanded = build(three);
+      await expanded.load();
+      expect(expanded.teamPolicy('team.update')!['approved'], false);
+      expect(
+        expanded.teamPolicy('team.update')!['added'],
+        contains('global configuration'),
+      );
+      expect(await expanded.approveTeam('team.update'), true);
+      expect(await expanded.revokeTeam('team.update'), true);
+      final four = await commit(
+        r'[[ -n "$FIXTURE_TOKEN" ]] || exit 3; echo "$FIXTURE_TOKEN"',
+      );
+      final denied = build(four);
+      expect(await denied.approveTeam('team.update'), false);
+      final authorized = build(four, names: {'FIXTURE_TOKEN', 'UNUSED_TOKEN'});
+      expect(await authorized.approveTeam('team.update'), true);
+      expect(authorized.teamPolicy('team.update')!['requestedNames'], [
+        'FIXTURE_TOKEN',
+      ]);
+      final result = await authorized.runOfficial('team.update', 'four');
+      expect(result['ok'], true, reason: result.toString());
+      expect(result.toString(), isNot(contains('fixture-canary')));
+      expect(result['result'].containsKey('outputHash'), false);
+      expect(store.data.toString(), isNot(contains('fixture-canary')));
+      final five = await commit(r'echo "$FIXTURE_TOKEN $UNUSED_TOKEN"');
+      final more = build(five, names: {'FIXTURE_TOKEN', 'UNUSED_TOKEN'});
+      await more.load();
+      expect(more.teamPolicy('team.update')!['added'], [
+        'secret: UNUSED_TOKEN',
+      ]);
+      expect((await more.runOfficial('team.update', 'five'))['ok'], false);
+      expect(expanded.teamPolicy('team.update')!['approved'], false);
+    },
+    skip: !Platform.isMacOS,
   );
 }

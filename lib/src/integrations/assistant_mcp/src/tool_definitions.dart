@@ -404,7 +404,7 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
       properties: {
         'action': Schema.string(
           description:
-              'search, describe, run, rules, docs, focus, isolate, explain, simulate, compare',
+              'search, describe, run, rules, coding, docs, focus, isolate, explain, simulate, compare',
         ),
         'query': Schema.string(description: 'Search terms or node ID'),
         'id': Schema.string(description: 'Tool ID'),

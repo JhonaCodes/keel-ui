@@ -235,14 +235,16 @@ extension _Panels on _ExplorerState {
           if (index != last)
             TextButton(onPressed: jump, child: const Text('Ir al último')),
           Text(
-            index == last
+            gitBase != null
+                ? 'Comparación Git'
+                : index == last
                 ? 'Vigente'
                 : 'Histórica · ${_date(graph)} ${graph.author ?? ''}',
             style: TextStyle(
               color: index == last ? visitedColor : AppColors.brass,
             ),
           ),
-          if (mode == _Mode.compare && index > 0)
+          if (mode == _Mode.compare && index > 0 && gitBase == null)
             DropdownButton<int>(
               value: base,
               items: [
@@ -254,7 +256,7 @@ extension _Panels on _ExplorerState {
                 diff = h.compare(base, index);
               }),
             ),
-          if (index != last || mode == _Mode.compare)
+          if (gitBase == null && (index != last || mode == _Mode.compare))
             Text(
               '  ·  ${index == 0 ? 'Base sin versión previa' : _summary(base, index, diff)}',
             ),
@@ -297,6 +299,9 @@ extension _Panels on _ExplorerState {
           preview,
           () => change(() {
             preview = !preview;
+            captureStamp++;
+            capture = null;
+            if (preview) _getCapture();
           }),
         ),
         if (preview && graph.example)
@@ -320,11 +325,7 @@ extension _Panels on _ExplorerState {
               ),
             ),
           ),
-        if (preview && !graph.example)
-          const Text(
-            'Estructura detectada en código',
-            style: TextStyle(color: AppColors.inkSoft),
-          ),
+        if (preview && !graph.example) _capture(),
         for (final group in groups.entries)
           ExpansionTile(
             key: ValueKey((group.key, query, preview)),
@@ -397,10 +398,9 @@ extension _Panels on _ExplorerState {
 
   Widget _inspector() {
     final n = node!;
-    final deps = related(graph, n.id);
-    final touched = graph.nodes.where((v) => deps.contains(v.id));
+
     final reached = player.run.through(player.data).contains(n.id);
-    final old = history!.versions[base].node(n.id);
+    final old = baseline.node(n.id);
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
@@ -450,21 +450,38 @@ extension _Panels on _ExplorerState {
             style: const TextStyle(color: visitedColor),
           ),
         ],
+        if (mode == _Mode.compare && old != null && inputs.isNotEmpty)
+          Text(_scenario(old, graph)),
+        if (mode == _Mode.compare && diff.modified.contains(n.id)) ...[
+          const Text(
+            'Riesgo de regresión · verificar ramas y pruebas',
+            style: TextStyle(color: AppColors.brass),
+          ),
+          for (final test in {...?old?.tests, ...n.tests}) Text(test),
+        ],
         if (technical) ...[
           const Divider(),
           SelectableText(n.id),
           SelectableText('Revisión · ${graph.revision}'),
           if (n.file.isNotEmpty) ...[
             SelectableText('${n.file}:${n.line ?? 1}'),
-            if (index == history!.versions.length - 1 &&
-                !diff.removed.contains(n.id))
+            if (!graph.example)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 title: const Text('Abrir código'),
                 children: [
                   FutureBuilder<String>(
                     key: ValueKey((projectRoot, n.id, graph.sourceRevision)),
-                    future: _snippet(projectRoot, n),
+                    future: discovery
+                        .source(
+                          diff.removed.contains(n.id) ? baseline : graph,
+                          n,
+                        )
+                        .then(
+                          (s) =>
+                              s ?? 'Sin fuente verificada para esta revisión',
+                        )
+                        .catchError((_) => 'Fuente no disponible'),
                     builder: (_, s) => SelectableText(s.data ?? '…'),
                   ),
                 ],
@@ -500,60 +517,17 @@ extension _Panels on _ExplorerState {
         for (final e in [...graph.edges, ...diff.removedEdges])
           if (e.from == n.id || e.to == n.id) _link(e, n),
         if (!graph.example &&
+            gitBase == null &&
             !diff.removed.contains(n.id) &&
-            index == history!.versions.length - 1) ...[
-          const Divider(),
-          _choice(
-            'Solicitar cambio a IA',
-            editing,
-            () => change(() {
-              editing = !editing;
-            }),
-          ),
-          if (editing) ...[
-            Text('Actual · ${n.expression.isEmpty ? n.title : n.expression}'),
-            TextField(
-              controller: proposal,
-              minLines: 2,
-              maxLines: 6,
-              decoration: const InputDecoration(labelText: 'Propuesta'),
-              onChanged: (_) => change(() {}),
-            ),
-            Text(
-              'Impacto potencial · ${deps.length} nodos',
-              style: const TextStyle(color: proposalColor),
-            ),
-            for (final s in {
-              for (final v in touched) ...[v.view, v.file, ...v.tests],
-            })
-              if (s != '') Text(s),
-            FilledButton(
-              onPressed: proposal.text.trim().isEmpty
-                  ? null
-                  : () async {
-                      final request =
-                          'Proyecto $projectName. Analizá sin editar. Regla ${n.id} en ${n.file}:${n.line}. Actual: ${n.expression}. Propuesta: ${proposal.text}. Compará impacto en archivos, vistas, reglas, escenarios y pruebas. Tras una implementación aprobada habrá que redescubrir y verificar equivalencia.';
-                      await Clipboard.setData(ClipboardData(text: request));
-                      if (!mounted) return;
-                      change(() {
-                        editing = false;
-                        proposal.clear();
-                        notice =
-                            'Solicitud copiada · pegala en la sesión del proyecto';
-                      });
-                    },
-              child: const Text('Copiar solicitud para IA'),
-            ),
-          ],
-        ],
+            index == history!.versions.length - 1)
+          ..._propose(n),
       ],
     );
   }
 
   Widget _link(LogicEdge e, LogicNode n) {
     final id = e.from == n.id ? e.to : e.from;
-    final text =
-        graph.node(id)?.title ?? history!.versions[base].node(id)?.title ?? id;
+    final text = graph.node(id)?.title ?? baseline.node(id)?.title ?? id;
     final prefix = diff.removedEdges.contains(e)
         ? '− '
         : diff.addedEdges.contains(e)
@@ -565,29 +539,5 @@ extension _Panels on _ExplorerState {
         '$prefix${e.from == n.id ? '→' : '←'} ${e.label} $text · ${e.evidence.name}',
       ),
     );
-  }
-}
-
-Future<String> _snippet(String root, LogicNode n) async {
-  try {
-    final canonical = await Directory(root).resolveSymbolicLinks();
-    final target = await File(path.join(root, n.file)).resolveSymbolicLinks();
-    if (!path.isWithin(canonical, target) || !target.endsWith('.dart')) {
-      return 'Fuente no disponible';
-    }
-    final file = File(target);
-    if (await file.length() > 2000000) return 'Archivo demasiado grande';
-    final lines = await file.readAsLines();
-    final line = n.line ?? 1;
-    return [
-      for (
-        int i = math.max(1, line - 3);
-        i <= math.min(lines.length, line + 6);
-        i++
-      )
-        '$i  ${lines[i - 1]}',
-    ].join('\n');
-  } catch (_) {
-    return 'Fuente no disponible';
   }
 }

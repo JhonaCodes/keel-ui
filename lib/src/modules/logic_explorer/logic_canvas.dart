@@ -91,7 +91,7 @@ class LinkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final visited = run.through(step);
-    final current = run.frames.elementAtOrNull(step) ?? const <String>[];
+    final current = run.frames.elementAtOrNull(step + 1) ?? const <String>[];
     for (final e in edges) {
       final origin = layout.nodes[e.from], dest = layout.nodes[e.to];
       if (origin == null || dest == null) continue;
@@ -191,7 +191,11 @@ class LinkPainter extends CustomPainter {
         t.paint(canvas, center - Offset(t.width / 2, t.height / 2));
         t.dispose();
       }
-      if (hit && current.contains(e.to) && motion && pulse.isAnimating) {
+      if (visited.contains(e.from) &&
+          run.taken.contains(e.key) &&
+          current.contains(e.to) &&
+          motion &&
+          pulse.isAnimating) {
         final p = metric
             .getTangentForOffset(metric.length * pulse.value)!
             .position;

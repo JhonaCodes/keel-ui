@@ -1,6 +1,7 @@
 import 'dart:async';
-import 'dart:io';
-import 'package:path/path.dart' as path;
+import 'package:keel_core/core/store/keel_store.dart';
+import 'package:keel_core/modules/projects/service/projects_store.dart';
+import '../workspaces/runtime.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -15,6 +16,8 @@ import 'simulation.dart';
 
 part 'explorer_panels.dart';
 part 'explorer_map.dart';
+part 'explorer_evidence.dart';
+part 'explorer_proposal.dart';
 
 enum _Mode {
   explore('Explorar'),
@@ -56,10 +59,23 @@ class _ExplorerState extends State<LogicExplorerScreen>
   late final StreamSubscription<LogicIntent> intent;
   StreamSubscription<LogicTrace>? live;
   List<LogicTrace> traces = [];
+  ({String revision, LogicRun run})? lastSimulation;
   void Function(LogicTrace)? traceSelected;
   void change(VoidCallback fn) => setState(fn);
   String get projectName => widget.projectName;
   String get projectRoot => widget.root;
+  String get projectKey => widget.projectId;
+  String get spaceKey => widget.workspaceId;
+  Timer? watch, heartbeat;
+  _Request? pending;
+  LogicImpact? verification;
+  int sendStamp = 0, gitStamp = 0, captureStamp = 0;
+  bool sending = false, verifying = false, gitBusy = false, connected = false;
+  LogicGraph? gitBase;
+  LogicGraph get baseline => gitBase ?? history!.versions[base];
+  String gitFrom = '', gitTo = '', adapter = '';
+  LogicCapture? capture;
+  List<String> branches = [];
   Timer? polling;
   int generation = 0, traceGeneration = 0;
   LogicDiscovery get discovery => LogicDiscovery(
@@ -74,6 +90,7 @@ class _ExplorerState extends State<LogicExplorerScreen>
   String scope = "", selected = '', isolate = '', query = '', notice = '';
   final previous = <({String id, String scope, Matrix4 camera})>[];
   final multi = <String>{}, folded = <String>{};
+  bool listView = false;
   bool loading = false,
       tree = true,
       right = true,
@@ -90,8 +107,7 @@ class _ExplorerState extends State<LogicExplorerScreen>
   Size viewport = Size.zero;
   late GraphLayout layout;
   Map<String, dynamic> inputs = {};
-  LogicNode? get node =>
-      graph.node(selected) ?? history!.versions[base].node(selected);
+  LogicNode? get node => graph.node(selected) ?? baseline.node(selected);
   Set<String> get changes => {
     ...diff.modified,
     ...diff.added,
@@ -135,6 +151,12 @@ class _ExplorerState extends State<LogicExplorerScreen>
 
   @override
   void dispose() {
+    _remember();
+    heartbeat?.cancel();
+    watch?.cancel();
+    gitStamp++;
+    captureStamp++;
+    sendStamp++;
     generation++;
     traceGeneration++;
     polling?.cancel();
@@ -152,6 +174,18 @@ class _ExplorerState extends State<LogicExplorerScreen>
   Future<void> _load({bool example = false, bool refresh = false}) async {
     final ticket = ++generation;
     if (!refresh) {
+      _remember();
+      _closeGit();
+      captureStamp++;
+      capture = null;
+      sendStamp++;
+      sending = false;
+      watch?.cancel();
+      pending = null;
+      verification = null;
+      verifying = false;
+      inputs = {};
+      lastSimulation = null;
       history = null;
       _pause();
       _stopTrace();
@@ -184,12 +218,16 @@ class _ExplorerState extends State<LogicExplorerScreen>
           }
           if (merged.last.revision != h.latest.revision) merged.add(h.latest);
           history = LogicHistory(versions: merged);
+          if (mode == _Mode.live) {
+            _stopTrace();
+            _pause();
+          }
           notice = 'Nueva revisión disponible';
         } else {
           history = LogicHistory(
             versions: [...old.versions.take(old.versions.length - 1), h.latest],
           );
-          if (index == old.versions.length - 1) {
+          if (gitBase == null && index == old.versions.length - 1) {
             graph = h.latest;
             diff = history!.compare(base, index);
           }
@@ -197,6 +235,7 @@ class _ExplorerState extends State<LogicExplorerScreen>
       } else {
         history = h;
         _version(h.versions.length - 1);
+        await _restore(ticket);
       }
     } catch (_) {
       if (mounted && generation == ticket) {
@@ -219,10 +258,21 @@ class _ExplorerState extends State<LogicExplorerScreen>
         graph.example) {
       return;
     }
+    if (event.revision != graph.revision) {
+      setState(() {
+        notice =
+            'La conversación consulta otra revisión. Volvé al mapa vigente para enfocar su selección.';
+      });
+      return;
+    }
     if (event.id.isNotEmpty && graph.node(event.id) == null) return;
     if (event.id.isNotEmpty) _select(event.id, focus: true);
     if (event.action == 'isolate') _isolate(event.id);
-    if (event.action == 'compare') _mode(_Mode.compare);
+    if (event.action == 'compare') {
+      _mode(_Mode.compare);
+      final a = event.inputs['leftRef'], b = event.inputs['rightRef'];
+      if (a != null || b != null) _compareGit(a ?? '', b ?? '');
+    }
     if (event.action == 'simulate') {
       parameters.text = jsonEncode(event.inputs);
       _mode(_Mode.simulate);
@@ -232,16 +282,22 @@ class _ExplorerState extends State<LogicExplorerScreen>
   void _version(int v) {
     _pause();
     _stopTrace();
+    _closeGit();
+    captureStamp++;
+    capture = null;
     index = v;
     base = math.max(v - 1, 0);
     graph = history!.versions[v];
     diff = history!.compare(base, v);
+    if (preview) _getCapture();
+    if (mode == _Mode.compare) _refs();
     if (node == null) {
       selected = changes.firstOrNull ?? graph.nodes.firstOrNull?.id ?? '';
     }
     notice = '';
     editing = false;
     proposal.clear();
+    player.reset(LogicRun());
     if (mode == _Mode.simulate) {
       _simulate();
     } else if (playback) {
@@ -255,7 +311,12 @@ class _ExplorerState extends State<LogicExplorerScreen>
     _pause();
     _stopTrace();
     setState(() {
+      if (mode == _Mode.compare) {
+        mode = _Mode.explore;
+        _version(index);
+      }
       mode = next;
+      if (next == _Mode.compare) _refs();
       notice = '';
       player.reset(LogicRun());
       if (mode == _Mode.simulate) {
@@ -268,18 +329,29 @@ class _ExplorerState extends State<LogicExplorerScreen>
 
   void _stopTrace() {
     traceGeneration++;
+    heartbeat?.cancel();
     live?.cancel();
     live = null;
     traces = [];
+    connected = false;
+    adapter = "";
   }
 
   Future<void> _traces() async {
+    if (mode == _Mode.history && lastSimulation?.revision == graph.revision) {
+      player.reset(lastSimulation!.run);
+      notice = 'Simulación local guardada';
+    }
     if (graph.example) {
-      notice = 'El ejemplo no recibe trazas reales';
+      if (player.run.frames.isEmpty) {
+        notice = 'El ejemplo no recibe trazas reales';
+      }
       return;
     }
     final stamp = ++traceGeneration;
-    notice = 'Sin trazas compatibles para esta revisión';
+    if (player.run.frames.isEmpty) {
+      notice = 'Sin trazas compatibles para esta revisión';
+    }
     void receive(LogicTrace trace) {
       if (stamp != traceGeneration ||
           !mounted ||
@@ -291,11 +363,28 @@ class _ExplorerState extends State<LogicExplorerScreen>
         _pause();
         final run = LogicRun();
         for (final step in trace.steps) {
+          final parents = run.frames.lastOrNull;
+          if (parents != null) {
+            for (final e in graph.edges) {
+              if (parents.contains(e.from) &&
+                  step.nodeIds.contains(e.to) &&
+                  [
+                    LogicEvidence.code,
+                    LogicEvidence.observed,
+                  ].contains(e.evidence)) {
+                run.taken.add(e.key);
+              }
+            }
+          }
           run.frames.add(step.nodeIds);
           if (step.error) run.errors.addAll(step.nodeIds);
         }
         player.reset(run);
-        if (mode == _Mode.live) player.seek(player.last);
+        if (mode == _Mode.live) {
+          player.seek(player.last);
+          connected = true;
+          _getCapture();
+        }
         notice = 'Traza observada · ${trace.id}';
       });
     }
@@ -310,7 +399,43 @@ class _ExplorerState extends State<LogicExplorerScreen>
 
     try {
       if (mode == _Mode.live) {
-        live = discovery.watchTraces(graph).listen(receive, onError: failed);
+        if (index != history!.versions.length - 1) {
+          notice = 'En vivo requiere la revisión vigente';
+          return;
+        }
+
+        live = discovery.watchTraces(graph).listen((event) async {
+          if (!mounted || stamp != traceGeneration) return;
+          final verified = await discovery
+              .instrumented(graph)
+              .catchError((_) => false);
+          if (verified) receive(event);
+        }, onError: failed);
+        heartbeat = Timer.periodic(const Duration(seconds: 5), (_) async {
+          if (stamp != traceGeneration || !mounted) return;
+          final now = await discovery
+              .instrumented(graph)
+              .catchError((_) => false);
+          if (stamp != traceGeneration || !mounted) return;
+          if (now != connected) {
+            setState(() {
+              connected = now;
+              notice = now
+                  ? 'Instrumentación verificada · esperando eventos'
+                  : 'Productor desconectado · última traza en pausa';
+              if (!now) _pause();
+            });
+          }
+          if (now && preview) _getCapture();
+        });
+        final ready = await discovery.instrumented(graph);
+        if (!mounted || stamp != traceGeneration || connected) return;
+        setState(() {
+          connected = ready;
+          notice = ready
+              ? 'Instrumentación verificada · esperando eventos'
+              : 'Sin instrumentación compatible. Vinculá el productor local para esta revisión.';
+        });
       } else {
         final t = await discovery.traces(graph);
         if (stamp != traceGeneration || !mounted) return;
@@ -332,6 +457,9 @@ class _ExplorerState extends State<LogicExplorerScreen>
           : Map<String, dynamic>.from(jsonDecode(parameters.text));
 
       player.reset(LogicRun.simulate(graph, inputs, start: selected));
+      if (player.run.frames.isNotEmpty) {
+        lastSimulation = (revision: graph.revision, run: player.run);
+      }
       notice = player.run.warning;
     } catch (_) {
       player.reset(LogicRun());
@@ -356,6 +484,10 @@ class _ExplorerState extends State<LogicExplorerScreen>
 
   void _follow() {
     if (follow && player.current.isNotEmpty) {
+      if (selected != player.current.first) {
+        editing = false;
+        proposal.clear();
+      }
       selected = player.current.first;
       _focus(selected);
     }
@@ -365,12 +497,8 @@ class _ExplorerState extends State<LogicExplorerScreen>
     setState(() {
       final more = player.advance();
       _follow();
-      if (more) {
-        pulse.forward(from: 0);
-      } else {
-        playing = false;
-        pulse.forward(from: 0);
-      }
+      playing = more;
+      if (more) pulse.forward(from: 0);
     });
   }
 
@@ -379,9 +507,12 @@ class _ExplorerState extends State<LogicExplorerScreen>
       setState(_pause);
       return;
     }
+    if (player.last == 0) return;
     if (player.data >= player.last) player.seek(0);
-    playing = true;
-    _next();
+    setState(() {
+      playing = true;
+      pulse.forward(from: 0);
+    });
   }
 
   void _select(String id, {bool focus = false}) {
@@ -409,6 +540,10 @@ class _ExplorerState extends State<LogicExplorerScreen>
         scope: isolate,
         camera: camera.value.clone(),
       ));
+      if (selected != id) {
+        editing = false;
+        proposal.clear();
+      }
       selected = isolate = id;
       folded.remove(id);
       fitPending = true;
@@ -422,6 +557,8 @@ class _ExplorerState extends State<LogicExplorerScreen>
     }
     final p = previous.removeLast();
     setState(() {
+      editing = false;
+      proposal.clear();
       selected = p.id;
       isolate = p.scope;
       camera.value = p.camera;
@@ -433,109 +570,169 @@ class _ExplorerState extends State<LogicExplorerScreen>
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.bg,
     body: SafeArea(
-      child: Column(
-        children: [
-          _strip([
-            _icon('Volver', Icons.arrow_back, _back),
-            _icon(
-              'Árbol',
-              Icons.account_tree_outlined,
-              () => setState(() {
-                tree = !tree;
-                full = false;
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyL, alt: true): () =>
+              setState(() {
+                listView = !listView;
               }),
-              tree && !full,
-            ),
-            Text(
-              'Logic Explorer  /  ${widget.projectName}',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            if (history != null && graph.example)
-              const Text(
-                '  /  EJEMPLO · Compras',
-                style: TextStyle(color: AppColors.brass),
-              ),
-            if (isolate != '')
-              Text('  /  ${graph.node(isolate)?.title ?? isolate}'),
-            _icon(
-              'Inspector',
-              Icons.view_sidebar_outlined,
-              () => setState(() {
-                right = !right;
-                full = false;
-              }),
-              right && !full,
-            ),
-            _icon(
-              'Pantalla completa',
-              full ? Icons.fullscreen_exit : Icons.fullscreen,
-              () => setState(() {
-                full = !full;
-                fitPending = true;
-              }),
-            ),
-            _icon(
-              'Redescubrir',
-              Icons.refresh,
-              loading
-                  ? null
-                  : () => _load(
-                      refresh: history != null && !graph.example,
-                      example: history != null && graph.example,
+          if (history != null) ...{
+            const SingleActivator(LogicalKeyboardKey.digit0, alt: true): () =>
+                setState(() {
+                  listView = false;
+                  fitPending = true;
+                }),
+            if (playback && player.run.frames.isNotEmpty) ...{
+              const SingleActivator(LogicalKeyboardKey.space, alt: true): _play,
+              const SingleActivator(
+                LogicalKeyboardKey.arrowLeft,
+                alt: true,
+              ): () =>
+                  _seek(player.data - 1),
+              const SingleActivator(
+                LogicalKeyboardKey.arrowRight,
+                alt: true,
+              ): () =>
+                  _seek(player.data + 1),
+            },
+          },
+        },
+        child: Focus(
+          autofocus: true,
+          child: Column(
+            children: [
+              _strip([
+                _icon('Volver', Icons.arrow_back, _back),
+                _icon(
+                  'Árbol',
+                  Icons.account_tree_outlined,
+                  () => setState(() {
+                    tree = !tree;
+                    full = false;
+                  }),
+                  tree && !full,
+                ),
+                Text(
+                  'Logic Explorer  /  ${widget.projectName}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                if (history != null && graph.example)
+                  const Text(
+                    '  /  EJEMPLO · Compras',
+                    style: TextStyle(color: AppColors.brass),
+                  ),
+                if (isolate != '')
+                  Text('  /  ${graph.node(isolate)?.title ?? isolate}'),
+                _icon(
+                  'Lista de reglas · Alt+L',
+                  Icons.view_list_outlined,
+                  () => setState(() {
+                    listView = !listView;
+                  }),
+                  listView,
+                ),
+                _icon(
+                  'Inspector',
+                  Icons.view_sidebar_outlined,
+                  () => setState(() {
+                    right = !right;
+                    full = false;
+                  }),
+                  right && !full,
+                ),
+                _icon(
+                  'Pantalla completa',
+                  full ? Icons.fullscreen_exit : Icons.fullscreen,
+                  () => setState(() {
+                    full = !full;
+                    fitPending = true;
+                  }),
+                ),
+                _icon(
+                  'Redescubrir',
+                  Icons.refresh,
+                  loading
+                      ? null
+                      : () => _load(
+                          refresh: history != null && !graph.example,
+                          example: history != null && graph.example,
+                        ),
+                ),
+                if (!widget.example)
+                  TextButton(
+                    onPressed: () =>
+                        _load(example: history == null || !graph.example),
+                    child: Text(
+                      history != null && graph.example
+                          ? 'Volver al proyecto'
+                          : 'Ejemplo de compras',
                     ),
-            ),
-            TextButton(
-              onPressed: () =>
-                  _load(example: history == null || !graph.example),
-              child: Text(
-                history != null && graph.example
-                    ? 'Volver al proyecto'
-                    : 'Ejemplo de compras',
-              ),
-            ),
-          ]),
-          if (loading) const LinearProgressIndicator(minHeight: 2),
-          if (history != null) ...[
-            _strip([
-              for (final m in _Mode.values)
-                _choice(m.label, mode == m, () => _mode(m)),
-              if (mode == _Mode.simulate) ..._parameters(),
-              if (mode == _Mode.history && traces.isNotEmpty) _tracePicker(),
-            ]),
-            _changes(),
-          ],
-          if (notice.isNotEmpty)
-            _strip([
-              const Icon(Icons.info_outline, size: 16, color: AppColors.brass),
-              Text('  $notice'),
-            ]),
-          if (history != null)
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  final showRight =
-                      !full && right && node != null && c.maxWidth >= 525;
-                  final showTree =
-                      !full && tree && c.maxWidth >= (showRight ? 850 : 550);
-                  final rw = math.min(rightWidth, c.maxWidth * .36);
-                  final lw = math.min(leftWidth, c.maxWidth * .27);
-                  return Row(
-                    children: [
-                      if (showTree) ...[
-                        SizedBox(width: lw, child: _tree()),
-                        _grip(true),
-                      ],
-                      Expanded(child: _map()),
-                      if (showRight) ...[
-                        _grip(false),
-                        SizedBox(width: rw, child: _inspector()),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ),
-        ],
+                  ),
+              ]),
+              if (loading) const LinearProgressIndicator(minHeight: 2),
+              if (history != null) ...[
+                _strip([
+                  for (final m in _Mode.values)
+                    _choice(m.label, mode == m, () => _mode(m)),
+                  if (mode == _Mode.compare) ..._gitControls(),
+                  if (mode == _Mode.live) ..._liveControls(),
+                  if (mode == _Mode.simulate) ..._parameters(),
+                  if (mode == _Mode.history && traces.isNotEmpty)
+                    _tracePicker(),
+                  if (mode == _Mode.history &&
+                      lastSimulation?.revision == graph.revision)
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _pause();
+                        player.reset(lastSimulation!.run);
+                        notice = 'Simulación local guardada';
+                      }),
+                      child: const Text('Última simulación'),
+                    ),
+                ]),
+                _changes(),
+                if (pending != null) _status(),
+              ],
+              if (notice.isNotEmpty)
+                _strip([
+                  const Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: AppColors.brass,
+                  ),
+                  Text('  $notice'),
+                ]),
+              if (history != null)
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final showRight =
+                          !full && right && node != null && c.maxWidth >= 525;
+                      final showTree =
+                          !full &&
+                          tree &&
+                          c.maxWidth >= (showRight ? 850 : 550);
+                      final rw = math.min(rightWidth, c.maxWidth * .36);
+                      final lw = math.min(leftWidth, c.maxWidth * .27);
+                      return Row(
+                        children: [
+                          if (showTree) ...[
+                            SizedBox(width: lw, child: _tree()),
+                            _grip(true),
+                          ],
+                          Expanded(child: _map()),
+                          if (showRight) ...[
+                            _grip(false),
+                            SizedBox(width: rw, child: _inspector()),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     ),
   );

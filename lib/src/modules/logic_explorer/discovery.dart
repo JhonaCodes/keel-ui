@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -12,6 +13,9 @@ import 'package:path/path.dart' as p;
 
 import 'history.dart';
 export 'history.dart';
+part 'logic_branches.dart';
+part 'logic_impact.dart';
+part 'logic_instrumentation.dart';
 
 String _hash(Object value) =>
     sha256.convert(utf8.encode(jsonEncode(value))).toString();
@@ -66,6 +70,7 @@ class LogicDiscovery {
     required this.workspaceId,
     required this.projectId,
     required this.root,
+    this.adapterRoot,
   }) {
     if (workspaceId.trim().isEmpty ||
         projectId.trim().isEmpty ||
@@ -75,6 +80,7 @@ class LogicDiscovery {
     }
   }
   final String workspaceId, projectId, root;
+  final Directory? adapterRoot;
   late final String _canonicalRoot = Directory(root).resolveSymbolicLinksSync();
   late final String _scope = _hash([workspaceId, projectId, _canonicalRoot]);
   String get _key => 'logic.v1.$_scope';
@@ -192,6 +198,7 @@ class LogicDiscovery {
   }
 
   Future<List<LogicTrace>> traces(LogicGraph graph) async {
+    await _syncAdapter(graph);
     final cache = await _get(_traceKey(graph));
     return [
       for (final t in cache?['items'] ?? [])
@@ -201,9 +208,7 @@ class LogicDiscovery {
 
   Stream<LogicTrace> watchTraces(LogicGraph graph) {
     final key = _traceKey(graph);
-    return _events.stream
-        .where((e) => e.$1 == key && e.$2.revision == graph.revision)
-        .map((e) => e.$2);
+    return _observe(graph, key);
   }
 
   /// Instrumentation passes opaque identifiers only, never payloads or user data.
@@ -235,7 +240,7 @@ class LogicDiscovery {
       final items = [
         trace.toJson(),
         for (final t in data?['items'] ?? [])
-          if (t['id'] != trace.id) t,
+          if (t['id'] != trace.id || t['revision'] != trace.revision) t,
       ];
       await _put(key, {'items': items.take(16).toList()});
       _events.add((key, trace));
@@ -250,7 +255,13 @@ Future<_Scan> _worker(
   Map<String, dynamic> entries,
 ) => Isolate.run(() => _scan(root, scope, entries));
 
-_Scan _scan(String root, String scope, Map<String, dynamic> old) {
+_Scan _scan(
+  String root,
+  String scope,
+  Map<String, dynamic> old, {
+  Map<String, List<int>>? blobs,
+  bool truncated = false,
+}) {
   final base = Directory(root).resolveSymbolicLinksSync();
   if (base != root || base == p.rootPrefix(base)) {
     throw ArgumentError('Missing project root');
@@ -304,7 +315,12 @@ _Scan _scan(String root, String scope, Map<String, dynamic> old) {
     }
   }
 
-  collect(Directory(base));
+  if (blobs == null) {
+    collect(Directory(base));
+  } else {
+    files.addAll(blobs.keys);
+    if (truncated) warnings.add('Comparación parcial por límite de tamaño');
+  }
   files.sort((a, b) {
     int priority(String path) => _testSource(path)
         ? 0
@@ -322,15 +338,20 @@ _Scan _scan(String root, String scope, Map<String, dynamic> old) {
   final definitions = <String, List<String>>{};
   final calls = <String, String>{};
   for (final file in files) {
-    final f = File(p.join(base, file));
-    if (f.lengthSync() > 512 * 1024) {
-      warnings.add('Archivo mayor a 512 KiB omitido');
-      continue;
+    late final List<int> bytes;
+    if (blobs != null) {
+      bytes = blobs[file]!;
+    } else {
+      final f = File(p.join(base, file));
+      if (f.lengthSync() > 512 * 1024) {
+        warnings.add('Archivo mayor a 512 KiB omitido');
+        continue;
+      }
+      if (!p.isWithin(base, f.resolveSymbolicLinksSync())) {
+        throw StateError('External file');
+      }
+      bytes = f.readAsBytesSync();
     }
-    if (!p.isWithin(base, f.resolveSymbolicLinksSync())) {
-      throw StateError('External file');
-    }
-    final bytes = f.readAsBytesSync();
     final digest = sha256.convert(bytes).toString();
     Map fragment;
     final dart = file.endsWith('.dart');
@@ -414,6 +435,7 @@ _Scan _scan(String root, String scope, Map<String, dynamic> old) {
       id: scope,
       title: p.basename(base),
       revision: revision,
+      digests: {for (final f in entries.keys) f: entries[f]['digest']},
       sourceRevision: _hash([
         for (final f in entries.keys) [f, entries[f]['digest']],
       ]),

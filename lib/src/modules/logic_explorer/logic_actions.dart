@@ -4,6 +4,7 @@ import 'discovery.dart';
 import 'simulation.dart';
 
 typedef LogicIntent = ({
+  String revision,
   String workspaceId,
   String projectId,
   String root,
@@ -31,11 +32,12 @@ Future<String> queryLogic({
   }.contains(action)) {
     throw ArgumentError('Unknown logic action');
   }
-  final history = await LogicDiscovery(
+  final discovery = LogicDiscovery(
     workspaceId: workspaceId,
     projectId: projectId,
     root: root,
-  ).load();
+  );
+  final history = await discovery.load();
   final g = history.latest;
   final terms = focus.trim().toLowerCase();
   final matches = g.nodes.where(
@@ -51,7 +53,23 @@ Future<String> queryLogic({
     });
   }
   final id = node?.id ?? '';
+  String? baseRef, headRef;
+  final last = history.versions.length - 1;
+  var diff = action == 'compare' && last > 0
+      ? history.compare(last - 1, last)
+      : null;
+  if (action == 'compare' &&
+      (inputs['leftRef'] != null || inputs['rightRef'] != null)) {
+    Future<LogicGraph> resolve(String? ref) async =>
+        ref == null || ref.isEmpty ? g : discovery.branch(ref);
+    final before = await resolve(inputs['leftRef']),
+        after = await resolve(inputs['rightRef']);
+    baseRef = before.commit.isEmpty ? before.revision : before.commit;
+    headRef = after.commit.isEmpty ? after.revision : after.commit;
+    diff = LogicDiff.between(before, after);
+  }
   _intents.add((
+    revision: g.revision,
     workspaceId: workspaceId,
     projectId: projectId,
     root: root,
@@ -59,18 +77,31 @@ Future<String> queryLogic({
     id: id,
     inputs: inputs,
   ));
-  final last = history.versions.length - 1;
-  final diff = action == 'compare' && last > 0
-      ? history.compare(last - 1, last)
-      : null;
   final run = action == 'simulate'
       ? LogicRun.simulate(g, inputs, start: id)
       : null;
   return jsonEncode({
     'revision': g.revision,
     'partial': g.partial,
+    'base': ?baseRef,
+    'target': ?headRef,
     if (node != null) ...{
       'node': node.toJson(),
+      if (action == 'explain') ...{
+        'parents': related(
+          g,
+          node.id,
+          reverse: true,
+        ).where((id) => id != node.id).take(8).toList(),
+        'affected': related(
+          g,
+          node.id,
+        ).where((id) => id != node.id).take(8).toList(),
+        if (node.expression.isNotEmpty)
+          'decision': evaluate(node.expression, inputs),
+        'evidence': node.evidence.name,
+        'testsAreReferencesOnly': true,
+      },
       'links': g.edges
           .where((e) => e.from == id || e.to == id)
           .take(16)

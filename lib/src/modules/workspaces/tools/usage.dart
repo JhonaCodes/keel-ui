@@ -87,7 +87,15 @@ class _Usage {
     estimatedSavings = sample.savingsAgainst(baseline);
   }
 
-  void track(WorkspaceTool tool, bool ok, int ms, bool generated) {
+  void track(
+    WorkspaceTool tool,
+    bool ok,
+    int ms,
+    bool generated, {
+    bool official = false,
+    String? revision,
+    String? selection,
+  }) {
     runs++;
     elapsedMs += ms;
     final id = tool.id;
@@ -104,13 +112,19 @@ class _Usage {
       'version': tool.version,
       'ok': ok,
       'elapsedMs': ms,
-      'reason': generated
-          ? 'generated'
-          : tool.origin == 'generated'
-          ? 'reuse'
-          : tool.origin == 'team'
-          ? 'team'
-          : 'direct',
+      'revision': ?revision,
+      if (selection != null)
+        'reason': selection
+      else
+        'reason': official
+            ? 'official'
+            : generated
+            ? 'generated'
+            : tool.origin == 'generated'
+            ? 'reuse'
+            : tool.origin == 'team'
+            ? 'team'
+            : 'direct',
     });
     if (evidence.length > 50) evidence.removeLast();
   }

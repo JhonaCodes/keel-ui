@@ -56,10 +56,14 @@ class Space {
     this.rules = '',
     this.network = false,
     this.providers = '',
+    this.grants = '',
+    this.enableTools = true,
+    this.enableMap = true,
     this.knowledge = '',
   });
   final String id, name, owner, source, rules, providers, knowledge;
-  final bool network;
+  final String grants;
+  final bool network, enableTools, enableMap;
   bool get nui => id == 'nui';
   Json get json => {
     'id': id,
@@ -68,6 +72,9 @@ class Space {
     'source': source,
     'rules': rules,
     'providers': providers,
+    'grants': grants,
+    'enableTools': enableTools,
+    'enableMap': enableMap,
     'network': network,
     'knowledge': knowledge,
   };
@@ -79,6 +86,9 @@ class Space {
     rules: j['rules'],
     network: j['network'],
     providers: j['providers'],
+    grants: j['grants'] ?? '',
+    enableTools: j['enableTools'] ?? true,
+    enableMap: j['enableMap'] ?? true,
     knowledge: j['knowledge'] ?? '',
   );
 }
@@ -96,6 +106,9 @@ class Binding {
   final Space? space;
   final String? repo;
   final bool manual;
+  Space get effectiveSpace => space ?? Space('local-$project', 'Local');
+  String get namespace =>
+      digest(jsonEncode([effectiveSpace.id, project, identity]));
   String get scope => digest(jsonEncode([space?.json, project, identity]));
 }
 

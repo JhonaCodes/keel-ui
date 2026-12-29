@@ -61,6 +61,14 @@ class LogicRun {
     }
     var next = <String>{first};
     final visited = <String>{};
+    final uncertain = <String>{};
+    final inFlight = <String, Set<String>>{};
+    final future = <String, Set<String>>{};
+    final skipped = <String>{};
+    void stop(String id) {
+      if (uncertain.add(id)) skipped.addAll(related(g, id)..remove(id));
+    }
+
     while (next.isNotEmpty && visited.length < 512) {
       run.frames.add(next.toList());
       final current = next;
@@ -77,7 +85,9 @@ class LogicRun {
         ].contains(n.kind)) {
           final bool? value = evaluate(n.expression, inputs);
           if (value == null) {
-            run.warning = 'Evaluación pendiente · ${n.title}';
+            run.warning =
+                'Evaluación pendiente · ${n.expression.isEmpty ? n.title : n.expression}';
+            stop(id);
             continue;
           }
           run.decisions[id] = value;
@@ -89,6 +99,7 @@ class LogicRun {
             n.kind != LogicKind.parallel &&
             !(g.example && id == 'notify')) {
           run.warning = 'Orden de ejecución sin confirmar · ${n.title}';
+          stop(id);
           continue;
         }
         for (final e in edges) {
@@ -99,20 +110,57 @@ class LogicRun {
               ].contains(e.evidence) ||
               g.node(e.to) == null) {
             run.warning = 'Relación sin confirmar · ${n.title}';
+            stop(id);
             continue;
           }
-          if (visited.contains(e.to)) {
+          if (e.to == id || _reaches(future, e.to, id)) {
             run.warning = 'Ciclo detectado · ${n.title}';
             continue;
           }
           run.taken.add(e.key);
-          next.add(e.to);
+          (future[id] ??= {}).add(e.to);
+          (inFlight[e.to] ??= {}).add(id);
+          if (!visited.contains(e.to) && !current.contains(e.to)) {
+            next.add(e.to);
+          }
         }
       }
     }
     if (next.isNotEmpty) run.warning = 'Simulación limitada a 512 nodos';
+    // Stage events by dependency rather than path length. A shared
+    // destination waits for every live predecessor, including slower lanes.
+    run.frames.clear();
+    var ready = <String>{first};
+    final executed = <String>{};
+    while (ready.isNotEmpty && executed.length < 512) {
+      run.frames.add(ready.toList());
+      executed.addAll(ready);
+      final candidates = {for (final n in ready) ...?future[n]};
+      ready = {
+        for (final n in candidates)
+          if (visited.contains(n) &&
+              !executed.contains(n) &&
+              !skipped.contains(n) &&
+              executed.containsAll(inFlight[n]!))
+            n,
+      };
+    }
+    run.taken.removeWhere(
+      (k) => !executed.contains(k.$1) || !executed.contains(k.$2),
+    );
+    run.decisions.removeWhere((k, _) => !executed.contains(k));
     return run;
   }
+}
+
+bool _reaches(Map<String, Set<String>> edges, String start, String target) {
+  final work = [start], seen = <String>{};
+  while (work.isNotEmpty) {
+    final id = work.removeLast();
+    if (id == target) return true;
+    if (seen.add(id)) work.addAll(edges[id] ?? const {});
+  }
+  return false;
 }
 
 Set<String> related(

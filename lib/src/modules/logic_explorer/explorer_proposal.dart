@@ -16,6 +16,8 @@ extension _Proposal on _ExplorerState {
           ? 'Implementá solo la propuesta aprobada, en local. No publiques nada.'
           : 'Analizá la propuesta sin editar archivos.',
       'Respetá las instrucciones de este Workspace. Usá la herramienta workspace con acción explain y el ID de regla para obtener evidencia. Si la revisión o identidad no coinciden, detenete.',
+      if (widget.folder.isNotEmpty)
+        'Incluí en inputs el campo folder con valor ${widget.folder}.',
       'Regla ${task.id} · ${n.file}:${n.line}. Actual: ${n.expression.isEmpty ? n.title : n.expression}.',
       'Propuesta: ${task.text}',
       'Impacto detectado: ${task.impact.files.length} archivos, ${task.impact.views.length} vistas, ${task.impact.tests.length} referencias a pruebas.',

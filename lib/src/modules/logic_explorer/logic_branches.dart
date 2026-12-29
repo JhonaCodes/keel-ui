@@ -103,6 +103,10 @@ extension LogicBranches on LogicDiscovery {
       final match = line.firstMatch(entry);
       if (match == null) continue;
       final path = match[3]!;
+      if (folder.isNotEmpty &&
+          !path.startsWith('$folder/') &&
+          !(path.startsWith('test/') && path.endsWith('_test.dart')))
+        continue;
       if (p.isAbsolute(path) ||
           p.split(path).any((v) => v.startsWith('.') || ignore.contains(v)) ||
           !const {

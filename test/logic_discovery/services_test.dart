@@ -27,6 +27,28 @@ void main() {
   tearDown(() => tmp.deleteSync(recursive: true));
 
   test(
+    'module selector has independent history and cannot escape the checkout',
+    () async {
+      Directory('${project.path}/nested').createSync();
+      File(
+        '${project.path}/nested/flow.dart',
+      ).writeAsStringSync('bool high(int x){if(x>7)return true;return false;}');
+      LogicDiscovery select(String folder) => LogicDiscovery(
+        workspaceId: 'one',
+        projectId: 'app',
+        root: project.path,
+        folder: folder,
+      );
+      final sub = await select('nested').load();
+      expect(sub.latest.nodes, isNotEmpty);
+      expect(sub.latest.nodes.every((n) => n.file.startsWith('nested/')), true);
+      expect(sub.latest.id, isNot((await discovery.load()).latest.id));
+      expect(() => select('../private'), throwsArgumentError);
+      Link('${project.path}/outside').createSync(tmp.path);
+      await expectLater(select('outside').load(), throwsStateError);
+    },
+  );
+  test(
     'local Git snapshots preserve the worktree and verify source identity',
     () async {
       String git(List<String> args) {

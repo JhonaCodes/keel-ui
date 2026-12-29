@@ -38,8 +38,9 @@ class LogicExplorerScreen extends StatefulWidget {
     required this.root,
     required this.projectName,
     this.example = false,
+    this.folder = '',
   });
-  final String workspaceId, projectId, root, projectName;
+  final String workspaceId, projectId, root, projectName, folder;
   final bool example;
   @override
   State<LogicExplorerScreen> createState() => _ExplorerState();
@@ -82,6 +83,7 @@ class _ExplorerState extends State<LogicExplorerScreen>
     workspaceId: widget.workspaceId,
     projectId: widget.projectId,
     root: widget.root,
+    folder: widget.folder,
   );
   LogicHistory? history;
   late LogicGraph graph;
@@ -137,7 +139,8 @@ class _ExplorerState extends State<LogicExplorerScreen>
   @override
   void didUpdateWidget(LogicExplorerScreen old) {
     super.didUpdateWidget(old);
-    if (old.root != widget.root ||
+    if (old.folder != widget.folder ||
+        old.root != widget.root ||
         old.projectId != widget.projectId ||
         old.workspaceId != widget.workspaceId ||
         old.example != widget.example) {
@@ -254,6 +257,7 @@ class _ExplorerState extends State<LogicExplorerScreen>
     if (event.workspaceId != widget.workspaceId ||
         event.projectId != widget.projectId ||
         event.root != widget.root ||
+        (event.inputs['folder'] ?? '') != widget.folder ||
         history == null ||
         graph.example) {
       return;

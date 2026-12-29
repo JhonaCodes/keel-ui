@@ -36,6 +36,7 @@ Future<String> queryLogic({
     workspaceId: workspaceId,
     projectId: projectId,
     root: root,
+    folder: inputs['folder'] as String? ?? '',
   );
   final history = await discovery.load();
   final g = history.latest;

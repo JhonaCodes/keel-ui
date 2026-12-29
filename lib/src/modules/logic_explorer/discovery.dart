@@ -71,7 +71,13 @@ class LogicDiscovery {
     required this.projectId,
     required this.root,
     this.adapterRoot,
+    this.folder = '',
   }) {
+    if (folder.isNotEmpty &&
+        (p.isAbsolute(folder) ||
+            p.normalize(folder) != folder ||
+            p.split(folder).any((v) => v.startsWith('.'))))
+      throw ArgumentError('Invalid source folder');
     if (workspaceId.trim().isEmpty ||
         projectId.trim().isEmpty ||
         !p.isAbsolute(root) ||
@@ -79,10 +85,15 @@ class LogicDiscovery {
       throw ArgumentError('Missing project scope');
     }
   }
-  final String workspaceId, projectId, root;
+  final String workspaceId, projectId, root, folder;
   final Directory? adapterRoot;
   late final String _canonicalRoot = Directory(root).resolveSymbolicLinksSync();
-  late final String _scope = _hash([workspaceId, projectId, _canonicalRoot]);
+  late final String _scope = _hash([
+    workspaceId,
+    projectId,
+    _canonicalRoot,
+    if (folder.isNotEmpty) folder,
+  ]);
   String get _key => 'logic.v1.$_scope';
   static final _fallback = <String, Map<String, dynamic>>{};
   static final _events = StreamController<(String, LogicTrace)>.broadcast();
@@ -126,7 +137,7 @@ class LogicDiscovery {
       throw StateError('Invalid project cache');
     }
     final entries = Map<String, dynamic>.from(cache?['entries'] ?? {});
-    final result = await _worker(_canonicalRoot, _scope, entries);
+    final result = await _worker(_canonicalRoot, _scope, entries, folder);
     final graph = result.$1;
     final same =
         versions.isNotEmpty && LogicDiff.between(versions.last, graph).isEmpty;
@@ -253,7 +264,8 @@ Future<_Scan> _worker(
   String root,
   String scope,
   Map<String, dynamic> entries,
-) => Isolate.run(() => _scan(root, scope, entries));
+  String folder,
+) => Isolate.run(() => _scan(root, scope, entries, folder: folder));
 
 _Scan _scan(
   String root,
@@ -261,6 +273,7 @@ _Scan _scan(
   Map<String, dynamic> old, {
   Map<String, List<int>>? blobs,
   bool truncated = false,
+  String folder = '',
 }) {
   final base = Directory(root).resolveSymbolicLinksSync();
   if (base != root || base == p.rootPrefix(base)) {
@@ -316,7 +329,20 @@ _Scan _scan(
   }
 
   if (blobs == null) {
-    collect(Directory(base));
+    final start = Directory(folder.isEmpty ? base : p.join(base, folder));
+    if (start.resolveSymbolicLinksSync() != start.path)
+      throw StateError('Unsupported folder alias');
+    collect(start);
+    if (folder.isNotEmpty && p.split(folder).first != 'test') {
+      final tests = Directory(p.join(base, 'test'));
+      if (tests.existsSync() &&
+          tests.resolveSymbolicLinksSync() == tests.path) {
+        collect(tests);
+        files.removeWhere(
+          (f) => p.split(f).first == 'test' && !f.endsWith('_test.dart'),
+        );
+      }
+    }
   } else {
     files.addAll(blobs.keys);
     if (truncated) warnings.add('Comparación parcial por límite de tamaño');

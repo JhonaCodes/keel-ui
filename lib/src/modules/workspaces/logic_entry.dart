@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:path/path.dart' as path;
 import 'package:flutter/material.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/service/projects_store.dart';
@@ -36,6 +38,32 @@ class _LogicEntryState extends State<LogicEntry> {
       ? null
       : read(selected!);
   bool expanded = false;
+  String folder = '';
+  Future<List<String>>? choices;
+  Future<List<String>> directories(String root, String relative) async {
+    final dir = Directory(relative.isEmpty ? root : path.join(root, relative));
+    if (await dir.resolveSymbolicLinks() != dir.path) return [];
+    final result = <String>[];
+    await for (final f in dir.list(followLinks: false)) {
+      final name = path.basename(f.path);
+      if (f is Directory &&
+          !name.startsWith('.') &&
+          !{
+            'build',
+            'node_modules',
+            'vendor',
+            'target',
+            'Pods',
+            'generated',
+            'dist',
+            'coverage',
+            'out',
+          }.contains(name))
+        result.add(path.relative(f.path, from: root));
+    }
+    return result..sort();
+  }
+
   Future<({Binding b, CodingRules rules})> read(Project p) async {
     final b = await runtime.binding(p);
     if (p.workingDirectory.trim().isEmpty ||
@@ -44,6 +72,11 @@ class _LogicEntryState extends State<LogicEntry> {
       throw StateError('No local root');
     }
     final rules = await runtime.reader.read(p, b);
+    if (mounted && selected?.id == p.id)
+      choices = directories(
+        b.root,
+        folder,
+      ).catchError((Object _) => <String>[]);
     return (b: b, rules: rules);
   }
 
@@ -51,6 +84,7 @@ class _LogicEntryState extends State<LogicEntry> {
     if (p == null) return;
     if (widget.projects == null) ProjectsStore.instance.selectProject(p.id);
     setState(() {
+      if (selected?.id != p.id) folder = '';
       selected = p;
       loading = read(p);
       expanded = false;
@@ -105,6 +139,57 @@ class _LogicEntryState extends State<LogicEntry> {
                             select(items.where((p) => p.id == id).firstOrNull),
                       ),
                     ),
+                    if (b != null)
+                      Expanded(
+                        child: FutureBuilder<List<String>>(
+                          future: choices,
+                          builder: (context, dirs) {
+                            final all = {
+                              '',
+                              if (folder.isNotEmpty) ...[
+                                ...path
+                                    .split(folder)
+                                    .asMap()
+                                    .keys
+                                    .map(
+                                      (i) => path.joinAll(
+                                        path.split(folder).take(i + 1),
+                                      ),
+                                    ),
+                              ],
+                              ...?dirs.data,
+                            };
+                            return DropdownButton<String>(
+                              isExpanded: true,
+                              value: folder,
+                              items: [
+                                for (final dir in all)
+                                  DropdownMenuItem(
+                                    value: dir,
+                                    child: Text(
+                                      dir.isEmpty
+                                          ? (es
+                                                ? 'Todo el proyecto'
+                                                : 'Entire project')
+                                          : dir,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                              onChanged: (next) {
+                                if (next == null || next == folder) return;
+                                setState(() {
+                                  folder = next;
+                                  choices = directories(
+                                    b.root,
+                                    folder,
+                                  ).catchError((Object _) => <String>[]);
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
                     if (rules != null)
                       Flexible(
                         child: TextButton.icon(
@@ -156,7 +241,8 @@ class _LogicEntryState extends State<LogicEntry> {
                       )
                     : b != null
                     ? LogicExplorerScreen(
-                        key: ValueKey(b.scope),
+                        key: ValueKey((b.scope, folder)),
+                        folder: folder,
                         workspaceId: b.namespace,
                         projectId: b.project,
                         root: b.root,

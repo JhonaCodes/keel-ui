@@ -2,7 +2,7 @@
 
 ## Navegación
 
-El menú principal incluye Logic Explorer encima de Workspaces. Abrilo desde una sesión o elegí un proyecto en la cabecera. El proyecto puede estar sin asignar. Usá Coding rules para inspeccionar las fuentes locales y el botón de recarga para redescubrirlas. La vista del mapa recuerda selección, posición, zoom y ramas por proyecto y origen. La guía de [Logic Explorer](logic-explorer.md) describe la instrumentación para capturas y eventos.
+El menú principal incluye Logic Explorer encima de Workspaces. Abrilo desde una sesión o elegí un proyecto en la cabecera. El proyecto puede estar sin asignar. Para mapas grandes, usá el segundo selector de la cabecera para entrar por carpetas. Cada carpeta conserva su historial y la ruta de los archivos sigue siendo relativa a la raíz del repositorio. Desde MCP usá inputs.folder con esa ruta. Usá Coding rules para inspeccionar las fuentes locales y el botón de recarga para redescubrirlas. La vista del mapa recuerda selección, posición, zoom y ramas por proyecto y origen. La guía de [Logic Explorer](logic-explorer.md) describe la instrumentación para capturas y eventos.
 
 Al elegir un proyecto se leen sus reglas asignadas en Keel y archivos locales de la raíz, incluyendo AGENTS.md, CLAUDE.md, convenciones del repositorio, instrucciones de GitHub y reglas de Cursor y Claude. Las reglas de Keel conservan su activación original. Keel incorpora los textos locales breves al comenzar el turno de proyecto. Los textos largos y las instrucciones por ruta se consultan por nombre y página con la acción MCP coding. La lista indica las fuentes omitidas por tamaño, enlaces externos, formato o posibles credenciales. El registro de selección guarda nombres y huellas. No ejecuta archivos de reglas.
 

@@ -397,6 +397,22 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
     ),
   ),
   Tool(
+    name: 'workspace',
+    description:
+        'Prefer for the selected project. Search up to three tools, describe or run one. Read rules, search docs or explore business logic by node.',
+    inputSchema: ObjectSchema(
+      properties: {
+        'action': Schema.string(
+          description:
+              'search, describe, run, rules, docs, focus, isolate, explain, simulate, compare',
+        ),
+        'query': Schema.string(description: 'Search terms or node ID'),
+        'id': Schema.string(description: 'Tool ID'),
+        'inputs': Schema.string(description: 'JSON object as text'),
+      },
+    ),
+  ),
+  Tool(
     name: 'list_catalog',
     description:
         'Lista lo que YA existe en el sistema: skills, reglas, tools, '

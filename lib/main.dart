@@ -1,3 +1,4 @@
+import 'package:keel_ui/src/modules/workspaces/runtime.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -110,6 +111,7 @@ Future<void> main(List<String> rawArgs) async {
       // here and `LocalDatabase.ensureInitialized()` may read it, and nothing
       // before this line may either.
       KeelStore.instance = const FlutterLocalDbStore();
+      WorkspaceRuntime.install();
       await LocalDatabase.ensureInitialized();
       final appSupportPath = (await getApplicationSupportDirectory()).path;
       ChatAttachmentStore.appSupportDirectoryPath = appSupportPath;

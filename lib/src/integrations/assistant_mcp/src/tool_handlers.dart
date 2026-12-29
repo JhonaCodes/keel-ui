@@ -13,6 +13,24 @@ Future<CallToolResult> dispatchKeelAiTool(
   // expose a partial inventory and writing could overwrite persisted state
   // from an empty in-memory snapshot.
   await awaitCatalogsReady();
+  if (request.name == 'workspace') {
+    try {
+      final result = await WorkspaceRuntime.instance.chat(
+        agentId,
+        request.arguments ?? {},
+      );
+      AgentsService.instance.notifier.appendSystemNote(
+        agentId,
+        'Workspace · ${request.arguments?['action'] ?? 'search'}',
+      );
+      return CallToolResult(content: [TextContent(text: jsonEncode(result))]);
+    } catch (_) {
+      return CallToolResult(
+        isError: true,
+        content: [TextContent(text: 'Workspace unavailable')],
+      );
+    }
+  }
 
   // The sync tools are genuinely async (git over the network) — handled
   // before the synchronous switch.

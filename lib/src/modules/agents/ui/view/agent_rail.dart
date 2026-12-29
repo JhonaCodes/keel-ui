@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:reactive_notifier/reactive_notifier.dart';
 
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
+import 'package:keel_ui/src/modules/workspaces/panel.dart';
 import 'package:keel_ui/src/modules/automode/ui/supervisor_screen.dart';
 import 'package:keel_ui/src/integrations/app_update/app_update.dart';
 import 'package:keel_ui/src/integrations/fault_journal/fault_journal.dart';
@@ -189,6 +190,14 @@ class _AgentRailState extends State<AgentRail> {
                       onPressed: () =>
                           _open('workflows', widget.onOpenWorkflows),
                       selected: _openPanel == 'workflows',
+                    ),
+                    _RailButton(
+                      label: 'Workspaces',
+                      icon: Icons.workspaces_outline,
+                      tooltip: 'Workspaces · Logic Explorer',
+                      onPressed: () =>
+                          _open('workspaces', () => openWorkspaces(context)),
+                      selected: _openPanel == 'workspaces',
                     ),
                     _RailButton(
                       label: t.supervisorTitle,

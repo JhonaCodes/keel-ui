@@ -514,6 +514,46 @@ class DesktopSupervisor extends ChangeNotifier {
         id == key['id'] &&
         !_pausedIds.contains(sid) &&
         _owned[projectId] == session.id) {
+      if (project != null && needsCheckoutRetry(session)) {
+        // A workflow report asking to refresh the checkout is not a live
+        // tool permission. Retry the step once, with no grant, after checking
+        // the registered worktree and its existing workspace policy.
+        try {
+          final scoped = await SupervisedCheckout.forSession(
+            project,
+            session.id,
+          );
+          final gate = await ProjectsStore.workspaceGate?.call(
+            scoped,
+            session.id,
+            'Bash',
+            'git status',
+          );
+          if (gate != null &&
+              gate.blocked == null &&
+              !gate.review &&
+              linked &&
+              !paused &&
+              !stopping &&
+              !_expired &&
+              id == key['id'] &&
+              _owned[projectId] == session.id) {
+            unawaited(
+              resolve(
+                projectId,
+                session,
+                session.pendingDecisions.first.id,
+                checkoutRetry,
+                null,
+                null,
+              ),
+            );
+            return;
+          }
+        } catch (_) {
+          // Keep the decision pending if the checkout cannot be validated.
+        }
+      }
       final reply = automaticDecision(session);
       if (reply != null) {
         // Resolving a decision can run a whole turn. Keep other jobs polling.
@@ -658,6 +698,33 @@ class DesktopSupervisor extends ChangeNotifier {
             'Sin verificar PR · revisa worktree y acceso de gh. Reintento en 1 min.';
     }
     return 'waiting';
+  }
+
+  static const checkoutRetry =
+      'Supervisor · REQ-0013: se corrigió la validación del worktree. Reintenta git status y continúa el paso pendiente en la misma rama con los permisos existentes. Si falla, informa el nuevo error.';
+
+  static bool needsCheckoutRetry(Session s) {
+    if (s.supervisedDelivery.isEmpty ||
+        s.isRunning ||
+        s.planMode ||
+        s.planAwaitingDecision ||
+        s.pendingPermission != null ||
+        s.status != SessionStatus.running ||
+        s.pendingDecisions.length != 1 ||
+        s.decisions.any((d) => d.answer == checkoutRetry))
+      return false;
+    final d = s.pendingDecisions.single;
+    final text = d.detail.toLowerCase();
+    return d.kind == SessionDecisionKind.permission &&
+        !d.blocking &&
+        d.toolName.isEmpty &&
+        d.toolInput.isEmpty &&
+        text.contains('worktree') &&
+        (text.contains('req-0013') ||
+            text.contains('workspace changed') ||
+            (text.contains('refrescar') &&
+                text.contains('bash') &&
+                text.contains('write')));
   }
 
   static ({String answer, bool? approve, String? reopen})? automaticDecision(

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:keel_core/modules/projects/service/supervised_checkout.dart';
 import 'package:keel_core/modules/secrets/service/secrets_store.dart';
 import 'dart:async';
 import 'package:keel_core/modules/projects/service/workspace_access.dart';
@@ -213,7 +214,22 @@ class WorkspaceRuntime {
         .where((p) => p.id == project)
         .firstOrNull;
     if (p == null) return {'error': 'Project unavailable'};
-    final b = await binding(p);
+    return invokeSession(p, session, raw, args);
+  }
+
+  Future<Json> invokeSession(
+    Project p,
+    String session,
+    String raw,
+    Json args,
+  ) async {
+    final project = p.id;
+    final Binding b;
+    try {
+      b = await binding(await SupervisedCheckout.forSession(p, session));
+    } catch (_) {
+      return {'error': 'Session checkout unavailable'};
+    }
     final k = key(project, session);
     final row = await db.get(k);
     if ((raw != project && raw != 'ws1:${b.namespace}:$project') ||

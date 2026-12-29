@@ -6,6 +6,10 @@ import 'package:keel_core/core/store/keel_store.dart';
 import 'package:keel_core/integrations/node_link/node_link.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/model/session.dart';
+import 'package:keel_core/modules/agents/model/chat_message.dart';
+import 'package:keel_core/modules/projects/model/resolution_case.dart';
+import 'package:keel_core/modules/projects/model/resolution_preflight.dart';
+import 'package:keel_core/modules/projects/model/work_node.dart';
 import 'package:keel_core/modules/projects/model/session_decision.dart';
 import 'package:keel_core/modules/projects/model/session_usage.dart';
 import 'package:keel_core/modules/projects/model/token_usage.dart';
@@ -62,6 +66,8 @@ class _Computer {
   final stopped = <String>[];
   final opened = <String>[];
   final replies = <String>[];
+  final retried = <String>[];
+  bool validCheckout = true;
   final projects = <Project>[
     for (final n in ['api', 'app', 'doc', 'test'])
       Project(
@@ -121,6 +127,21 @@ class _Desktop extends DesktopSupervisor {
   List<Project> get projects => pc.projects;
   @override
   void boundRetries(String sid) {}
+  @override
+  Future<void> validateWorker(Project project, Session session) async {
+    if (!pc.validCheckout) throw StateError('checkout');
+  }
+
+  @override
+  Future<String?> retryStep(String project, String sid, String step) async {
+    pc.retried.add('$sid/$step');
+    pc.update(
+      sid,
+      (s) => s.copyWith(isRunning: true, status: SessionStatus.running),
+    );
+    return null;
+  }
+
   @override
   Future<String?> startWorkflow(
     String project,
@@ -221,6 +242,169 @@ void main() {
   tearDown(() {
     KeelStore.instance = null;
   });
+  Future<void> interrupted({
+    bool owned = false,
+    bool cancelled = false,
+    bool expired = false,
+    String marker = 'Supervisor · jornada detenida',
+  }) async {
+    final g = goal('Migration', ['api', 'app']);
+    final end =
+        DateTime.now().millisecondsSinceEpoch ~/ 1000 + (expired ? -5 : 3600);
+    pc.link.snapshot = {
+      'id': 'original',
+      'until': end,
+      'jobs': [
+        for (final p in g.repos)
+          {
+            'project': p,
+            'goal': g.text,
+            'session': 'old-$p',
+            'phase': owned ? 'running' : 'failed',
+          },
+      ],
+    };
+    pc.db.data['supervisor_v1_desktop'] = {
+      'window': pc.link.snapshot,
+      'objectives': [g.toJson()],
+      'parallel': 2,
+      'owned': {
+        if (owned)
+          for (final p in g.repos) p: 'old-$p',
+      },
+      'cancelled': cancelled,
+    };
+    for (var i = 0; i < 2; i++) {
+      final p = pc.projects[i];
+      pc.projects[i] = p.copyWith(
+        sessions: [
+          Session(
+            id: 'old-${p.id}',
+            title: p.name,
+            workflowId: 'workflow',
+            createdAt: DateTime.now(),
+            supervisedDelivery: 'pr',
+            request:
+                '${g.prompt(p.id)}\nSupervisor: desde ${DateTime.fromMillisecondsSinceEpoch(end * 1000)}.\nWorktree exclusivo: /test/old-${p.id}',
+            status: SessionStatus.failed,
+            messages: [
+              ChatMessage(
+                role: ChatRole.error,
+                text: marker,
+                timestamp: DateTime.now(),
+              ),
+            ],
+            resolutionCase: const ResolutionCase(
+              id: 'case',
+              ownerRole: 'dev',
+              status: ResolutionCaseStatus.active,
+              preflight: ResolutionPreflight(performed: true),
+              nodes: [
+                WorkNode(
+                  id: 'plan',
+                  kind: WorkNodeKind.custom,
+                  ownerRole: 'dev',
+                  status: WorkNodeStatus.done,
+                ),
+                WorkNode(
+                  id: 'implement',
+                  kind: WorkNodeKind.implementation,
+                  ownerRole: 'dev',
+                  dependencyIds: ['plan'],
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    await pc.connect();
+  }
+
+  testWidgets(
+    'migration reattaches only locally owned interrupted steps before cutoff',
+    (tester) async {
+      await interrupted(owned: true);
+      await tester.pump();
+      expect(pc.retried, ['old-api/implement', 'old-app/implement']);
+      expect(pc.opened, isEmpty);
+      pc.close();
+      expect(pc.stopped, isEmpty);
+    },
+  );
+
+  testWidgets('history restores two interrupted workflows in place only once', (
+    tester,
+  ) async {
+    await interrupted();
+    await tester.pump();
+    final prior = pc.fleet.legacy;
+    expect(pc.retried, isEmpty);
+    await pc.fleet.setCapacity(1);
+    await tester.pump();
+    expect(prior.canRecoverInterrupted, isFalse);
+    await pc.fleet.setCapacity(3);
+    await tester.pump();
+    pc.validCheckout = false;
+    await expectLater(prior.recoverInterrupted(), throwsStateError);
+    expect(pc.retried, isEmpty);
+    pc.validCheckout = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        home: SupervisorScreen(fleet: pc.fleet),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Historial · 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Migration'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Retomar sesiones interrumpidas'));
+    await tester.pumpAndSettle();
+    final recovered = pc.fleet.active.single;
+    expect(prior.status, 'failed');
+    expect(prior.continuation, recovered);
+    expect(recovered.status, 'running');
+    expect(recovered.until, prior.until);
+    expect(pc.retried, ['old-api/implement', 'old-app/implement']);
+    expect(pc.opened, isEmpty);
+    expect(pc.fleet.used, 2);
+    expect(prior.canRecoverInterrupted, isFalse);
+    await recovered.stop();
+    await tester.pumpAndSettle();
+    expect(pc.stopped, ['old-api', 'old-app']);
+    expect(prior.canRecoverInterrupted, isFalse);
+    pc.close();
+  });
+
+  testWidgets(
+    'no recovery for explicit cancellation, expired or unrelated failure',
+    (tester) async {
+      for (final scenario in ['cancel', 'expired', 'other']) {
+        await interrupted(
+          cancelled: scenario == 'cancel',
+          expired: scenario == 'expired',
+          marker: scenario == 'other'
+              ? 'Detenido por el usuario.'
+              : 'Supervisor · jornada detenida',
+        );
+        await tester.pump();
+        expect(pc.fleet.legacy.canRecoverInterrupted, isFalse);
+        await expectLater(
+          SupervisorChat(
+            pc.fleet.legacy,
+          ).command({'action': 'resume', 'id': 'original'}),
+          throwsStateError,
+        );
+        expect(pc.retried, isEmpty);
+        pc.close();
+      }
+    },
+  );
   testWidgets(
     'parallel flows in distinct worktrees share a cap and stop by id only',
     (tester) async {

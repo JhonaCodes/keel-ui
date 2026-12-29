@@ -9,6 +9,17 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get fleetResumeInterrupted => 'Resume interrupted sessions';
+
+  @override
+  String get fleetResumeHelp =>
+      'Continue in the same worktrees until the original cutoff.';
+
+  @override
+  String get fleetResumeError =>
+      'Check the workflows, worktrees, deadline and available slots.';
+
+  @override
   String get fleetActive => 'Active';
 
   @override

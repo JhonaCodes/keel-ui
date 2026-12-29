@@ -364,7 +364,7 @@ class _RunRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            _StateLabel(run.status),
+            _StateLabel(run.continuation != null ? 'resumed' : run.status),
           ],
         ),
         const SizedBox(height: 6),

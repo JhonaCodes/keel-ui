@@ -44,6 +44,12 @@ class SupervisorFleet extends ChangeNotifier {
     run.addListener(notifyListeners);
   }
 
+  void _discard(DesktopSupervisor run) {
+    _local.remove(run);
+    run.removeListener(notifyListeners);
+    if (run.linked) run.detach(run._client!);
+  }
+
   Future<void> attach(KeelApiClient api, NodeLinkHost host) async {
     if (legacy._client != null) detach(legacy._client!);
     _bind(legacy, api, host);
@@ -194,8 +200,7 @@ class SupervisorFleet extends ChangeNotifier {
       await run._save();
       if (!run.linked) throw StateError('Escritorio desconectado.');
     } catch (_) {
-      _local.remove(run);
-      run.removeListener(notifyListeners);
+      _discard(run);
       rethrow;
     }
     run._arm();

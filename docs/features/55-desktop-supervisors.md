@@ -57,6 +57,14 @@ events. The original server window remains visible as a separate run, without
 overwriting local runs. The existing single-window API and phone client do
 not mirror the new local list.
 
+Older builds could mark running workflows as failed on quit. On upgrade, an
+active, locally owned run with automatic recovery retries that interrupted step
+once. If the server already recorded the run as failed, **History → Resume
+interrupted sessions** (or Keel AI `resume` with that ID) opens a local
+continuation. It keeps the original deadline, sessions, workflow, delivery
+permissions and worktrees. The option requires enough slots and the original
+interruption marker on every job. It excludes cancelled and expired runs.
+
 The Keel AI `supervisor` tool supports `list`, `status`, `history`, `start`,
 `append`, `pause`, `resume`, `configure`, `cancel` and `answer`.
 Use the exact run ID for changes. An ambiguous request fails before modifying a

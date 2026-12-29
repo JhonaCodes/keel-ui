@@ -48,6 +48,22 @@ class _Screen extends State<_RunEditor> {
   bool autonomous = true, creditsEnabled = true, restart = true, summary = true;
   bool launching = false;
   String? error;
+  Future<void> _recover() async {
+    if (launching) return;
+    setState(() {
+      launching = true;
+      error = null;
+    });
+    try {
+      final run = await vm.recoverInterrupted();
+      if (mounted) widget.started(run);
+    } catch (_) {
+      if (mounted) setState(() => error = t.fleetResumeError);
+    } finally {
+      if (mounted) setState(() => launching = false);
+    }
+  }
+
   int budget = 0;
   @override
   void dispose() {
@@ -264,7 +280,7 @@ class _Screen extends State<_RunEditor> {
                 ],
               ],
             ),
-            Text(o.text),
+            Text(o.text, maxLines: 3, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 12),
             if (live)
               Row(
@@ -323,6 +339,10 @@ class _Screen extends State<_RunEditor> {
               tilePadding: EdgeInsets.zero,
               title: Text(t.nightDetails),
               children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SelectableText(o.text),
+                ),
                 for (final id in o.repos)
                   ListTile(
                     title: Text(names[id] ?? id),

@@ -30,7 +30,8 @@ import 'package:keel_core/shared/shared.dart' show generateUuidV4;
 import 'package:keel_core/modules/projects/service/supervised_checkout.dart';
 import 'package:keel_core/modules/projects/model/session_decision.dart';
 import 'package:keel_core/modules/projects/model/work_node.dart';
-import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:keel_core/modules/projects/model/resolution_case.dart';
+import 'package:flutter/foundation.dart' show ChangeNotifier, mapEquals;
 import 'package:keel_core/modules/projects/model/session.dart';
 import 'package:keel_ui/src/modules/projects/model/member_color.dart';
 import 'package:keel_ui/src/modules/sidebar_layout/model/sidebar_layout.dart';
@@ -79,3 +80,4 @@ part 'src/supervisor_chat.dart';
 
 part 'src/supervisor_fleet.dart';
 part 'src/supervisor_policy.dart';
+part 'src/supervisor_recovery.dart';

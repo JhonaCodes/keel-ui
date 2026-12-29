@@ -404,7 +404,7 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
       properties: {
         'action': Schema.string(
           description:
-              'list, status, history, start, append, pause, resume, cancel, stop, configure, answer',
+              'list, status, history, start, append, pause, resume, cancel, stop, configure, answer. Con interrupted=true, resume con ID explícito retoma las mismas sesiones en una jornada local antes del corte original.',
         ),
         'id': Schema.string(
           description: 'ID exacto del supervisor para acciones dirigidas',

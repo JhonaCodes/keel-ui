@@ -9,6 +9,17 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get fleetResumeInterrupted => 'Retomar sesiones interrumpidas';
+
+  @override
+  String get fleetResumeHelp =>
+      'Se conservarán los worktrees y la hora de corte original.';
+
+  @override
+  String get fleetResumeError =>
+      'Revisa los workflows, los worktrees, la hora de corte y los cupos disponibles.';
+
+  @override
   String get fleetActive => 'Activos';
 
   @override
@@ -7466,6 +7477,17 @@ class AppLocalizationsEs extends AppLocalizations {
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
 class AppLocalizationsEsCo extends AppLocalizationsEs {
   AppLocalizationsEsCo() : super('es_CO');
+
+  @override
+  String get fleetResumeInterrupted => 'Retomar sesiones interrumpidas';
+
+  @override
+  String get fleetResumeHelp =>
+      'Se conservarán los worktrees y la hora de corte original.';
+
+  @override
+  String get fleetResumeError =>
+      'Revisa los workflows, los worktrees, la hora de corte y los cupos disponibles.';
 
   @override
   String get fleetActive => 'Activos';

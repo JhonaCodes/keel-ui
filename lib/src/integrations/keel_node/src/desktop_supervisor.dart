@@ -298,7 +298,7 @@ class DesktopSupervisor extends ChangeNotifier {
     if (!identical(_client, api)) return;
     _poll?.cancel();
     _deadline?.cancel();
-    if (!_expired && _fleet == null) _cancelOwned();
+    // Closing the application releases the link. Only a stop cancels workers.
     _client = null;
     _fleet = null;
     _attempts.clear();
@@ -335,6 +335,18 @@ class DesktopSupervisor extends ChangeNotifier {
 
   void cancelSession(String project, String sid) => ProjectsStore.instance
       .abandonSession(project, sid, 'Supervisor · jornada detenida');
+
+  Future<void> validateWorker(Project project, Session session) async {
+    await SupervisedCheckout.forSession(project, session.id);
+    if (!ProjectsStore.instance
+        .choosableWorkflowsOf(project)
+        .any((flow) => flow.id == session.workflowId)) {
+      throw StateError('Workflow unavailable');
+    }
+  }
+
+  Future<String?> retryStep(String project, String sid, String step) =>
+      ProjectsStore.instance.retryWorkNode(project, sid, step);
   void _cancelOwned() {
     for (final entry in _owned.entries) {
       final project = projects.where((p) => p.id == entry.key).firstOrNull;
@@ -854,7 +866,8 @@ class DesktopSupervisor extends ChangeNotifier {
         autonomous &&
         _canAct(projectId, session.id) &&
         !_pausedIds.contains(sid) &&
-        await _retryBlocked(projectId, session)) {
+        (await _resumeLegacyStep(project!, session) ||
+            await _retryBlocked(projectId, session))) {
       return;
     }
     var phase = _pausedIds.contains(sid)

@@ -123,6 +123,40 @@ extension _RunDetail on _Screen {
                 ],
               ),
             ),
+            if (run.continuation case final next?)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => widget.started(next),
+                    label: Text(
+                      '${t.fleetResumed} · ${_date(context, next.started)}',
+                    ),
+                    icon: const Icon(Icons.arrow_forward, size: 18),
+                  ),
+                ),
+              ),
+            if (run.canRecoverInterrupted || launching || error != null)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(error ?? t.fleetResumeHelp),
+                    FilledButton.icon(
+                      onPressed: launching || !run.canRecoverInterrupted
+                          ? null
+                          : _recover,
+                      icon: const Icon(Icons.restore, size: 18),
+                      label: Text(t.fleetResumeInterrupted),
+                    ),
+                  ],
+                ),
+              ),
             if (run.active) ...[
               const Divider(height: 1),
               Padding(

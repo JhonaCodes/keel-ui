@@ -1,6 +1,9 @@
 {
   "@@locale": "en",
   "@@author": "i18n-discovery workflow",
+  "fleetResumeInterrupted": "Resume interrupted sessions",
+  "fleetResumeHelp": "Continue in the same worktrees until the original cutoff.",
+  "fleetResumeError": "Check the workflows, worktrees, deadline and available slots.",
   "fleetActive": "Active",
   "fleetHistory": "History",
   "fleetNew": "New supervisor",

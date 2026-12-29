@@ -96,6 +96,24 @@ abstract class AppLocalizations {
     Locale('es', 'CO'),
   ];
 
+  /// No description provided for @fleetResumeInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume interrupted sessions'**
+  String get fleetResumeInterrupted;
+
+  /// No description provided for @fleetResumeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in the same worktrees until the original cutoff.'**
+  String get fleetResumeHelp;
+
+  /// No description provided for @fleetResumeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the workflows, worktrees, deadline and available slots.'**
+  String get fleetResumeError;
+
   /// No description provided for @fleetActive.
   ///
   /// In en, this message translates to:

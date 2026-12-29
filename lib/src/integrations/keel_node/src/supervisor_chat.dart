@@ -111,6 +111,8 @@ class SupervisorChat {
     'ended': run.ended?.toIso8601String(),
     'until': run.until?.toIso8601String(),
     'active': run.active,
+    if (run.canRecoverInterrupted) 'interrupted': true,
+    if (run.continuation case final next?) 'continuedIn': next.id,
     'parallel': run.parallel,
     'occupied': run.occupied,
     'attention': run.attention,
@@ -191,6 +193,9 @@ class SupervisorChat {
         };
       }
       if (action == 'status') return _describe(run);
+      if (action == 'resume' && id != null && run.canRecoverInterrupted) {
+        return _describe(await run.recoverInterrupted());
+      }
       if (!run.active || !run.linked || run.stopping) {
         throw StateError('Supervisor fuera de actividad.');
       }

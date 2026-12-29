@@ -2,10 +2,31 @@ part of '../keel_node.dart';
 
 typedef SupervisorMap = Map<String, dynamic>;
 
-/// The API owns the window. Only this desktop has access to its project
-/// folders. CoreEngine owns provider backoff and resumes the same turn.
+/// A single run. Only owned session ids can receive decisions or cancellation.
 class DesktopSupervisor extends ChangeNotifier {
   static final instance = DesktopSupervisor();
+  SupervisorFleet? _fleet;
+  String? _localId, _claiming;
+  bool _resuming = false;
+  String label = '';
+  bool autonomous = true, wasCancelled = false, endedByTime = false;
+  int tokenBudget = 0;
+  DateTime? ended;
+  final events = <SupervisorMap>[];
+  final _answering = <String>{};
+  final _consulting = <String>{};
+  final _advisers = <Process>{};
+  void _cancelAdvisers() {
+    for (final proc in _advisers) {
+      proc.kill();
+    }
+    _advisers.clear();
+  }
+
+  int _adviceTokens = 0;
+  final _observed = <String, String>{};
+  Future<void> _writes = Future.value();
+  void _changed() => notifyListeners();
   KeelApiClient? _client;
   NodeLinkHost? _host;
   Timer? _poll, _deadline;
@@ -23,7 +44,22 @@ class DesktopSupervisor extends ChangeNotifier {
   bool autoResume = true, recover = true, report = true;
   bool get expired => _expired;
   String? _lastSaved;
-  Future<void> configure({bool? credits, bool? restart, bool? summary}) async {
+  Future<void> configure({
+    bool? credits,
+    bool? restart,
+    bool? summary,
+    bool? auto,
+    int? budget,
+  }) async {
+    if (budget != null && budget < 0) {
+      throw ArgumentError('Presupuesto negativo.');
+    }
+    autonomous = auto ?? autonomous;
+    if (!autonomous) _cancelAdvisers();
+    tokenBudget = budget ?? tokenBudget;
+    if (id != null) {
+      _record('configured', detail: 'YOLO · $autonomous · $tokenBudget tokens');
+    }
     autoResume = credits ?? autoResume;
     recover = restart ?? recover;
     report = summary ?? report;
@@ -59,6 +95,14 @@ class DesktopSupervisor extends ChangeNotifier {
   }
 
   bool hasSlot(String projectId) {
+    final fleet = _fleet;
+    if (fleet != null) {
+      if (!fleet.ready || fleet.used >= fleet.capacity || overBudget) {
+        return false;
+      }
+      if (occupied >= parallel) return false;
+      if (isolated(projectId)) return true;
+    }
     final running = jobs
         .where((j) => !terminal(j['phase']) && j['phase'] != 'queued')
         .toList();
@@ -69,6 +113,18 @@ class DesktopSupervisor extends ChangeNotifier {
       return true; // claim and report missing target as failed
     }
     final root = checkout(target.workingDirectory);
+    if (fleet != null) {
+      for (final other in fleet.active) {
+        for (final j in other.jobs) {
+          if (terminal(j['phase']) ||
+              (j['phase'] == 'queued' && other._claiming != j['project'])) {
+            continue;
+          }
+          final p = all.where((p) => p.id == j['project']).firstOrNull;
+          if (p != null && checkout(p.workingDirectory) == root) return false;
+        }
+      }
+    }
     return !all.any(
       (p) =>
           (p.sessions.any((s) => s.isRunning) ||
@@ -105,6 +161,8 @@ class DesktopSupervisor extends ChangeNotifier {
   Future<void> pauseRun() async {
     if (!active || paused || _expired) return;
     paused = true;
+    _cancelAdvisers();
+    _record('paused');
     for (final job in jobs) {
       final sid = _owned[job['project']];
       final s = sessionFor(job);
@@ -124,8 +182,14 @@ class DesktopSupervisor extends ChangeNotifier {
   }
 
   Future<void> resumeRun() async {
-    if (!paused || !active || busy || _expired || stopping) return;
+    if (!paused || !active || busy || _expired || stopping || overBudget) {
+      return;
+    }
+    if (_fleet != null && _fleet!.used + _pausedIds.length > _fleet!.capacity) {
+      throw StateError('Sin cupos disponibles para reanudar.');
+    }
     _busy = true;
+    _resuming = true;
     try {
       await _request();
       if (!active || _expired || stopping) return;
@@ -153,17 +217,19 @@ class DesktopSupervisor extends ChangeNotifier {
             },
           ),
         );
-        if (stopping || !linked) {
+        if (stopping || wasCancelled || !linked) {
           cancelSession(job['project'], sid);
           return;
         }
         if (ok) _pausedIds.remove(sid);
       }
       paused = _pausedIds.isNotEmpty;
+      if (!paused) _record('resumed');
       await _save();
     } catch (_) {
       offline = true;
     } finally {
+      _resuming = false;
       _busy = false;
       notifyListeners();
     }
@@ -177,6 +243,10 @@ class DesktopSupervisor extends ChangeNotifier {
         ?.sessions
         .where((s) => s.id == job['session'])
         .firstOrNull;
+    final decision = session?.pendingDecisions.firstOrNull;
+    if (decision != null && !terminal(job['phase'])) {
+      return ApiText.visible('${decision.title} · ${decision.detail}', 450);
+    }
     if (notes.containsKey(job['project'])) return notes[job['project']]!;
     if (session == null) return job['goal'];
     final plan = session.plan.where((item) => !item.discarded);
@@ -209,7 +279,9 @@ class DesktopSupervisor extends ChangeNotifier {
   bool get active => jobs.any((j) => !terminal(j['phase']));
   bool get stopping => _stopping != null;
   bool get _expired => until != null && !DateTime.now().isBefore(until!);
-  String get _key => 'supervisor_v1_${_client!.nodeId}';
+  String get _key => _localId != null
+      ? '${_fleet!._prefix}$_localId'
+      : 'supervisor_v1_${_client!.nodeId}';
 
   void attach(KeelApiClient api, NodeLinkHost host) {
     _client = api;
@@ -226,8 +298,23 @@ class DesktopSupervisor extends ChangeNotifier {
     if (!identical(_client, api)) return;
     _poll?.cancel();
     _deadline?.cancel();
-    if (!_expired) _cancelOwned();
+    if (!_expired && _fleet == null) _cancelOwned();
     _client = null;
+    _fleet = null;
+    _attempts.clear();
+    _checks.clear();
+    _observed.clear();
+    _answering.clear();
+    _cancelAdvisers();
+    _consulting.clear();
+    _adviceTokens = 0;
+    events.clear();
+    wasCancelled = false;
+    endedByTime = false;
+    ended = null;
+    label = '';
+    tokenBudget = 0;
+    autonomous = true;
     _host = null;
     notes.clear();
     objectives = [];
@@ -268,65 +355,201 @@ class DesktopSupervisor extends ChangeNotifier {
     });
   }
 
-  Future<void> _save() async {
-    if (linked) {
-      if (_window == null && _owned.isEmpty) return;
-      final data = <String, dynamic>{
-        'autoResume': autoResume,
-        'recover': recover,
-        'summary': report,
-        'window': _window,
-        'objectives': [for (final o in objectives) o.toJson()],
-        'parallel': parallel,
-        'paused': paused,
-        'pausedIds': _pausedIds.toList(),
-        'started': started?.toIso8601String(),
-        'report': finalReport,
-        'attempts': Map.of(_attempts),
-        'notes': Map.of(notes),
-        'owned': Map.of(_owned),
-        'stopping': _stopping,
-      };
-      final encoded = jsonEncode(data);
-      if (_lastSaved == encoded) return;
-      await KeelStore.instance!.put(_key, data);
-      _lastSaved = encoded;
+  SupervisorMap _snapshot() => {
+    'node': _client!.nodeId,
+    'label': label,
+    'events': events,
+    'autonomous': autonomous,
+    'budget': tokenBudget,
+    'adviceTokens': _adviceTokens,
+    'cancelled': wasCancelled,
+    'cutoff': endedByTime,
+    'ended': ended?.toIso8601String(),
+    'autoResume': autoResume,
+    'recover': recover,
+    'summary': report,
+    'window': _window,
+    'objectives': [for (final o in objectives) o.toJson()],
+    'parallel': parallel,
+    'paused': paused,
+    'pausedIds': _pausedIds.toList(),
+    'started': started?.toIso8601String(),
+    'report': finalReport,
+    'attempts': Map.of(_attempts),
+    'notes': Map.of(notes),
+    'owned': Map.of(_owned),
+    'stopping': _stopping,
+  };
+
+  void _restore(SupervisorMap saved) {
+    label = saved['label'] ?? '';
+    events.addAll(List<SupervisorMap>.from(saved['events'] ?? []));
+    autonomous = saved['autonomous'] ?? true;
+    _adviceTokens = saved['adviceTokens'] ?? 0;
+    tokenBudget = saved['budget'] ?? 0;
+    wasCancelled = saved['cancelled'] ?? false;
+    endedByTime = saved['cutoff'] ?? false;
+    ended = DateTime.tryParse(saved['ended'] ?? '');
+    _window = saved['window'] as SupervisorMap?;
+    objectives = [
+      for (final o in saved['objectives'] ?? []) SupervisorGoal.read(o),
+    ];
+    parallel = (saved['parallel'] as int? ?? 3).clamp(1, 3);
+    autoResume = saved['autoResume'] ?? true;
+    recover = saved['recover'] ?? true;
+    report = saved['summary'] ?? true;
+    paused = saved['paused'] ?? false;
+    _pausedIds.addAll(List<String>.from(saved['pausedIds'] ?? []));
+    started = DateTime.tryParse(saved['started'] ?? '');
+    finalReport = saved['report'];
+    _attempts.addAll(Map<String, int>.from(saved["attempts"] ?? {}));
+    notes.addAll(Map<String, String>.from(saved["notes"] ?? {}));
+    _owned.addAll(Map<String, String>.from(saved['owned'] ?? {}));
+    _stopping = saved['stopping'] as String?;
+    if (!recover && active && !stopping) {
+      paused = true;
+      for (final j in jobs) {
+        final session = sessionFor(j);
+        if (session != null &&
+            !session.isRunning &&
+            session.pendingDecisions.isEmpty &&
+            _owned[j['project']] == session.id) {
+          _pausedIds.add(session.id);
+        }
+      }
     }
+    for (final sid in _owned.values) {
+      boundRetries(sid);
+    }
+    if (stopping && !_expired) _cancelOwned();
+    _arm();
+    for (final j in jobs) {
+      _observed[j['project']] = j['phase'];
+    }
+  }
+
+  Future<void> _save() async {
+    if (!linked || (_window == null && _owned.isEmpty)) return;
+    final key = _key;
+    final encoded = jsonEncode(_snapshot());
+    final pending = _writes.then((_) async {
+      if (_lastSaved == encoded) return;
+      await KeelStore.instance!.put(key, jsonDecode(encoded));
+      _lastSaved = encoded;
+    });
+    _writes = pending.catchError((_) {});
+    await pending;
   }
 
   Future<void> _request([SupervisorMap? body]) async {
     final api = _client!;
-    final answer = await api
-        .call(
-          'supervisor',
-          body == null ? 'GET' : 'POST',
-          'nodes/supervisor',
-          body,
-        )
-        .timeout(const Duration(seconds: 12));
-    if (!identical(api, _client) || answer.status != 200) {
-      throw StateError('Supervisor unavailable');
-    }
-    final next = jsonDecode(answer.text) as SupervisorMap?;
-    if (next?['id'] != id) {
-      if (body?['action'] != 'start') {
-        objectives = [];
-        notes.clear();
-        _attempts.clear();
+    if (_localId != null) {
+      _transition(body);
+    } else {
+      final answer = await api
+          .call(
+            'supervisor',
+            body == null ? 'GET' : 'POST',
+            'nodes/supervisor',
+            body,
+          )
+          .timeout(const Duration(seconds: 12));
+      if (!identical(api, _client) || answer.status != 200) {
+        throw StateError('Supervisor unavailable');
       }
-      if (!_expired) _cancelOwned();
-      _owned.clear();
-      _stopping = null;
+      final next = jsonDecode(answer.text) as SupervisorMap?;
+      if (next?['id'] != id) {
+        if (id != null && active && _fleet != null) {
+          if (!_expired) _cancelOwned();
+          for (final job in jobs) {
+            if (!terminal(job['phase'])) job['phase'] = 'stopped';
+          }
+          endedByTime = _expired;
+          _record(endedByTime ? 'cutoff' : 'cancelled');
+          ended = DateTime.now();
+          _owned.clear();
+        }
+        await _fleet?.archiveLegacy();
+        if (!identical(api, _client)) return;
+        if (id != null) {
+          _adviceTokens = 0;
+          tokenBudget = 0;
+          autonomous = true;
+          label = '';
+          paused = false;
+          _pausedIds.clear();
+          events.clear();
+          _observed.clear();
+          ended = null;
+          endedByTime = wasCancelled = false;
+          finalReport = null;
+          started = DateTime.now();
+        }
+        if (body?['action'] != 'start') {
+          objectives = [];
+          notes.clear();
+          _attempts.clear();
+        }
+        if (!_expired) _cancelOwned();
+        _owned.clear();
+        _stopping = null;
+      }
+      if (next == null && _window == null) return;
+      if (next == null && _fleet != null) {
+        await KeelStore.instance!.delete(_key);
+        if (!identical(api, _client)) return;
+        _lastSaved = null;
+      }
+      _window = next;
     }
-    if (next == null && _window == null) return;
-    _window = next;
-    if (!_expired && jobs.any((j) => j['phase'] == 'stopped')) {
+    if (_expired && !wasCancelled && ended == null && !endedByTime) {
+      endedByTime = true;
+      _record('cutoff');
+    }
+    if (!_expired &&
+        _localId == null &&
+        jobs.any((j) => j['phase'] == 'stopped')) {
       _cancelOwned();
+    }
+    for (final j in jobs) {
+      if (_owned[j['project']] != null &&
+          _owned[j['project']] == j['session']) {
+        final decisions = sessionFor(j)?.decisions ?? const <SessionDecision>[];
+        final seen = events
+            .where((e) => e['project'] == j['project'])
+            .map((e) => (e['decision'], e['event']))
+            .toSet();
+        for (final d in decisions) {
+          final event = switch (d.status) {
+            SessionDecisionStatus.pending => 'decision',
+            SessionDecisionStatus.answered => 'answered',
+            SessionDecisionStatus.granted => 'approved',
+            SessionDecisionStatus.denied => 'denied',
+            SessionDecisionStatus.cancelled => 'stopped',
+          };
+          if (seen.contains((d.id, event)) ||
+              (event == 'answered' && seen.contains((d.id, 'reopened')))) {
+            continue;
+          }
+          _record(
+            event,
+            project: j['project'],
+            decision: d.id,
+            at: d.resolvedAt ?? d.createdAt,
+            detail: ApiText.visible(d.title, 175),
+          );
+        }
+      }
+      if (_observed[j['project']] != j['phase']) {
+        _record(j['phase'], project: j['project']);
+        _observed[j['project']] = j['phase'];
+      }
     }
     for (final j in jobs.where((j) => terminal(j['phase']))) {
       _owned.remove(j['project']);
     }
     if (!active && jobs.isNotEmpty) {
+      ended ??= DateTime.now();
       paused = false;
       _pausedIds.clear();
       if (report) {
@@ -360,12 +583,22 @@ class DesktopSupervisor extends ChangeNotifier {
     },
   );
   Future<void> stop() async {
-    if (!active || _expired) return;
+    if (!active || stopping || !linked) return;
     _stopping = id;
+    wasCancelled = true;
+    _cancelAdvisers();
+    _record('cancelled');
     _cancelOwned();
     notifyListeners();
     await _save();
-    await refresh();
+    if (_localId != null) {
+      await _request({'action': 'stop', 'id': id});
+      _stopping = null;
+      await _save();
+      notifyListeners();
+    } else {
+      await refresh();
+    }
   }
 
   Future<void> refresh({bool restore = false, SupervisorMap? startBody}) async {
@@ -377,28 +610,7 @@ class DesktopSupervisor extends ChangeNotifier {
         final saved = await KeelStore.instance!.get(_key);
         if (!linked) return;
         if (saved != null) {
-          _window = saved['window'] as SupervisorMap?;
-          objectives = [
-            for (final o in saved['objectives'] ?? []) SupervisorGoal.read(o),
-          ];
-          parallel = (saved['parallel'] as int? ?? 3).clamp(1, 3);
-          autoResume = saved['autoResume'] ?? true;
-          recover = saved['recover'] ?? true;
-          report = saved['summary'] ?? true;
-          paused = saved['paused'] ?? false;
-          _pausedIds.addAll(List<String>.from(saved['pausedIds'] ?? []));
-          started = DateTime.tryParse(saved['started'] ?? '');
-          finalReport = saved['report'];
-          _attempts.addAll(Map<String, int>.from(saved["attempts"] ?? {}));
-          notes.addAll(Map<String, String>.from(saved["notes"] ?? {}));
-          _owned.addAll(Map<String, String>.from(saved['owned'] as Map));
-          _stopping = saved['stopping'] as String?;
-          if (!recover && active) _stopping = id;
-          for (final sid in _owned.values) {
-            boundRetries(sid);
-          }
-          if (stopping && !_expired) _cancelOwned();
-          _arm();
+          _restore(saved);
         }
       }
 
@@ -431,10 +643,25 @@ class DesktopSupervisor extends ChangeNotifier {
     }
   }
 
+  Future<String?> startWorkflow(
+    String project,
+    String workflow,
+    String delivery,
+    String prompt,
+    bool Function() allowed,
+  ) => ProjectsStore.instance.startSupervised(
+    project,
+    workflow,
+    delivery,
+    prompt,
+    allowed,
+  );
+
   Future<void> _advance(SupervisorMap job) async {
     final projectId = job['project'] as String;
     final project = projects.where((p) => p.id == projectId).firstOrNull;
     final key = {'id': id, 'project': projectId};
+    if (paused && _localId != null && _owned[projectId] == null) return;
     if (job['phase'] == 'queued') {
       if (paused) return;
       if (!hasSlot(projectId) || _expired) return;
@@ -442,8 +669,25 @@ class DesktopSupervisor extends ChangeNotifier {
           .where((o) => o.repos.contains(projectId))
           .firstOrNull;
       final goal = objective?.prompt(projectId) ?? job['goal'];
-      await _request({...key, 'action': 'claim'});
-      if (_expired || stopping || !linked || paused) return;
+      _claiming = projectId;
+      try {
+        await _request({...key, 'action': 'claim'});
+      } finally {
+        _claiming = null;
+      }
+      if (paused && _localId != null && !wasCancelled) {
+        job['phase'] = 'queued';
+        await _save();
+        return;
+      }
+      if (_expired ||
+          stopping ||
+          !linked ||
+          paused ||
+          wasCancelled ||
+          key['id'] != id) {
+        return;
+      }
       if (project != null &&
           projects
                   .where(
@@ -451,11 +695,11 @@ class DesktopSupervisor extends ChangeNotifier {
                   )
                   .length ==
               1 &&
-          !project.sessions.any((s) => s.isRunning)) {
+          (isolated(projectId) || !project.sessions.any((s) => s.isRunning))) {
         String? sid;
         if (objective != null && objective.workflows.containsKey(projectId)) {
           try {
-            sid = await ProjectsStore.instance.startSupervised(
+            sid = await startWorkflow(
               projectId,
               objective.workflows[projectId]!,
               objective.delivery,
@@ -463,6 +707,7 @@ class DesktopSupervisor extends ChangeNotifier {
               () =>
                   linked &&
                   !stopping &&
+                  !wasCancelled &&
                   !paused &&
                   !_expired &&
                   id == key['id'],
@@ -479,26 +724,55 @@ class DesktopSupervisor extends ChangeNotifier {
               payload: {
                 'project': project.name,
                 'prompt':
-                    '$goal\n\nSupervisor · ${project.name}. Modo YOLO local. Resuelve los problemas técnicos sin preguntar. Si una auditoría falla, devuelve los hallazgos al implementador y vuelve a verificar. Ante una decisión de negocio faltante, registra el bloqueo y sigue con el resto aprobado. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
+                    '$goal\n\nSupervisor · ${project.name}. ${autonomous ? 'Modo YOLO local. Resuelve los problemas técnicos sin preguntar.' : 'Consulta las decisiones pendientes con la persona.'} Si una auditoría falla, devuelve los hallazgos al implementador y vuelve a verificar. Ante una decisión de negocio faltante, registra el bloqueo y sigue con el resto aprobado. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
               },
             ),
           );
-          if (ok && data['sessionId'] is String)
+          if (!ok) {
+            notes[projectId] =
+                'Keel no pudo abrir la sesión en el proyecto asignado.';
+          }
+          if (ok && data['sessionId'] is String) {
             sid = data['sessionId'] as String;
+          }
+        }
+        if (paused && sid == null && _localId != null && !wasCancelled) {
+          job['phase'] = 'queued';
+          await _save();
+          return;
         }
         if (sid != null) {
-          if (!linked || stopping || id != key['id']) {
+          if (!linked || stopping || wasCancelled || id != key['id']) {
             cancelSession(projectId, sid);
             return;
           }
           boundRetries(sid);
           _owned[projectId] = sid;
+          if (paused) {
+            _pausedIds.add(sid);
+            pauseSession(projectId, sid);
+          }
+          final claimed = jobs
+              .where((j) => j['project'] == projectId)
+              .firstOrNull;
+          if (_localId != null && claimed != null) claimed['session'] = sid;
           await _save();
         }
       }
     }
     // A server snapshot alone must never authorize control of an unrelated local session.
     final sid = _owned[projectId];
+    if (_localId != null &&
+        !paused &&
+        sid == null &&
+        job['phase'] == 'starting' &&
+        !wasCancelled) {
+      notes.putIfAbsent(
+        projectId,
+        () =>
+            'No se confirmó una sesión para este proyecto. Revisa el equipo y el workflow antes de volver a intentarlo.',
+      );
+    }
     if (job['session'] != null && job['session'] != sid) return;
     final session = projects
         .where((p) => p.id == projectId)
@@ -507,6 +781,9 @@ class DesktopSupervisor extends ChangeNotifier {
         .where((s) => s.id == sid)
         .firstOrNull;
     if (session != null &&
+        autonomous &&
+        !overBudget &&
+        !wasCancelled &&
         !paused &&
         !stopping &&
         linked &&
@@ -554,7 +831,8 @@ class DesktopSupervisor extends ChangeNotifier {
           // Keep the decision pending if the checkout cannot be validated.
         }
       }
-      final reply = automaticDecision(session);
+      final reply = await decide(project!, session);
+      if (!_canAct(projectId, session.id) || !autonomous) return;
       if (reply != null) {
         // Resolving a decision can run a whole turn. Keep other jobs polling.
         unawaited(
@@ -570,6 +848,15 @@ class DesktopSupervisor extends ChangeNotifier {
         return;
       }
     }
+    if (_fleet != null &&
+        session != null &&
+        session.status == SessionStatus.failed &&
+        autonomous &&
+        _canAct(projectId, session.id) &&
+        !_pausedIds.contains(sid) &&
+        await _retryBlocked(projectId, session)) {
+      return;
+    }
     var phase = _pausedIds.contains(sid)
         ? 'waiting'
         : session == null
@@ -581,7 +868,8 @@ class DesktopSupervisor extends ChangeNotifier {
         project != null &&
         !paused &&
         !stopping &&
-        !_expired) {
+        !_expired &&
+        !wasCancelled) {
       phase = await _reviewDelivery(project, session);
       if (id != key['id'] || !linked || paused || stopping || _expired) return;
       await _save();
@@ -590,7 +878,12 @@ class DesktopSupervisor extends ChangeNotifier {
       await pauseRun();
       return;
     }
-    if (phase != job['phase'] && !stopping && !_expired) {
+    if (phase != job['phase'] &&
+        !stopping &&
+        !wasCancelled &&
+        !_expired &&
+        linked &&
+        key['id'] == id) {
       await _request({
         ...key,
         'action': 'report',
@@ -614,8 +907,9 @@ class DesktopSupervisor extends ChangeNotifier {
     if (pr['state'] != 'OPEN') return 'PR no disponible';
     if (!merge) return null;
     if (pr['reviewDecision'] == 'CHANGES_REQUESTED' ||
-        pr['mergeStateStatus'] == 'DIRTY')
+        pr['mergeStateStatus'] == 'DIRTY') {
       return 'Resuelve revisiones o conflictos';
+    }
     if (pr['isDraft'] == true) return 'PR en borrador';
     if (pr['autoMergeRequest'] != null) return 'Automerge en espera';
     return 'Falta completar automerge';
@@ -628,6 +922,7 @@ class DesktopSupervisor extends ChangeNotifier {
     _checks[s.id] = now.add(const Duration(minutes: 1));
     bool allowed() =>
         run == id &&
+        !wasCancelled &&
         linked &&
         !paused &&
         !stopping &&
@@ -676,6 +971,7 @@ class DesktopSupervisor extends ChangeNotifier {
       notes[project.id] = '${pr["url"] ?? ""} ${issue ?? pr["state"]}';
       if (issue == null) return 'finished';
       if (issue == 'Automerge en espera' || s.isRunning) return 'waiting';
+      if (!autonomous || overBudget) return 'waiting';
       final n = _attempts[s.id] ?? 0;
       if (n >= 3) {
         notes[project.id] =
@@ -683,8 +979,9 @@ class DesktopSupervisor extends ChangeNotifier {
         return 'failed';
       }
       _attempts[s.id] = n + 1;
+      _record('repair', project: project.id, detail: issue);
       await _save();
-      if (allowed())
+      if (allowed() && autonomous && !overBudget) {
         unawaited(
           ProjectsStore.instance.replyInSession(
             project.id,
@@ -692,10 +989,12 @@ class DesktopSupervisor extends ChangeNotifier {
             'Supervisor · $issue. Corrige el problema en este mismo worktree y devuelve URL y evidencia. Respeta checks y revisiones. Si hay un bloqueo externo, informa cuál.',
           ),
         );
+      }
     } catch (_) {
-      if (allowed())
+      if (allowed()) {
         notes[project.id] =
             'Sin verificar PR · revisa worktree y acceso de gh. Reintento en 1 min.';
+      }
     }
     return 'waiting';
   }
@@ -711,8 +1010,9 @@ class DesktopSupervisor extends ChangeNotifier {
         s.pendingPermission != null ||
         s.status != SessionStatus.running ||
         s.pendingDecisions.length != 1 ||
-        s.decisions.any((d) => d.answer == checkoutRetry))
+        s.decisions.any((d) => d.answer == checkoutRetry)) {
       return false;
+    }
     final d = s.pendingDecisions.single;
     final text = d.detail.toLowerCase();
     return d.kind == SessionDecisionKind.permission &&
@@ -825,10 +1125,14 @@ class DesktopSupervisor extends ChangeNotifier {
     bool? approve,
     String? reopen,
   ) async {
+    if (!_canAct(project, s.id) || !_answering.add(decisionId)) return;
+    final decision = s.pendingDecisions
+        .where((d) => d.id == decisionId)
+        .firstOrNull;
     try {
       final store = ProjectsStore.instance;
-      if (store.isSessionStopped(s.id)) return;
-      await store.answerSessionDecision(
+      if (decision == null || store.isSessionStopped(s.id)) return;
+      final result = store.answerSessionDecision(
         project,
         s.id,
         decisionId,
@@ -836,8 +1140,38 @@ class DesktopSupervisor extends ChangeNotifier {
         approve: approve,
         reopenNodeId: reopen,
       );
+      final event = approve == true
+          ? 'approved'
+          : approve == false
+          ? 'denied'
+          : reopen != null
+          ? 'reopened'
+          : 'answered';
+      _record(
+        event,
+        project: project,
+        decision: decisionId,
+        detail: ApiText.visible(
+          [decision.title, ?reopen, answer].join(' · '),
+          420,
+        ),
+      );
+      notifyListeners();
+      await _save();
+      final failure = await result;
+      if (failure != null && linked) {
+        _record(
+          'error',
+          project: project,
+          decision: decisionId,
+          detail: ApiText.visible(failure, 240),
+        );
+        await _save();
+      }
     } catch (_) {
       offline = true;
+    } finally {
+      _answering.remove(decisionId);
       notifyListeners();
     }
   }

@@ -26,6 +26,7 @@
 library;
 
 import 'dart:async';
+import 'package:keel_core/shared/shared.dart' show generateUuidV4;
 import 'package:keel_core/modules/projects/service/supervised_checkout.dart';
 import 'package:keel_core/modules/projects/model/session_decision.dart';
 import 'package:keel_core/modules/projects/model/work_node.dart';
@@ -75,3 +76,6 @@ part 'src/desktop_peer_workspace.dart';
 part 'src/desktop_supervisor.dart';
 part 'src/supervisor_plan.dart';
 part 'src/supervisor_chat.dart';
+
+part 'src/supervisor_fleet.dart';
+part 'src/supervisor_policy.dart';

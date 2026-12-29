@@ -9,6 +9,180 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get fleetActive => 'Activos';
+
+  @override
+  String get fleetHistory => 'Historial';
+
+  @override
+  String get fleetNew => 'Nuevo supervisor';
+
+  @override
+  String get fleetSearch => 'Buscar por supervisor, objetivo o proyecto';
+
+  @override
+  String get fleetSlots => 'Límite de sesiones en este equipo';
+
+  @override
+  String get fleetSessions => 'Sesiones';
+
+  @override
+  String get fleetTimeline => 'Actividad';
+
+  @override
+  String get fleetEmpty => 'Sin supervisores activos';
+
+  @override
+  String get fleetEmptyHelp =>
+      'Elegí un objetivo, un flujo y una hora de corte para empezar.';
+
+  @override
+  String get fleetEmptyPast => 'Todavía no hay jornadas terminadas';
+
+  @override
+  String get fleetNothing => 'Sin resultados';
+
+  @override
+  String get fleetHistoryHint =>
+      'Acá aparecerán las jornadas finalizadas y canceladas.';
+
+  @override
+  String get fleetRestore =>
+      'No se pudieron leer algunos registros locales. Los nuevos inicios están en pausa.';
+
+  @override
+  String get fleetName => 'Nombre del supervisor (opcional)';
+
+  @override
+  String get fleetStop => 'Cancelar supervisor';
+
+  @override
+  String get fleetStopHelp =>
+      'Solo se detendrán sus sesiones y su cola. Se conservarán tus archivos y el historial.';
+
+  @override
+  String get fleetKeep => 'Conservar';
+
+  @override
+  String get fleetCancel => 'Cancelar jornada';
+
+  @override
+  String get fleetStopped => 'Cancelada';
+
+  @override
+  String get fleetClosed => 'Horario cumplido';
+
+  @override
+  String get fleetDone => 'Completada';
+
+  @override
+  String get fleetFail => 'Falló';
+
+  @override
+  String get fleetClosing => 'Terminando lo que está en curso';
+
+  @override
+  String get fleetOffline => 'Sin sincronizar';
+
+  @override
+  String get fleetNeeds => 'Decisión pendiente';
+
+  @override
+  String get fleetLimit => 'Presupuesto alcanzado';
+
+  @override
+  String get fleetAuto => 'Resolver decisiones técnicas automáticamente';
+
+  @override
+  String get fleetAsk => 'Decisiones manuales';
+
+  @override
+  String get fleetBudget => 'Umbral de tokens';
+
+  @override
+  String get fleetBudgetHelp =>
+      'Detiene los nuevos envíos según el consumo informado. Los turnos en curso pueden superar el límite.';
+
+  @override
+  String get fleetUnlimited => 'Sin límite';
+
+  @override
+  String get fleetDelivery => 'Entrega';
+
+  @override
+  String get fleetLocal => 'Solo local';
+
+  @override
+  String get fleetDraft => 'PR en borrador';
+
+  @override
+  String get fleetMerge => 'PR + automerge';
+
+  @override
+  String get fleetGate =>
+      'Solo tras pasar las pruebas, la auditoría y las revisiones requeridas.';
+
+  @override
+  String get fleetHelper =>
+      'Elegí un workflow por proyecto. Cada sesión tendrá su propio worktree.';
+
+  @override
+  String get fleetIsolated =>
+      'Cambios locales. Las sesiones que comparten una carpeta esperan su turno.';
+
+  @override
+  String get fleetNoFlow =>
+      'Asigná un workflow y un equipo antes de crear un PR.';
+
+  @override
+  String get fleetCreated => 'Supervisor creado';
+
+  @override
+  String get fleetConfigured => 'Configuración actualizada';
+
+  @override
+  String get fleetApproved => 'Aprobado';
+
+  @override
+  String get fleetDenied => 'Rechazado';
+
+  @override
+  String get fleetRepair => 'Corrección solicitada';
+
+  @override
+  String get fleetReopened => 'Paso reabierto';
+
+  @override
+  String get fleetAnswered => 'Respuesta enviada';
+
+  @override
+  String get fleetAdvised => 'Consulta técnica';
+
+  @override
+  String get fleetResumed => 'Reanudado';
+
+  @override
+  String get fleetNoLog => 'Aún no hay eventos registrados';
+
+  @override
+  String get fleetWaiting => 'Esperando un cupo o una carpeta disponible';
+
+  @override
+  String get fleetLocalLabel => 'En este equipo';
+
+  @override
+  String get fleetMore => 'Mostrar más';
+
+  @override
+  String get fleetSettings => 'Ajustes';
+
+  @override
+  String get fleetCapacity => 'Cupos';
+
+  @override
+  String get fleetPending => 'Necesita atención';
+
+  @override
   String get supervisorTitle => 'Supervisor';
 
   @override
@@ -7292,6 +7466,180 @@ class AppLocalizationsEs extends AppLocalizations {
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
 class AppLocalizationsEsCo extends AppLocalizationsEs {
   AppLocalizationsEsCo() : super('es_CO');
+
+  @override
+  String get fleetActive => 'Activos';
+
+  @override
+  String get fleetHistory => 'Historial';
+
+  @override
+  String get fleetNew => 'Nuevo supervisor';
+
+  @override
+  String get fleetSearch => 'Buscar por supervisor, objetivo o proyecto';
+
+  @override
+  String get fleetSlots => 'Límite de sesiones en este equipo';
+
+  @override
+  String get fleetSessions => 'Sesiones';
+
+  @override
+  String get fleetTimeline => 'Actividad';
+
+  @override
+  String get fleetEmpty => 'Sin supervisores activos';
+
+  @override
+  String get fleetEmptyHelp =>
+      'Elegí un objetivo, un flujo y una hora de corte para empezar.';
+
+  @override
+  String get fleetEmptyPast => 'Todavía no hay jornadas terminadas';
+
+  @override
+  String get fleetNothing => 'Sin resultados';
+
+  @override
+  String get fleetHistoryHint =>
+      'Acá aparecerán las jornadas finalizadas y canceladas.';
+
+  @override
+  String get fleetRestore =>
+      'No se pudieron leer algunos registros locales. Los nuevos inicios están en pausa.';
+
+  @override
+  String get fleetName => 'Nombre del supervisor (opcional)';
+
+  @override
+  String get fleetStop => 'Cancelar supervisor';
+
+  @override
+  String get fleetStopHelp =>
+      'Solo se detendrán sus sesiones y su cola. Se conservarán tus archivos y el historial.';
+
+  @override
+  String get fleetKeep => 'Conservar';
+
+  @override
+  String get fleetCancel => 'Cancelar jornada';
+
+  @override
+  String get fleetStopped => 'Cancelada';
+
+  @override
+  String get fleetClosed => 'Horario cumplido';
+
+  @override
+  String get fleetDone => 'Completada';
+
+  @override
+  String get fleetFail => 'Falló';
+
+  @override
+  String get fleetClosing => 'Terminando lo que está en curso';
+
+  @override
+  String get fleetOffline => 'Sin sincronizar';
+
+  @override
+  String get fleetNeeds => 'Decisión pendiente';
+
+  @override
+  String get fleetLimit => 'Presupuesto alcanzado';
+
+  @override
+  String get fleetAuto => 'Resolver decisiones técnicas automáticamente';
+
+  @override
+  String get fleetAsk => 'Decisiones manuales';
+
+  @override
+  String get fleetBudget => 'Umbral de tokens';
+
+  @override
+  String get fleetBudgetHelp =>
+      'Detiene los nuevos envíos según el consumo informado. Los turnos en curso pueden superar el límite.';
+
+  @override
+  String get fleetUnlimited => 'Sin límite';
+
+  @override
+  String get fleetDelivery => 'Entrega';
+
+  @override
+  String get fleetLocal => 'Solo local';
+
+  @override
+  String get fleetDraft => 'PR en borrador';
+
+  @override
+  String get fleetMerge => 'PR + automerge';
+
+  @override
+  String get fleetGate =>
+      'Solo tras pasar las pruebas, la auditoría y las revisiones requeridas.';
+
+  @override
+  String get fleetHelper =>
+      'Elegí un workflow por proyecto. Cada sesión tendrá su propio worktree.';
+
+  @override
+  String get fleetIsolated =>
+      'Cambios locales. Las sesiones que comparten una carpeta esperan su turno.';
+
+  @override
+  String get fleetNoFlow =>
+      'Asigná un workflow y un equipo antes de crear un PR.';
+
+  @override
+  String get fleetCreated => 'Supervisor creado';
+
+  @override
+  String get fleetConfigured => 'Configuración actualizada';
+
+  @override
+  String get fleetApproved => 'Aprobado';
+
+  @override
+  String get fleetDenied => 'Rechazado';
+
+  @override
+  String get fleetRepair => 'Corrección solicitada';
+
+  @override
+  String get fleetReopened => 'Paso reabierto';
+
+  @override
+  String get fleetAnswered => 'Respuesta enviada';
+
+  @override
+  String get fleetAdvised => 'Consulta técnica';
+
+  @override
+  String get fleetResumed => 'Reanudado';
+
+  @override
+  String get fleetNoLog => 'Aún no hay eventos registrados';
+
+  @override
+  String get fleetWaiting => 'Esperando un cupo o una carpeta disponible';
+
+  @override
+  String get fleetLocalLabel => 'En este equipo';
+
+  @override
+  String get fleetMore => 'Mostrar más';
+
+  @override
+  String get fleetSettings => 'Ajustes';
+
+  @override
+  String get fleetCapacity => 'Cupos';
+
+  @override
+  String get fleetPending => 'Necesita atención';
 
   @override
   String get supervisorTitle => 'Supervisor';

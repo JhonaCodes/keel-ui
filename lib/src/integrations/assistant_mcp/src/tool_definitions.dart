@@ -399,11 +399,29 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
   Tool(
     name: 'supervisor',
     description:
-        'Controla Supervisor. start delega a workflows en worktrees exclusivos, máximo dos sesiones, PR obligatorio. Nunca implementes vos el objetivo. Por defecto hasta las próximas 10 locales.',
+        'Gestiona varios supervisores. start crea uno independiente, append agrega proyectos al mismo. Delega a workflows en worktrees propios, hasta dos sesiones por supervisor, PR obligatorio. Nunca implementes vos el objetivo. Corte por defecto a las próximas 10 locales. list para elegir ID, history con ID devuelve decisiones. answer solo para transmitir respuesta explícita a pregunta pendiente.',
     inputSchema: ObjectSchema(
       properties: {
         'action': Schema.string(
-          description: 'status, start, pause, resume, stop, configure',
+          description:
+              'list, status, history, start, append, pause, resume, cancel, stop, configure, answer',
+        ),
+        'id': Schema.string(
+          description: 'ID exacto del supervisor para acciones dirigidas',
+        ),
+        'title': Schema.string(),
+        'autonomous': Schema.bool(
+          description: 'Resolver automáticamente dentro del mandato',
+        ),
+        'tokenBudget': Schema.int(
+          description: 'Umbral para no enviar más trabajo. 0 sin límite.',
+        ),
+        'offset': Schema.int(),
+        'session': Schema.string(),
+        'decision': Schema.string(),
+        'answer': Schema.string(),
+        'reopen': Schema.string(
+          description: 'Paso completado que debe corregirse',
         ),
         'projects': Schema.list(
           items: Schema.string(),

@@ -17,10 +17,22 @@ import 'package:keel_ui/src/modules/automode/ui/supervisor_panel.dart';
 import 'package:keel_ui/l10n/generated/app_localizations.dart';
 
 class _Store implements KeelStore {
+  final entries = <String, SupervisorMap>{};
   @override
-  Future<Map<String, dynamic>?> get(String key) async => null;
+  Future<Map<String, dynamic>?> get(String key) async => entries[key];
   @override
-  Future<void> put(String key, Map<String, dynamic> data) async {}
+  Future<List<({String key, SupervisorMap data})>> entriesWithPrefix(
+    String prefix,
+  ) async => [
+    for (final e in entries.entries)
+      if (e.key.startsWith(prefix))
+        (key: e.key, data: jsonDecode(jsonEncode(e.value)) as SupervisorMap),
+  ];
+  @override
+  Future<void> put(String key, Map<String, dynamic> data) async {
+    entries[key] = jsonDecode(jsonEncode(data));
+  }
+
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
@@ -356,45 +368,31 @@ void main() {
     expect(find.textContaining('Connect this desktop'), findsOneWidget);
   });
 
-  testWidgets('connected panel starts and stops only its session', (
-    tester,
-  ) async {
-    KeelStore.instance = _Store();
-    final vm = _Vm(), api = _Api(), host = _Host(vm);
-    vm.attach(api, host);
-    await tester.pump();
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SizedBox(
-            width: 320,
-            child: ListView(children: [SupervisorPanel(controller: vm)]),
+  testWidgets(
+    'Automode opens the supervisor board without stacking another editor',
+    (tester) async {
+      KeelStore.instance = _Store();
+      final vm = _Vm(), api = _Api(), host = _Host(vm);
+      final fleet = SupervisorFleet(vm);
+      await fleet.attach(api, host);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SizedBox(width: 320, child: SupervisorPanel(fleet: fleet)),
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Supervisor'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButton<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('api').last);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'check');
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Start now'));
-    await tester.tap(find.text('Start now'));
-    await tester.pumpAndSettle();
-    expect(host.starts, 1);
-    expect(find.textContaining('Running'), findsOneWidget);
-    await tester.tap(find.text('Stop run'));
-    await tester.pumpAndSettle();
-    expect(vm.cancelled, contains('new'));
-    expect(vm.active, false);
-    expect(vm.offline, false);
-    vm.detach(api);
-  });
+      );
+      await tester.tap(find.text('Supervisor'));
+      await tester.pumpAndSettle();
+      expect(find.text('New supervisor'), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.text('No active supervisors'), findsOneWidget);
+      expect(host.starts, 0);
+      fleet.detach(api);
+    },
+  );
 
   testWidgets('pause preserves the claimed session and resumes before cutoff', (
     tester,
@@ -480,21 +478,24 @@ void main() {
     addTearDown(tester.view.reset);
     KeelStore.instance = _Store();
     final vm = _Vm(), api = _Api(), host = _Host(vm);
-    vm.attach(api, host);
+    final fleet = SupervisorFleet(_Vm(), create: () => vm);
+    await fleet.attach(api, host);
     await tester.pump();
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: SupervisorScreen(controller: vm)),
+        home: Scaffold(body: SupervisorScreen(fleet: fleet)),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New supervisor'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('New objective'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(tester.getSize(find.byType(AppBar).last).width, 760);
-    await tester.enterText(find.byType(TextField), 'check');
+    await tester.enterText(find.byType(TextField).last, 'check');
     await tester.tap(find.text('api').last);
     await tester.pumpAndSettle();
     final analyze = tester
@@ -516,9 +517,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(host.starts, 1);
     expect(find.text('Pause'), findsOneWidget);
-    await tester.tap(find.text('Stop run'));
+    await tester.tap(find.byTooltip('Cancel supervisor'));
+    await tester.pumpAndSettle();
+    expect(vm.cancelled, isEmpty);
+    await tester.tap(find.text('Cancel run'));
     await tester.pumpAndSettle();
     expect(find.text('Final report'), findsOneWidget);
-    vm.detach(api);
+    expect(vm.cancelled, ['new']);
+    expect(vm.active, isFalse);
+    await tester.tap(find.text('Activity'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supervisor created'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancelled'), findsOneWidget);
+    fleet.detach(api);
   });
 }

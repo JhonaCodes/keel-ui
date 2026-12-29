@@ -96,6 +96,336 @@ abstract class AppLocalizations {
     Locale('es', 'CO'),
   ];
 
+  /// No description provided for @fleetActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get fleetActive;
+
+  /// No description provided for @fleetHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get fleetHistory;
+
+  /// No description provided for @fleetNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New supervisor'**
+  String get fleetNew;
+
+  /// No description provided for @fleetSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a supervisor, goal or project'**
+  String get fleetSearch;
+
+  /// No description provided for @fleetSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Session limit on this device'**
+  String get fleetSlots;
+
+  /// No description provided for @fleetSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get fleetSessions;
+
+  /// No description provided for @fleetTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get fleetTimeline;
+
+  /// No description provided for @fleetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active supervisors'**
+  String get fleetEmpty;
+
+  /// No description provided for @fleetEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a goal, a workflow and a cutoff time to get started.'**
+  String get fleetEmptyHelp;
+
+  /// No description provided for @fleetEmptyPast.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed runs yet'**
+  String get fleetEmptyPast;
+
+  /// No description provided for @fleetNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get fleetNothing;
+
+  /// No description provided for @fleetHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished and cancelled runs will appear here.'**
+  String get fleetHistoryHint;
+
+  /// No description provided for @fleetRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Some local records could not be loaded. New starts are paused.'**
+  String get fleetRestore;
+
+  /// No description provided for @fleetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor name (optional)'**
+  String get fleetName;
+
+  /// No description provided for @fleetStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel supervisor'**
+  String get fleetStop;
+
+  /// No description provided for @fleetStopHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this supervisor’s sessions and queue will stop. Your files and history will remain.'**
+  String get fleetStopHelp;
+
+  /// No description provided for @fleetKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep running'**
+  String get fleetKeep;
+
+  /// No description provided for @fleetCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel run'**
+  String get fleetCancel;
+
+  /// No description provided for @fleetStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get fleetStopped;
+
+  /// No description provided for @fleetClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cutoff reached'**
+  String get fleetClosed;
+
+  /// No description provided for @fleetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get fleetDone;
+
+  /// No description provided for @fleetFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get fleetFail;
+
+  /// No description provided for @fleetClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing in-flight work'**
+  String get fleetClosing;
+
+  /// No description provided for @fleetOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of sync'**
+  String get fleetOffline;
+
+  /// No description provided for @fleetNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision pending'**
+  String get fleetNeeds;
+
+  /// No description provided for @fleetLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget reached'**
+  String get fleetLimit;
+
+  /// No description provided for @fleetAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve technical decisions automatically'**
+  String get fleetAuto;
+
+  /// No description provided for @fleetAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual decisions'**
+  String get fleetAsk;
+
+  /// No description provided for @fleetBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Token threshold'**
+  String get fleetBudget;
+
+  /// No description provided for @fleetBudgetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops new dispatches based on reported usage. In-flight turns can exceed this limit.'**
+  String get fleetBudgetHelp;
+
+  /// No description provided for @fleetUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get fleetUnlimited;
+
+  /// No description provided for @fleetDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get fleetDelivery;
+
+  /// No description provided for @fleetLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local only'**
+  String get fleetLocal;
+
+  /// No description provided for @fleetDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft PR'**
+  String get fleetDraft;
+
+  /// No description provided for @fleetMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'PR + auto-merge'**
+  String get fleetMerge;
+
+  /// No description provided for @fleetGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only after checks, audit and required reviews.'**
+  String get fleetGate;
+
+  /// No description provided for @fleetHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a workflow for each project. Every session gets its own worktree.'**
+  String get fleetHelper;
+
+  /// No description provided for @fleetIsolated.
+  ///
+  /// In en, this message translates to:
+  /// **'Local changes only. Sessions sharing a checkout wait their turn.'**
+  String get fleetIsolated;
+
+  /// No description provided for @fleetNoFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign a workflow and team before creating a PR.'**
+  String get fleetNoFlow;
+
+  /// No description provided for @fleetCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor created'**
+  String get fleetCreated;
+
+  /// No description provided for @fleetConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings changed'**
+  String get fleetConfigured;
+
+  /// No description provided for @fleetApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get fleetApproved;
+
+  /// No description provided for @fleetDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get fleetDenied;
+
+  /// No description provided for @fleetRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair requested'**
+  String get fleetRepair;
+
+  /// No description provided for @fleetReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Step reopened'**
+  String get fleetReopened;
+
+  /// No description provided for @fleetAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get fleetAnswered;
+
+  /// No description provided for @fleetAdvised.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical consultation'**
+  String get fleetAdvised;
+
+  /// No description provided for @fleetResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Resumed'**
+  String get fleetResumed;
+
+  /// No description provided for @fleetNoLog.
+  ///
+  /// In en, this message translates to:
+  /// **'No events recorded yet'**
+  String get fleetNoLog;
+
+  /// No description provided for @fleetWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a slot or a free checkout'**
+  String get fleetWaiting;
+
+  /// No description provided for @fleetLocalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get fleetLocalLabel;
+
+  /// No description provided for @fleetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get fleetMore;
+
+  /// No description provided for @fleetSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get fleetSettings;
+
+  /// No description provided for @fleetCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Slots'**
+  String get fleetCapacity;
+
+  /// No description provided for @fleetPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get fleetPending;
+
   /// No description provided for @supervisorTitle.
   ///
   /// In en, this message translates to:

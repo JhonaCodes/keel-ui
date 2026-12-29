@@ -13,28 +13,57 @@ import 'package:keel_ui/src/integrations/keel_node/keel_node.dart';
 import 'package:keel_ui/src/modules/automode/ui/supervisor_panel.dart';
 
 part 'supervisor_objective.dart';
+part 'supervisor_board.dart';
+part 'supervisor_detail.dart';
 
-Future<void> openSupervisor(BuildContext context) =>
-    showFormPanel<void>(context, width: 1100, child: const SupervisorScreen());
+Future<void> openSupervisor(BuildContext context, {SupervisorFleet? fleet}) =>
+    showFormPanel<void>(
+      context,
+      width: 1100,
+      child: SupervisorScreen(fleet: fleet),
+    );
 
-class SupervisorScreen extends StatefulWidget {
-  const SupervisorScreen({super.key, this.controller});
-  final DesktopSupervisor? controller;
+class _RunEditor extends StatefulWidget {
+  const _RunEditor({
+    super.key,
+    required this.fleet,
+    required this.run,
+    required this.close,
+    required this.started,
+  });
+  final SupervisorFleet fleet;
+  final DesktopSupervisor? run;
+  final VoidCallback close;
+  final ValueChanged<DesktopSupervisor> started;
   @override
-  State<SupervisorScreen> createState() => _Screen();
+  State<_RunEditor> createState() => _Screen();
 }
 
-class _Screen extends State<SupervisorScreen> {
-  DesktopSupervisor get vm => widget.controller ?? DesktopSupervisor.instance;
+class _Screen extends State<_RunEditor> {
+  DesktopSupervisor get vm => widget.run ?? widget.fleet.legacy;
+  bool get creating => widget.run == null;
+  final name = TextEditingController();
+  final workflows = <String, String>{};
+  String delivery = 'local';
+  bool autonomous = true, creditsEnabled = true, restart = true, summary = true;
+  bool launching = false;
+  String? error;
+  int budget = 0;
+  @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
   final drafts = <SupervisorGoal>[];
-  int limit = 3;
+  int limit = 2;
   TimeOfDay time = const TimeOfDay(hour: 10, minute: 0);
   bool loading = true;
   AppLocalizations get t => AppLocalizations.of(context);
   @override
   void initState() {
     super.initState();
-    unawaited(load());
+    if (creating) unawaited(load());
   }
 
   Future<void> load() async {
@@ -44,7 +73,11 @@ class _Screen extends State<SupervisorScreen> {
       drafts.addAll([
         for (final o in data['goals'] ?? []) SupervisorGoal.read(o),
       ]);
-      limit = (data['limit'] as int? ?? 3).clamp(1, 3);
+      limit = (data['limit'] as int? ?? 2).clamp(1, 2);
+      name.text = data['name'] ?? '';
+      budget = data['budget'] ?? 0;
+      autonomous = data['auto'] ?? true;
+      workflows.addAll(Map<String, String>.from(data['workflows'] ?? {}));
       time = TimeOfDay(hour: data['hour'] ?? 10, minute: data['minute'] ?? 0);
     }
     setState(() => loading = false);
@@ -54,6 +87,10 @@ class _Screen extends State<SupervisorScreen> {
     await KeelStore.instance?.put('supervisor_drafts_v1', {
       'goals': [for (final o in drafts) o.toJson()],
       'limit': limit,
+      'name': name.text,
+      'auto': autonomous,
+      'budget': budget,
+      'workflows': workflows,
       'hour': time.hour,
       'minute': time.minute,
     });
@@ -120,7 +157,7 @@ class _Screen extends State<SupervisorScreen> {
           spacing: 8,
           children: [
             Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
-            if (editor != null) editor,
+            ?editor,
           ],
         ),
       ],
@@ -128,113 +165,43 @@ class _Screen extends State<SupervisorScreen> {
   );
 
   Widget overview() {
-    final end = vm.active
-        ? vm.until!
-        : nextSupervisorCutoff(DateTime.now(), time);
-    final state = vm.active && vm.expired
-        ? t.nightDone
-        : vm.stopping
-        ? t.supervisorStopping
-        : vm.paused
-        ? t.nightPaused
-        : vm.active
-        ? t.nightActive
-        : t.nightReady;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.dark_mode_outlined),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    t.nightRun,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                Icon(
-                  Icons.circle,
-                  size: 10,
-                  color: vm.active && !vm.paused ? Colors.teal : Colors.amber,
-                ),
-                const SizedBox(width: 6),
-                Flexible(child: Text(state)),
-              ],
-            ),
-            const Divider(height: 28),
-            Wrap(
-              spacing: 22,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                metric(
-                  t.nightFrom,
-                  vm.active && vm.started != null
-                      ? stamp(vm.started!)
-                      : t.nightNow,
-                ),
-                metric(
-                  t.nightEnd,
-                  vm.active
-                      ? stamp(end)
-                      : MaterialLocalizations.of(context).formatShortDate(end),
-                  editor: vm.active
-                      ? null
-                      : SupervisorTime(
-                          value: time,
-                          onChanged: (next) {
-                            setState(() => time = next);
-                            unawaited(save());
-                          },
-                        ),
-                ),
-                metric(t.nightFrequency, t.nightOnce),
-                if (vm.active)
-                  metric(t.nightLimit, '${vm.parallel}')
-                else
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(t.nightLimit),
-                      const SizedBox(width: 10),
-                      DropdownButton<int>(
-                        value: limit,
-                        items: [
-                          for (int i = 1; i <= 3; i++)
-                            DropdownMenuItem(value: i, child: Text('$i')),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) {
-                            setState(() => limit = v);
-                            unawaited(save());
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            Wrap(
-              spacing: 16,
-              runSpacing: 6,
-              children: [
-                for (final text in [
-                  if (vm.autoResume) t.nightAuto,
-                  t.nightCut,
-                  if (vm.report) t.nightSummary,
-                ])
-                  _CheckLabel(text),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(t.nightLocal, style: Theme.of(context).textTheme.bodySmall),
-          ],
+    final end = nextSupervisorCutoff(DateTime.now(), time);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 18,
+      runSpacing: 8,
+      children: [
+        metric(t.nightFrom, t.nightNow),
+        metric(
+          t.nightEnd,
+          MaterialLocalizations.of(context).formatShortDate(end),
+          editor: SupervisorTime(
+            value: time,
+            onChanged: (v) {
+              setState(() => time = v);
+              unawaited(save());
+            },
+          ),
         ),
-      ),
+        metric(
+          t.nightLimit,
+          '',
+          editor: DropdownButton<int>(
+            isDense: true,
+            value: limit,
+            items: const [
+              DropdownMenuItem(value: 1, child: Text('1')),
+              DropdownMenuItem(value: 2, child: Text('2')),
+            ],
+            onChanged: (v) {
+              if (v != null) {
+                setState(() => limit = v);
+                unawaited(save());
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -382,7 +349,9 @@ class _Screen extends State<SupervisorScreen> {
   }
 
   Widget credits() {
-    final waiting = vm.jobs.where((j) => j['phase'] == 'credits').toList();
+    final waiting = creating
+        ? <SupervisorMap>[]
+        : vm.jobs.where((j) => j['phase'] == 'credits').toList();
     return Card(
       child: ExpansionTile(
         initiallyExpanded: waiting.isNotEmpty,
@@ -392,7 +361,7 @@ class _Screen extends State<SupervisorScreen> {
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          if (vm.linked)
+          if (vm.linked && !creating)
             PlanUsageBlock(
               onOpenMachine: () => showFormPanel<void>(
                 context,
@@ -428,19 +397,25 @@ class _Screen extends State<SupervisorScreen> {
             ),
           if (waiting.isNotEmpty) _CheckLabel(t.nightSaved),
           CheckboxListTile(
-            value: vm.autoResume,
+            value: creating ? creditsEnabled : vm.autoResume,
             title: Text(t.nightAuto),
-            onChanged: (value) => vm.configure(credits: value),
+            onChanged: (value) => creating
+                ? setState(() => creditsEnabled = value ?? true)
+                : vm.configure(credits: value),
           ),
           CheckboxListTile(
-            value: vm.recover,
+            value: creating ? restart : vm.recover,
             title: Text(t.nightRecovery),
-            onChanged: (value) => vm.configure(restart: value),
+            onChanged: (value) => creating
+                ? setState(() => restart = value ?? true)
+                : vm.configure(restart: value),
           ),
           CheckboxListTile(
-            value: vm.report,
+            value: creating ? summary : vm.report,
             title: Text(t.nightSummary),
-            onChanged: (value) => vm.configure(summary: value),
+            onChanged: (value) => creating
+                ? setState(() => summary = value ?? true)
+                : vm.configure(summary: value),
           ),
           _CheckLabel(t.nightKeep),
           const SizedBox(height: 8),
@@ -450,156 +425,319 @@ class _Screen extends State<SupervisorScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: vm,
-    builder: (context, _) {
-      final live = vm.active;
-      final current = vm.objectives.isNotEmpty
-          ? vm.objectives
-          : [
-              for (final j in vm.jobs)
-                SupervisorGoal(
-                  vm.projects
-                          .where((p) => p.id == j['project'])
-                          .firstOrNull
-                          ?.name ??
-                      j['project'],
-                  j['goal'],
-                  [j['project']],
-                  [],
-                  false,
-                  {},
-                ),
-            ];
-      final enabled =
-          !loading &&
-          vm.linked &&
-          !live &&
-          drafts.expand((o) => o.repos).length < 8;
-      return Scaffold(
-        backgroundColor: AppColors.bg,
-        appBar: AppBar(
-          backgroundColor: AppColors.bg,
-          title: Text(
-            t.supervisorTitle,
-            style: const TextStyle(fontSize: 16, fontWeight: .w600),
-          ),
-          shape: const Border(bottom: BorderSide(color: AppColors.rule)),
-          actions: [
-            if (!live)
-              FilledButton.tonalIcon(
-                onPressed: enabled ? () => edit() : null,
-                icon: const Icon(Icons.add),
-                label: Text(t.nightNew),
-              ),
-            const SizedBox(width: 16),
-          ],
-        ),
-        body: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text(
-                    (vm.objectives.any((o) => o.delivery == 'merge')
-                            ? 'Worktrees · PR · Auto-merge'
-                            : vm.objectives.any((o) => o.delivery == 'pr')
-                            ? 'Worktrees · PR draft'
-                            : null) ??
-                        (Localizations.localeOf(context).languageCode == 'es'
-                            ? 'YOLO local · Corrección y revisión automáticas sin publicar'
-                            : 'Local YOLO · Automatic repairs and reviews without publishing'),
-                  ),
-                  if (!vm.linked) Text(t.supervisorLink),
-                  if (vm.offline)
-                    Text(
-                      t.supervisorOffline,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  overview(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
-                    child: Text(
-                      t.nightObjectives,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  for (final o in live ? current : drafts)
-                    objective(o, live: live),
-                  if (!live && drafts.isEmpty)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.add_circle_outline),
-                        title: Text(t.nightPending),
-                        subtitle: Text(t.nightAsk),
-                        onTap: enabled ? () => edit() : null,
-                      ),
-                    ),
-                  credits(),
-                  if (!live && vm.finalReport != null)
-                    Card(
-                      child: ExpansionTile(
-                        title: Text(t.nightReport),
-                        leading: const Icon(Icons.summarize_outlined),
-                        childrenPadding: const EdgeInsets.all(16),
-                        children: [SelectableText(vm.finalReport!)],
-                      ),
-                    ),
-                ],
-              ),
+  List<SupervisorGoal> get current => vm.objectives.isNotEmpty
+      ? vm.objectives
+      : [
+          for (final j in vm.jobs)
+            SupervisorGoal(
+              vm.projectName(j['project']),
+              j['goal'],
+              [j['project']],
+              [],
+              false,
+              {},
             ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Wrap(
-                spacing: 14,
-                children: [
-                  if (live) ...[
-                    OutlinedButton.icon(
-                      onPressed: vm.busy || vm.stopping
-                          ? null
-                          : vm.paused
-                          ? vm.resumeRun
-                          : vm.pauseRun,
-                      icon: Icon(vm.paused ? Icons.play_arrow : Icons.pause),
-                      label: Text(vm.paused ? t.nightResume : t.nightPause),
-                    ),
-                    FilledButton.icon(
-                      onPressed: vm.stopping ? null : vm.stop,
-                      icon: const Icon(Icons.stop),
-                      label: Text(t.supervisorStop),
-                    ),
-                  ] else
-                    FilledButton.icon(
-                      onPressed:
-                          !vm.linked || vm.offline || vm.busy || drafts.isEmpty
-                          ? null
-                          : () async {
-                              await vm.launch(
-                                nextSupervisorCutoff(DateTime.now(), time),
-                                drafts,
-                                limit,
-                              );
-                              if (mounted && vm.active) {
-                                setState(drafts.clear);
-                                await save();
-                              }
-                            },
-                      icon: const Icon(Icons.play_arrow),
-                      label: Text(t.nightStart),
-                    ),
-                ],
-              ),
+        ];
+
+  List<Project> get targets => [
+    for (final id in drafts.expand((o) => o.repos))
+      ...vm.projects.where((p) => p.id == id),
+  ];
+  Map<String, String> options(Project p) => {
+    if (p.profileIds.isNotEmpty)
+      for (final w in ProjectsStore.instance.choosableWorkflowsOf(p))
+        if (p.workflowIds.contains(w.id)) w.id: w.name,
+  };
+  String? selectedWorkflow(Project p, Map<String, String> choices) {
+    final chosen = workflows[p.id] ?? p.activeWorkflowId;
+    return choices.containsKey(chosen)
+        ? chosen
+        : choices.length == 1
+        ? choices.keys.single
+        : null;
+  }
+
+  Future<void> launch() async {
+    if (launching) return;
+    setState(() {
+      launching = true;
+      error = null;
+    });
+    try {
+      final selected = <String, String>{};
+      if (delivery != 'local') {
+        for (final p in targets) {
+          final w = selectedWorkflow(p, options(p));
+          if (w == null) throw StateError('${p.name} · ${t.fleetNoFlow}');
+          selected[p.id] = w;
+        }
+      }
+      final run = await widget.fleet.start(
+        title: name.text,
+        parallel: limit,
+        autonomous: autonomous,
+        tokenBudget: budget,
+        credits: creditsEnabled,
+        recover: restart,
+        report: summary,
+        until: nextSupervisorCutoff(DateTime.now(), time),
+        objectives: [
+          for (final d in drafts)
+            SupervisorGoal(
+              d.group,
+              d.text,
+              d.repos,
+              d.sources,
+              d.existing,
+              d.steps,
+              workflows: {
+                for (final id in d.repos)
+                  if (selected[id] != null) id: selected[id]!,
+              },
+              delivery: delivery,
             ),
-          ],
-        ),
+        ],
       );
+      if (!mounted) return;
+      drafts.clear();
+      name.clear();
+      workflows.clear();
+      await save();
+      if (mounted) widget.started(run);
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
+    } finally {
+      if (mounted) setState(() => launching = false);
+    }
+  }
+
+  Widget workflow(Project p) {
+    final choices = options(p);
+    if (choices.isEmpty) {
+      return Text(
+        '${p.name} · ${t.fleetNoFlow}',
+        style: TextStyle(color: Colors.red.shade200),
+      );
+    }
+    return DropdownButtonFormField<String>(
+      key: ValueKey(p.id),
+      initialValue: selectedWorkflow(p, choices),
+      isExpanded: true,
+      decoration: InputDecoration(labelText: p.name),
+      items: [
+        for (final o in choices.entries)
+          DropdownMenuItem(
+            value: o.key,
+            child: Text(o.value, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (v) {
+        if (v != null) {
+          setState(() => workflows[p.id] = v);
+          unawaited(save());
+        }
+      },
+    );
+  }
+
+  Widget budgetControl() {
+    final value = creating ? budget : vm.tokenBudget;
+    final values = <int>{
+      0,
+      100000,
+      500000,
+      1000000,
+      5000000,
+      10000000,
+      value,
+    }.toList()..sort();
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(t.fleetBudget),
+      subtitle: Text(t.fleetBudgetHelp),
+      trailing: DropdownButton<int>(
+        value: value,
+        items: [
+          for (final i in values)
+            DropdownMenuItem(
+              value: i,
+              child: Text(i == 0 ? t.fleetUnlimited : '$i'),
+            ),
+        ],
+        onChanged: (v) {
+          if (v == null) return;
+          if (creating) {
+            setState(() => budget = v);
+            unawaited(save());
+          } else {
+            unawaited(vm.configure(budget: v));
+          }
+        },
+      ),
+    );
+  }
+
+  Widget autonomy() => SwitchListTile(
+    title: Text(t.fleetAuto),
+    contentPadding: EdgeInsets.zero,
+    value: creating ? autonomous : vm.autonomous,
+    onChanged: (v) {
+      if (creating) {
+        setState(() => autonomous = v);
+        unawaited(save());
+      } else {
+        unawaited(vm.configure(auto: v));
+      }
     },
   );
+
+  @override
+  Widget build(BuildContext context) {
+    if (!creating) return _detail();
+    final enabled =
+        widget.fleet.ready &&
+        !loading &&
+        !launching &&
+        drafts.expand((o) => o.repos).length < 8;
+    final canStart =
+        drafts.isNotEmpty &&
+        widget.fleet.ready &&
+        !launching &&
+        (delivery == 'local' ||
+            targets.every((p) => selectedWorkflow(p, options(p)) != null));
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      appBar: AppBar(
+        backgroundColor: AppColors.bg,
+        leading: BackButton(onPressed: widget.close),
+        title: Text(t.fleetNew),
+        shape: const Border(bottom: BorderSide(color: AppColors.rule)),
+        actions: [
+          FilledButton.tonalIcon(
+            onPressed: enabled ? () => edit() : null,
+            icon: const Icon(Icons.add),
+            label: Text(t.nightNew),
+          ),
+          const SizedBox(width: 16),
+        ],
+      ),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(22),
+                    children: [
+                      TextField(
+                        controller: name,
+                        maxLength: 80,
+                        onChanged: (_) => unawaited(save()),
+                        decoration: InputDecoration(
+                          labelText: t.fleetName,
+                          counterText: '',
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        t.nightObjectives,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      if (drafts.isEmpty)
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.add_circle_outline,
+                              color: AppColors.brass,
+                            ),
+                            title: Text(t.nightPending),
+                            subtitle: Text(t.nightAsk),
+                            onTap: enabled ? () => edit() : null,
+                          ),
+                        ),
+                      for (final d in drafts) objective(d, live: false),
+                      const Divider(height: 36),
+                      Text(
+                        t.fleetDelivery,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        children: [
+                          for (final e in {
+                            'local': t.fleetLocal,
+                            'pr': t.fleetDraft,
+                            'merge': t.fleetMerge,
+                          }.entries)
+                            ChoiceChip(
+                              label: Text(e.value),
+                              selected: delivery == e.key,
+                              onSelected: (_) =>
+                                  setState(() => delivery = e.key),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        delivery == 'local' ? t.fleetIsolated : t.fleetHelper,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      if (delivery == 'merge')
+                        Text(
+                          t.fleetGate,
+                          style: const TextStyle(color: AppColors.brass),
+                        ),
+                      if (delivery != 'local')
+                        for (final p in targets) workflow(p),
+                      const Divider(height: 34),
+                      Text(
+                        t.nightSettings,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      overview(),
+                      _CheckLabel(t.nightCut),
+                      autonomy(),
+                      ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(t.fleetBudget),
+                        subtitle: Text(
+                          budget == 0 ? t.fleetUnlimited : '$budget',
+                        ),
+                        children: [budgetControl()],
+                      ),
+                      credits(),
+                      const SizedBox(height: 10),
+                      Text(
+                        t.nightLocal,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Text(
+                      error!,
+                      style: TextStyle(color: Colors.red.shade200),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: FilledButton.icon(
+                    onPressed: canStart ? launch : null,
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(t.nightStart),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
 }
 
 class _CheckLabel extends StatelessWidget {

@@ -214,7 +214,9 @@ final class DesktopNodeRuntime {
               );
             }
           }
-          if (projects != null) unawaited(DesktopPeerWorkspace.instance.sync(projects,log));
+          if (projects != null) {
+            unawaited(DesktopPeerWorkspace.instance.sync(projects, log));
+          }
           await client.api('PUT', 'nodes/${client.nodeId}/status', {
             'status': await snapshot.measure(),
             if (projects != null) 'projects': projects.take(200).toList(),
@@ -245,7 +247,8 @@ final class DesktopNodeRuntime {
         (_) => unawaited(report()),
       );
       await link.start();
-      DesktopSupervisor.instance.attach(client, host);
+      await ProjectsStore.instance.ready;
+      await SupervisorFleet.instance.attach(client, host);
       link.listenForTasks();
       log.add(
         'node',
@@ -266,7 +269,7 @@ final class DesktopNodeRuntime {
   /// AI and its tools, and stops following the engine.
   Future<void> stop() async {
     final link = _link;
-    if (link != null) DesktopSupervisor.instance.detach(link.client);
+    if (link != null) SupervisorFleet.instance.detach(link.client);
     _link = null;
     DesktopPeerWorkspace.instance.attach(null);
     _heartbeat?.cancel();

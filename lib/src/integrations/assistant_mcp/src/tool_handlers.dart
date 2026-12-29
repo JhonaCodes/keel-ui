@@ -20,7 +20,12 @@ Future<CallToolResult> dispatchKeelAiTool(
       final result = await SupervisorChat.instance.command(
         request.arguments ?? {},
       );
-      agent.appendSystemNote(agentId, SupervisorChat.instance.summary());
+      agent.appendSystemNote(
+        agentId,
+        result['runs'] != null
+            ? 'Supervisor · ${request.arguments?['action']} · ${result['total']}'
+            : SupervisorChat.instance.summary(result['id']),
+      );
       return CallToolResult(content: [TextContent(text: jsonEncode(result))]);
     } catch (e) {
       return CallToolResult(

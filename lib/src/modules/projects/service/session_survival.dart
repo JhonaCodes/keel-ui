@@ -169,29 +169,33 @@ class SessionSurvival {
     final store = ProjectsStore.instance;
     final chats = AgentsService.instance.notifier;
     await (store.ready, chats.ready).wait;
-    // Enforce the original deadline before the engine reattaches any turn.
-    final saved = await KeelStore.instance?.entriesWithPrefix('supervisor_v1_');
-    for (final record
-        in saved ?? const <({String key, Map<String, dynamic> data})>[]) {
-      final data = record.data;
-      final end = data['window']?['until'];
-      if (end is! int) continue;
-      final deadline = DateTime.fromMillisecondsSinceEpoch(end * 1000);
-      final owned = Map<String, String>.from(data['owned'] ?? {});
-      for (final entry in owned.entries) {
-        if (!deadline.isAfter(DateTime.now()) ||
-            data['stopping'] != null ||
-            data['paused'] == true ||
-            data['recover'] == false) {
-          store.abandonSession(
-            entry.key,
-            entry.value,
-            'Supervisor · jornada pausada o fuera de horario',
-          );
-        } else {
-          unawaited(
-            _guardDeadline(record.key, entry.key, entry.value, deadline),
-          );
+    // Reattach turns already in flight. A cutoff only suppresses new work.
+    final noDispatch = <String>{};
+    for (final prefix in ['supervisor_v1_', 'supervisor_v2_']) {
+      final saved = await KeelStore.instance?.entriesWithPrefix(prefix);
+      if (saved == null) continue;
+      for (final record in saved) {
+        final data = record.data;
+        final end = data['window']?['until'];
+        if (end is! int) continue;
+        final deadline = DateTime.fromMillisecondsSinceEpoch(end * 1000);
+        final owned = Map<String, String>.from(data['owned'] ?? {});
+        for (final entry in owned.entries) {
+          store.limitCreditRetries(entry.value, deadline);
+          if (data['stopping'] != null || data['cancelled'] == true) {
+            store.abandonSession(
+              entry.key,
+              entry.value,
+              'Supervisor · jornada cancelada',
+            );
+          }
+          if (!deadline.isAfter(DateTime.now()) ||
+              data['stopping'] != null ||
+              data['cancelled'] == true ||
+              data['paused'] == true ||
+              data['recover'] == false) {
+            noDispatch.add(entry.value);
+          }
         }
       }
     }
@@ -205,6 +209,7 @@ class SessionSurvival {
     unawaited(chats.reattachSurvivingChats());
     unawaited(store.reattachSurvivingTurns(alsoClaimed: chatKeys));
     for (final session in interrupted) {
+      if (noDispatch.contains(session.sessionId)) continue;
       switch (session.action) {
         case InterruptedSessionAction.resume:
           Log.i(
@@ -223,23 +228,6 @@ class SessionSurvival {
             _interruptedMessage(session.nodeTitle, session.reason),
           );
       }
-    }
-  }
-
-  Future<void> _guardDeadline(
-    String key,
-    String project,
-    String session,
-    DateTime deadline,
-  ) async {
-    await Future<void>.delayed(deadline.difference(DateTime.now()));
-    final saved = await KeelStore.instance?.get(key);
-    if (saved?['owned']?[project] == session) {
-      ProjectsStore.instance.abandonSession(
-        project,
-        session,
-        'Supervisor · fin de jornada',
-      );
     }
   }
 

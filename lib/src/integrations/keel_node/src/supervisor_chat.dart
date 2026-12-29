@@ -34,8 +34,9 @@ class SupervisorChat {
     final groups = vm.groups.where((g) => named(g.name)).toList();
     final direct = vm.projects.where((p) => named(p.name)).toList();
     if (groups.length > 1) return [];
-    if (groups.isEmpty)
+    if (groups.isEmpty) {
       return direct.where((p) => p.name.contains('-')).toList();
+    }
     final group = groups.single;
     final members = vm.projects
         .where((p) => group.memberIds.contains(p.id))
@@ -65,7 +66,7 @@ class SupervisorChat {
     final targets = scope(text);
     if (targets.isEmpty) return null;
     try {
-      await command({
+      final result = await command({
         'action': 'start',
         'goal': text,
         'projects': targets.map((p) => p.name).toList(),
@@ -78,7 +79,7 @@ class SupervisorChat {
             ? 1
             : 2,
       });
-      return summary();
+      return summary(result['id']);
     } catch (e) {
       return 'Supervisor · $e';
     }
@@ -86,59 +87,191 @@ class SupervisorChat {
 
   String name(String id) =>
       vm.projects.where((p) => p.id == id).firstOrNull?.name ?? id;
-  String summary() => [
-    'Supervisor · ${vm.id ?? "—"} · máximo ${vm.parallel} · hasta ${vm.until?.toLocal()}',
-    if (vm.offline) 'Sin sincronización. Estado local.',
-    if (vm.objectives.any((o) => o.delivery == 'merge'))
-      'Worktrees independientes · PR y automerge con verificaciones',
-    for (final j in vm.jobs)
-      "${name(j['project'])} · ${j['phase']} · ${vm.notes[j['project']] ?? j['session'] ?? 'en cola'}",
-  ].join('\n');
+  String summary([String? id]) {
+    final runs = vm._fleet?.runs ?? [vm];
+    final selected = runs.where((r) => id == null ? r.active : r.id == id);
+    return [
+      if (selected.isEmpty)
+        'Supervisor · ${runs.where((r) => r.active).length} activos',
+      for (final run in selected.take(8)) ...[
+        '${run.title} · ${run.id} · ${run.status} · ${run.occupied}/${run.parallel} · hasta ${run.until?.toLocal()}',
+        if (run.objectives.any((o) => o.delivery == 'merge'))
+          'Worktrees independientes · PR y automerge con verificaciones',
+        for (final j in run.jobs)
+          "${name(j['project'])} · ${j['phase']} · ${run.notes[j['project']] ?? j['session'] ?? 'en cola'}",
+      ],
+    ].join('\n');
+  }
+
+  SupervisorMap _describe(DesktopSupervisor run, {bool brief = false}) => {
+    'id': run.id,
+    'title': run.title,
+    'status': run.status,
+    'started': run.started?.toIso8601String(),
+    'ended': run.ended?.toIso8601String(),
+    'until': run.until?.toIso8601String(),
+    'active': run.active,
+    'parallel': run.parallel,
+    'occupied': run.occupied,
+    'attention': run.attention,
+    'projects': [for (final j in run.jobs) name(j['project'])],
+    if (!brief) ...{
+      'linked': run.linked,
+      'busy': run.busy,
+      'offline': run.offline,
+      'paused': run.paused,
+      'credits': run.autoResume,
+      'recover': run.recover,
+      'report': run.report,
+      'autonomous': run.autonomous,
+      'tokenBudget': run.tokenBudget,
+      'usedTokens': run.usedTokens,
+      'delivery': [for (final o in run.objectives) o.delivery],
+      'jobs': [
+        for (final j in run.jobs)
+          {
+            'project': name(j['project']),
+            'phase': j['phase'],
+            'session': j['session'],
+            'goal': ApiText.visible(j['goal'], 300),
+            'detail': ApiText.visible(run.progress(j), 350),
+            if (run.active)
+              'pending': [
+                for (final d
+                    in run.sessionFor(j)?.pendingDecisions ??
+                        const <SessionDecision>[])
+                  {
+                    'id': d.id,
+                    'kind': d.kind.name,
+                    'title': ApiText.visible(d.title, 180),
+                  },
+              ],
+          },
+      ],
+    },
+  };
 
   Future<SupervisorMap> command(Map args) async {
     final action = args['action'] ?? 'status';
-    if (action != 'status' && (!vm.linked || vm.busy))
-      throw StateError(
-        vm.linked
-            ? 'Sincronizando, vuelve a intentar.'
-            : 'Vincula este escritorio a Keel.',
-      );
+    final fleet = vm._fleet;
+    final all = fleet?.runs ?? [if (vm.id != null) vm];
+    final id = args['id'] as String?;
+    final page = (args['offset'] as int? ?? 0).clamp(0, 1000000);
+    if (action == 'list' ||
+        (action == 'history' && id == null) ||
+        (action == 'status' &&
+            id == null &&
+            all.where((r) => r.active).length != 1)) {
+      final list = all.where((r) => r.active == (action != 'history')).toList();
+      return {
+        'total': list.length,
+        'linked': vm.linked,
+        'capacity': fleet?.capacity,
+        'used': fleet?.used,
+        'runs': [
+          for (final r in list.skip(page).take(20)) _describe(r, brief: true),
+        ],
+      };
+    }
+    late DesktopSupervisor run;
+    if (action != 'start') {
+      final matches = all.where((r) => id != null ? r.id == id : r.active);
+      if (matches.length != 1) {
+        throw StateError('Indica el ID exacto del supervisor. Usa list.');
+      }
+      run = matches.single;
+      if (action == 'history') {
+        return {
+          ..._describe(run, brief: true),
+          'total': run.events.length,
+          'events': run.events.reversed.skip(page).take(25).toList(),
+          'report': run.finalReport == null
+              ? null
+              : ApiText.visible(run.finalReport!, 1200),
+        };
+      }
+      if (action == 'status') return _describe(run);
+      if (!run.active || !run.linked || run.stopping) {
+        throw StateError('Supervisor fuera de actividad.');
+      }
+      if (run.expired && action != 'stop' && action != 'cancel') {
+        throw StateError('Horario finalizado.');
+      }
+    }
     switch (action) {
-      case 'status':
-        break;
       case 'pause':
-        await vm.pauseRun();
+        await run.pauseRun();
       case 'resume':
-        await vm.resumeRun();
+        if (run.busy || run.overBudget) {
+          throw StateError('Revisa sincronización y presupuesto.');
+        }
+        await run.resumeRun();
       case 'stop':
-        await vm.stop();
+      case 'cancel':
+        await run.stop();
       case 'configure':
-        await vm.configure(
+        await run.configure(
           credits: args['credits'],
           restart: args['recover'],
           summary: args['report'],
+          auto: args['autonomous'],
+          budget: args['tokenBudget'],
+        );
+      case 'answer':
+        final sid = args['session'];
+        final job = run.jobs.where((j) => j['session'] == sid).singleOrNull;
+        final s = job == null ? null : run.sessionFor(job);
+        final decision = s?.pendingDecisions.firstOrNull;
+        final answer = (args['answer'] as String? ?? '').trim();
+        if (s == null ||
+            job == null ||
+            decision == null ||
+            !run._canAct(job['project'], s.id) ||
+            decision.id != args['decision'] ||
+            decision.kind != SessionDecisionKind.question ||
+            answer.isEmpty ||
+            answer.length > 1500 ||
+            run._answering.contains(decision.id)) {
+          throw StateError(
+            'Indica la pregunta pendiente y su respuesta. Las autorizaciones siguen la política del supervisor.',
+          );
+        }
+        unawaited(
+          run.resolve(
+            job['project'],
+            s,
+            decision.id,
+            answer,
+            null,
+            args['reopen'],
+          ),
         );
       case 'start':
-        if (vm.active)
-          throw StateError('Ya hay una jornada activa. ${summary()}');
+      case 'append':
+        if (!vm.linked || fleet == null || !fleet.ready) {
+          throw StateError('Vincula este escritorio a Keel.');
+        }
         final goal = (args['goal'] as String? ?? '').trim();
         final names = List<String>.from(args['projects'] ?? []);
         if (names.isEmpty ||
             names.length > 8 ||
             goal.isEmpty ||
-            utf8.encode(goal).length > 8000)
+            utf8.encode(goal).length > 8000) {
           throw ArgumentError('Indica objetivo y 1–8 proyectos.');
+        }
         final selected = <Project>[];
         final flows = <String, String>{};
         for (final n in names) {
           final matches = vm.projects
               .where((p) => p.name.toLowerCase() == n.toLowerCase())
               .toList();
-          if (matches.length != 1)
+          if (matches.length != 1) {
             throw StateError('Proyecto inexistente o ambiguo: $n');
+          }
           final target = matches.single;
-          if (flows.containsKey(target.id) || target.profileIds.isEmpty)
+          if (flows.containsKey(target.id) || target.profileIds.isEmpty) {
             throw StateError('$n duplicado o sin equipo.');
+          }
           final options = ProjectsStore.instance
               .choosableWorkflowsOf(target)
               .where((w) => target.workflowIds.contains(w.id));
@@ -148,10 +281,11 @@ class SupervisorChat {
                   .where((w) => w.id == wanted || w.name == wanted)
                   .firstOrNull ??
               (wanted == null && options.length == 1 ? options.single : null);
-          if (flow == null)
+          if (flow == null) {
             throw StateError(
               '$n necesita workflow: ${options.map((w) => w.name).join(", ")}',
             );
+          }
           flows[target.id] = flow.id;
           selected.add(target);
         }
@@ -165,8 +299,9 @@ class SupervisorChat {
               )
             : DateTime.parse(args['until']).toLocal();
         if (end.difference(now).inSeconds < 2 ||
-            end.difference(now).inSeconds > 86400)
+            end.difference(now).inSeconds > 86400) {
           throw ArgumentError('Corte fuera de las próximas 24 h.');
+        }
         final obj = SupervisorGoal(
           names.join(' + '),
           goal,
@@ -177,40 +312,24 @@ class SupervisorChat {
           workflows: flows,
           delivery: args['automerge'] == true ? 'merge' : 'pr',
         );
-        final old = vm.id;
-        await vm.launch(end, [
-          obj,
-        ], (args['parallel'] as int? ?? 2).clamp(1, 2));
-        if (vm.id == old || vm.id == null)
-          throw StateError(
-            'Inicio sin confirmar. Revisa Supervisor antes de reintentar.',
+        if (action == 'append') {
+          await run.append(obj);
+        } else {
+          run = await fleet.start(
+            objectives: [obj],
+            until: end,
+            title: args['title'] ?? '',
+            parallel: args['parallel'] ?? 2,
+            autonomous: args['autonomous'] ?? true,
+            tokenBudget: args['tokenBudget'] ?? 0,
+            credits: args['credits'] ?? true,
+            recover: args['recover'] ?? true,
+            report: args['report'] ?? true,
           );
+        }
       default:
         throw ArgumentError('Acción desconocida');
     }
-    return {
-      'id': vm.id,
-      'linked': vm.linked,
-      'busy': vm.busy,
-      'paused': vm.paused,
-      'offline': vm.offline,
-      'active': vm.active,
-      'parallel': vm.parallel,
-      'until': vm.until?.toIso8601String(),
-      'credits': vm.autoResume,
-      'recover': vm.recover,
-      'report': vm.report,
-      'jobs': [
-        for (final j in vm.jobs)
-          {
-            'project': name(j['project']),
-            'phase': j['phase'],
-            'session': j['session'],
-            'detail':
-                vm.notes[j['project']] ??
-                vm.progress(j).split('').take(350).join(),
-          },
-      ],
-    };
+    return _describe(run);
   }
 }

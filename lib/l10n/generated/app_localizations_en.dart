@@ -9,6 +9,178 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get fleetActive => 'Active';
+
+  @override
+  String get fleetHistory => 'History';
+
+  @override
+  String get fleetNew => 'New supervisor';
+
+  @override
+  String get fleetSearch => 'Find a supervisor, goal or project';
+
+  @override
+  String get fleetSlots => 'Session limit on this device';
+
+  @override
+  String get fleetSessions => 'Sessions';
+
+  @override
+  String get fleetTimeline => 'Activity';
+
+  @override
+  String get fleetEmpty => 'No active supervisors';
+
+  @override
+  String get fleetEmptyHelp =>
+      'Choose a goal, a workflow and a cutoff time to get started.';
+
+  @override
+  String get fleetEmptyPast => 'No completed runs yet';
+
+  @override
+  String get fleetNothing => 'No matches';
+
+  @override
+  String get fleetHistoryHint =>
+      'Finished and cancelled runs will appear here.';
+
+  @override
+  String get fleetRestore =>
+      'Some local records could not be loaded. New starts are paused.';
+
+  @override
+  String get fleetName => 'Supervisor name (optional)';
+
+  @override
+  String get fleetStop => 'Cancel supervisor';
+
+  @override
+  String get fleetStopHelp =>
+      'Only this supervisor’s sessions and queue will stop. Your files and history will remain.';
+
+  @override
+  String get fleetKeep => 'Keep running';
+
+  @override
+  String get fleetCancel => 'Cancel run';
+
+  @override
+  String get fleetStopped => 'Cancelled';
+
+  @override
+  String get fleetClosed => 'Cutoff reached';
+
+  @override
+  String get fleetDone => 'Completed';
+
+  @override
+  String get fleetFail => 'Failed';
+
+  @override
+  String get fleetClosing => 'Finishing in-flight work';
+
+  @override
+  String get fleetOffline => 'Out of sync';
+
+  @override
+  String get fleetNeeds => 'Decision pending';
+
+  @override
+  String get fleetLimit => 'Budget reached';
+
+  @override
+  String get fleetAuto => 'Resolve technical decisions automatically';
+
+  @override
+  String get fleetAsk => 'Manual decisions';
+
+  @override
+  String get fleetBudget => 'Token threshold';
+
+  @override
+  String get fleetBudgetHelp =>
+      'Stops new dispatches based on reported usage. In-flight turns can exceed this limit.';
+
+  @override
+  String get fleetUnlimited => 'No limit';
+
+  @override
+  String get fleetDelivery => 'Delivery';
+
+  @override
+  String get fleetLocal => 'Local only';
+
+  @override
+  String get fleetDraft => 'Draft PR';
+
+  @override
+  String get fleetMerge => 'PR + auto-merge';
+
+  @override
+  String get fleetGate => 'Only after checks, audit and required reviews.';
+
+  @override
+  String get fleetHelper =>
+      'Select a workflow for each project. Every session gets its own worktree.';
+
+  @override
+  String get fleetIsolated =>
+      'Local changes only. Sessions sharing a checkout wait their turn.';
+
+  @override
+  String get fleetNoFlow => 'Assign a workflow and team before creating a PR.';
+
+  @override
+  String get fleetCreated => 'Supervisor created';
+
+  @override
+  String get fleetConfigured => 'Settings changed';
+
+  @override
+  String get fleetApproved => 'Approved';
+
+  @override
+  String get fleetDenied => 'Denied';
+
+  @override
+  String get fleetRepair => 'Repair requested';
+
+  @override
+  String get fleetReopened => 'Step reopened';
+
+  @override
+  String get fleetAnswered => 'Answered';
+
+  @override
+  String get fleetAdvised => 'Technical consultation';
+
+  @override
+  String get fleetResumed => 'Resumed';
+
+  @override
+  String get fleetNoLog => 'No events recorded yet';
+
+  @override
+  String get fleetWaiting => 'Waiting for a slot or a free checkout';
+
+  @override
+  String get fleetLocalLabel => 'On this device';
+
+  @override
+  String get fleetMore => 'Show more';
+
+  @override
+  String get fleetSettings => 'Settings';
+
+  @override
+  String get fleetCapacity => 'Slots';
+
+  @override
+  String get fleetPending => 'Needs attention';
+
+  @override
   String get supervisorTitle => 'Supervisor';
 
   @override

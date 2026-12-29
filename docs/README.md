@@ -87,6 +87,7 @@ start at [`product/`](product/README.md).
 | [F46](features/46-context-between-nodes.md) | Context between nodes, session reuse, and the prompt budget |
 | [F47](features/47-subagent-quota-in-code.md) | The subagent quota is enforced in code |
 | [F48](features/48-keelai-supervisor-and-lint.md) | Keel AI supervises on request, workflow lint, four-node template |
+| [F55](features/55-desktop-supervisors.md) | Multiple desktop supervisors, decisions, cancellation and history |
 | [F51](features/51-codex-first-class.md) | Codex with the same surface as claude |
 | [F52](features/52-opencode-and-live-catalogs.md) | OpenCode as a provider, live model catalogs, API permissions |
 

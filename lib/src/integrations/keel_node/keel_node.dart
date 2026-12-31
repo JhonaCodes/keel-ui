@@ -52,6 +52,10 @@ import 'package:keel_core/integrations/node_link/node_link.dart';
 import 'package:keel_core/modules/projects/model/project.dart';
 import 'package:keel_core/modules/projects/service/projects_store.dart';
 import 'package:keel_core/protocol/keel_protocol.dart';
+import 'package:http/http.dart' as http;
+import 'package:keel_core/modules/automode/model/automode_watcher.dart';
+import 'package:keel_core/modules/automode/service/ticket_reader.dart';
+import 'package:keel_ui/src/modules/secrets/viewmodel/secrets_viewmodel.dart';
 import 'package:logger_rs/logger_rs.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
@@ -80,4 +84,5 @@ part 'src/supervisor_chat.dart';
 
 part 'src/supervisor_fleet.dart';
 part 'src/supervisor_policy.dart';
+part 'src/supervisor_queue.dart';
 part 'src/supervisor_recovery.dart';

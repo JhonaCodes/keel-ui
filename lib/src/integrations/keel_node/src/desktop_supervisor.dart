@@ -345,6 +345,15 @@ class DesktopSupervisor extends ChangeNotifier {
     }
   }
 
+  Future<List<SupervisorMap>> loadQueue(Project project, Map spec) =>
+      SupervisorQueue.load(project, spec);
+  Future<bool?> itemClosed(Project project, Map item) =>
+      SupervisorQueue.closed(project, item);
+  Future<bool> closeItem(Project project, Map item) =>
+      SupervisorQueue.close(project, item);
+  void askSession(String project, String sid, String text) =>
+      unawaited(ProjectsStore.instance.replyInSession(project, sid, text));
+
   Future<String?> retryStep(String project, String sid, String step) =>
       ProjectsStore.instance.retryWorkNode(project, sid, step);
   void _cancelOwned() {
@@ -355,6 +364,15 @@ class DesktopSupervisor extends ChangeNotifier {
           .firstOrNull;
       if (session != null && session.status == SessionStatus.running) {
         cancelSession(entry.key, entry.value);
+      }
+    }
+    for (final job in jobs) {
+      for (final item in SupervisorQueue.of(job)) {
+        if (item['state'] != 'parked') continue;
+        final s = _sessionOf(job['project'], item['session']);
+        if (s?.status == SessionStatus.running) {
+          cancelSession(job['project'], s!.id);
+        }
       }
     }
   }
@@ -570,7 +588,7 @@ class DesktopSupervisor extends ChangeNotifier {
               final project = projects
                   .where((p) => p.id == j['project'])
                   .firstOrNull;
-              return '${project?.name ?? j["project"]} · ${j["phase"]}\n${j["goal"]}\n${progress(j)}';
+              return '${project?.name ?? j["project"]} · ${j["phase"]}\n${SupervisorQueue.of(j).isEmpty ? '${j["goal"]}\n${progress(j)}' : SupervisorQueue.summary(j)}';
             })
             .join('\n\n');
       }
@@ -676,11 +694,23 @@ class DesktopSupervisor extends ChangeNotifier {
     if (paused && _localId != null && _owned[projectId] == null) return;
     if (job['phase'] == 'queued') {
       if (paused) return;
-      if (!hasSlot(projectId) || _expired) return;
+      final after = DateTime.tryParse(job['after'] ?? '');
+      if (after != null && after.isAfter(DateTime.now())) return;
+      if (!hasSlot(projectId) || _expired || overBudget) return;
+      if (_localId != null && _takeNext(job)) {
+        _record('resumed', project: projectId);
+        await _save();
+        return;
+      }
       final objective = objectives
           .where((o) => o.repos.contains(projectId))
           .firstOrNull;
-      final goal = objective?.prompt(projectId) ?? job['goal'];
+      final item = SupervisorQueue.current(job);
+      final goal =
+          (objective?.prompt(projectId) ?? job['goal'] as String) +
+          (item == null
+              ? ''
+              : SupervisorQueue.prompt(job, item, objective!.delivery));
       _claiming = projectId;
       try {
         await _request({...key, 'action': 'claim'});
@@ -870,6 +900,25 @@ class DesktopSupervisor extends ChangeNotifier {
             await _retryBlocked(projectId, session))) {
       return;
     }
+    if (session != null && _canAct(projectId, session.id)) {
+      if (await _park(job, session)) return;
+      if (session.status == SessionStatus.running &&
+          SupervisorQueueRun.stuck(session)) {
+        final issue =
+            'Sin avance: la recuperación automática se repite. ${session.messages.reversed.where((m) => m.role.name == 'error').firstOrNull?.text ?? ''}';
+        if (notes[projectId] != ApiText.visible(issue, 300)) {
+          notes[projectId] = ApiText.visible(issue, 300);
+          _record('stuck', project: projectId, detail: notes[projectId]);
+        }
+        // Alone, it keeps retrying and asks for attention. In a queue it
+        // yields: the worktree stays and the next task goes on.
+        if (SupervisorQueue.current(job) != null) {
+          cancelSession(projectId, session.id);
+          await _save();
+          return;
+        }
+      }
+    }
     var phase = _pausedIds.contains(sid)
         ? 'waiting'
         : session == null
@@ -886,6 +935,16 @@ class DesktopSupervisor extends ChangeNotifier {
       phase = await _reviewDelivery(project, session);
       if (id != key['id'] || !linked || paused || stopping || _expired) return;
       await _save();
+    }
+    if (_localId != null &&
+        SupervisorQueue.current(job) != null &&
+        DesktopSupervisor.terminal(phase) &&
+        !paused &&
+        !stopping &&
+        !wasCancelled &&
+        !_expired) {
+      phase = await _settle(job, project, session, phase);
+      if (phase == 'queued' || id != key['id'] || !linked) return;
     }
     if (phase == 'credits' && !autoResume && !paused) {
       await pauseRun();
@@ -975,6 +1034,20 @@ class DesktopSupervisor extends ChangeNotifier {
               .firstOrNull ??
           {};
       if (!allowed()) return 'waiting';
+      // Nothing to deliver is a valid end for a task that was already
+      // resolved or cannot go on. Settling it decides which.
+      if (pr.isEmpty &&
+          _localId != null &&
+          jobs.any(
+            (j) => j['session'] == s.id && SupervisorQueue.current(j) != null,
+          ) &&
+          const {
+            'BLOQUEADO',
+            'YA_RESUELTO',
+          }.contains(SupervisorQueue.verdict(s)?.state)) {
+        notes.remove(project.id);
+        return 'finished';
+      }
       final issue = deliveryIssue(
         pr,
         checkout.branch,

@@ -348,6 +348,72 @@ abstract class AppLocalizations {
   /// **'Assign a workflow and team before creating a PR.'**
   String get fleetNoFlow;
 
+  /// No description provided for @queueTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get queueTasks;
+
+  /// No description provided for @queuePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended with pending tasks'**
+  String get queuePartial;
+
+  /// No description provided for @queueDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get queueDone;
+
+  /// No description provided for @queueDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered, still open'**
+  String get queueDelivered;
+
+  /// No description provided for @queueBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get queueBlocked;
+
+  /// No description provided for @queueRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Still pending'**
+  String get queueRetry;
+
+  /// No description provided for @queueParked.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get queueParked;
+
+  /// No description provided for @queueStuck.
+  ///
+  /// In en, this message translates to:
+  /// **'No progress'**
+  String get queueStuck;
+
+  /// No description provided for @queueUntilDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue until every task is finished'**
+  String get queueUntilDone;
+
+  /// No description provided for @queueUntilDoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignores the end time. 7 days at most.'**
+  String get queueUntilDoneHelp;
+
+  /// No description provided for @queueNeedsMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks are closed only with “PR + auto-merge”. In other modes they are delivered and stay open.'**
+  String get queueNeedsMerge;
+
   /// No description provided for @fleetCreated.
   ///
   /// In en, this message translates to:

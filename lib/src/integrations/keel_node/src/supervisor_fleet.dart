@@ -186,12 +186,7 @@ class SupervisorFleet extends ChangeNotifier {
       'until': until.millisecondsSinceEpoch ~/ 1000,
       'jobs': [
         for (final goal in objectives)
-          for (final target in goal.repos)
-            <String, dynamic>{
-              'project': target,
-              'goal': goal.text.trim(),
-              'phase': 'queued',
-            },
+          for (final target in goal.repos) goal.job(target),
       ],
     };
     run._record('created');
@@ -233,7 +228,14 @@ extension SupervisorStatus on DesktopSupervisor {
       projects.where((p) => p.id == id).firstOrNull?.name ?? id;
   int get usedTokens => jobs.fold(
     _adviceTokens,
-    (n, j) => n + (sessionFor(j)?.usage.tokens.totalTokens ?? 0),
+    (n, j) =>
+        n +
+        {...?(j['past'] as List?), j['session']}.fold(
+          0,
+          (sum, sid) =>
+              sum +
+              (_sessionOf(j['project'], sid)?.usage.tokens.totalTokens ?? 0),
+        ),
   );
   bool get overBudget => tokenBudget > 0 && usedTokens >= tokenBudget;
   bool isolated(String project) =>
@@ -253,6 +255,9 @@ extension SupervisorStatus on DesktopSupervisor {
       if (jobs.any((j) => j['phase'] == 'failed')) return 'failed';
       if (jobs.any((j) => j['phase'] == 'stopped')) {
         return endedByTime ? 'cutoff' : 'cancelled';
+      }
+      if (jobs.expand(SupervisorQueue.of).any((i) => i['state'] != 'done')) {
+        return 'partial';
       }
       return 'finished';
     }
@@ -336,11 +341,7 @@ extension SupervisorStatus on DesktopSupervisor {
     }
     objectives.add(goal);
     for (final project in goal.repos) {
-      jobs.add(<String, dynamic>{
-        'project': project,
-        'goal': goal.text,
-        'phase': 'queued',
-      });
+      jobs.add(goal.job(project));
       _record('queued', project: project);
       _observed[project] = 'queued';
     }

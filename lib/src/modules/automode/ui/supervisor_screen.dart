@@ -46,7 +46,7 @@ class _Screen extends State<_RunEditor> {
   final workflows = <String, String>{};
   String delivery = 'local';
   bool autonomous = true, creditsEnabled = true, restart = true, summary = true;
-  bool launching = false;
+  bool launching = false, untilDone = true;
   String? error;
   Future<void> _recover() async {
     if (launching) return;
@@ -241,8 +241,15 @@ class _Screen extends State<_RunEditor> {
         .expand((j) => vm.sessionFor(j)?.plan ?? const [])
         .where((item) => !item.discarded)
         .toList();
-    final total = plan.isEmpty ? jobs.length : plan.length;
-    final done = plan.isEmpty
+    final queue = jobs.expand(SupervisorQueue.of).toList();
+    final total = queue.isNotEmpty
+        ? queue.length
+        : plan.isEmpty
+        ? jobs.length
+        : plan.length;
+    final done = queue.isNotEmpty
+        ? queue.where(SupervisorQueue.settled).length
+        : plan.isEmpty
         ? jobs.where((j) => j['phase'] == 'finished').length
         : plan.where((i) => i.done).length;
     final ratio = total == 0 ? 0.0 : done / total;
@@ -335,6 +342,7 @@ class _Screen extends State<_RunEditor> {
                         Navigator.pop(context);
                       },
               ),
+            if (queue.isNotEmpty) _QueueList(queue),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               title: Text(t.nightDetails),
@@ -500,7 +508,9 @@ class _Screen extends State<_RunEditor> {
         credits: creditsEnabled,
         recover: restart,
         report: summary,
-        until: nextSupervisorCutoff(DateTime.now(), time),
+        until: untilDone && drafts.any((d) => d.queue.isNotEmpty)
+            ? DateTime.now().add(SupervisorQueue.horizon)
+            : nextSupervisorCutoff(DateTime.now(), time),
         objectives: [
           for (final d in drafts)
             SupervisorGoal(
@@ -515,6 +525,8 @@ class _Screen extends State<_RunEditor> {
                   if (selected[id] != null) id: selected[id]!,
               },
               delivery: delivery,
+              queue: d.queue,
+              source: d.source,
             ),
         ],
       );
@@ -718,6 +730,20 @@ class _Screen extends State<_RunEditor> {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       overview(),
+                      if (drafts.any((d) => d.queue.isNotEmpty)) ...[
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(t.queueUntilDone),
+                          subtitle: Text(t.queueUntilDoneHelp),
+                          value: untilDone,
+                          onChanged: (v) => setState(() => untilDone = v),
+                        ),
+                        if (delivery != 'merge')
+                          Text(
+                            t.queueNeedsMerge,
+                            style: const TextStyle(color: AppColors.brass),
+                          ),
+                      ],
                       _CheckLabel(t.nightCut),
                       autonomy(),
                       ExpansionTile(
@@ -758,6 +784,37 @@ class _Screen extends State<_RunEditor> {
             ),
     );
   }
+}
+
+class _QueueList extends StatelessWidget {
+  const _QueueList(this.items);
+  final List<SupervisorMap> items;
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+    tilePadding: EdgeInsets.zero,
+    title: Text(
+      '${AppLocalizations.of(context).queueTasks} · ${items.where(SupervisorQueue.settled).length}/${items.length}',
+    ),
+    children: [
+      for (final item in items)
+        ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            '${item['key']} · ${item['title']}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: item['pr'] == null && item['note'] == null
+              ? null
+              : SelectableText([?item['pr'], ?item['note']].join('\n')),
+          trailing: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 190),
+            child: _StateLabel(item['state']),
+          ),
+        ),
+    ],
+  );
 }
 
 class _CheckLabel extends StatelessWidget {

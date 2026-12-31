@@ -399,7 +399,7 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
   Tool(
     name: 'supervisor',
     description:
-        'Gestiona varios supervisores. start crea uno independiente, append agrega proyectos al mismo. Delega a workflows en worktrees propios, hasta dos sesiones por supervisor, PR obligatorio. Nunca implementes vos el objetivo. Corte por defecto a las próximas 10 locales. list para elegir ID, history con ID devuelve decisiones. answer solo para transmitir respuesta explícita a pregunta pendiente.',
+        'Gestiona varios supervisores. start crea uno independiente, append agrega proyectos al mismo. Delega a workflows en worktrees propios, hasta dos sesiones por supervisor, PR obligatorio. Nunca implementes vos el objetivo. Corte por defecto a las próximas 10 locales. list para elegir ID, history con ID devuelve decisiones. answer solo para transmitir respuesta explícita a pregunta pendiente. Si el pedido abarca varias tareas (todos los issues, los tickets de Linear, TASKS/ o una lista), SIEMPRE usa queue en UN solo start: el supervisor las trabaja una a una, cada una con su sesión y su PR, comprueba que queden cerradas y sigue hasta terminar. Nunca lances un supervisor por tarea ni pongas en goal que no se cierren. Para que se cierren hace falta automerge: si pidió cerrarlas sin autorizarlo, pregúntale.',
     inputSchema: ObjectSchema(
       properties: {
         'action': Schema.string(
@@ -429,6 +429,12 @@ final List<Tool> _catalogTools = _withCatalogChangeParameters([
         ),
         'goal': Schema.string(),
         'parallel': Schema.int(),
+        'queue': ObjectSchema(
+          description:
+              'Tareas a trabajar una a una. source: github (repo opcional, por defecto el del proyecto; labels), linear (team, labels, states; las asignadas al usuario), tasks (carpeta TASKS/) o list (items: textos u objetos con key, title, url, body). only y exclude filtran por clave: ["#12"], ["CON-34"]. Para fuentes distintas por proyecto, un objeto por nombre de proyecto. Sin until, sigue hasta terminar, máximo 7 días.',
+          properties: {},
+          additionalProperties: true,
+        ),
         'automerge': Schema.bool(description: 'Solo si lo autoriza el usuario'),
         'until': Schema.string(description: 'ISO 8601'),
         'credits': Schema.bool(),

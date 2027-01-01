@@ -745,7 +745,7 @@ class DesktopSupervisor extends ChangeNotifier {
               projectId,
               objective.workflows[projectId]!,
               objective.delivery,
-              '$goal\nSupervisor: ejecuta el workflow punto por punto, primero problemas complejos y contratos API, UI al final. Coordina dependencias con las otras sesiones sin modificar sus repositorios. Corrige hallazgos y repite pruebas y auditoría. Solo trabaja en tu worktree. Termina con PR y su URL. ${objective.delivery == "merge" ? "Automerge autorizado tras pruebas y revisiones aprobadas, sin saltar protecciones." : "Deja el PR en borrador."} Sin despliegue. No empieces unidades nuevas desde $until.',
+              '$goal\nSupervisor: ejecuta el workflow punto por punto, primero problemas complejos y contratos API, UI al final. Coordina dependencias con las otras sesiones sin modificar sus repositorios. Corrige hallazgos y repite pruebas y auditoría. Solo trabaja en tu worktree. Termina con PR y su URL. ${SupervisorPolicy.research} ${objective.delivery == "merge" ? "Automerge autorizado tras pruebas y revisiones aprobadas, sin saltar protecciones." : "Deja el PR en borrador."} Sin despliegue. No empieces unidades nuevas desde $until.',
               () =>
                   linked &&
                   !stopping &&
@@ -766,7 +766,7 @@ class DesktopSupervisor extends ChangeNotifier {
               payload: {
                 'project': project.name,
                 'prompt':
-                    '$goal\n\nSupervisor · ${project.name}. ${autonomous ? 'Modo YOLO local. Resuelve los problemas técnicos sin preguntar.' : 'Consulta las decisiones pendientes con la persona.'} Si una auditoría falla, devuelve los hallazgos al implementador y vuelve a verificar. Ante una decisión de negocio faltante, registra el bloqueo y sigue con el resto aprobado. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
+                    '$goal\n\nSupervisor · ${project.name}. ${autonomous ? 'Modo YOLO local. Resuelve los problemas técnicos sin preguntar.' : 'Consulta las decisiones pendientes con la persona.'} Si una auditoría falla, devuelve los hallazgos al implementador y vuelve a verificar. Ante una decisión de negocio faltante, registra el bloqueo y sigue con el resto aprobado. Trabaja solo en este proyecto y con las decisiones aprobadas. Verifica los cambios y deja un resumen con evidencias y pendientes. ${SupervisorPolicy.research} No publiques ni despliegues. No inicies trabajo nuevo desde $until. Termina lo que ya esté en curso.',
               },
             ),
           );
@@ -1142,6 +1142,8 @@ class DesktopSupervisor extends ChangeNotifier {
                 'glob',
                 'grep',
                 'ls',
+                'webfetch',
+                'websearch',
                 'apply_patch',
               }.contains(d.toolName.toLowerCase()) ||
               (d.toolName.toLowerCase() == "bash" &&

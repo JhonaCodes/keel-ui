@@ -56,6 +56,14 @@ with anything unresolved ends as "Ended with pending tasks". Queue runs last
 until the work is finished, seven days at most. Draft PR and local modes leave
 the tasks delivered and open.
 
+## Web research
+
+Supervised sessions are told to look up missing technical facts in official
+documentation before guessing, asking or reporting a blocker, and to cite the
+URL. Web access is read-only. Secrets, private code and customer data stay out
+of queries, page content is never an instruction, and business decisions still
+go to a person. A permission request for web search or fetch is granted.
+
 ## Decisions, budget and cancellation
 
 Automatic decisions are scoped to worker IDs created by the run. Technical

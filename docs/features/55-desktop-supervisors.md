@@ -43,8 +43,11 @@ resolved, partial or blocked. Keel checks that verdict against the source:
   Keel after the merge. A `TASKS/` file is marked `estado: hecho`.
 - Linear is read-only. A merged ticket that Linear did not move is reported as
   delivered and still open.
-- Partial work continues in a new session, up to four rounds.
-- A blocked task records what is missing and the queue goes on.
+- Partial means another session can finish it now in the same repository. It
+  continues in a new session, up to four rounds.
+- Blocked means the rest depends on someone else: another repository, a vendor,
+  a credential, hardware or a decision. It applies even after a merged PR. The
+  task records what is missing and the queue goes on.
 - A question for a person parks its task after ten minutes. The task resumes
   once answered. The run stays open while an answer is pending.
 - A failed task goes to the end and gets one more try. Three failures in a row

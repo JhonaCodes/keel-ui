@@ -316,8 +316,9 @@ abstract final class SupervisorQueue {
       'La última línea del resumen de tu entrega es una de estas, tal cual:\n'
       'COLA: RESUELTO · todos sus criterios quedan cumplidos con este PR\n'
       'COLA: YA_RESUELTO · ya estaba en la rama principal, con la evidencia\n'
-      'COLA: PARCIAL · qué falta exactamente\n'
-      'COLA: BLOQUEADO · qué dato, permiso o decisión falta y de quién';
+      'COLA: PARCIAL · qué falta, solo si otra sesión puede hacerlo ya en este repositorio\n'
+      'COLA: BLOQUEADO · qué falta y de quién depende: otro repositorio, un proveedor, una credencial, un equipo físico o una decisión\n'
+      'Si entregaste un PR y todo lo que queda depende de otros, es BLOQUEADO, no PARCIAL. Si queda algo de las dos clases, es PARCIAL y nombra solo lo que se puede hacer aquí.';
 
   static String prompt(SupervisorMap job, SupervisorMap item, String delivery) {
     final all = of(job);

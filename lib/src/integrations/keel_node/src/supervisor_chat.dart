@@ -71,6 +71,7 @@ class SupervisorChat {
         'goal': text,
         'projects': targets.map((p) => p.name).toList(),
         'automerge': requestsMerge(text),
+        'queue': ?SupervisorQueue.detect(text),
         'parallel':
             RegExp(
               r'\b(una sola|una a la vez|1 sesi[oó]n|de a uno)\b',
@@ -98,7 +99,10 @@ class SupervisorChat {
         if (run.objectives.any((o) => o.delivery == 'merge'))
           'Worktrees independientes · PR y automerge con verificaciones',
         for (final j in run.jobs)
-          "${name(j['project'])} · ${j['phase']} · ${run.notes[j['project']] ?? j['session'] ?? 'en cola'}",
+          if (SupervisorQueue.of(j).isNotEmpty)
+            '${name(j['project'])} · ${SupervisorQueue.of(j).where(SupervisorQueue.settled).length}/${SupervisorQueue.of(j).length} tareas\n${SupervisorQueue.summary(j)}'
+          else
+            "${name(j['project'])} · ${j['phase']} · ${run.notes[j['project']] ?? j['session'] ?? 'en cola'}",
       ],
     ].join('\n');
   }
@@ -137,6 +141,14 @@ class SupervisorChat {
             'session': j['session'],
             'goal': ApiText.visible(j['goal'], 300),
             'detail': ApiText.visible(run.progress(j), 350),
+            if (SupervisorQueue.of(j).isNotEmpty)
+              'queue': [
+                for (final i in SupervisorQueue.of(j))
+                  {
+                    for (final k in ['key', 'title', 'state', 'pr', 'note'])
+                      k: ?i[k],
+                  },
+              ],
             if (run.active)
               'pending': [
                 for (final d
@@ -294,21 +306,51 @@ class SupervisorChat {
           flows[target.id] = flow.id;
           selected.add(target);
         }
+        final spec = args['queue'] as Map?;
+        final queue = <String, List<SupervisorMap>>{};
+        final source = <String, SupervisorMap>{};
+        if (spec != null) {
+          for (final target in selected) {
+            // Either one spec for all, or one per project name.
+            final own = Map<String, dynamic>.from(
+              spec['source'] != null ? spec : spec[target.name] ?? const {},
+            );
+            if (own.isEmpty) {
+              throw ArgumentError('Falta la cola de ${target.name}.');
+            }
+            final work = await vm.loadQueue(target, own);
+            if (work.isEmpty) continue;
+            queue[target.id] = work;
+            source[target.id] = own;
+          }
+          selected.removeWhere((p) => !queue.containsKey(p.id));
+          flows.removeWhere((id, _) => !queue.containsKey(id));
+          if (selected.isEmpty) {
+            throw StateError('No hay tareas pendientes en esa fuente.');
+          }
+        }
         final now = DateTime.now();
         final end = args['until'] == null
-            ? DateTime(
-                now.year,
-                now.month,
-                now.day + (now.hour >= 10 ? 1 : 0),
-                10,
-              )
+            ? spec != null
+                  ? now.add(SupervisorQueue.horizon)
+                  : DateTime(
+                      now.year,
+                      now.month,
+                      now.day + (now.hour >= 10 ? 1 : 0),
+                      10,
+                    )
             : DateTime.parse(args['until']).toLocal();
         if (end.difference(now).inSeconds < 2 ||
-            end.difference(now).inSeconds > 86400) {
-          throw ArgumentError('Corte fuera de las próximas 24 h.');
+            end.difference(now) >
+                (spec == null
+                    ? const Duration(days: 1)
+                    : SupervisorQueue.horizon)) {
+          throw ArgumentError(
+            'Corte fuera de ${spec == null ? 'las próximas 24 h' : 'los próximos 7 días'}.',
+          );
         }
         final obj = SupervisorGoal(
-          names.join(' + '),
+          selected.map((p) => p.name).join(' + '),
           goal,
           selected.map((p) => p.id).toList(),
           const ['decisions', 'knowledge', 'sessions', 'roadmap', 'tasks'],
@@ -316,6 +358,8 @@ class SupervisorChat {
           {},
           workflows: flows,
           delivery: args['automerge'] == true ? 'merge' : 'pr',
+          queue: queue,
+          source: source,
         );
         if (action == 'append') {
           await run.append(obj);

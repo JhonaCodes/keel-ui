@@ -27,6 +27,35 @@ Local-only work waits for a free checkout. PR workflows create individual
 Git worktrees, so different objectives can use the same repository at once.
 Submitting the same active goal for the same project twice is rejected.
 
+## Task queues
+
+A request that covers several tasks ("all the open issues") becomes a queue
+instead of one objective. The source can be GitHub issues, Linear tickets
+assigned to the owner, startable `TASKS/` files or a list passed by Keel AI.
+The plan shows the tasks found before starting. An unreadable or empty source
+stops the start with its reason.
+
+Each project works its queue one task at a time. Every task gets its own
+session, worktree and PR, and its team ends with a verdict: resolved, already
+resolved, partial or blocked. Keel checks that verdict against the source:
+
+- With auto-merge, a resolved GitHub issue that the PR left open is closed by
+  Keel after the merge. A `TASKS/` file is marked `estado: hecho`.
+- Linear is read-only. A merged ticket that Linear did not move is reported as
+  delivered and still open.
+- Partial work continues in a new session, up to four rounds.
+- A blocked task records what is missing and the queue goes on.
+- A question for a person parks its task after ten minutes. The task resumes
+  once answered. The run stays open while an answer is pending.
+- A failed task goes to the end and gets one more try. Three failures in a row
+  stop the queue.
+- A session repeating automatic recovery for eight rounds yields its turn.
+
+Before finishing, Keel reads the source again for new or unlocked tasks. A run
+with anything unresolved ends as "Ended with pending tasks". Queue runs last
+until the work is finished, seven days at most. Draft PR and local modes leave
+the tasks delivered and open.
+
 ## Decisions, budget and cancellation
 
 Automatic decisions are scoped to worker IDs created by the run. Technical

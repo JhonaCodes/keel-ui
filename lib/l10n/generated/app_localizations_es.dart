@@ -146,6 +146,41 @@ class AppLocalizationsEs extends AppLocalizations {
       'Asigná un workflow y un equipo antes de crear un PR.';
 
   @override
+  String get queueTasks => 'Tareas';
+
+  @override
+  String get queuePartial => 'Terminó con pendientes';
+
+  @override
+  String get queueDone => 'Resuelta';
+
+  @override
+  String get queueDelivered => 'Entregada, sin cerrar';
+
+  @override
+  String get queueBlocked => 'Bloqueada';
+
+  @override
+  String get queueRetry => 'Sigue pendiente';
+
+  @override
+  String get queueParked => 'Espera tu respuesta';
+
+  @override
+  String get queueStuck => 'Sin avance';
+
+  @override
+  String get queueUntilDone => 'Seguir hasta terminar todas las tareas';
+
+  @override
+  String get queueUntilDoneHelp =>
+      'Ignora la hora de finalización. Máximo 7 días.';
+
+  @override
+  String get queueNeedsMerge =>
+      'Las tareas se cierran solo con «PR + automerge». En los otros modos quedan entregadas y abiertas.';
+
+  @override
   String get fleetCreated => 'Supervisor creado';
 
   @override
@@ -7614,6 +7649,41 @@ class AppLocalizationsEsCo extends AppLocalizationsEs {
   @override
   String get fleetNoFlow =>
       'Asigná un workflow y un equipo antes de crear un PR.';
+
+  @override
+  String get queueTasks => 'Tareas';
+
+  @override
+  String get queuePartial => 'Terminó con pendientes';
+
+  @override
+  String get queueDone => 'Resuelta';
+
+  @override
+  String get queueDelivered => 'Entregada, sin cerrar';
+
+  @override
+  String get queueBlocked => 'Bloqueada';
+
+  @override
+  String get queueRetry => 'Sigue pendiente';
+
+  @override
+  String get queueParked => 'Espera tu respuesta';
+
+  @override
+  String get queueStuck => 'Sin avance';
+
+  @override
+  String get queueUntilDone => 'Seguir hasta terminar todas las tareas';
+
+  @override
+  String get queueUntilDoneHelp =>
+      'Ignora la hora de finalización. Máximo 7 días.';
+
+  @override
+  String get queueNeedsMerge =>
+      'Las tareas se cierran solo con «PR + automerge». En los otros modos quedan entregadas y abiertas.';
 
   @override
   String get fleetCreated => 'Supervisor creado';

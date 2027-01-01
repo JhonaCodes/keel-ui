@@ -24,6 +24,15 @@ String _label(AppLocalizations t, String status) => switch (status) {
   'waiting' => t.supervisorWaiting,
   'credits' => t.supervisorCredits,
   'finished' => t.fleetDone,
+  'partial' => t.queuePartial,
+  'task_done' || 'done' => t.queueDone,
+  'task_delivered' || 'delivered' => t.queueDelivered,
+  'task_blocked' || 'blocked' => t.queueBlocked,
+  'task_pending' => t.queueRetry,
+  'pending' => t.supervisorQueued,
+  'active' => t.supervisorRunning,
+  'parked' => t.queueParked,
+  'stuck' => t.queueStuck,
   'stopped' => t.supervisorStopped,
   _ => t.fleetFail,
 };
@@ -35,14 +44,26 @@ class _StateLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, color) = switch (status) {
       'failed' ||
+      'task_failed' ||
+      'stuck' ||
       'offline' ||
       'error' ||
       'denied' => (Icons.error_outline, Colors.red.shade200),
       'running' ||
+      'active' ||
       'resumed' => (Icons.play_circle_outline, Colors.tealAccent.shade100),
       'approved' ||
+      'done' ||
+      'task_done' ||
       'finished' => (Icons.check_circle_outline, Colors.green.shade300),
-      'decision' || 'escalated' => (Icons.help_outline, AppColors.brass),
+      'decision' ||
+      'escalated' ||
+      'parked' ||
+      'partial' ||
+      'blocked' ||
+      'task_blocked' ||
+      'delivered' ||
+      'task_delivered' => (Icons.help_outline, AppColors.brass),
       'credits' || 'budget' => (Icons.bolt, AppColors.brass),
       'paused' => (Icons.pause_circle_outline, Colors.lightBlue.shade200),
       'cancelled' || 'stopped' => (Icons.cancel_outlined, AppColors.inkSoft),
@@ -348,6 +369,7 @@ class _RunRow extends StatelessWidget {
     final jobs = run.jobs;
     final names = jobs.map((j) => run.projectName(j['project'])).join(' · ');
     final done = jobs.where((j) => j['phase'] == 'finished').length;
+    final queue = jobs.expand(SupervisorQueue.of).toList();
     final hint =
         run.attention ?? (run.status == 'queued' ? t.fleetWaiting : null);
     final details = Column(
@@ -378,6 +400,8 @@ class _RunRow extends StatelessWidget {
           [
             if (names != run.title) names,
             '${t.nightRepos} $done/${jobs.length}',
+            if (queue.isNotEmpty)
+              '${t.queueTasks} ${queue.where(SupervisorQueue.settled).length}/${queue.length}',
             if (run.active)
               '${t.fleetSessions} ${run.occupied}/${run.parallel}',
             '${run.active ? t.nightEnd : t.nightFrom} ${_date(context, run.active ? run.until : run.started)}',

@@ -144,6 +144,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fleetNoFlow => 'Assign a workflow and team before creating a PR.';
 
   @override
+  String get queueTasks => 'Tasks';
+
+  @override
+  String get queuePartial => 'Ended with pending tasks';
+
+  @override
+  String get queueDone => 'Resolved';
+
+  @override
+  String get queueDelivered => 'Delivered, still open';
+
+  @override
+  String get queueBlocked => 'Blocked';
+
+  @override
+  String get queueRetry => 'Still pending';
+
+  @override
+  String get queueParked => 'Waiting for your answer';
+
+  @override
+  String get queueStuck => 'No progress';
+
+  @override
+  String get queueUntilDone => 'Continue until every task is finished';
+
+  @override
+  String get queueUntilDoneHelp => 'Ignores the end time. 7 days at most.';
+
+  @override
+  String get queueNeedsMerge =>
+      'Tasks are closed only with “PR + auto-merge”. In other modes they are delivered and stay open.';
+
+  @override
   String get fleetCreated => 'Supervisor created';
 
   @override

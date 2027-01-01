@@ -25,6 +25,7 @@ class _Form extends State<_ObjectiveForm> {
   };
   late bool existing = widget.initial?.existing ?? false;
   bool loading = false, failed = false;
+  String? reason;
   SupervisorGoal? plan;
   @override
   void dispose() {
@@ -175,15 +176,18 @@ class _Form extends State<_ObjectiveForm> {
                 ),
                 if (failed)
                   Text(
-                    t.nightError,
+                    reason ?? t.nightError,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
               ] else ...[
                 Text(current.text),
-                for (final p in chosen) ...[
+                for (final p in chosen.where(
+                  (p) => current.repos.contains(p.id),
+                )) ...[
                   heading(p.name),
+                  if (current.queue[p.id] case final queue?) _QueueList(queue),
                   Text(t.nightReview),
                   Text(
                     t.nightSources,
@@ -244,8 +248,13 @@ class _Form extends State<_ObjectiveForm> {
                           existing,
                         );
                         if (mounted) setState(() => plan = result);
-                      } catch (_) {
-                        if (mounted) setState(() => failed = true);
+                      } catch (e) {
+                        if (mounted) {
+                          setState(() {
+                            failed = true;
+                            reason = e is StateError ? e.message : null;
+                          });
+                        }
                       } finally {
                         if (mounted) setState(() => loading = false);
                       }
